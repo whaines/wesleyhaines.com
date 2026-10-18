@@ -494,3 +494,39 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(slots[0].closest('h1') || slots[0]);
   }
 })();
+
+/* ---------- Cursor: a small circle that follows the pointer and opens up over anything you can click ----------
+   Mouse and trackpad only. Text fields keep the system text cursor. Under reduced motion it follows without easing. */
+(function () {
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  var INTERACTIVE = 'a[href], button, [role="button"], label, select, summary, .choice, .gcard';
+  var TEXT = 'input:not([type="radio"]):not([type="checkbox"]):not([type="submit"]):not([type="button"]), textarea, [contenteditable="true"]';
+  var dot = document.createElement('div');
+  dot.className = 'cursor';
+  dot.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(dot);
+  root.classList.add('has-cursor');
+
+  var x = -100, y = -100, cx = x, cy = y, shown = false, running = false;
+  function frame() {
+    cx += (x - cx) * (reduce ? 1 : 0.3);
+    cy += (y - cy) * (reduce ? 1 : 0.3);
+    dot.style.transform = 'translate(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px)';
+    if (Math.abs(x - cx) > 0.1 || Math.abs(y - cy) > 0.1) requestAnimationFrame(frame); else running = false;
+  }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    x = e.clientX; y = e.clientY;
+    if (!shown) { shown = true; cx = x; cy = y; dot.classList.add('is-on'); }
+    var t = e.target.closest ? e.target : null;
+    dot.classList.toggle('is-text', !!(t && t.closest(TEXT)));
+    dot.classList.toggle('is-hover', !!(t && !t.closest(TEXT) && t.closest(INTERACTIVE)));
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  document.addEventListener('pointerdown', function () { dot.classList.add('is-down'); });
+  document.addEventListener('pointerup', function () { dot.classList.remove('is-down'); });
+  document.documentElement.addEventListener('mouseleave', function () { shown = false; dot.classList.remove('is-on'); });
+  window.addEventListener('blur', function () { shown = false; dot.classList.remove('is-on'); });
+})();
