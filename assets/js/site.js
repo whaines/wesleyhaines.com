@@ -12,7 +12,9 @@
 
   /* ---------- Light / dark (7: the new theme dissolves in slowly) ---------- */
   function setTheme(t) {
+    root.classList.add('theme-switching');   // fills follow the new theme at once rather than easing behind the page
     root.dataset.theme = t;
+    raf(function () { raf(function () { root.classList.remove('theme-switching'); }); });
     try { localStorage.setItem('theme', t); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
@@ -164,14 +166,15 @@
         inner.style.setProperty('--line', k); inner.innerHTML = p;
         line.appendChild(inner); vis.appendChild(line);
       });
-      vis.lastChild.firstChild.addEventListener('animationend', function () { t.innerHTML = html; }, { once: true });
+      t.classList.add('is-rise');
+      vis.lastChild.firstChild.addEventListener('animationend', function () { t.innerHTML = html; t.classList.remove('is-rise'); }, { once: true });
     });
   }
 
   /* ---------- Photos and mockups fade in once loaded instead of popping in ---------- */
   if (!reduceMotion) {
     document.querySelectorAll('.gcard__img, .gcard__photo, .gcard__holo, .cs-hero img, .photo img, .cv-sheet img').forEach(function (img) {
-      if (img.complete && img.naturalWidth) return;
+      if (img.complete) return;   // loaded, or already failed: either way nothing more will arrive
       img.classList.add('img-wait');
       var go = function () { img.classList.remove('img-wait'); };
       img.addEventListener('load', go, { once: true });
@@ -343,11 +346,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     Promise.all(outs.map(function (a) { return a.finished; })).then(function () {
       instant();
       outs.forEach(function (a) { a.cancel(); });
+      if (card._h) card._h.cancel();
       var h1 = card.offsetHeight;
       if (Math.abs(h1 - h0) > 1) {
         card.style.overflow = 'clip';
-        card.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 600, easing: EASE })
-          .finished.then(function () { card.style.overflow = ''; }, function () { card.style.overflow = ''; });
+        var a = card._h = card.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 600, easing: EASE });
+        var reset = function () { if (card._h === a) { card.style.overflow = ''; card._h = null; } };
+        a.finished.then(reset, reset);
       }
       show.forEach(function (el) {
         el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: EASE, delay: 80, fill: 'backwards' });
@@ -355,6 +360,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     });
   }
   // The error summary opens and closes in place rather than appearing all at once.
+  var summaryAnim = null, summaryToken = 0;
   function openSummary() {
     if (reduce || !errors.animate) return;
     var h = errors.offsetHeight;
@@ -366,12 +372,15 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   }
   function closeSummary(then) {
     if (reduce || !errors.animate) { then(); return; }
+    var id = ++summaryToken;
     var h = errors.offsetHeight;
     errors.style.overflow = 'hidden';
-    errors.animate([
+    summaryAnim = errors.animate([
       { height: h + 'px', paddingTop: '24px', paddingBottom: '24px', marginBottom: '0px', opacity: 1 },
       { height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '-24px', opacity: 0 }
-    ], { duration: 400, easing: EASE }).finished.then(function () { errors.style.overflow = ''; then(); }, function () { errors.style.overflow = ''; then(); });
+    ], { duration: 400, easing: EASE });
+    var settle = function () { if (id !== summaryToken) return; errors.style.overflow = ''; summaryAnim = null; then(); };
+    summaryAnim.finished.then(settle, settle);
   }
   var status = $('#inquiry-status'), preview = $('#inquiry-preview'), details = $('#f-details');
   var say = function (msg) { status.textContent = ''; setTimeout(function () { status.textContent = msg; }, 30); };
@@ -408,8 +417,10 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     }
     errors.innerHTML = '<h3 class="svc-errors__title" id="inquiry-errors-title">' + (list.length === 1 ? '1 thing to fix' : list.length + ' things to fix') + '</h3>'
       + '<ul role="list">' + list.map(function (e) { return '<li><a class="svc-link" href="#' + e.rule.id + '">' + e.msg + '</a></li>'; }).join('') + '</ul>';
+    var closing = summaryAnim && summaryAnim.playState === 'running';
+    if (closing) { summaryToken++; summaryAnim.cancel(); summaryAnim = null; errors.style.overflow = ''; }
     errors.hidden = false;
-    if (!wasOpen) openSummary();
+    if (!wasOpen || closing) openSummary();
   }
   function validate() {
     var list = [];
@@ -466,13 +477,14 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   }
   var mailto = function (subject, text) { return 'mailto:' + TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(text); };
 
-  function show(state, m) {
+  function show(state, m, then) {
     swap([body, errors], [done], function () {
       $$('[data-done]', done).forEach(function (el) { el.hidden = el.getAttribute('data-done') !== state; });
       var title = $('#inquiry-done-title');
       title.textContent = state === 'sent' ? 'Sent' : 'Not sent yet';
       if (state === 'sent') $('[data-sent-to]', done).textContent = m.v.email;
       else { $('[data-reopen]', done).href = mailto(m.subject, m.md); preview.value = 'To: ' + TO + '\nSubject: ' + m.subject + '\n\n' + m.md; }
+      if (then) then();
       title.focus({ preventScroll: true });
       title.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
     });
@@ -495,8 +507,8 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
         // The confirmation the sender gets back
         _autoresponse: 'Hi ' + m.v.name.split(' ')[0] + ',\n\nThanks for reaching out. Your inquiry came through and I’ll reply within 2 business days.\n\nWes\nwesleyhaines.com' })
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status); }); })
-      .then(function () { show('sent', m); form.reset(); setInterest(''); }, function () { show('failed', m); })
-      .then(function () { submit.disabled = false; submit.textContent = 'Submit'; });
+      .then(function () { show('sent', m, function () { form.reset(); setInterest(''); ready(); }); }, function () { show('failed', m, ready); });
+    function ready() { submit.disabled = false; submit.textContent = 'Submit'; }
   });
 
   // "Ask about this" on an offer card marks the inquiry with that service and brings up the form.
@@ -511,9 +523,9 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (!a) return;
     e.preventDefault();
     setInterest(a.getAttribute('data-service'));
-    if (!done.hidden) swap([done], [body]);
+    var focusName = function () { $('#f-name').focus({ preventScroll: true }); };
+    if (!done.hidden) swap([done], [body], focusName); else focusName();
     document.getElementById('inquiry').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    $('#f-name').focus({ preventScroll: true });
     say(a.getAttribute('data-service') + ' added to your inquiry.');
   });
   interest.querySelector('[data-interest-clear]').addEventListener('click', function () { setInterest(''); $('#f-name').focus(); });
@@ -607,7 +619,11 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (e.pointerType && e.pointerType !== 'mouse') return;
     x = e.clientX; y = e.clientY;
     if (!shown) { shown = true; cx = x; cy = y; dot.classList.add('is-on'); }
-    var t = e.target.closest ? e.target : null;
+    update(e.target);
+    if (!running) { running = true; requestAnimationFrame(frame); }
+  }, { passive: true });
+  function update(target) {
+    var t = target && target.closest ? target : null;
     var card = t && t.closest('.gallery .gcard');
     if (card && card !== lastCard) {   // the circle carries the project's name, and widens to fit it
       var name = card.querySelector('.gcard__title');
@@ -618,8 +634,8 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     dot.classList.toggle('is-card', !!card);
     dot.classList.toggle('is-text', !!(t && t.closest(TEXT)));
     dot.classList.toggle('is-hover', !!(t && !card && !t.closest(TEXT) && t.closest(INTERACTIVE)));
-    if (!running) { running = true; requestAnimationFrame(frame); }
-  }, { passive: true });
+  }
+  addEventListener('scroll', function () { if (shown) update(document.elementFromPoint(x, y)); }, { capture: true, passive: true });
   document.addEventListener('pointerdown', function () { dot.classList.add('is-down'); });
   document.addEventListener('pointerup', function () { dot.classList.remove('is-down'); });
   document.documentElement.addEventListener('mouseleave', function () { shown = false; dot.classList.remove('is-on'); });
