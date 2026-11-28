@@ -1670,24 +1670,27 @@ fieldset.field > legend + * { clear: both; }
    a softer one along the bottom, and a gentle drop shadow. In Chromium the glass also bends what is behind it.
    ===================================================================== */
 :root {
-  --lg-tint: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .12));
-  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .28);
-  --lg-drop: 0 8px 28px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+  /* Light: a smoked glass — a cool grey body that deepens toward the base, with the bright top rim kept for the gloss */
+  --lg-tint: linear-gradient(180deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .06) 45%, rgba(28, 26, 40, .10) 100%), linear-gradient(rgba(28, 26, 40, .07), rgba(28, 26, 40, .07));
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(28, 26, 40, .08);
+  --lg-drop: 0 10px 30px rgba(20, 18, 32, .14), 0 1px 3px rgba(20, 18, 32, .10);
+  --lg-bright: .94;
   --lg-ink: var(--neutral-ink);
 }
 [data-theme="dark"] {
   --lg-tint: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+  --lg-bright: 1.06;
   --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .10);
   --lg-drop: 0 8px 28px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .3);
 }
 .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
   background: var(--lg-tint);
-  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06); backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(var(--lg-bright, 1)); backdrop-filter: blur(14px) saturate(1.9) brightness(var(--lg-bright, 1));
   box-shadow: var(--lg-rim), var(--lg-drop);
   color: var(--lg-ink);
 }
 .m-glass.lg-refract :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
-  backdrop-filter: var(--lg-lens, none) blur(8px) saturate(1.9) brightness(1.06);
+  backdrop-filter: var(--lg-lens, none) blur(8px) saturate(1.9) brightness(var(--lg-bright, 1));
 }
 @media (hover: hover) {
   .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .chip):hover {
@@ -1706,4 +1709,124 @@ fieldset.field > legend + * { clear: both; }
 }
 @media (forced-colors: active) {
   .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) { box-shadow: none; }
+}
+
+
+/* Card descriptions never run wider than 400px: centred under the title, or left-aligned where the card's text is */
+.gcard__q { max-width: 400px; margin-inline: auto; }
+@media (min-width: 1280px) { .vert .gcard:not(.gcard--me) .gcard__q, .vert .gcard--svc .gcard__q { margin-inline: 0; } }   /* Vert desktop sets its card text left */
+
+/* =====================================================================
+   Motion, third pass
+   ===================================================================== */
+@property --lg-x { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+
+/* ambient: a whisper of the centred project's colour behind Home's row (site.js sets --ambient) */
+.ambient { display: none; }
+@media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .m-ambient .ambient {
+    display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 35%, color-mix(in srgb, var(--ambient, transparent) 9%, transparent), transparent 72%);
+    transition: background 1.6s var(--ease-in-out), opacity .8s ease;
+  }
+  [data-theme="dark"] .m-ambient .ambient, .m-ambient[data-theme="dark"] .ambient {
+    background: radial-gradient(120% 90% at 50% 35%, color-mix(in srgb, var(--ambient, transparent) 14%, transparent), transparent 72%);
+  }
+}
+
+/* follow: the aura drifts toward the pointer (site.js sets --ax/--ay on .aura) */
+@media (prefers-reduced-motion: no-preference) {
+  .m-follow .aura img { translate: var(--ax, 0%) var(--ay, 0%); }
+}
+
+/* zoom: a case study's first hero opens a touch larger and squarer, then settles to its card as it scrolls into place */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .case .page { overflow-x: clip; }
+    .m-zoom .cs-hero[data-vt-first] {
+      transform-origin: 50% 0;
+      animation: hero-settle linear both; animation-timeline: view(); animation-range: entry 10% cover 42%;
+    }
+    @keyframes hero-settle { from { scale: 1.07; border-radius: 4px; } to { scale: 1; border-radius: 16px; } }
+  }
+}
+
+/* peek: hovering the previous/next project card lifts its mockup up into view */
+@media (hover: hover) and (min-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .m-peek .next__art { transition: translate .7s var(--ease), scale .7s var(--ease), opacity .5s ease; }
+  .m-peek .next__card:hover .next__art { translate: 0 -10px; scale: 1.04; }
+}
+
+/* glint: the highlight on the glass nav leans toward the pointer (site.js sets --lg-x) */
+:root { --lg-spec: rgba(255, 255, 255, .55); }
+[data-theme="dark"] { --lg-spec: rgba(255, 255, 255, .18); }
+.m-glint.m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
+  background: radial-gradient(70% 90% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint);
+  transition: --lg-x .9s var(--ease), box-shadow .45s var(--ease), opacity .4s ease;
+}
+
+/* slide: one highlight glides to the chosen Scope / Timing option (site.js adds .choices__glider) */
+.choices.has-glider { position: relative; isolation: isolate; }
+.choices__glider {
+  position: absolute; left: 0; top: 0; z-index: -1; border-radius: 999px; pointer-events: none;
+  background: color-mix(in srgb, var(--brand-readme-solid) 50%, transparent);
+  transition: transform .55s var(--ease), width .55s var(--ease), height .55s var(--ease), opacity .3s ease;
+}
+.choices.has-glider .choice__input:checked + .choice__label { background: var(--neutral-ink-a12); background: transparent; }
+.choices.has-glider .choice__label { position: relative; }
+@media (prefers-reduced-motion: reduce) { .choices__glider { transition: none; } }
+@media (forced-colors: active) { .choices__glider { display: none; } .choices.has-glider .choice__input:checked + .choice__label { background: Highlight; } }
+
+/* ring: keyboard focus rings draw in rather than snapping on */
+@media (prefers-reduced-motion: no-preference) {
+  .m-ring :where(a, button, summary, [tabindex], .choice__input + .choice__label):focus-visible,
+  .m-ring .choice__input:focus-visible + .choice__label { animation: ring-in .45s var(--ease); }
+  @keyframes ring-in { from { outline-offset: 9px; outline-color: transparent; } }
+}
+
+/* wave: the Services logo wall arrives as one diagonal wave; hovering a tile deepens its colour */
+@media (prefers-reduced-motion: no-preference) {
+  .m-wave .svc-wall .logo-tile:nth-child(1) { --appear-delay: 0s !important; }
+  .m-wave .svc-wall .logo-tile:nth-child(2), .m-wave .svc-wall .logo-tile:nth-child(3) { --appear-delay: .09s !important; }
+  .m-wave .svc-wall .logo-tile:nth-child(4), .m-wave .svc-wall .logo-tile:nth-child(5) { --appear-delay: .18s !important; }
+  .m-wave .svc-wall .logo-tile:nth-child(6), .m-wave .svc-wall .logo-tile:nth-child(7) { --appear-delay: .27s !important; }
+  .m-wave .svc-wall .logo-tile:nth-child(8) { --appear-delay: .36s !important; }
+}
+.js.m-wave .svc-wall .logo-tile.is-in.settled { transition: opacity .4s ease, transform .6s var(--ease), filter .6s var(--ease); }   /* after the wave lands */
+@media (hover: hover) { .m-wave .svc-wall .logo-tile:hover { filter: saturate(1.7) brightness(.97); } }
+
+/* =====================================================================
+   Project cards follow the pointer, Apple TV style (site.js sets --rx/--ry and --ix/--iy while hovering).
+   The card tips toward the cursor and lifts, its mockup floats a layer above, and it eases flat when you leave.
+   ===================================================================== */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* only once a card has finished arriving, so its entrance is untouched */
+  html.js.m-tv .gallery .gcard[data-appear].is-in.settled {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--tv-s, 1));
+    transition: transform .7s var(--ease), box-shadow .7s var(--ease), background-color .6s var(--ease), opacity .4s ease;
+  }
+  html.js.m-tv .gallery .gcard[data-appear].is-in.settled.is-tv {
+    --tv-s: 1.025; z-index: 2;
+    box-shadow: 0 30px 60px -20px rgba(20, 18, 32, .35), 0 12px 24px -12px rgba(20, 18, 32, .25);
+    transition: transform .18s ease-out, box-shadow .5s var(--ease), background-color .6s var(--ease), opacity .4s ease;
+  }
+  [data-theme="dark"] .m-tv .gallery .gcard.is-tv, .m-tv[data-theme="dark"] .gallery .gcard.is-tv {
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .75), 0 12px 28px -12px rgba(0, 0, 0, .6);
+  }
+  /* the mockup and photos travel further than the card, so they read as a layer floating above it */
+  .m-tv.m-lean .gallery .gcard__img { translate: calc(var(--lag-x, 0px) + var(--ix, 0px)) calc(var(--lag-y, 0px) + var(--iy, 0px)); }
+  .m-tv .gallery .gcard :is(.gcard__img, .gcard__photo, .gcard__holo) { transition: translate .5s var(--ease), scale .8s var(--ease), filter 1.6s var(--ease), opacity .8s var(--ease); }
+  .m-tv .gallery .gcard.is-tv :is(.gcard__photo, .gcard__holo) { translate: calc(var(--ix, 0px) * -.6) calc(var(--iy, 0px) * -.6); }
+  .m-tv .gallery .gcard.is-tv .gcard__body { translate: calc(var(--ix, 0px) * -.25) calc(var(--iy, 0px) * -.25); }
+  .m-tv .gallery .gcard .gcard__body { transition: translate .5s var(--ease); }
+  /* while the card itself moves, it no longer needs to deepen its tint as a hover cue */
+  .m-tv .gallery .gcard.is-tv .gcard__glow { opacity: 1; }
+}
+/* Keep the rounded corners while a card tips: in 3D, Chromium can let the floating art layers slip past the card's
+   overflow clip, so the card clips itself with a rounded clip-path. (A clip-path also clips the card's own shadow,
+   so the lift is carried by the tilt and scale instead.) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .m-tv .gallery .gcard { clip-path: inset(0 round 12px); }
+  html.js.m-tv .gallery .gcard[data-appear].is-in.settled.is-tv,
+  [data-theme="dark"] .m-tv .gallery .gcard.is-tv, .m-tv[data-theme="dark"] .gallery .gcard.is-tv { box-shadow: none; }
 }

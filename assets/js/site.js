@@ -447,6 +447,134 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     .forEach(function (el) { apply(el); ro.observe(el); });
 })();
 
+/* ---------- Motion, third pass ----------
+   ambient: the Home row tints the page with the project in the middle of the screen
+   follow:  the aura drifts a little toward the pointer
+   glint:   the light on the glass nav moves with the pointer
+   slide:   the Scope and Timing selection glides between options */
+(function () {
+  var root = document.documentElement;
+  var on = function (f) { return root.classList.contains('m-' + f); };
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Ambient tint behind Home's horizontal row
+  var g = document.querySelector('.home-main > .gallery');
+  if (g && on('ambient') && !reduce) {
+    var wash = document.createElement('div');
+    wash.className = 'ambient'; wash.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(wash);
+    var cards = [].slice.call(g.querySelectorAll('.gcard')), current = null, pending = false;
+    var pick = function () {
+      pending = false;
+      if (getComputedStyle(g).overflowX !== 'auto') { wash.style.opacity = 0; return; }
+      var mid = innerWidth / 2, best = null, bd = 1e9;
+      cards.forEach(function (c) {
+        var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < bd) { bd = d; best = c; }
+      });
+      if (best && best !== current) {
+        current = best;
+        wash.style.setProperty('--ambient', getComputedStyle(best).getPropertyValue('--brand').trim() || 'transparent');
+      }
+      wash.style.opacity = '';
+    };
+    g.addEventListener('scroll', function () { if (!pending) { pending = true; requestAnimationFrame(pick); } }, { passive: true });
+    addEventListener('resize', pick);
+    setTimeout(pick, 400);
+  }
+
+  // Aura follows the pointer, slowly
+  var auras = [].slice.call(document.querySelectorAll('.aura'));
+  if (auras.length && fine && on('follow') && !reduce) {
+    var tx = 0, ty = 0, ax = 0, ay = 0, moving = false;
+    var drift = function () {
+      ax += (tx - ax) * 0.04; ay += (ty - ay) * 0.04;
+      auras.forEach(function (a) { a.style.setProperty('--ax', ax.toFixed(2) + '%'); a.style.setProperty('--ay', ay.toFixed(2) + '%'); });
+      if (Math.abs(tx - ax) > 0.01 || Math.abs(ty - ay) > 0.01) requestAnimationFrame(drift); else moving = false;
+    };
+    document.addEventListener('pointermove', function (e) {
+      tx = (e.clientX / innerWidth - 0.5) * 6; ty = (e.clientY / innerHeight - 0.5) * 6;   // up to 3% either way
+      if (!moving) { moving = true; requestAnimationFrame(drift); }
+    }, { passive: true });
+  }
+
+  // The glass nav's highlight leans toward the pointer
+  if (fine && on('glint') && on('glass') && !reduce) {
+    var glass = [].slice.call(document.querySelectorAll(':is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip)'));
+    var gp = false, px = 0;
+    var tilt = function () {
+      gp = false;
+      glass.forEach(function (el) {
+        var r = el.getBoundingClientRect(); if (!r.width) return;
+        var x = (px - r.left) / r.width;                     // where the pointer sits relative to this piece
+        x = Math.max(-0.2, Math.min(1.2, x));
+        el.style.setProperty('--lg-x', (15 + x * 70).toFixed(1) + '%');
+      });
+    };
+    document.addEventListener('pointermove', function (e) { px = e.clientX; if (!gp) { gp = true; requestAnimationFrame(tilt); } }, { passive: true });
+  }
+
+  // Scope and Timing: one highlight that glides to the chosen option
+  if (on('slide')) {
+    document.querySelectorAll('.choices').forEach(function (set) {
+      var glider = document.createElement('span');
+      glider.className = 'choices__glider'; glider.setAttribute('aria-hidden', 'true');
+      set.prepend(glider); set.classList.add('has-glider');
+      var place = function (instant) {
+        var chosen = set.querySelector('.choice__input:checked');
+        if (!chosen) { glider.style.opacity = 0; return; }
+        var lab = chosen.nextElementSibling, s = set.getBoundingClientRect(), r = lab.getBoundingClientRect();
+        if (!r.width) return;
+        if (instant) glider.style.transition = 'none';
+        glider.style.opacity = 1;
+        glider.style.transform = 'translate(' + (r.left - s.left) + 'px,' + (r.top - s.top) + 'px)';
+        glider.style.width = r.width + 'px'; glider.style.height = r.height + 'px';
+        if (instant) { glider.offsetWidth; glider.style.transition = ''; }
+      };
+      set.addEventListener('change', function () { place(false); });
+      if (window.ResizeObserver) new ResizeObserver(function () { place(true); }).observe(set);
+      var form = set.closest('form');
+      if (form) form.addEventListener('reset', function () { setTimeout(function () { place(false); }, 0); });
+      place(true);
+    });
+  }
+})();
+
+/* ---------- Project cards follow the pointer, like Apple TV's focus ----------
+   The card tips toward the cursor in 3D and lifts a little; its mockup slides further than the card does,
+   so the art seems to float above it, and the card's light (gcard__glow) tracks the pointer. On leaving, it eases flat. */
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('m-tv')) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('.gallery .gcard').forEach(function (card) {
+    var raf = 0, nx = 0, ny = 0;
+    var paint = function () {
+      raf = 0;
+      card.style.setProperty('--rx', (-ny * 5).toFixed(2) + 'deg');   // tip up/down
+      card.style.setProperty('--ry', (nx * 7).toFixed(2) + 'deg');    // tip left/right
+      card.style.setProperty('--ix', (nx * 12).toFixed(1) + 'px');    // the mockup travels further than the card
+      card.style.setProperty('--iy', (ny * 10).toFixed(1) + 'px');
+    };
+    card.addEventListener('pointerenter', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      card.classList.add('is-tv');
+    });
+    card.addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      var r = card.getBoundingClientRect();
+      nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      if (!raf) raf = requestAnimationFrame(paint);
+    }, { passive: true });
+    card.addEventListener('pointerleave', function () {
+      nx = ny = 0; paint();
+      card.classList.remove('is-tv');
+    });
+  });
+})();
+
 /* ---------- Home's horizontal gallery: easy to move with any input ----------
    - A mouse wheel (or a trackpad's up/down swipe) moves the gallery sideways; at either end the page takes over.
    - Wheel notches glide; a trackpad's fine-grained movement is passed straight through, since it is already smooth.
