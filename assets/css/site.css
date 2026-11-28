@@ -632,7 +632,6 @@ button.cta { cursor: pointer; }
   .svc-wall { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; flex: 1 1 0; min-width: 0; }
   .svc-wall .logo-tile { height: auto; min-height: 0; }
 }
-@media (min-width: 1800px) { .svc-wall { flex: 0 0 639px; } }
 
 /* Inquiry card: title top, 566px field column, submit at the bottom */
 .svc-formcard {
@@ -887,9 +886,13 @@ fieldset.field > legend { margin-bottom: 4px; }
 /* ---------- Vert, desktop: side panel + vertical gallery ---------- */
 @media (min-width: 1280px) {
   .vert .intro, .vert .tnav { display: none; }
-  .vert-main { display: flex; gap: 8px; height: max(1120px, 100vh); }
+  /* One scroller: the page. The gallery runs at full length and the panel stays in view beside it (sticky, and if the
+     window is shorter than the panel, it first scrolls far enough to show its foot). */
+  .vert-main { display: flex; align-items: flex-start; gap: 8px; }
   .panel {
-    position: relative; isolation: isolate; overflow: hidden; flex: none;
+    --panel-h: max(1104px, calc(100vh - 16px));
+    position: sticky; top: min(8px, calc(100vh - var(--panel-h) - 8px)); height: var(--panel-h);
+    isolation: isolate; overflow: hidden; flex: none;
     display: flex; flex-direction: column; justify-content: space-between;
     width: 500px; padding: 24px; border-radius: 12px;
   }
@@ -902,11 +905,7 @@ fieldset.field > legend { margin-bottom: 4px; }
   .panel__ctas { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
   .panel__sep { display: none; }
 
-  .vert-main > .gallery {
-    display: flex; flex: 1; min-width: 0; height: 100%; margin: 0; padding: 0;
-    overflow-y: auto; overscroll-behavior-y: contain; scrollbar-width: none; border-radius: 12px;
-  }
-  .vert-main > .gallery::-webkit-scrollbar { display: none; }
+  .vert-main > .gallery { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; border-radius: 12px; }
   .vert .gcard { height: 400px; padding: 24px; justify-content: center; align-items: flex-end; --card-bg: var(--tint); background: var(--card-bg); }
   .vert .gcard--text-left { align-items: flex-start; }
   .vert .gcard__img { left: var(--vd-x); top: var(--vd-y); width: var(--vd-w); height: var(--vd-hh); }
@@ -956,12 +955,20 @@ fieldset.field > legend { margin-bottom: 4px; }
 .m-vt .gcard.vt-active .gcard__vt, .m-vt.vt-pair .vt-wash { view-transition-name: var(--vt-card); }
 .m-vt .gcard.vt-active .gcard__img, .m-vt.vt-pair [data-vt-first] img { view-transition-name: var(--vt-mock); }
 ::view-transition-group(*) { animation-duration: .8s; animation-timing-function: var(--ease); }
-::view-transition-old(root) { animation-duration: .3s; animation-timing-function: ease; }
-::view-transition-new(root) { animation-duration: .55s; animation-delay: .15s; animation-timing-function: ease; }
+/* A true crossfade: the old page stays fully opaque underneath (settling down a touch) while the new page fades in on top,
+   so there is never a moment where both are see-through and the empty backdrop flashes through. */
+::view-transition-old(root) { animation: page-settle .55s var(--ease) both; }
+::view-transition-new(root) { animation: page-in .5s ease both; mix-blend-mode: normal; }
+@keyframes page-settle { to { translate: 0 8px; } }
+@keyframes page-in { from { opacity: 0; } }
+/* The project's title travels from its card into the case-study heading (and back) */
+.m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-name: var(--vt-title); }
+.m-vt.vt-pair .cs-header__title[data-appear] { opacity: 1 !important; transform: none !important; transition: none !important; }
 
 @media (prefers-reduced-motion: no-preference) {
   /* 3 · The aura drifts like ambient light */
-  .m-drift .aura img { animation: aura-drift 28s ease-in-out infinite alternate; transform-origin: 30% 40%; }
+  .m-drift .aura img { animation: aura-drift 28s ease-in-out infinite alternate, aura-hue 61s ease-in-out infinite alternate; transform-origin: 30% 40%; }
+  @keyframes aura-hue { from { filter: hue-rotate(-14deg) saturate(1); } to { filter: hue-rotate(16deg) saturate(1.12); } }
   @keyframes aura-drift { from { transform: scale(1.12) translate(-3%, -2%); } to { transform: scale(1.22) translate(3%, 2%); } }
 
   /* 4 · Mockups float a little behind their cards (JS sets --px/--py) */
@@ -993,6 +1000,7 @@ fieldset.field > legend { margin-bottom: 4px; }
 }
 
 /* 7 · Switching the theme dissolves slowly from one to the other */
+/* 7 · Switching the theme dissolves slowly from one to the other, through a soft blur */
 .theme-dissolve::view-transition-old(root) { animation: theme-out 1.4s var(--ease-in-out) both; }
 .theme-dissolve::view-transition-new(root) { animation: theme-in 1.4s var(--ease-in-out) both; mix-blend-mode: normal; }
 @keyframes theme-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(8px); } }
@@ -1048,12 +1056,6 @@ fieldset.field > legend { margin-bottom: 4px; }
 }
 
 /* 9 · The Home gallery settles on a card edge; the Vert gallery on a row */
-.m-snap .home-main > .gallery { scroll-snap-type: x proximity; }
-.m-snap .home .gcard { scroll-snap-align: start; }
-@media (min-width: 1280px) {
-  .m-snap .vert-main > .gallery { scroll-snap-type: y proximity; }
-  .m-snap .vert .gcard { scroll-snap-align: start; }
-}
 
 /* =====================================================================
    Hover: controls answer with a soft change of fill, cards with a slight deepening of their tint, rather than fading out.
@@ -1272,3 +1274,436 @@ fieldset.field > legend { margin-bottom: 4px; }
 }
 /* A mockup flying between a card and its case study stays solid even if it is still loading */
 .m-vt.vt-pair [data-vt-first] img.img-wait, .m-vt .gcard.vt-active .gcard__img.img-wait { opacity: 1 !important; }
+
+/* =====================================================================
+   Every button and CTA uses the same label: Inter semibold, 16/19.
+   (Navigation chips that name a project, and the large previous/next cards, keep their own type.)
+   ===================================================================== */
+body :is(.pill, .cta, .gcard__btn, .cases__label, .viewall__btn, .svc-submit, .svc-edit, .choice__label) {
+  font-family: var(--font-sans); font-style: normal; font-weight: 600; font-size: 16px; line-height: 19px; letter-spacing: -0.04em;
+}
+
+/* =====================================================================
+   Motion, second pass
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Images open from a thin band as they scroll in (JS adds .reveal, then .revealed) */
+  .js.m-reveal .reveal { clip-path: inset(46% 0 46% 0 round 16px); transition: clip-path 1.3s var(--ease-in-out); }
+  .js.m-reveal .reveal img { scale: 1.12; transition: scale 1.6s var(--ease), filter 1.6s var(--ease), opacity .8s var(--ease); }
+  .js.m-reveal .reveal.revealed { clip-path: inset(0 0 0 0 round 16px); }
+  .js.m-reveal .reveal.revealed img { scale: 1; }
+  .js.m-reveal .reveal.revealed.settled img { transition: scale .8s var(--ease), filter 1.6s var(--ease), opacity .8s var(--ease); }
+
+  /* Caption facts set in letter by letter, quickly (JS splits them into .ch) */
+  .js.m-type.m-draw .caption__row span { opacity: 1; translate: none; }
+  .js.m-type .caption__row .ch { opacity: 0; }
+  .js.m-type .caption.is-in .caption__row .ch { animation: ch-in .35s ease both; }
+  @keyframes ch-in { from { opacity: 0; } to { opacity: 1; } }
+
+}
+
+/* Text links: a faint underline at rest; on hover a full one draws in from the left */
+.svc-link {
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size .5s var(--ease), text-decoration-color .3s ease;
+}
+@media (hover: hover) { .svc-link:hover { background-size: 100% 1px; text-decoration-color: transparent; } }
+
+/* Project cards: a soft light follows the pointer (JS sets --gx/--gy on the card) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .m-glow .gallery .gcard .gcard__glow {
+    position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: radial-gradient(520px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .22), transparent 60%);
+    mix-blend-mode: soft-light; transition: opacity .6s var(--ease);
+  }
+  .m-glow .gallery .gcard:hover .gcard__glow { opacity: 1; }
+}
+.gcard__glow { display: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .m-glow .gcard__glow { display: block; } }
+
+/* Home's horizontal gallery: it can be dragged with the mouse (site.js); while dragging, nothing gets selected and links don't fire */
+@media (min-width: 800px) {
+  .home-main > .gallery.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .home-main > .gallery.is-dragging * { pointer-events: none; }
+}
+
+/* Page transitions: whatever is on screen when the new page arrives is already in place, so the crossfade shows a finished page
+   rather than an empty one that then fills in. (Opening a project from a card; and returning to the gallery from a project.) */
+.m-vt.vt-pair :is(.cs-header [data-appear], .caption[data-appear], .cs-hero[data-appear], .cs-group [data-appear]),
+html:has(.gcard.vt-active) .gallery .gcard[data-appear] {
+  opacity: 1 !important; transform: none !important; transition: none !important;
+}
+
+/* =====================================================================
+   Services hero: the headline sets itself line by line. Each phrase rises out of a soft mask and comes into focus,
+   each sticker settles in just after the words beside it, then the intro and buttons follow.
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .js .svc-hero__title[data-appear] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .js .svc-hero__title .svc-line > span:not(.svc-sticker) { display: inline-block; opacity: 0; }
+  .js .svc-hero__title .svc-sticker { opacity: 0; }
+  .js .svc-hero__title.is-in .svc-line > span:not(.svc-sticker) { animation: svc-words 1.25s var(--ease) both; animation-delay: var(--d, 0s); }
+  .js .svc-hero__title.is-in .svc-sticker { animation: svc-sticker 1.1s var(--ease) both; animation-delay: var(--d, 0s); }
+  .svc-line:nth-child(1) > span:not(.svc-sticker) { --d: .15s; }
+  .svc-line:nth-child(1) > .svc-sticker { --d: .55s; }
+  .svc-line:nth-child(2) > span:first-child { --d: .3s; }
+  .svc-line:nth-child(2) > .svc-sticker { --d: .7s; }
+  .svc-line:nth-child(2) > span:last-child { --d: .45s; }
+  .svc-line:nth-child(3) > span:not(.svc-sticker) { --d: .6s; }
+  .svc-line:nth-child(3) > .svc-sticker:first-child { --d: .85s; }
+  .svc-line:nth-child(3) > .svc-sticker:last-child { --d: 1s; }
+  @keyframes svc-words {
+    from { opacity: 0; translate: 0 .45em; clip-path: inset(0 -.3em 100% -.3em); filter: blur(6px); }
+    60% { opacity: 1; }
+    to { opacity: 1; translate: 0 0; clip-path: inset(-.3em -.3em -.4em -.3em); filter: blur(0); }
+  }
+  @keyframes svc-sticker {
+    from { opacity: 0; scale: .82; rotate: -4deg; filter: blur(4px); }
+    to { opacity: 1; scale: 1; rotate: 0deg; filter: blur(0); }
+  }
+  /* The intro and the buttons wait for the headline */
+  .js .svc-hero > p[data-appear] { --appear-delay: 1.05s !important; }
+  .js .svc-hero > .svc-hero__ctas[data-appear] { --appear-delay: 1.3s !important; }
+}
+
+/* =====================================================================
+   Services: four tiles. Each names the service, what it covers, and the work that shows it.
+   One column on phones, two on tablets, a row of four on desktop. 16px corners, the form card's fill and hairline.
+   ===================================================================== */
+.svc-tiles { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.svc-tile {
+  display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px;
+  border: 2px solid var(--neutral-ink-a12); border-radius: 16px; background: var(--svc-card); color: var(--neutral-ink);
+}
+.svc-tile__label { display: flex; align-items: baseline; gap: 12px; font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; color: var(--neutral-ink-a50); }
+.svc-tile__num { font-variant-numeric: tabular-nums; color: var(--brand-readme-solid); }
+.svc-tile__title { font: italic 400 40px/44px var(--font-serif); letter-spacing: -0.04em; text-wrap: balance; }
+.svc-tile__body { font: 500 16px/21px var(--font-sans); letter-spacing: -0.03em; color: var(--neutral-ink-a50); text-wrap: pretty; }
+.svc-tile__list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; }
+.svc-tile__list li { padding: 14px 0; border-top: 1px solid var(--neutral-ink-a12); font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; }
+.svc-tile__list li:last-child { border-bottom: 1px solid var(--neutral-ink-a12); }
+.svc-tile__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: auto; padding-top: 16px; }
+.svc-tile__work-label { font: 500 14px/17px var(--font-sans); letter-spacing: -0.02em; color: var(--neutral-ink-a50); }
+.svc-tile__work { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.svc-work {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 4px; border-radius: 999px;
+  background: var(--neutral-ink-a12); font: 500 14px/17px var(--font-sans); letter-spacing: -0.02em; color: var(--neutral-ink);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  transition: box-shadow .45s var(--ease), translate .45s var(--ease);
+}
+.svc-work__icon { width: 32px; height: 32px; border-radius: 999px; flex: none; }
+.svc-work__icon--disc { display: grid; place-items: center; background: #fff; }
+.svc-ext { display: inline-flex; align-items: center; gap: 6px; font: 600 16px/19px var(--font-sans); letter-spacing: -0.04em; color: var(--neutral-ink);
+  text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--ease), text-decoration-color .3s ease; }
+.svc-ext__arrow { transition: translate .45s var(--ease); }
+.svc-tile__cta { height: 48px; padding: 0 20px; color: var(--neutral-ink); }
+@media (hover: hover) {
+  .svc-work:hover { box-shadow: inset 0 0 0 100vmax var(--veil); }
+  .svc-ext:hover { background-size: 100% 1px; text-decoration-color: transparent; }
+  .svc-ext:hover .svc-ext__arrow { translate: 2px -2px; }
+  .svc-tile:hover { box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--brand-readme-solid) 5%, transparent); }
+}
+.svc-tile { transition: box-shadow .6s var(--ease); }
+@media (min-width: 800px) {
+  .svc-tiles { grid-template-columns: 1fr 1fr; }
+  .svc-tile { padding: 32px; min-height: 560px; }
+  .svc-tile__title { font-size: 48px; line-height: 52px; }
+}
+@media (min-width: 1280px) {
+  .svc-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .svc-tile { padding: 24px; min-height: 600px; }
+  .svc-tile__title { font-size: 40px; line-height: 44px; }
+}
+@media (min-width: 1800px) {
+  .svc-tile { padding: 32px; }
+  .svc-tile__title { font-size: 48px; line-height: 52px; }
+}
+/* Arriving: each tile rises in turn; inside it, the capability lines settle one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .js .svc-tile[data-appear] .svc-tile__list li { opacity: 0; translate: 0 8px; }
+  .js .svc-tile.is-in .svc-tile__list li {
+    opacity: 1; translate: 0 0;
+    transition: opacity .7s var(--ease), translate .8s var(--ease);
+    transition-delay: calc(var(--appear-delay, 0s) + .35s + var(--k, 0) * 90ms);
+  }
+  .js .svc-tile[data-appear] .svc-tile__foot { opacity: 0; transition: opacity .8s var(--ease); }
+  .js .svc-tile.is-in .svc-tile__foot { opacity: 1; transition-delay: calc(var(--appear-delay, 0s) + .7s); }
+}
+@media (forced-colors: active) { .svc-tile, .svc-work { border: 1px solid CanvasText; } }
+
+/* =====================================================================
+   Service tiles, refined: a two-by-two grid with generous space, a large quiet numeral, a soft glow of the accent
+   colour in one corner (brighter on hover), and the description beside its capabilities on wide screens.
+   ===================================================================== */
+.svc-tile { position: relative; isolation: isolate; overflow: hidden; gap: 20px; padding: 28px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--neutral-paper) 55%, var(--svc-card)) 0%, var(--svc-card) 60%); }
+.svc-tile__glow {
+  position: absolute; z-index: -1; right: -18%; top: -30%; width: 70%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-readme-solid) 22%, transparent), transparent);
+  opacity: .55; transition: opacity 1s var(--ease), scale 1.2s var(--ease);
+}
+.svc-tile:nth-child(2) .svc-tile__glow { right: auto; left: -18%; }
+.svc-tile:nth-child(3) .svc-tile__glow { top: auto; bottom: -30%; }
+.svc-tile:nth-child(4) .svc-tile__glow { right: auto; left: -18%; top: auto; bottom: -30%; }
+.svc-tile__numeral {
+  position: absolute; z-index: -1; right: 24px; top: 8px; pointer-events: none;
+  font: italic 400 120px/1 var(--font-serif); letter-spacing: -0.04em; color: var(--neutral-ink); opacity: .05;
+}
+.svc-tile__label { text-transform: none; }
+.svc-tile__main { display: flex; flex-direction: column; gap: 20px; }
+.svc-tile__list { margin-top: 0; }
+.svc-tile__list li { display: flex; align-items: center; gap: 12px; }
+.svc-tile__list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--brand-readme-solid); opacity: .7; }
+@media (hover: hover) {
+  .svc-tile:hover { box-shadow: none; }
+  .svc-tile:hover .svc-tile__glow { opacity: 1; scale: 1.15; }
+}
+@media (min-width: 800px) {
+  .svc-tiles { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .svc-tile { min-height: 0; padding: 40px; gap: 24px; }
+  .svc-tile__numeral { font-size: 180px; right: 32px; top: 12px; }
+  .svc-tile__title { font-size: 56px; line-height: 58px; max-width: 12ch; }
+}
+@media (min-width: 1280px) {
+  .svc-tiles { grid-template-columns: 1fr 1fr; }
+  .svc-tile { min-height: 560px; padding: 48px; gap: 28px; }
+  .svc-tile__title { font-size: 64px; line-height: 64px; }
+  .svc-tile__main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  .svc-tile__body { font-size: 20px; line-height: 26px; max-width: 30ch; }
+  /* Related work on the left (wrapping as it needs), the button always in the bottom-right corner */
+  .svc-tile__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; column-gap: 24px; row-gap: 12px; }
+  .svc-tile__foot > * { grid-column: 1; }
+  .svc-tile__foot > .svc-tile__cta { grid-column: 2; grid-row: 1 / span 3; align-self: end; }
+}
+@media (min-width: 1800px) {
+  .svc-tile { padding: 56px; min-height: 600px; }
+  .svc-tile__numeral { font-size: 220px; }
+  .svc-tile__title { font-size: 72px; line-height: 72px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .svc-tile[data-appear] .svc-tile__glow { opacity: 0; scale: .7; }
+  .js .svc-tile.is-in .svc-tile__glow { opacity: .55; scale: 1; transition: opacity 1.6s var(--ease) calc(var(--appear-delay, 0s) + .2s), scale 2s var(--ease) calc(var(--appear-delay, 0s) + .2s); }
+  .js .svc-tile[data-appear] .svc-tile__numeral { opacity: 0; translate: 0 12px; }
+  .js .svc-tile.is-in .svc-tile__numeral { opacity: .05; translate: 0 0; transition: opacity 1.4s var(--ease) calc(var(--appear-delay, 0s) + .3s), translate 1.6s var(--ease) calc(var(--appear-delay, 0s) + .3s); }
+}
+
+/* =====================================================================
+   Service tiles, unified: every tile is built the same way (the same glow corner, the title held to two lines,
+   related work held to two rows), so the four line up edge to edge. They load one after another: each arrives as a
+   skeleton of its own layout, then the content fades in over it (site.js adds .is-shown, then .is-loaded).
+   ===================================================================== */
+.svc-tile:nth-child(n) .svc-tile__glow { left: auto; right: -18%; top: -30%; bottom: auto; }
+.svc-tile__title { min-height: 2lh; }
+.svc-work__icon--ext { display: grid; place-items: center; background: var(--neutral-ink); color: var(--neutral-paper); font: 600 16px/1 var(--font-sans); }
+@media (min-width: 800px) {
+  .svc-tile__work { min-height: 88px; align-content: flex-start; }
+}
+.svc-skel { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .js .svc-tile { opacity: 0; translate: 0 24px; transition: opacity .9s var(--ease), translate 1.1s var(--ease), box-shadow .6s var(--ease); }
+  .js .svc-tile.is-shown { opacity: 1; translate: 0 0; }
+  .js .svc-tile > :not(.svc-skel):not(.svc-tile__glow):not(.svc-tile__numeral) { opacity: 0; transition: opacity .9s var(--ease); }
+  .js .svc-tile.is-loaded > :not(.svc-skel):not(.svc-tile__glow):not(.svc-tile__numeral) { opacity: 1; }
+  .js .svc-tile.is-loaded > .svc-tile__title { transition-delay: .08s; }
+  .js .svc-tile.is-loaded > .svc-tile__main { transition-delay: .16s; }
+  .js .svc-tile.is-loaded > .svc-tile__foot { transition-delay: .3s; }
+  /* the inner choreography now keys off loading rather than the old entrance */
+  .js .svc-tile .svc-tile__list li { opacity: 0; translate: 0 8px; }
+  .js .svc-tile.is-loaded .svc-tile__list li { opacity: 1; translate: 0 0; transition: opacity .7s var(--ease), translate .8s var(--ease); transition-delay: calc(.25s + var(--k, 0) * 90ms); }
+  .js .svc-tile .svc-tile__glow { opacity: 0; scale: .7; }
+  .js .svc-tile.is-loaded .svc-tile__glow { opacity: .55; scale: 1; transition: opacity 1.6s var(--ease) .1s, scale 2s var(--ease) .1s; }
+  .js .svc-tile .svc-tile__numeral { opacity: 0; translate: 0 12px; }
+  .js .svc-tile.is-loaded .svc-tile__numeral { opacity: .05; translate: 0 0; transition: opacity 1.4s var(--ease) .2s, translate 1.6s var(--ease) .2s; }
+
+  /* The skeleton: the tile's own layout in soft bars, with a slow sheen passing across */
+  .js .svc-skel {
+    display: flex; flex-direction: column; gap: 20px; position: absolute; inset: 0; z-index: 2; padding: inherit; pointer-events: none;
+    transition: opacity .6s var(--ease);
+  }
+  .js .svc-tile.is-loaded .svc-skel { opacity: 0; }
+  .svc-skel i {
+    display: block; height: 14px; border-radius: 8px;
+    background: linear-gradient(100deg, var(--neutral-ink-a12) 30%, color-mix(in srgb, var(--neutral-ink) 5%, transparent) 50%, var(--neutral-ink-a12) 70%) 0 0 / 300% 100%;
+    animation: svc-sheen 1.6s ease-in-out infinite;
+  }
+  @keyframes svc-sheen { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  .svc-skel__label { width: 34%; }
+  .svc-skel__title { width: 78%; height: 40px !important; border-radius: 12px !important; }
+  .svc-skel__title--short { width: 52%; margin-top: -8px; }
+  .svc-skel__main { display: flex; flex-direction: column; gap: 20px; }
+  .svc-skel__main > div { display: flex; flex-direction: column; gap: 10px; }
+  .svc-skel__main i { width: 92%; }
+  .svc-skel__main .svc-skel__short { width: 58%; }
+  .svc-skel__list i { width: 100%; height: 18px; }
+  .svc-skel__foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .svc-skel__chips { display: flex; gap: 8px; }
+  .svc-skel__chips i { width: 96px; height: 40px; border-radius: 999px; }
+  .svc-skel__cta { width: 132px; height: 48px !important; border-radius: 999px !important; }
+  @media (min-width: 800px) {
+    .svc-skel { gap: 24px; }
+    .svc-skel__title { height: 52px !important; }
+  }
+  @media (min-width: 1280px) {
+    .svc-skel { gap: 28px; }
+    .svc-skel__title { height: 58px !important; }
+    .svc-skel__main { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  }
+}
+
+/* Tile foot: the project chips and "Start with this" share one baseline row; when the chips wrap, the button lines up
+   with their last row. Space for two rows is held either way, so the "Related work" label stays level across tiles. */
+@media (min-width: 800px) {
+  .svc-tile__foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 12px; align-items: end; }
+  .svc-tile__foot > .svc-tile__work-label { grid-column: 1 / -1; grid-row: 1; }
+  .svc-tile__foot > .svc-tile__work { grid-column: 1; grid-row: 2; min-height: 88px; align-content: flex-end; }
+  .svc-tile__foot > .svc-tile__cta { grid-column: 2; grid-row: 2; align-self: end; height: 40px; padding: 0 18px; }
+}
+@media (min-width: 800px) and (max-width: 1279px) { .svc-tile__foot > .svc-tile__work { min-height: 136px; } }   /* narrower tiles: room for three rows */
+
+/* The logo wall and the inquiry card split the row evenly, exactly like the service tiles above them (two equal columns, 12px apart) */
+@media (min-width: 1280px) {
+  .svc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .svc-split > .svc-wall, .svc-split > .svc-formcard { width: auto; min-width: 0; }
+}
+
+/* =====================================================================
+   Inquiry card, in the service tiles' language: the same fill, border, padding, glow, faint numeral and label row,
+   a serif title and intro, fields that run the full width of the card in two columns, and a foot that mirrors the
+   tiles' (a quiet note on the left, the button on the right).
+   ===================================================================== */
+.svc-formcard {
+  position: relative; isolation: isolate; overflow: hidden; align-items: stretch; gap: 32px; padding: 28px;
+  border: 2px solid var(--neutral-ink-a12); border-radius: 16px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--neutral-paper) 55%, var(--svc-card)) 0%, var(--svc-card) 60%);
+}
+.svc-formcard__head { display: flex; flex-direction: column; gap: 16px; }
+.svc-formcard__title { font: italic 400 40px/44px var(--font-serif); letter-spacing: -0.04em; text-align: left; }
+.svc-formcard__intro { max-width: 40ch; font: 500 16px/21px var(--font-sans); letter-spacing: -0.03em; color: var(--neutral-ink-a50); text-wrap: pretty; }
+.svc-formcard .svc-interest { align-self: flex-start; margin-top: -8px; }
+.svc-form__body { align-items: stretch; gap: 32px; }
+.svc-form__fields { max-width: none; margin: 0; gap: 20px; }
+.svc-errors, .svc-done { max-width: none; margin: 0; }
+.field { gap: 8px; }
+.field__label { font: 500 16px/19px var(--font-sans); }
+.field__input {
+  height: 56px; padding: 0 16px; border: 1px solid var(--neutral-ink-a12); border-radius: 12px;
+  transition: border-color .4s var(--ease), box-shadow .4s var(--ease), background-color .4s var(--ease);
+}
+.field__input--area, .field__input--area:focus-visible { min-height: 168px; padding: 16px; }
+.field__input:hover { border-color: color-mix(in srgb, var(--neutral-ink) 24%, transparent); }
+.field__input:focus-visible { outline: none; border-color: var(--neutral-ink-a50); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-readme-solid) 22%, transparent); }
+.field__input[aria-invalid="true"] { border-color: var(--neutral-ink); }
+/* Scope and Timing each open with a hairline; the legend is floated so it sits below the line instead of breaking it */
+fieldset.field { padding-top: 20px; border: 0; background: linear-gradient(var(--neutral-ink-a12), var(--neutral-ink-a12)) 0 0 / 100% 1px no-repeat; }
+fieldset.field > legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; }
+fieldset.field > legend + * { clear: both; }
+.choices { padding: 4px 0 0; }
+.choice__label { height: 40px; padding: 0 18px; }
+.svc-form__foot { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--neutral-ink-a12); }
+.svc-form__note { font: 500 14px/18px var(--font-sans); letter-spacing: -0.02em; color: var(--neutral-ink-a50); }
+.svc-formcard .svc-submit { align-self: stretch; width: auto; min-height: 0; height: 48px; padding: 0 24px; margin: 0; border: 2px solid var(--brand-readme-solid); border-radius: 999px; }
+@media (min-width: 800px) {
+  .svc-formcard { padding: 40px; gap: 40px; }
+  .svc-formcard__title { font-size: 56px; line-height: 58px; }
+  .svc-form__fields { column-gap: 16px; row-gap: 24px; margin-block: 0; }
+  .svc-form__foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+  .svc-formcard .svc-submit { align-self: center; flex: none; }
+}
+@media (min-width: 1280px) {
+  .svc-formcard { padding: 48px; }
+  .svc-formcard__title { font-size: 64px; line-height: 64px; }
+  .svc-formcard__intro { font-size: 20px; line-height: 26px; }
+}
+@media (min-width: 1800px) {
+  .svc-formcard { padding: 56px; }
+  .svc-formcard__title { font-size: 72px; line-height: 72px; }
+  .svc-formcard .svc-submit { width: auto; align-self: center; }
+}
+@media (hover: hover) { .svc-formcard:hover .svc-tile__glow { opacity: 1; scale: 1.15; } }
+.svc-formcard .svc-tile__glow { opacity: .55; }
+.svc-formcard .svc-tile__numeral { opacity: .05; }
+@media (min-width: 800px) { .svc-formcard .svc-tile__numeral { font-size: 180px; right: 32px; top: 12px; } }
+@media (min-width: 1800px) { .svc-formcard .svc-tile__numeral { font-size: 220px; } }
+
+/* "Related work" sits 12px above its chips (no reserved empty rows); the chips and button still share the bottom row */
+.svc-tile__foot > .svc-tile__work, .svc-tile__work { min-height: 0 !important; }
+.svc-tile__foot { row-gap: 12px; }
+/* The tiles, the logo wall and the inquiry card read as one grid: 12px between rows as well as between columns */
+.svc-body > .svc-tiles + .svc-split { margin-top: -28px; }
+
+/* =====================================================================
+   The inquiry card loads the way the service tiles do: it arrives as a skeleton of its own layout (label, title,
+   intro, the field grid, the chips and the foot), then the form fades in over it (site.js adds .is-shown, then .is-loaded).
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  .js .svc-formcard { opacity: 0; translate: 0 24px; transition: opacity .9s var(--ease), translate 1.1s var(--ease); }
+  .js .svc-formcard.is-shown { opacity: 1; translate: 0 0; }
+  .js .svc-formcard > :not(.svc-skel):not(.svc-tile__glow) { opacity: 0; transition: opacity .9s var(--ease); }
+  .js .svc-formcard.is-loaded > :not(.svc-skel):not(.svc-tile__glow) { opacity: 1; }
+  .js .svc-formcard.is-loaded > .svc-form { transition-delay: .15s; }
+  .js .svc-formcard .svc-tile__glow { opacity: 0; scale: .7; }
+  .js .svc-formcard.is-loaded .svc-tile__glow { opacity: .55; scale: 1; transition: opacity 1.6s var(--ease) .1s, scale 2s var(--ease) .1s; }
+  .js .svc-formcard .svc-skel { display: flex; flex-direction: column; gap: 16px; position: absolute; inset: 0; z-index: 2; padding: inherit; pointer-events: none; transition: opacity .6s var(--ease); }
+  .js .svc-formcard.is-loaded .svc-skel { opacity: 0; }
+  .svc-skel__line { width: 70%; }
+  .svc-skel__fields { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 16px; }
+  .svc-skel__fields > div { display: flex; flex-direction: column; gap: 8px; }
+  .svc-skel__flabel { width: 34%; }
+  .svc-skel__input { width: 100%; height: 56px !important; border-radius: 12px !important; }
+  .svc-skel__area { height: 168px !important; }
+  .svc-skel--form .svc-skel__chips { flex-wrap: wrap; margin-top: 8px; }
+  .svc-skel--form .svc-skel__chips i { width: 88px; }
+  .svc-skel--form .svc-skel__foot { align-items: center; }
+  .svc-skel--form .svc-skel__foot .svc-skel__short { width: 40%; }
+  @media (min-width: 800px) {
+    .svc-skel__fields { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 24px; }
+    .svc-skel__fields > .svc-skel__wide { grid-column: 1 / -1; }
+    .js .svc-formcard .svc-skel { gap: 20px; }
+  }
+}
+
+/* =====================================================================
+   Liquid glass on the navigation (prototype). Pills, View All, its menu, the layout switch and the project chip
+   become clear glass: a faint tint, a strong blur that lifts the colours behind, a bright rim along the top edge,
+   a softer one along the bottom, and a gentle drop shadow. In Chromium the glass also bends what is behind it.
+   ===================================================================== */
+:root {
+  --lg-tint: linear-gradient(180deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .12));
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1px 0 rgba(255, 255, 255, .35), inset 0 0 0 1px rgba(255, 255, 255, .28);
+  --lg-drop: 0 8px 28px rgba(0, 0, 0, .10), 0 1px 3px rgba(0, 0, 0, .06);
+  --lg-ink: var(--neutral-ink);
+}
+[data-theme="dark"] {
+  --lg-tint: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04));
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .32), inset 0 -1px 0 rgba(255, 255, 255, .08), inset 0 0 0 1px rgba(255, 255, 255, .10);
+  --lg-drop: 0 8px 28px rgba(0, 0, 0, .45), 0 1px 3px rgba(0, 0, 0, .3);
+}
+.m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
+  background: var(--lg-tint);
+  -webkit-backdrop-filter: blur(14px) saturate(1.9) brightness(1.06); backdrop-filter: blur(14px) saturate(1.9) brightness(1.06);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+  color: var(--lg-ink);
+}
+.m-glass.lg-refract :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
+  backdrop-filter: var(--lg-lens, none) blur(8px) saturate(1.9) brightness(1.06);
+}
+@media (hover: hover) {
+  .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .chip):hover {
+    box-shadow: var(--lg-rim), var(--lg-drop), inset 0 0 0 100vmax var(--veil);
+  }
+}
+.m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .chip):active {
+  box-shadow: var(--lg-rim), var(--lg-drop), inset 0 0 0 100vmax var(--veil-press);
+}
+/* the switch's selected half keeps its colour, sitting inside the glass */
+.m-glass :is(.homenav, .tnav, .panel__ctas) .switch a[aria-current] { box-shadow: 0 2px 8px rgba(0, 0, 0, .15); }
+@media (prefers-reduced-transparency: reduce) {
+  .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) {
+    background: var(--neutral-paper); backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .m-glass :is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip) { box-shadow: none; }
+}

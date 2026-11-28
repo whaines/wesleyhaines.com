@@ -25,7 +25,8 @@
     var go = function () {
       root.classList.add('theme-dissolve');
       var t = document.startViewTransition(function () { setTheme(next); });
-      t.finished.finally(function () { root.classList.remove('theme-dissolve'); });
+      var off = function () { root.classList.remove('theme-dissolve'); };
+      t.finished.then(off, off);
     };
     go();
   });
@@ -102,7 +103,7 @@
     if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     document.querySelectorAll('.gcard.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
     card.classList.add('vt-active');
-    try { sessionStorage.setItem('vtTo', card.getAttribute('href')); } catch (err) {}
+    try { sessionStorage.setItem('vtTo', card.getAttribute('href')); sessionStorage.setItem('vtTitle', card.getAttribute('href')); } catch (err) {}
   });
   window.addEventListener('pageshow', function () {   // back/forward cache: clear the old marker
     setTimeout(function () { document.querySelectorAll('.gcard.vt-active').forEach(function (c) { c.classList.remove('vt-active'); }); }, 900);
@@ -153,8 +154,15 @@
   }
 
   /* ---------- Titles rise from behind a mask, line by line; the plain title goes back once the last line lands ---------- */
+  var arrived = null;   // a title that flew in from its gallery card stays where it landed
+  try { arrived = sessionStorage.getItem('vtTitle'); sessionStorage.removeItem('vtTitle'); } catch (e) {}
+  var here = (location.pathname.replace(/\/$/, '').split('/').pop() || '').replace(/\.html$/, '');
+  if (on('vt') && arrived && arrived === here && document.startViewTransition !== undefined) {
+    var ht = document.querySelector('.cs-header__title');
+    if (ht) { ht.classList.add('is-in', 'settled', 'vt-landed'); }
+  }
   if (on('rise')) {
-    document.querySelectorAll('.cs-header__title:not(.svc-hero__title), .section-head__title').forEach(function (t) {
+    document.querySelectorAll('.cs-header__title:not(.svc-hero__title):not(.vt-landed), .section-head__title').forEach(function (t) {
       var html = t.innerHTML;
       var parts = html.split(/<br\s*\/?>/i);
       var tmp = document.createElement('div');
@@ -182,6 +190,36 @@
     });
   }
 
+  /* ---------- Captions: each fact sets in letter by letter ---------- */
+  if (on('type')) {
+    document.querySelectorAll('.caption__row').forEach(function (row) {
+      [].slice.call(row.children).forEach(function (span, k) {
+        var text = span.textContent, vis = spoken(span, text);
+        text.split('').forEach(function (c, j) {
+          var ch = document.createElement('span'); ch.className = 'ch'; ch.textContent = c;
+          ch.style.animationDelay = (0.55 + k * 0.18 + j * 0.022).toFixed(3) + 's';
+          vis.appendChild(ch);
+        });
+      });
+    });
+  }
+
+  /* ---------- Images open from a band as they scroll in ---------- */
+  if (on('reveal') && 'IntersectionObserver' in window) {
+    var rio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; rio.unobserve(el);
+        el.classList.add('revealed');
+        setTimeout(function () { el.classList.add('settled'); }, 1700);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });   // the band is only a sliver of the box, so any overlap counts
+    document.querySelectorAll('.photo, .cv-sheet').forEach(function (el) {   // case-study heroes arrive whole, as before
+      if (el.closest('.vt-pair') || el.hasAttribute('data-vt-first') && root.classList.contains('vt-pair')) return;
+      el.classList.add('reveal'); rio.observe(el);
+    });
+  }
+
   /* ---------- Letter-by-letter reveal ---------- */
   document.querySelectorAll('[data-letters]').forEach(function (el) {
     if (reduceMotion) return;
@@ -197,6 +235,19 @@
 
   if (reduceMotion) return;
 
+  /* ---------- Project cards: a soft light follows the pointer ---------- */
+  if (on('glow') && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.gallery .gcard').forEach(function (card) {
+      var g = document.createElement('span'); g.className = 'gcard__glow'; g.setAttribute('aria-hidden', 'true');
+      card.appendChild(g);
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        card.style.setProperty('--gx', (e.clientX - r.left).toFixed(0) + 'px');
+        card.style.setProperty('--gy', (e.clientY - r.top).toFixed(0) + 'px');
+      }, { passive: true });
+    });
+  }
+
   /* ---------- 4: mockups float slightly behind their cards ---------- */
   var floaters = [].slice.call(document.querySelectorAll('.cs-hero img, .gcard__img'));
   var pending = false;
@@ -204,12 +255,16 @@
     pending = false;
     if (!on('parallax')) return;
     var vw = innerWidth, vh = innerHeight;
+    // Read every position first, then write, so one scroll frame forces layout once rather than once per image.
+    var moves = [];
     floaters.forEach(function (el) {
       var r = el.getBoundingClientRect();
       if (r.bottom < -200 || r.top > vh + 200 || r.right < -200 || r.left > vw + 200) return;
-      var cy = r.top + r.height / 2 - vh / 2, cx = r.left + r.width / 2 - vw / 2;
-      el.style.setProperty('--py', (-cy * 0.05).toFixed(1) + 'px');
-      el.style.setProperty('--px', (-cx * 0.04).toFixed(1) + 'px');
+      moves.push([el, -(r.top + r.height / 2 - vh / 2) * 0.05, -(r.left + r.width / 2 - vw / 2) * 0.04]);
+    });
+    moves.forEach(function (m) {
+      m[0].style.setProperty('--py', m[1].toFixed(1) + 'px');
+      m[0].style.setProperty('--px', m[2].toFixed(1) + 'px');
     });
   }
   function onScrollFloat() { if (!pending) { pending = true; raf(float); } }
@@ -317,6 +372,189 @@
 
 /* ---------- First visit is remembered after this page ---------- */
 try { localStorage.setItem('visited', '1'); } catch (e) {}
+
+/* ---------- Liquid glass on the nav ----------
+   Every browser gets the frosted, glossy version from CSS. Chromium browsers can also refract what is behind the glass,
+   so they get .lg-refract and an edge lens: for each piece of glass we draw a displacement map the size of that piece,
+   flat in the middle and bending steeply toward the rim (following its rounded shape), and use it as a backdrop filter.
+   The map is redrawn whenever the piece changes size (View All opening, for example). */
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('m-glass')) return;
+  var brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  var chromium = brands.some(function (b) { return /Chromium/.test(b.brand); });
+  if (!chromium || !window.ResizeObserver || window.matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var holder = document.createElementNS(NS, 'svg');
+  holder.setAttribute('width', '0'); holder.setAttribute('height', '0'); holder.setAttribute('aria-hidden', 'true');
+  holder.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+  document.body.appendChild(holder);
+  root.classList.add('lg-refract');
+
+  var BEZEL = 16;    // how far in from the rim the bend reaches, in px
+  var STRENGTH = 34; // the largest shift, at the very rim, in px
+  var cache = {};
+
+  // Signed distance from a point to a rounded rectangle (negative inside)
+  function sdf(x, y, w, h, r) {
+    var qx = Math.abs(x - w / 2) - (w / 2 - r), qy = Math.abs(y - h / 2) - (h / 2 - r);
+    return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+  }
+  function lens(w, h, r) {
+    var key = w + 'x' + h + 'r' + Math.round(r);
+    if (cache[key]) return cache[key];
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var ctx = c.getContext('2d'), img = ctx.createImageData(w, h), d = img.data;
+    for (var py = 0; py < h; py++) {
+      for (var px = 0; px < w; px++) {
+        var x = px + .5, y = py + .5, k = (py * w + px) * 4;
+        var depth = -sdf(x, y, w, h, r), vx = 0, vy = 0;
+        if (depth > 0 && depth < BEZEL) {
+          var gx = sdf(x + .5, y, w, h, r) - sdf(x - .5, y, w, h, r), gy = sdf(x, y + .5, w, h, r) - sdf(x, y - .5, w, h, r);
+          var len = Math.hypot(gx, gy) || 1, t = 1 - depth / BEZEL, mag = t * t * (3 - 2 * t);   // smooth, steepest at the rim
+          vx = -gx / len * mag; vy = -gy / len * mag;                                           // sample from further inside
+        }
+        d[k] = 128 + vx * 127; d[k + 1] = 128 + vy * 127; d[k + 2] = 128; d[k + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    var id = 'lg-' + key;
+    var f = document.createElementNS(NS, 'filter');
+    f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0');
+    f.setAttribute('width', w); f.setAttribute('height', h);
+    f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
+    f.innerHTML = '<feImage href="' + c.toDataURL() + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="map"/>'
+      + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + STRENGTH + '" xChannelSelector="R" yChannelSelector="G"/>';
+    holder.appendChild(f);
+    return (cache[key] = id);
+  }
+  function apply(el) {
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (!w || !h) return;
+    var r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, h / 2, w / 2);
+    el.style.setProperty('--lg-lens', 'url(#' + lens(w, h, r) + ')');
+  }
+  // While a piece is animating its size (View All opening), wait until it settles, so one lens is drawn per size it rests at
+  var ro = new ResizeObserver(function (es) {
+    es.forEach(function (e) {
+      var el = e.target;
+      clearTimeout(el._lg);
+      el._lg = setTimeout(function () { apply(el); }, 140);
+    });
+  });
+  document.querySelectorAll(':is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip)')
+    .forEach(function (el) { apply(el); ro.observe(el); });
+})();
+
+/* ---------- Home's horizontal gallery: easy to move with any input ----------
+   - A mouse wheel (or a trackpad's up/down swipe) moves the gallery sideways; at either end the page takes over.
+   - Wheel notches glide; a trackpad's fine-grained movement is passed straight through, since it is already smooth.
+   - With a mouse, the gallery can also be dragged, and it coasts briefly when let go. A drag never opens a card. */
+(function () {
+  var g = document.querySelector('.home-main > .gallery');
+  if (!g) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sideways = function () { return getComputedStyle(g).overflowX === 'auto' && g.scrollWidth > g.clientWidth + 1; };
+  var max = function () { return g.scrollWidth - g.clientWidth; };
+
+  // Wheel: glide toward a target for notched wheels, follow directly for trackpads
+  var target = null, gliding = false;
+  function glide() {
+    if (target === null) { gliding = false; return; }
+    var d = target - g.scrollLeft;
+    if (Math.abs(d) < 1) { g.scrollLeft = target; target = null; gliding = false; return; }
+    g.scrollLeft += Math.sign(d) * Math.max(1, Math.abs(d) * 0.18);   // at least a pixel a frame, so rounding can't stall it
+    requestAnimationFrame(glide);
+  }
+  document.querySelector('.home-main').addEventListener('wheel', function (e) {
+    if (e.ctrlKey || !sideways()) return;
+    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? g.clientWidth : 1);
+    if (Math.abs(e.deltaX) >= Math.abs(dy)) { target = null; return; }   // already a sideways swipe: the browser handles it
+    var at = target === null ? g.scrollLeft : target;
+    if ((dy < 0 && at <= 0) || (dy > 0 && at >= max() - 1)) return;      // at an end: let the page scroll
+    e.preventDefault();
+    var notched = e.deltaMode !== 0 || (Math.abs(dy) >= 50 && dy % 1 === 0);
+    if (!notched || reduce) { target = null; g.scrollLeft += dy; return; }
+    target = Math.max(0, Math.min(max(), at + dy * 1.1));
+    if (!gliding) { gliding = true; requestAnimationFrame(glide); }
+  }, { passive: false });
+
+  // Drag with a mouse, then coast to a stop
+  var down = null, dragged = false, v = 0, lastX = 0, lastT = 0;
+  g.addEventListener('dragstart', function (e) { e.preventDefault(); });
+  g.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !sideways()) return;
+    target = null;
+    down = { x: e.clientX, left: g.scrollLeft, id: e.pointerId }; dragged = false; v = 0; lastX = e.clientX; lastT = performance.now();
+  });
+  addEventListener('pointermove', function (e) {
+    if (!down || e.pointerId !== down.id) return;
+    var dx = e.clientX - down.x;
+    if (!dragged && Math.abs(dx) < 6) return;
+    if (!dragged) { dragged = true; g.classList.add('is-dragging'); }
+    g.scrollLeft = down.left - dx;
+    var now = performance.now();
+    v = Math.max(-40, Math.min(40, (lastX - e.clientX) / Math.max(now - lastT, 8) * 16));   // px per frame, kept gentle
+    lastX = e.clientX; lastT = now;
+  });
+  function release() {
+    if (!down) return;
+    down = null;
+    if (!dragged) return;
+    // swallow the click that follows a drag, so a card is not opened by letting go of it
+    var swallow = function (e) { e.preventDefault(); e.stopPropagation(); };
+    addEventListener('click', swallow, { capture: true, once: true });
+    // the click (if any) arrives right after this; drop the guard straight after so it never eats a later click
+    setTimeout(function () { removeEventListener('click', swallow, { capture: true }); g.classList.remove('is-dragging'); }, 0);
+    if (reduce) return;
+    (function coast() {
+      if (Math.abs(v) < 0.4 || down) return;
+      g.scrollLeft += v; v *= 0.9;
+      requestAnimationFrame(coast);
+    })();
+  }
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+})();
+
+/* ---------- Services tiles: load one after another, each as a skeleton first ---------- */
+(function () {
+  var tiles = [].slice.call(document.querySelectorAll('.svc-tile'));
+  if (!tiles.length) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var run = function () {
+    tiles.forEach(function (t, i) {
+      setTimeout(function () { t.classList.add('is-shown'); }, i * 520);
+      setTimeout(function () { t.classList.add('is-loaded'); }, i * 520 + 760);
+    });
+  };
+  if (reduce || !('IntersectionObserver' in window)) { tiles.forEach(function (t) { t.classList.add('is-shown', 'is-loaded'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); run(); }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  io.observe(tiles[0].parentNode);
+})();
+
+/* ---------- Services inquiry card: the same skeleton-then-content load, when it scrolls into view ---------- */
+(function () {
+  var card = document.querySelector('.svc-formcard');
+  if (!card) return;
+  var load = function () {
+    card.classList.add('is-shown');
+    setTimeout(function () { card.classList.add('is-loaded'); }, 760);
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { card.classList.add('is-shown', 'is-loaded'); return; }
+  // arriving at the form directly (#inquiry, or a "Start with this" button), it should already be there
+  if (location.hash === '#inquiry') { card.classList.add('is-shown', 'is-loaded'); return; }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('a[href="#inquiry"]') && !card.classList.contains('is-loaded')) load();
+  });
+  var io = new IntersectionObserver(function (es) {
+    if (es[0].isIntersecting) { io.disconnect(); load(); }
+  }, { rootMargin: '0px 0px -10% 0px', threshold: 0.05 });
+  io.observe(card);
+})();
 
 /* ---------- Services: inquiry form ----------
    Sends the answers straight to Wes's inbox as a markdown email through FormSubmit (the site has no server).
@@ -508,7 +746,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
         _autoresponse: 'Hi ' + m.v.name.split(' ')[0] + ',\n\nThanks for reaching out. Your inquiry came through and I’ll reply within 2 business days.\n\nWes\nwesleyhaines.com' })
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status); }); })
       .then(function () { show('sent', m, function () { form.reset(); setInterest(''); ready(); }); }, function () { show('failed', m, ready); });
-    function ready() { submit.disabled = false; submit.textContent = 'Submit'; }
+    function ready() { submit.disabled = false; submit.textContent = 'Send inquiry'; }
   });
 
   // "Ask about this" on an offer card marks the inquiry with that service and brings up the form.
@@ -635,7 +873,12 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     dot.classList.toggle('is-text', !!(t && t.closest(TEXT)));
     dot.classList.toggle('is-hover', !!(t && !card && !t.closest(TEXT) && t.closest(INTERACTIVE)));
   }
-  addEventListener('scroll', function () { if (shown) update(document.elementFromPoint(x, y)); }, { capture: true, passive: true });
+  var probe = false;
+  addEventListener('scroll', function () {
+    if (!shown || probe) return;
+    probe = true;
+    requestAnimationFrame(function () { probe = false; update(document.elementFromPoint(x, y)); });
+  }, { capture: true, passive: true });
   document.addEventListener('pointerdown', function () { dot.classList.add('is-down'); });
   document.addEventListener('pointerup', function () { dot.classList.remove('is-down'); });
   document.documentElement.addEventListener('mouseleave', function () { shown = false; dot.classList.remove('is-on'); });

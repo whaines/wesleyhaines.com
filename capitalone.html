@@ -19,7 +19,7 @@
     document.documentElement.dataset.theme = t;
     document.documentElement.classList.add('js');
     // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js).
-    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'lean', 'focus'].forEach(function (f) {
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'lean', 'focus', 'reveal', 'type', 'glow', 'glass'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
     ['rise', 'words', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
@@ -43,10 +43,11 @@
         var card = document.querySelector('.gcard[href="' + from + '"]');
         if (card) card.classList.add('vt-active');
       }
-      e.viewTransition.finished.finally(function () {
+      var done = function () {
         root.classList.remove('vt-pair');
         document.querySelectorAll('.gcard.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
-      });
+      };
+      e.viewTransition.finished.then(done, done);   // a skipped transition rejects; tidy up either way, quietly
     });
     addEventListener('pageswap', function (e) {
       if (!e.viewTransition || !e.activation || !root.classList.contains('m-vt')) return;
@@ -68,7 +69,7 @@
 </script>
 <script defer src="assets/js/site.js"></script>
 </head>
-<body class="case case--capitalone" style="--brand: var(--brand-capital-one-solid); --tint: var(--brand-capital-one-a12); --tint-strong: var(--brand-capital-one-a24, var(--brand-capital-one-a24)); --brand-a50: var(--brand-capital-one-a50, var(--brand-capital-one-solid)); --vt-card: card-capitalone; --vt-mock: mock-capitalone" data-slug="capitalone">
+<body class="case case--capitalone" style="--brand: var(--brand-capital-one-solid); --tint: var(--brand-capital-one-a12); --tint-strong: var(--brand-capital-one-a24, var(--brand-capital-one-a24)); --brand-a50: var(--brand-capital-one-a50, var(--brand-capital-one-solid)); --vt-card: card-capitalone; --vt-mock: mock-capitalone; --vt-title: title-capitalone" data-slug="capitalone">
 <div class="vt-wash" aria-hidden="true"></div>
 <nav class="topnav" aria-label="Site">
   <div class="topnav__left">
