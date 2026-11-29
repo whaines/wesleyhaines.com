@@ -575,6 +575,112 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   });
 })();
 
+/* ---------- Case studies: a hero image opens larger over a frosted backdrop ----------
+   Click (or Enter / Space) on a hero: it grows from where it sits into a large view, with the project and the features
+   beside it underneath. Clicking anywhere but the image, pressing Escape, or the close button shrinks it back into place. */
+(function () {
+  var heroes = [].slice.call(document.querySelectorAll('.case .cs-hero'));
+  if (!heroes.length) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  var project = (document.title.split(' — ')[0] || '').trim();
+
+  var lb = document.createElement('div');
+  lb.className = 'lb'; lb.hidden = true;
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', project + ' image');
+  lb.innerHTML = '<div class="lb__backdrop"></div>'
+    + '<figure class="lb__stage"><img class="lb__img" alt=""><figcaption class="lb__info"></figcaption></figure>'
+    + '<button class="lb__close" type="button" aria-label="Close">'
+    + '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
+  document.body.appendChild(lb);
+  var bg = lb.querySelector('.lb__backdrop'), img = lb.querySelector('.lb__img'), info = lb.querySelector('.lb__info'), closeBtn = lb.querySelector('.lb__close');
+  var current = null, busy = false;
+
+  var scratch = document.createElement('div');
+  var text = function (el) {   // the card titles break lines with <br>, which should read as a space here
+    if (!el) return '';
+    scratch.innerHTML = el.innerHTML.replace(/<br[^>]*>/gi, ' ');
+    return scratch.textContent.replace(/\s+/g, ' ').trim();
+  };
+  function details(hero) {
+    var cards = hero.parentNode ? [].slice.call(hero.parentNode.querySelectorAll('.cs-card')) : [];
+    return '<p class="lb__project">' + project + '</p>' + (cards.length ? '<div class="lb__cards">' + cards.map(function (c) {
+      return '<div class="lb__card"><p class="lb__label">' + text(c.querySelector('.cs-card__label')) + '</p>'
+        + '<p class="lb__title">' + text(c.querySelector('.cs-card__title')) + '</p>'
+        + '<p class="lb__body">' + text(c.querySelector('.cs-card__body')) + '</p></div>';
+    }).join('') + '</div>' : '');
+  }
+  // where the hero sits, as a transform for the large image
+  function fromHero(hero) {
+    var a = hero.getBoundingClientRect(), b = img.getBoundingClientRect();
+    var s = Math.min(a.width / b.width, a.height / b.height);
+    return 'translate(' + (a.left + a.width / 2 - (b.left + b.width / 2)) + 'px,' + (a.top + a.height / 2 - (b.top + b.height / 2)) + 'px) scale(' + s + ')';
+  }
+
+  function open(hero) {
+    if (busy || current) return;
+    var src = hero.querySelector('img');
+    if (!src) return;
+    current = hero;
+    img.src = src.currentSrc || src.src;
+    if (src.srcset) { img.srcset = src.srcset; img.sizes = '(min-width: 800px) 80vw, 96vw'; }
+    info.innerHTML = details(hero);
+    lb.style.setProperty('--tint', getComputedStyle(document.body).getPropertyValue('--tint'));
+    lb.hidden = false;
+    document.documentElement.classList.add('lb-open');
+    closeBtn.focus({ preventScroll: true });
+    if (reduce || !img.animate) return;
+    busy = true;
+    hero.style.visibility = 'hidden';
+    bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease' });
+    info.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: EASE, fill: 'backwards' });
+    closeBtn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 300, fill: 'backwards' });
+    var a = img.animate([{ transform: fromHero(hero), opacity: .6 }, { transform: 'none', opacity: 1 }], { duration: 650, easing: EASE });
+    var done = function () { busy = false; };
+    a.finished.then(done, done);
+  }
+  var closing = false;
+  function close() {
+    if (!current || closing) return;
+    closing = true;
+    // closing during the opening animation picks up from wherever the image has got to
+    [bg, info, closeBtn].forEach(function (el) { el.getAnimations().forEach(function (x) { x.finish(); }); });
+    img.getAnimations().forEach(function (x) { x.cancel(); });
+    var hero = current;
+    var finish = function () {
+      lb.hidden = true; current = null; busy = false; closing = false;
+      hero.style.visibility = '';
+      document.documentElement.classList.remove('lb-open');
+      img.removeAttribute('srcset'); img.src = '';
+      hero.focus({ preventScroll: true });
+    };
+    if (reduce || !img.animate) { finish(); return; }
+    busy = true;
+    bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease', fill: 'forwards' });
+    info.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    closeBtn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
+    var a = img.animate([{ transform: 'none' }, { transform: fromHero(hero) }], { duration: 520, easing: EASE, fill: 'forwards' });
+    a.finished.then(function () {
+      [bg, info, closeBtn, img].forEach(function (el) { el.getAnimations().forEach(function (x) { x.cancel(); }); });
+      finish();
+    }, finish);
+  }
+
+  heroes.forEach(function (hero) {
+    hero.setAttribute('role', 'button'); hero.tabIndex = 0;
+    hero.setAttribute('aria-label', 'View this ' + project + ' image larger');
+    hero.addEventListener('click', function () { open(hero); });
+    hero.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(hero); } });
+  });
+  // anywhere but the image closes it
+  lb.addEventListener('click', function (e) { if (e.target !== img) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!current) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); }   // the close button is the only stop inside the view
+  });
+})();
+
 /* ---------- Home's horizontal gallery: easy to move with any input ----------
    - A mouse wheel (or a trackpad's up/down swipe) moves the gallery sideways; at either end the page takes over.
    - Wheel notches glide; a trackpad's fine-grained movement is passed straight through, since it is already smooth.
