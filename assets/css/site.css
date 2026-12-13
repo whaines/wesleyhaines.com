@@ -2481,8 +2481,8 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 @media (min-width: 800px) { .cs-say__by { font-size: 20px; line-height: 26px; } }
 .page:has(> .sky) { isolation: isolate; }
 /* Solid greys, not see-through ones: half-transparent text also washes out its emoji */
-.cs-header__question, .intro__bio, .panel__bio { color: #737373; }
-[data-theme="dark"] :is(.cs-header__question, .intro__bio, .panel__bio) { color: #8e8e8e; }
+.cs-header__question, .intro__bio, .panel__bio, .bar__bio { color: #737373; }
+[data-theme="dark"] :is(.cs-header__question, .intro__bio, .panel__bio, .bar__bio) { color: #8e8e8e; }
 @media (max-width: 1279px) {   /* stacked layouts: the caption is a plain line under the picture, clear of the art */
   .cs-hero:has(> .plate) { margin-bottom: 44px; }
   .plate { left: 4px; right: 4px; bottom: auto; top: calc(100% + 12px); max-width: none; padding: 0; background: none; border-radius: 0; font-size: 14px; line-height: 20px; }
