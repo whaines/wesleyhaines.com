@@ -1,8 +1,9 @@
 /* wesleyhaines.com: the first-visit opening.
-   A WebGL scene in three acts. (1) Silk-like color blooms and swirls inward, and the sunburst mark condenses out of it, one W
-   after another. (2) As the mark locks, a ripple runs out through the color and the name resolves from liquid glass. (3) When the
-   page is ready, the mark opens it like a lens: a glass-edged circle widens from the center while the mark travels home.
-   site.js decides when to leave. Without WebGL 2, or if anything fails, the simpler CSS opening plays instead.
+   A WebGL scene in three acts. (1) Air: wide, soft gradients of light bloom and drift, and the sunburst gathers out of the haze,
+   one W after another. (2) The name comes into focus below it. (3) When the page is ready the light parts from the middle in one
+   broad, feathered breath, and the mark travels home.
+   Everything is drawn at the screen's own resolution: the gradients per pixel, the mark and name as textures made at exactly the
+   size they are shown. site.js decides when to leave. Without WebGL 2, or if anything fails, the simpler CSS opening plays.
    The same scene, without the name, plays inside the inquiry card once a message has been sent. */
 (function () {
   var root = document.documentElement;
@@ -18,7 +19,7 @@
   var VERT = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var HEAD = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uC0, uC, uPtr; uniform float uT, uOut, uDark, uSize, uFar; uniform vec4 uName; uniform sampler2D tLogo, tName, tSilk; uniform float uK, uBadge;
+uniform vec2 uRes, uC0, uC, uPtr; uniform float uT, uOut, uDark, uSize, uFar; uniform vec4 uName; uniform sampler2D tLogo, tName; uniform float uBadge;
 out vec4 o;
 #define TAU 6.2831853
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -39,125 +40,72 @@ float sn(vec2 v){
   vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw;
   return 130.*dot(m,g);
 }
-vec3 spectrum(float x){ return .5+.5*cos(TAU*(x+vec3(0.,.33,.67))); }
-
-// the color itself: a few large folds of silk, lit from the upper left
-vec3 silk(vec2 p, float t){
-  vec2 q=vec2(sn(p*.55+vec2(0.,t*.10)), sn(p*.55+vec2(4.7,-t*.08)));
-  vec2 r=vec2(sn(p*.5+.55*q+vec2(1.7,t*.07)), sn(p*.5+.55*q+vec2(8.3,-t*.06)));
-  float h=sn(p*vec2(.42,.62)+.62*r+vec2(t*.05,-t*.03));
-  float ph=h*3.4+q.x*1.5+dot(p,vec2(.9,1.5))+t*.32, f=.5+.5*sin(ph), e=f*f*(3.-2.*f);
-  vec2 g=vec2(dFdx(e+h*.5),dFdy(e+h*.5))*uRes.y/uK*.30;
-  vec3 n=normalize(vec3(-g,1.));
-  float spec=pow(sat(dot(n,normalize(vec3(-.42,.55,.80)))),18.), rim=1.-n.z;
-  vec3 L=mix(vec3(.85,.83,1.),vec3(1.,.80,.93),smoothstep(-.6,.7,r.x));
-  L=mix(L,vec3(.66,.91,.95),smoothstep(.05,.95,q.y)*.85);
-  L=mix(L,vec3(1.,.83,.74),smoothstep(.0,.95,h)*.9);
-  L=mix(L,vec3(.75,.70,1.),smoothstep(.15,.95,-h)*.85);
-  L=mix(L,L*vec3(.90,.86,1.),pow(1.-e,1.5)*.9);                  // shadows go lavender, never grey
-  L=mix(L,vec3(1.),e*e*.34+spec*.22);
-  L+=max(spectrum(h*.5+e*.35+t*.04)-.35,0.)*rim*vec3(.10,.09,.16);
-  vec3 D=vec3(.010,.007,.028);
-  D+=vec3(.04,.06,.70)*pow(e,1.6)*smoothstep(-.9,.6,q.x)*.8;
-  D+=vec3(.66,.04,.62)*e*e*smoothstep(-.25,.9,r.x);
-  D+=vec3(.80,.12,.10)*pow(e,3.)*smoothstep(.1,.95,h)*.9;
-  D+=vec3(.04,.30,.46)*pow(1.-e,3.)*smoothstep(.2,1.,q.y)*.6;
-  D+=spec*spec*vec3(.30,.26,.44)*e+spectrum(h*.5+e*.4+t*.04)*rim*e*.22;
-  return mix(L,D,uDark);
+// the light itself: a few very wide pools of color, leaning into one another and drifting slowly. No edges anywhere.
+vec3 air(vec2 p, float t){
+  p+=.20*vec2(sn(p*.55+vec2(t*.07,3.1)),sn(p*.55+vec2(7.4,-t*.06)));
+  vec4 w; vec2 q;
+  q=p-vec2(-.62+.10*sin(t*.23),-.34+.06*cos(t*.19)); w.x=exp(-dot(q,q)*1.5);
+  q=p-vec2( .66+.08*cos(t*.21),-.26+.08*sin(t*.17)); w.y=exp(-dot(q,q)*1.7);
+  q=p-vec2( .34+.12*sin(t*.16), .52+.05*cos(t*.25)); w.z=exp(-dot(q,q)*1.9);
+  q=p-vec2(-.50+.10*cos(t*.18), .48+.07*sin(t*.22)); w.w=exp(-dot(q,q)*1.6);
+  float wb=.42;
+  vec3 L=(vec3(.985,.984,1.)*wb+vec3(.83,.81,1.)*w.x+vec3(1.,.82,.93)*w.y+vec3(1.,.88,.80)*w.z+vec3(.76,.93,.97)*w.w)/(wb+w.x+w.y+w.z+w.w);
+  vec3 D=(vec3(.012,.010,.030)*wb*1.3+vec3(.10,.13,.56)*w.x+vec3(.40,.12,.58)*w.y+vec3(.52,.14,.30)*w.z+vec3(.06,.24,.44)*w.w)/(wb*1.3+w.x+w.y+w.z+w.w);
+  float veil=.5+.5*sn(vec2(p.x*.35+t*.03,p.y*.9-t*.04));            // a breath of brightness moving through, like light in mist
+  return mix(L+vec3(.030)*veil,D*(.72+.36*veil),uDark);
 }
-float tap(sampler2D s, vec2 uv, float lod){
-  vec2 e=step(vec2(0.),uv)*step(uv,vec2(1.)); return textureLod(s,uv,lod).a*e.x*e.y;
-}
-// soft lookup: a few taps on a blurred level, so the blur stays round
+float tap(sampler2D s, vec2 uv, float lod){ vec2 e=step(vec2(0.),uv)*step(uv,vec2(1.)); return textureLod(s,uv,lod).a*e.x*e.y; }
+// sharp at rest (one texel to a pixel); softened with a ring of taps while it is still haze
 float soft(sampler2D s, vec2 uv, float lod){
-  if(lod<.35) return tap(s,uv,lod);
-  vec2 w=exp2(lod)*.55/vec2(textureSize(s,0)); float l=max(lod-.6,0.);
-  return (tap(s,uv,l)*2.+tap(s,uv+w*vec2(1.,.4),l)+tap(s,uv+w*vec2(-.4,1.),l)+tap(s,uv+w*vec2(-1.,-.4),l)+tap(s,uv+w*vec2(.4,-1.),l))/6.;
+  lod=max(lod,0.); if(lod<.2) return tap(s,uv,lod);
+  vec2 w=exp2(lod)*.6/vec2(textureSize(s,0)); float l=max(lod-.5,0.), a=tap(s,uv,l)*2.;
+  for(int i=0;i<6;i++){ float k=float(i)*1.0472; a+=tap(s,uv+w*vec2(cos(k),sin(k)),l); }
+  return a/8.;
 }
-
 `;
-  // Two passes: the silk is all soft shapes, so it is drawn small and cheaply; the mark, the name and the lens are drawn sharp.
-  var SILK = `void main(){
-  vec2 px=vec2(gl_FragCoord.x*uK,uRes.y-gl_FragCoord.y*uK); float M=min(uRes.x,uRes.y), t=uT;
-  vec2 d0=(px-uC0)/M; float d=length(d0); vec2 dir=d0/max(d,1e-4);
-  vec3 paper=mix(vec3(1.),vec3(0.),uDark), ink=mix(vec3(0.),vec3(1.),uDark);
-  float form=outE((t-.1)/1.5);
-
-  // the ripple, from the instant the mark locks
-  float tw=t-1.32, R=tw*1.15, rip=0.;
-  if(tw>0.){ float k=(d-R)*6.5; rip=sin((d-R)*26.)*exp(-k*k)*exp(-tw*1.15); }
-  // leaving: a lens widens from the middle
-  float go=ioE(uOut), Ro=go*(uFar/M+.35)-.12, edge=d+.035*sn(d0*2.2+t*.3)*smoothstep(0.,.4,d);
-  float lens=uOut>0.?exp(-pow((edge-Ro)*5.5,2.)):0.;
-  vec2 bend=dir*(rip*.055-lens*.16);
-
-  // act 1: space itself winds up toward the middle, then lets go
-  vec2 p=d0+bend; p=rot((1.-form)*4.2*exp(-d*2.1)+.12*sin(t*.3))*p; p*=1.+(1.-form)*.9*exp(-d*1.4);
-  vec2 pd=(px-uPtr)/M; p+=pd*.10*exp(-dot(pd,pd)*14.);
-  vec3 c=silk(p*1.15,t);
-  float calm=exp(-pow(length((px-uName.xy+vec2(0.,uName.w*.35))/vec2(uName.z*.62,M*.42)),2.)*1.6)*smoothstep(.8,2.,t);
-  c=mix(c,mix(vec3(.955,.94,1.),vec3(.035,.02,.09),uDark),calm*mix(.52,.46,uDark));   // quieter behind the words
-  float bloom=smoothstep(0.,1.,t*1.15-d*.42); c=mix(paper,c,bloom);
-  // light gathers in the middle while the mark forms, and stays as a halo
-  float core=exp(-d*d*9.)*(1.-form)*smoothstep(0.,.35,t);
-  c+=mix(vec3(.30,.26,.34),vec3(.62,.42,.95),uDark)*core*1.25;
-  c+=mix(vec3(.10),vec3(.30,.22,.5),uDark)*rip*(1.-.4*uDark);
-
-  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;
-  o=vec4(sat(c),1.);
-}`;
   var FRAG = `void main(){
-  vec2 px=vec2(gl_FragCoord.x*uK,uRes.y-gl_FragCoord.y*uK); float M=min(uRes.x,uRes.y), t=uT;
-  vec2 d0=(px-uC0)/M; float d=length(d0); vec2 dir=d0/max(d,1e-4);
-  vec3 paper=mix(vec3(1.),vec3(0.),uDark), ink=mix(vec3(0.),vec3(1.),uDark);
-  float form=outE((t-.1)/1.5);
+  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y); float M=min(uRes.x,uRes.y), t=uT;
+  vec2 c0=uRes*.5, p=(px-c0)/mix(M,max(uRes.x,uRes.y),.55); vec2 d0=(px-uC0)/M; float d=length(d0);
+  vec3 paper=vec3(1.-uDark), ink=vec3(uDark);
 
-  // the ripple, from the instant the mark locks
-  float tw=t-1.32, R=tw*1.15, rip=0.;
-  if(tw>0.){ float k=(d-R)*6.5; rip=sin((d-R)*26.)*exp(-k*k)*exp(-tw*1.15); }
-  // leaving: a lens widens from the middle
-  float go=ioE(uOut), Ro=go*(uFar/M+.35)-.12, edge=d+.035*sn(d0*2.2+t*.3)*smoothstep(0.,.4,d);
-  float lens=uOut>0.?exp(-pow((edge-Ro)*5.5,2.)):0.;
-  vec2 bend=dir*(rip*.055-lens*.16);
+  // act 1: light blooms outward from the middle, very gently following the pointer
+  vec2 pd=(px-uPtr)/M; p+=pd*.05*exp(-dot(pd,pd)*5.);
+  vec3 c=air(p,t+2.);
+  c=mix(paper,c,smoothstep(0.,1.,t*.95-length(p)*.35));
+  float form=outE((t-.1)/1.6), pulse=exp(-pow((d-(t-1.3)*.55)*3.2,2.))*step(1.3,t)*exp(-(t-1.3)*1.3);
+  float halo=exp(-d*d*9.);                                             // the haze the mark gathers from, and the calm it rests in
+  c=mix(c,mix(vec3(1.),vec3(.34,.30,.72),uDark),halo*mix(.62,.34,uDark)*(1.-.55*form)+pulse*mix(.34,.16,uDark));
+  c=mix(c,mix(vec3(.992,.990,1.),vec3(.030,.024,.070),uDark),exp(-dot(d0*vec2(.8,1.),d0*vec2(.8,1.))*5.)*.40*form);
 
-  vec3 c=texture(tSilk,gl_FragCoord.xy/uRes).rgb;
+  // act 2: the name comes into focus, left to right
+  float nk=log2(2048./float(textureSize(tName,0).x));
+  vec2 nuv=(px-uName.xy)/uName.zw+.5; float nx=sat((nuv.x-.2)/.6), np=outE((t-1.15-nx*.45)/1.15), nq=1.-np, cov=0.;
+  if(t>1.1&&uOut<.4&&abs(nuv.y-.5)<.6) cov=soft(tName,nuv-vec2(0.,nq*.10),nq*5.4-nk)*smoothstep(0.,.6,np)*(1.-smoothstep(.04,.30,uOut));
+  vec3 tint=mix(mix(vec3(.46,.40,.86),vec3(.88,.46,.66),nx),mix(vec3(.70,.76,1.),vec3(1.,.78,.92),nx),uDark);
+  c=mix(c,mix(ink,tint,nq*.9),sat(cov));
 
-  // act 2: the name, resolving left to right out of liquid glass
-  vec2 nuv=(px-uName.xy)/uName.zw+.5; float nx=sat(nuv.x), np=outE((t-1.28-nx*.55)/1.05), nq=1.-np;
-  vec2 wob=vec2(sn(d0*2.6+vec2(0.,t*.7)),sn(d0*2.6+vec2(6.,-t*.6)))*nq*vec2(.07,.26)+bend*M/uName.zw*1.3;
-  vec2 sp=vec2(.022,.05)*nq+dir*abs(lens)*.05+dir*abs(rip)*.02; float nl=nq*6.2+lens*3.;
-  vec3 nc=vec3(0.);
-  if(t>1.2&&uOut<.46&&abs(nuv.y-.5)<.75) nc=vec3(soft(tName,nuv+wob-sp,nl),soft(tName,nuv+wob,nl),soft(tName,nuv+wob+sp,nl))*smoothstep(0.,.35,np)*(1.-smoothstep(.24,.46,uOut));
-  float sheen=exp(-pow((nuv.x+nuv.y*.15-(t-1.95)*1.25)*6.,2.));   // a glint crosses it once
-  vec3 gl=mix(mix(vec3(.42,.20,.92),vec3(.96,.28,.56),sat(nuv.x*1.4-.2)),mix(vec3(.62,.72,1.),vec3(1.,.62,.90),nuv.x),uDark);
-  vec3 nink=mix(ink,gl,max(sheen*.9,nq*.9));
-  c=mix(c,nink,sat(nc*1.02));
+  // act 3: the light parts from the middle in one wide, feathered breath
+  float a=1.;
+  if(uOut>0.){ float go=ioE(uOut), Ro=go*(uFar/M+.75)-.55; a=smoothstep(Ro,Ro+.55,d+.05*sn(d0*1.1+t*.15)); a*=1.-smoothstep(.80,1.,uOut); }
+  vec4 col=vec4(sat(c),1.)*a;
 
-  // the page shows through the widening lens, behind a bright glass edge
-  float a=uOut>0.?smoothstep(Ro-.015,Ro+.11,edge):1.;
-  vec3 g=mix(vec3(1.),vec3(.75,.62,1.),uDark)*.55+(spectrum(d*2.4-go*1.5+atan(d0.y,d0.x)/TAU*2.)-.35)*.65;
-  c+=g*lens*lens*.62*step(.001,uOut);
-  float ea=sat(lens*lens*.55*(1.-go*.55)); a=max(a,ea*step(.001,uOut)); a*=1.-smoothstep(.86,1.,uOut);
-  vec4 col=vec4(sat(c.r),sat(c.g),sat(c.b),1.)*a;
-
-  // the mark: each W arrives in turn, spinning in and focusing, its colors meeting as it does
-  vec2 l=(px-uC)/uSize; float lr=length(l), an=fract(atan(l.y,l.x)/TAU+.25+.0625), lf=outE((t-.22-an*.62)/1.0), lq=1.-lf;
-  float spin=lq*1.5+(uOut>0.?-TAU*.25*ioE(uOut*1.02):0.);
-  vec3 lc=vec3(0.); if(lr<1.1) for(int i=0;i<3;i++){ float s=float(i)-1.; vec2 u=rot(spin+s*lq*.16)*l/(1.+lq*(.85+s*.30)+abs(rip)*.25); lc[i]=soft(tLogo,u+.5,lq*6.8); }
-  lc*=smoothstep(0.,.3,lf)*(1.+lq*.8);
-  float badge=uBadge*smoothstep(.60,.96,uOut), disc=0.;
+  // the mark: each W arrives in turn, turning a little and coming out of the haze
+  float lt=float(textureSize(tLogo,0).x), lk=log2(1024./lt), lm=max(0.,log2(lt/uSize));   // lm: smooth, not jagged, as it shrinks
+  vec2 l=(px-uC)/uSize; float lr=length(l), an=fract(atan(l.y,l.x)/TAU+.25+.0625), lf=outE((t-.25-an*.55)/1.25), lq=1.-lf, lc=0.;
+  float spin=lq*.7+(uOut>0.?-TAU*.125*ioE(uOut*1.02):0.);
+  if(lr<.8) lc=soft(tLogo,rot(spin)*l/(1.+lq*.35)+.5,max(lq*6.-lk,0.)+lm)*smoothstep(0.,.5,lf);
+  float badge=uBadge*smoothstep(.60,.96,uOut);
   if(badge>0.){   // and becomes the round badge it lands on
-    float br=.457*mix(.62,1.,badge), w=fwidth(lr)*1.2; disc=(1.-smoothstep(br-w,br+w,lr))*badge;
+    float br=.457*mix(.62,1.,badge), w=fwidth(lr)*1.2, disc=(1.-smoothstep(br-w,br+w,lr))*badge;
     vec3 bc=mix(mix(vec3(.706,.647,.906),vec3(.839,.706,.867),sat(l.y*1.1+.5)),vec3(1.,.725,.682),uDark);
     bc=mix(bc,vec3(1.),smoothstep(br-.024,br-.024+w*2.,lr));
     col=mix(col,vec4(bc,1.),disc);
   }
-  float la=sat(max(lc.r,max(lc.g,lc.b)));
-  vec3 lk=mix(mix(ink,spectrum(an*1.5+lr+t*.35)*mix(.62,1.15,uDark),lq*.9+.16*exp(-max(t-1.3,0.)*1.4)),vec3(1.),badge);
-  vec3 base=col.a>.001?col.rgb/max(col.a,.001):lk;
-  vec3 mixd=mix(base,lk,sat(lc)); float oa=max(col.a,la); col=vec4(mixd*oa,oa);
-  // a breath of grain keeps the gradients from banding
-  col.rgb+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/190.*col.a;
+  vec3 mc=mix(mix(ink,mix(vec3(.52,.46,.90),vec3(.80,.80,1.),uDark),lq*.9),vec3(1.),badge); lc=sat(lc);
+  col=vec4(mix(col.rgb,mc,lc),max(col.a,lc));                          // premultiplied: the mark over whatever is left of the light
+  // two-sided noise of one step, so the gradients never band
+  vec2 sd=gl_FragCoord.xy; float n1=fract(sin(dot(sd,vec2(12.9898,78.233)))*43758.5453), n2=fract(sin(dot(sd,vec2(39.346,11.135)))*24634.634);
+  col.rgb+=(n1+n2-1.)/255.*1.2*col.a;
   o=vec4(max(col.rgb,0.),col.a);
 }`;
 
@@ -166,7 +114,7 @@ float soft(sampler2D s, vec2 uv, float lod){
     if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
     return s;
   }
-  var NAMES = ['uRes', 'uC0', 'uC', 'uPtr', 'uT', 'uOut', 'uDark', 'uSize', 'uFar', 'uName', 'uK', 'uBadge', 'tLogo', 'tName', 'tSilk'];
+  var NAMES = ['uRes', 'uC0', 'uC', 'uPtr', 'uT', 'uOut', 'uDark', 'uSize', 'uFar', 'uName', 'uBadge', 'tLogo', 'tName'];
   function program(body) {
     var p = gl.createProgram(), u = {};
     gl.attachShader(p, compile(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, compile(gl.FRAGMENT_SHADER, HEAD + body)); gl.linkProgram(p);
@@ -174,13 +122,15 @@ float soft(sampler2D s, vec2 uv, float lod){
     NAMES.forEach(function (n) { u[n] = gl.getUniformLocation(p, n); });
     return { p: p, u: u };
   }
-  var silk, sharp;
-  try { silk = program(SILK); sharp = program(FRAG); }
+  var scn;
+  try { scn = program(FRAG); }
   catch (e) { if (window.console) console.warn('Opening: using the simple version.', e.message); return fail(); }
   gl.bindVertexArray(gl.createVertexArray());
 
+  var made = [];
   function texture(unit, canvas) {
-    var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+    if (made[unit]) gl.deleteTexture(made[unit]);
+    var t = made[unit] = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
@@ -188,36 +138,36 @@ float soft(sampler2D s, vec2 uv, float lod){
     gl.generateMipmap(gl.TEXTURE_2D);
   }
   function sheet(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-  var LBOX = 2;                                     // the mark fills half of its texture, leaving room for its glow
-  var lc = sheet(1024, 1024), lx = lc.getContext('2d');
-  lx.translate(256, 256); lx.scale(8, 8); lx.fill(new Path2D(LOGO)); texture(0, lc);
-  var NW = 2048, NH = 640, inked = 0;               // the name, once its typeface is in
-  texture(1, sheet(4, 4));
-  function write() {
-    var c = sheet(NW, NH), x = c.getContext('2d'), px = 360;
-    x.font = 'italic 400 ' + px + 'px "Instrument Serif", Georgia, serif';
-    if ('letterSpacing' in x) x.letterSpacing = -.04 * px + 'px';
-    var m = x.measureText('Wesley Haines'), l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight;
-    inked = (l + r) / NW;
-    x.fillText('Wesley Haines', (NW - (l + r)) / 2 + l, NH * .62); texture(1, c);
+  function half(c) {
+    var d = sheet(c.width / 2, c.height / 2), x = d.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'low';   // exactly half: each pixel is the mean of four
+    x.drawImage(c, 0, 0, d.width, d.height); return d;
   }
-  var fonts = document.fonts && document.fonts.load ? document.fonts.load('italic 400 100px "Instrument Serif"', 'Wesley Haines') : Promise.resolve();
-  var written = false, put = function () { if (!written) { written = true; write(); } };
-  if (opt.name) { fonts.then(put, put); setTimeout(put, 900); }
-
-  var fbo = gl.createFramebuffer(), soft = gl.createTexture(), K = 1, FW, FH;   // the silk's own small canvas
-  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, soft);
-  [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (p) { gl.texParameteri(gl.TEXTURE_2D, p[0], p[1]); });
-  var W, H, S, cap = 3.6e6, fine = 2.2e5;
+  var LBOX = 2;                        // the mark fills half of its texture, leaving room for its haze
+  var W, H, S, cap = 9e6, box = {};    // box: where things sit, in CSS px
+  var ready = false;                   // the typeface is in
   function size() {
-    W = opt.local ? host.clientWidth : innerWidth; H = opt.local ? host.clientHeight : innerHeight; S = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(cap / (W * H)));
-    cv.width = Math.round(W * S); cv.height = Math.round(H * S);
-    K = Math.max(1, Math.sqrt(cv.width * cv.height / fine)); FW = Math.round(cv.width / K); FH = Math.round(cv.height / K);
-    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, soft);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, FW, FH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, soft, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    W = opt.local ? host.clientWidth : innerWidth; H = opt.local ? host.clientHeight : innerHeight;
+    S = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(cap / (W * H)));          // the screen's own resolution
+    cv.width = Math.round(W * S); cv.height = Math.round(H * S); S = cv.width / W;
+    // a small lockup, centered as one: mark, a gap, the name
+    var small = W < 800, logo = opt.local ? Math.min(120, W * .26) : small ? 72 : 84, font = small ? 46 : 54, gap = small ? 18 : 22;
+    var tall = opt.name ? logo + gap + font * .80 : logo, top = (opt.cy || H / 2) - tall / 2;
+    box = { logo: logo, cx: W / 2, cy: top + logo / 2, font: font, base: top + logo + gap + font * .74 };
+    // both drawn at exactly the pixels they cover, so neither is ever scaled at rest
+    var n = Math.max(2, Math.round(logo * LBOX * S / 2) * 2), c = sheet(n * 4, n * 4), x = c.getContext('2d');
+    x.translate(n, n); x.scale(n / 32, n / 32); x.fill(new Path2D(LOGO)); texture(0, half(half(c))); box.tex = n / S;   // drawn at 4x and halved twice: the browser's own edges are stepped
+    if (opt.name && ready) {
+      var f = font * S, w = Math.round(f * 7.2), h = Math.round(f * 3); c = sheet(w, h); x = c.getContext('2d');
+      x.font = 'italic 400 ' + f + 'px "Instrument Serif", Georgia, serif';
+      if ('letterSpacing' in x) x.letterSpacing = -.04 * f + 'px';
+      var m = x.measureText('Wesley Haines'), l = m.actualBoundingBoxLeft, r = m.actualBoundingBoxRight, by = Math.round(h * .58);
+      x.fillText('Wesley Haines', Math.round((w - (l + r)) / 2 + l), by); texture(1, c);
+      box.name = [w / S, h / S, box.base - (by - h / 2) / S];
+    } else texture(1, sheet(4, 4));
   }
   size(); addEventListener('resize', size);
+  var put = function () { if (!ready) { ready = true; size(); } };
+  if (opt.name) { (document.fonts && document.fonts.load ? document.fonts.load('italic 400 100px "Instrument Serif"', 'Wesley Haines') : Promise.resolve()).then(put, put); setTimeout(put, 900); }
   host.insertBefore(cv, host.firstChild);
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); live = false; fail(); });
 
@@ -231,32 +181,23 @@ float soft(sampler2D s, vec2 uv, float lod){
   var sideways = function (a, b, k) { return a + (b - a) * k; };
 
   function draw(t, out) {
-    var small = W < 800, logo = small ? Math.min(132, W * .34) : Math.min(190, H * .21);          // the mark's own diameter
-    var nameW = small ? Math.min(W * .80, 420) : Math.min(W * .54, 900), nameH, cx = W / 2, cy = opt.cy || H * (small ? .41 : .38);
-    if (opt.local) logo = Math.min(150, W * .30);
-    var x = cx, y = cy, d = logo;
-    if (leaving && out > 0) { var q = typeof leaving.to === 'function' ? leaving.to() : leaving.to; x = sideways(cx, q.x, ex(out)); y = sideways(cy, q.y, ey(out)); d = sideways(logo, q.d, es(out)); }
-    var tw = inked ? nameW / inked : nameW; nameH = tw * NH / NW;
-    ptr.x += (ptr.tx - ptr.x) * .08; ptr.y += (ptr.ty - ptr.y) * .08;
-    var far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)), dark = root.dataset.theme === 'dark' ? 1 : 0;
-    [[silk, fbo, FW, FH, cv.width / FW], [sharp, null, cv.width, cv.height, 1]].forEach(function (pass) {
-      var U = pass[0].u;
-      gl.useProgram(pass[0].p); gl.bindFramebuffer(gl.FRAMEBUFFER, pass[1]); gl.viewport(0, 0, pass[2], pass[3]);
-      gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform1f(U.uK, pass[4]);
-      gl.uniform2f(U.uC0, cx * S, cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
-      gl.uniform1f(U.uT, t); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, dark); gl.uniform1f(U.uSize, d * LBOX * S); gl.uniform1f(U.uFar, far * S);
-      gl.uniform1f(U.uBadge, opt.badge ? 1 : 0);
-      if (!opt.name) gl.uniform4f(U.uName, cx * S, cy * S, 1, 1);
-      else gl.uniform4f(U.uName, cx * S, (cy + logo * .5 + nameH * .40 + logo * (small ? .10 : .16)) * S, tw * S, nameH * S);
-      gl.uniform1i(U.tLogo, 0); gl.uniform1i(U.tName, 1); gl.uniform1i(U.tSilk, pass[1] ? 0 : 2);   // never read the texture being drawn
-      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    });
+    var U = scn.u, cx = box.cx, cy = box.cy, x = cx, y = cy, d = box.logo;
+    if (leaving && out > 0) { var q = typeof leaving.to === 'function' ? leaving.to() : leaving.to; x = sideways(cx, q.x, ex(out)); y = sideways(cy, q.y, ey(out)); d = sideways(box.logo, q.d, es(out)); }
+    else { x = Math.round(x * S) / S; y = Math.round(y * S) / S; }                       // at rest, on whole pixels
+    ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
+    gl.useProgram(scn.p); gl.viewport(0, 0, cv.width, cv.height);
+    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uC0, cx * S, cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
+    gl.uniform1f(U.uT, t); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, root.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uBadge, opt.badge ? 1 : 0);
+    gl.uniform1f(U.uSize, d / box.logo * box.tex * S); gl.uniform1f(U.uFar, Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * S);
+    var n = box.name || [1, 1, -9999]; gl.uniform4f(U.uName, Math.round(cx * S), Math.round(n[2] * S), n[0] * S, n[1] * S);
+    gl.uniform1i(U.tLogo, 0); gl.uniform1i(U.tName, 1);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   var last = 0, slow = 0;
   function frame(now) {
     if (!live) return;
     if (t0 === null) { t0 = now; if (opt.started) opt.started(); }
-    if (last && now - last > 30 && ++slow === 8 && cap > 9e5) { cap *= .5; slow = 0; size(); }      // a struggling machine draws fewer pixels
+    if (last && now - last > 30 && ++slow === 8 && cap > 2.5e6) { cap *= .6; slow = 0; size(); }      // a struggling machine draws fewer pixels
     last = now;
     if (held) draw(held[0], held[1]);
     else {

@@ -238,7 +238,7 @@
         el.classList.add('revealed');
         setTimeout(function () { el.classList.add('settled'); }, 1700);
       });
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0 });   // the band is only a sliver of the box, so any overlap counts
+    }, { rootMargin: '0px 0px -4% 0px', threshold: 0 });   // the visible sliver is at the top, so this fires as the picture comes into view
     document.querySelectorAll('.photo, .cv-sheet').forEach(function (el) {   // case-study heroes arrive whole, as before
       if (el.closest('.vt-pair') || el.hasAttribute('data-vt-first') && root.classList.contains('vt-pair')) return;
       el.classList.add('reveal'); rio.observe(el);
@@ -908,8 +908,8 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var run = function () {
     tiles.forEach(function (t, i) {
-      setTimeout(function () { t.classList.add('is-shown'); }, i * 520);
-      setTimeout(function () { t.classList.add('is-loaded'); }, i * 520 + 760);
+      setTimeout(function () { t.classList.add('is-shown'); }, i * 120);
+      setTimeout(function () { t.classList.add('is-loaded'); }, i * 120 + 260);   // a glimpse of the skeleton, never a wait
     });
   };
   if (reduce || !('IntersectionObserver' in window)) { tiles.forEach(function (t) { t.classList.add('is-shown', 'is-loaded'); }); return; }
@@ -925,7 +925,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   if (!card) return;
   var load = function () {
     card.classList.add('is-shown');
-    setTimeout(function () { card.classList.add('is-loaded'); }, 760);
+    setTimeout(function () { card.classList.add('is-loaded'); }, 260);
   };
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) { card.classList.add('is-shown', 'is-loaded'); return; }
   // arriving at the form directly (#inquiry, or a "Start with this" button), it should already be there
@@ -1296,6 +1296,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     new MutationObserver(function () { put(at); }).observe(work, { attributes: true, attributeFilter: ['class'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (at === here) put(here, true); });
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
+  }
+
+  // Home: the role beside the mark leaves with the greeting
+  var homeNav = document.querySelector('.home .sitenav');
+  if (homeNav) {
+    var past = function () { homeNav.classList.toggle('is-past', scrollY > 60); };
+    addEventListener('scroll', past, { passive: true }); past();
   }
 
   // A project: its name opens beside the back button once the big title has gone; a ring there fills as the project is read
