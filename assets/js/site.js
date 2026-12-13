@@ -34,7 +34,6 @@
   /* ---------- "View All" project menu ---------- */
   document.querySelectorAll('[data-viewall]').forEach(function (el) {
     var btn = el.querySelector('button');
-    var timer;
     // In flow (the CSS sets --viewall-flow), ease the box from one size to the other so the things beside it glide rather than jump.
     function toggle(open) {
       if (el.classList.contains('is-open') === open) return;
@@ -55,15 +54,12 @@
     function close() { toggle(false); btn.setAttribute('aria-expanded', 'false'); }
     btn.addEventListener('click', function (e) {
       e.stopPropagation();
-      toggle(true);
-      btn.setAttribute('aria-expanded', 'true');
-      clearTimeout(timer);
-      timer = setTimeout(close, 4000);
+      var open = !el.classList.contains('is-open');
+      toggle(open);
+      btn.setAttribute('aria-expanded', String(open));
     });
-    el.addEventListener('mouseenter', function () { clearTimeout(timer); });
-    el.addEventListener('focusin', function () { clearTimeout(timer); });
-    el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) close(); });
-    el.addEventListener('mouseleave', function () { if (el.classList.contains('is-open')) timer = setTimeout(close, 1200); });
+    // It stays open until a project is chosen, someone clicks elsewhere or tabs past it, or Escape is pressed
+    el.addEventListener('focusout', function (e) { if (e.relatedTarget && !el.contains(e.relatedTarget)) close(); });
     document.addEventListener('click', function (e) { if (!el.contains(e.target)) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
   });
@@ -75,9 +71,8 @@
       var cards = entries.filter(function (en) { return en.isIntersecting && en.target.classList.contains('gcard'); })
         .map(function (en) { return en.target; })
         .sort(function (a, b) { var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return (ra.top - rb.top) || (ra.left - rb.left); });
-      var base = root.classList.contains('first-visit') && !window.__firstDone ? 1.8 : 0;
-      cards.forEach(function (el, k) { el.style.setProperty('--appear-delay', (base + k * 0.12) + 's'); });
-      if (cards.length) window.__firstDone = true;
+      var opening = root.classList.contains('first-visit') && !root.classList.contains('arrived') && document.querySelector('.arrive');
+      cards.forEach(function (el, k) { el.style.setProperty('--appear-delay', (k * (opening ? 0.07 : 0.12)) + 's'); });
       // Read.me logo tiles arrive the same way, a little quicker since there are ten of them.
       entries.filter(function (en) { return en.isIntersecting && en.target.classList.contains('logo-tile'); })
         .map(function (en) { return en.target; })
@@ -140,8 +135,19 @@
       out.textContent = word.slice(0, n);
       setTimeout(tick, deleting ? 50 : 100);
     }
+    if (root.classList.contains('returning')) {   // back on Home: the greeting is already written, and carries on from there
+      n = order[0].length; deleting = true; out.textContent = order[0];
+      setTimeout(tick, 2600);
+      return;
+    }
     out.textContent = '';
-    setTimeout(tick, root.classList.contains('first-visit') ? 1400 : 400);
+    if (root.classList.contains('first-visit') && on('intro') && document.querySelector('.arrive')) {   // after the opening lifts
+      document.addEventListener('home:arrived', function () { setTimeout(tick, 800); }, { once: true });
+      return;
+    }
+    // start once the serif has loaded, so no letters swap typeface mid-word
+    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    fontsReady.then(function () { setTimeout(tick, 500); });
   });
 
   // Animated text: screen readers get the sentence once; the animated pieces sit in one hidden wrapper.
@@ -182,7 +188,7 @@
   /* ---------- Photos and mockups fade in once loaded instead of popping in ---------- */
   if (!reduceMotion) {
     document.querySelectorAll('.gcard__img, .gcard__photo, .gcard__holo, .cs-hero img, .photo img, .cv-sheet img').forEach(function (img) {
-      if (img.complete) return;   // loaded, or already failed: either way nothing more will arrive
+      if (img.complete || img.hasAttribute('data-lqip')) return;   // gallery images show a blurred placeholder instead   // loaded, or already failed: either way nothing more will arrive
       img.classList.add('img-wait');
       var go = function () { img.classList.remove('img-wait'); };
       img.addEventListener('load', go, { once: true });
@@ -222,7 +228,7 @@
 
   /* ---------- Letter-by-letter reveal ---------- */
   document.querySelectorAll('[data-letters]').forEach(function (el) {
-    if (reduceMotion) return;
+    if (reduceMotion || root.classList.contains('returning')) return;
     var text = el.textContent, vis = spoken(el, text);
     text.split('').forEach(function (ch, k) {
       var s = document.createElement('span');
@@ -443,7 +449,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
       el._lg = setTimeout(function () { apply(el); }, 140);
     });
   });
-  document.querySelectorAll(':is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip)')
+  document.querySelectorAll('.sitenav__menu, .sitenav__back, .sitenav .chip')
     .forEach(function (el) { apply(el); ro.observe(el); });
 })();
 
@@ -501,7 +507,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
 
   // The glass nav's highlight leans toward the pointer
   if (fine && on('glint') && on('glass') && !reduce) {
-    var glass = [].slice.call(document.querySelectorAll(':is(.topnav, .homenav, .mnav, .tnav, .panel__ctas) :is(.pill, .viewall__btn, .viewall__menu, .switch, .chip)'));
+    var glass = [].slice.call(document.querySelectorAll('.sitenav__menu, .sitenav__back, .sitenav .chip'));
     var gp = false, px = 0;
     var tilt = function () {
       gp = false;
@@ -681,6 +687,102 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   });
 })();
 
+/* ---------- Home arrival ----------
+   - First visit: the avatar mark and name hold on the aura for a moment; then the color sinks into the page's glow and
+     the mark travels to its place in the layout (any scroll, click or key starts that right away).
+   - Once per visit: coming back to Home, everything is already in place (.returning, set in the head).
+   - Gallery cards wait until their own art has decoded (or a moment has passed), so no card shows up half-empty;
+     their blurred placeholders sharpen as the real images arrive. */
+(function () {
+  var root = document.documentElement;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Placeholders: a gallery image still loading shows its tiny blurred stand-in
+  document.querySelectorAll('img[data-lqip]').forEach(function (img) {
+    if (img.complete && img.naturalWidth) return;
+    img.classList.add('is-lqip');
+    var done = function () { img.classList.remove('is-lqip'); };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  });
+
+  // The other theme's photos load only when someone reaches for the theme switch
+  var warm = function (e) {
+    if (!e.target.closest || !e.target.closest('[data-theme-toggle]')) return;
+    document.querySelectorAll('.gallery img.for-light[loading="lazy"], .gallery img.for-dark[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
+    ['pointerover', 'pointerdown', 'focusin'].forEach(function (t) { document.removeEventListener(t, warm); });
+  };
+  ['pointerover', 'pointerdown', 'focusin'].forEach(function (t) { document.addEventListener(t, warm, { passive: true }); });
+
+  if (document.querySelector('.home-main')) { try { sessionStorage.setItem('homeSeen', '1'); } catch (e) {} }
+
+  // Cards reveal with their art
+  var cards = [].slice.call(document.querySelectorAll('.gallery .gcard'));
+  if (root.classList.contains('returning')) cards.forEach(function (c) { c.classList.add('is-in', 'is-ready', 'settled'); });
+  else if (cards.length) {
+    if (reduce || !('IntersectionObserver' in window)) cards.forEach(function (c) { c.classList.add('is-ready'); });
+    else {
+      var ready = function (c) { c.classList.add('is-ready'); };
+      cards.forEach(function (c) {
+        var img = [].slice.call(c.querySelectorAll('.gcard__img, .gcard__photo, .gcard__holo')).filter(function (i) { return i.offsetParent !== null; })[0];
+        if (!img || (img.complete && img.naturalWidth)) { ready(c); return; }
+        (img.decode ? img.decode() : Promise.resolve()).then(function () { ready(c); }, function () { ready(c); });
+      });
+      // whatever happens, a card that is on screen shows within a moment
+      var wait = new IntersectionObserver(function (es) {
+        es.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          wait.unobserve(e.target);
+          setTimeout(function () { ready(e.target); }, 1100);
+        });
+      });
+      cards.forEach(function (c) { if (!c.classList.contains('is-ready')) wait.observe(c); });
+    }
+  }
+
+  // First-visit opening
+  var veil = document.querySelector('.arrive');
+  if (!veil) return;
+  var showing = root.classList.contains('first-visit') && root.classList.contains('m-intro') && !reduce;
+  if (!showing) { veil.remove(); return; }
+  var shown = function (sel) { return [].slice.call(document.querySelectorAll(sel)).filter(function (i) { return i.getClientRects().length; })[0]; };
+  var small = window.matchMedia('(max-width: 799px)').matches;
+  root.classList.add(small ? 'flight-sm' : 'flight-lg');   // which of the page's own marks stays hidden until this one lands on it
+
+  // The mark's flight: across and down run on slightly different curves, so it travels on a gentle arc
+  function fly() {
+    var mark = shown('.arrive__logo'), home = shown(small ? '.intro__me img' : '.sitenav__home img');
+    var land = function () { root.classList.add('landed'); fly1.style.visibility = 'hidden'; };
+    var fly1 = veil.querySelector('.arrive__fly'), fly2 = fly1.firstElementChild;
+    if (!mark || !home || !fly1.animate) { land(); return; }
+    var a = mark.getBoundingClientRect(), b = home.getBoundingClientRect();
+    var rising = parseFloat((getComputedStyle(fly1).translate || '').split(' ')[1]) || 0;   // if skipped while still rising in
+    var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2) + rising, s = b.width / a.width;
+    var T = 1200;
+    fly1.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px)' }], { duration: T, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
+    fly2.animate([{ transform: 'none' }, { transform: 'translateY(' + dy + 'px) scale(' + s + ')' }], { duration: T, easing: 'cubic-bezier(.55, 0, .16, 1)', fill: 'forwards' });
+    if (small) {   // on phones the place it lands scrolls with the page
+      var y0 = window.scrollY, box = veil.querySelector('.arrive__mark');
+      addEventListener('scroll', function () { box.style.translate = '0 ' + (y0 - window.scrollY) + 'px'; }, { passive: true });
+    }
+    setTimeout(land, T);
+  }
+  var gone = false;
+  var lift = function () {
+    if (gone) return;
+    gone = true;
+    fly();
+    root.classList.add('arrived');
+    document.dispatchEvent(new Event('home:arrived'));
+    setTimeout(function () { veil.remove(); cards.forEach(function (c) { if (c.classList.contains('is-in')) c.classList.add('settled'); }); }, 1700);
+  };
+  var first = shown('.gallery .gcard img[fetchpriority="high"]');
+  var minWait = new Promise(function (r) { setTimeout(r, 950); });
+  var art = first && first.decode ? first.decode().catch(function () {}) : Promise.resolve();
+  Promise.all([minWait, Promise.race([art, new Promise(function (r) { setTimeout(r, 1800); })])]).then(lift);
+  ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(function (t) { addEventListener(t, lift, { once: true, passive: true }); });
+})();
+
 /* ---------- Home's horizontal gallery: easy to move with any input ----------
    - A mouse wheel (or a trackpad's up/down swipe) moves the gallery sideways; at either end the page takes over.
    - Wheel notches glide; a trackpad's fine-grained movement is passed straight through, since it is already smooth.
@@ -705,6 +807,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (e.ctrlKey || !sideways()) return;
     var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? g.clientWidth : 1);
     if (Math.abs(e.deltaX) >= Math.abs(dy)) { target = null; return; }   // already a sideways swipe: the browser handles it
+    if (window.scrollY > 0) { target = null; return; }                    // down at the footer: the page scrolls until it is back at the top
     var at = target === null ? g.scrollLeft : target;
     if ((dy < 0 && at <= 0) || (dy > 0 && at >= max() - 1)) return;      // at an end: let the page scroll
     e.preventDefault();
@@ -713,6 +816,29 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     target = Math.max(0, Math.min(max(), at + dy * 1.1));
     if (!gliding) { gliding = true; requestAnimationFrame(glide); }
   }, { passive: false });
+
+  // Where you are in the row ("3 / 10")
+  var count = document.querySelector('[data-row-count]');
+  if (count) {
+    var total = g.querySelectorAll('.gcard').length, tallying = false;
+    var tally = function () {
+      tallying = false;
+      var m = max();
+      count.textContent = 1 + Math.round((m > 0 ? Math.max(0, Math.min(1, g.scrollLeft / m)) : 0) * (total - 1));
+    };
+    g.addEventListener('scroll', function () { if (!tallying) { tallying = true; requestAnimationFrame(tally); } }, { passive: true });
+    tally();   // the row may open where it was left
+  }
+
+  // Leaving: remember where the row was. The home mark, on Home, brings it back to the start.
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('homeRow', sideways() ? Math.round(g.scrollLeft) : 0); } catch (e) {} });
+  document.querySelector('.sitenav__home').addEventListener('click', function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    target = null;
+    var how = reduce ? 'auto' : 'smooth';
+    g.scrollTo({ left: 0, behavior: how }); window.scrollTo({ top: 0, behavior: how });
+  });
 
   // Drag with a mouse, then coast to a stop
   var down = null, dragged = false, v = 0, lastX = 0, lastT = 0;
@@ -1060,6 +1186,17 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(slots[0].closest('h1') || slots[0]);
   }
+})();
+
+/* ---------- Footer: the time in New York ---------- */
+(function () {
+  var el = document.querySelector('[data-ny-time]');
+  if (!el || !window.Intl) return;
+  var show = function () {
+    try { el.textContent = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(new Date()); } catch (e) { return; }
+    setTimeout(show, 60000 - Date.now() % 60000);   // again as the minute turns
+  };
+  show();
 })();
 
 /* ---------- Cursor: a small circle that follows the pointer and opens up over anything you can click ----------

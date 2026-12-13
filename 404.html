@@ -20,7 +20,7 @@
     document.documentElement.dataset.theme = t;
     document.documentElement.classList.add('js');
     // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js).
-    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'lean', 'focus', 'reveal', 'type', 'glow', 'glass', 'ambient', 'follow', 'zoom', 'peek', 'glint', 'slide', 'ring', 'wave', 'tv'].forEach(function (f) {
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'lean', 'focus', 'reveal', 'type', 'glow', 'glass', 'ambient', 'follow', 'zoom', 'peek', 'glint', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
     ['rise', 'words', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
@@ -34,8 +34,12 @@
     var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
     var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com' || p === 'vert'; };
     var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
+    // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
+    var hp = page(location.href);
+    if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
+      e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
       var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
       ss('vtTo', null); ss('vtFrom', null);
@@ -68,7 +72,7 @@
   gtag('js', new Date());
   gtag('config', 'G-SE8W22F70B');
 </script>
-<script defer src="assets/js/site.js"></script>
+<script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body class="notfound">
 <main class="nf">
@@ -78,5 +82,14 @@
   <p class="nf__text">The link may be old or mistyped. Everything lives on the home page.</p>
   <a class="cta cta--solid nf__home" href="./">Back to home</a>
 </main>
+<nav class="topnav sitenav" aria-label="Site">
+  <div class="sitenav__start">
+    <a class="sitenav__back" href="./" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
+    
+  </div>
+  <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><img class=" for-light" src="assets/img/group-dd6ff8.webp" alt="" width="38" height="39"><img class=" for-dark" src="assets/img/group-40901b.webp" alt="" width="38" height="39" aria-hidden="true"></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy</span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram</span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo</span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify</span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike</span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="services">Services</a><a class="pill" href="me">About</a><a class="pill" href="services#inquiry">Contact</a></div>
+  <div class="sitenav__end"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
+</nav>
+<div class="themetop"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
 </body>
 </html>
