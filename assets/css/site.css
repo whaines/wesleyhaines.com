@@ -2495,3 +2495,23 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 @media (min-width: 1280px) { .who__face { --f: clamp(104px, 100vh - 748px, 216px); width: var(--f); height: var(--f); flex: none; } }   /* beside the form the panel is as tall as the window, so the photo gives way to the words */
 @media (min-width: 1280px) and (max-height: 879px) { .who__face { --f: clamp(72px, 100vh - 600px, 168px); } .who__card { gap: 12px; } }
 @media (min-width: 800px) and (max-width: 1099px) { .cv-job { grid-template-columns: 48px minmax(0, 3fr) minmax(0, 5.4fr) 176px; gap: 0 16px; } .cv-job__name { font-size: 38px; line-height: 40px; padding-top: 4px; } .cv-job__what, .cv-job__when { font-size: 16px; line-height: 24px; } }
+
+/* ---------- Second sweep, read picture by picture ---------- */
+/* Services tiles: no empty second line under one-line titles on phones; on tablets the chips get the full width and the button its own row */
+@media (max-width: 799px) { .svc-tile__title { min-height: 0; } }
+@media (min-width: 800px) and (max-width: 1279px) {
+  .svc-tile__foot { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .svc-tile__foot > .svc-tile__work { align-content: flex-start; }
+  .svc-tile__foot > .svc-tile__cta { align-self: flex-start; margin-top: 6px; }
+}
+/* Captions: one line on every phone, and on the side of the card the artwork leaves free */
+@media (max-width: 799px) { .plate { font-size: 13px; gap: 4px 8px; white-space: nowrap; } }
+@media (max-width: 389px) { .plate > span:nth-child(2) { display: none; } }
+.case--spotify .cs-group:not(.cs-group--flip) .plate, :is(.case--nike, .case--capitalone) .cs-group--flip .plate { left: auto; right: 20px; justify-content: flex-end; }
+@media (max-width: 1279px) { .case--spotify .cs-group:not(.cs-group--flip) .plate, :is(.case--nike, .case--capitalone) .cs-group--flip .plate { left: 4px; right: 4px; } }
+/* Nike's wall of workouts sits in the middle of its card */
+.cs-hero img[src*="nike-hero-2"] { --dx-sm: 0px !important; --dx-md: 0px !important; --dx-lg: 0px !important; --dx-xl: 0px !important; --dy-xl: 0px !important; }
+/* Instagram's gradient is painted only inside the text box: room for the tail of the g */
+.grad-instagram, .gcard__title[class*="grad"] { padding-bottom: .16em; margin-bottom: -.16em; }
+@media (min-width: 1280px) { .case--nike .cs-group .plate, :is(.case--instagram, .case--playstation) .cs-group--flip .plate { left: auto; right: 20px; } }
+@media (max-width: 799px) { .case .cs-group .cs-hero .plate { justify-content: flex-start; } }
