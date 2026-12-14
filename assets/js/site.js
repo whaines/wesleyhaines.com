@@ -470,6 +470,29 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   });
   document.querySelectorAll('.sitenav__menu, .sitenav__back, .sitenav .chip')
     .forEach(function (el) { apply(el); ro.observe(el); });
+
+  // The bottom edge of the window: a strip of glass that bends the page more and more toward the very bottom
+  var edge = document.querySelector('.edge > i'), EDGE = 120, BEND = 72;   // BEND: twice the largest shift, in px
+  if (edge) {
+    var c = document.createElement('canvas'); c.width = 4; c.height = EDGE;
+    var ctx = c.getContext('2d');
+    for (var y = 0; y < EDGE; y++) { var t = (y + .5) / EDGE; ctx.fillStyle = 'rgb(128,' + Math.round(128 - 127 * t * t * t) + ',128)'; ctx.fillRect(0, y, 4, 1); }
+    var map = c.toDataURL(), old = null;
+    var bend = function () {
+      var w = document.documentElement.clientWidth, id = 'lg-edge-' + w;
+      if (old && old.id === id) return;
+      var f = document.createElementNS(NS, 'filter');
+      f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', w); f.setAttribute('height', EDGE);
+      f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
+      f.innerHTML = '<feImage href="' + map + '" x="0" y="0" width="' + w + '" height="' + EDGE + '" preserveAspectRatio="none" result="map"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + BEND + '" xChannelSelector="R" yChannelSelector="G"/>';
+      holder.appendChild(f); edge.style.backdropFilter = 'url(#' + id + ')';
+      if (old) old.remove();
+      old = f;
+    };
+    var later; bend();
+    addEventListener('resize', function () { clearTimeout(later); later = setTimeout(bend, 140); });
+  }
 })();
 
 /* ---------- Motion, third pass ----------
@@ -1460,10 +1483,9 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   function update(target) {
     var t = target && target.closest ? target : null;
     var card = t && t.closest('.gallery .gcard');
-    if (card && card !== lastCard) {   // the circle carries the project's name, and widens to fit it
-      var name = card.querySelector('.gcard__title');
-      label.textContent = name ? name.textContent.trim() : 'View';
-      dot.style.setProperty('--card-d', Math.max(72, label.offsetWidth + 36) + 'px');
+    if (card && card !== lastCard) {   // the circle carries the project's round logo, the one from its chip in the Work menu (Wes's own mark on Services and Read.me)
+      var logo = document.querySelector('.viewall__menu a[href="' + card.getAttribute('href') + '"] .viewall__icon') || document.querySelector('.sitenav__mark--sm');
+      label.innerHTML = logo ? logo.innerHTML : '';
     }
     lastCard = card;
     dot.classList.toggle('is-card', !!card);
