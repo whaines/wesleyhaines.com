@@ -38,7 +38,14 @@
     // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
     var hp = page(location.href);
     if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
-    if ((hp === '' || hp === 'wesleyhaines.com') && /[?&]opening/.test(location.search)) { root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
+    // The opening plays on every refresh of Home and every fresh arrival. Moving around inside the site never replays it.
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
+    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);
+    if ((hp === '' || hp === 'wesleyhaines.com') && play && !/[?&]static/.test(location.search)) {
+      // it opens onto the top of the page: undo the browser's jump to where the last look ended, until the opening lifts
+      var top = function () { if (root.classList.contains('arrived')) removeEventListener('scroll', top); else if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
+      addEventListener('scroll', top, { passive: true }); addEventListener('load', top);
+      root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
@@ -77,8 +84,8 @@
 <script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
 <body class="notfound">
+<div class="sky" aria-hidden="true"><i></i><i></i></div>
 <main class="nf">
-  <span class="aura aura--fade-down" aria-hidden="true"><img class="for-light" src="assets/img/aura-light-64e9e3-r90.webp" alt=""><img class="for-dark" src="assets/img/aura-dark-59b4be-r90.webp" alt=""></span>
   <p class="nf__code">404</p>
   <h1 class="nf__title">This page wandered off</h1>
   <p class="nf__text">The link may be old or mistyped. Everything lives on the home page.</p>

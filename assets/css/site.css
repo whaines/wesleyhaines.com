@@ -2410,12 +2410,21 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 .place__logos img[src*="image-6447dd"] { width: 124px !important; height: 46px !important; object-fit: contain !important; }
 
 /* ---------- Trust and calm: light behind headers, the CV as text, captions, quotes ---------- */
-/* The opening's light, resting behind the header of Services, About and the CV. Gradients only, so it is sharp at any size. */
+/* One light for the whole site: the opening's colors, always the same height and strength, running to the browser's own edges
+   with a single soft fade. At the top of a page it scrolls with the header; on Home it is pinned to the bottom of the window. */
+:root { --light-h: 64vh; --light-a: .62; --s1: 212 207 255; --s2: 255 209 237; --s3: 255 224 204; --s4: 194 237 247;
+  --light-fade: #000, rgb(0 0 0 / .82) 22%, rgb(0 0 0 / .46) 50%, rgb(0 0 0 / .14) 78%, transparent; }
+[data-theme="dark"] { --light-a: .46; --s1: 38 48 170; --s2: 118 36 160; --s3: 140 40 84; --s4: 20 72 130; }
 .page { position: relative; }
-.sky { position: absolute; z-index: -1; inset: 0 0 auto; height: min(1000px, 112vh); overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .5) 62%, transparent); mask-image: linear-gradient(#000 30%, rgba(0, 0, 0, .5) 62%, transparent);
-  --s1: 212 207 255; --s2: 255 209 237; --s3: 255 224 204; --s4: 194 237 247; --sa: .62; }
-[data-theme="dark"] .sky { --s1: 38 48 170; --s2: 118 36 160; --s3: 140 40 84; --s4: 20 72 130; --sa: .46; }
+.sky { --sa: var(--light-a); position: absolute; z-index: -1; inset: 0 0 auto; height: var(--light-h); overflow: hidden; pointer-events: none; contain: strict;
+  -webkit-mask-image: linear-gradient(var(--light-fade)); mask-image: linear-gradient(var(--light-fade)); }
+.sky--bottom { position: fixed; inset: auto 0 0; -webkit-mask-image: linear-gradient(to top, var(--light-fade)); mask-image: linear-gradient(to top, var(--light-fade)); }
+.sky--bottom i { scale: 1 -1; }
+.sky--fill { inset: 0; height: auto; -webkit-mask-image: none; mask-image: none; }
+@media (min-width: 800px) { .sky--home { position: fixed; inset: auto 0 0; -webkit-mask-image: linear-gradient(to top, var(--light-fade)); mask-image: linear-gradient(to top, var(--light-fade)); } .sky--home i { scale: 1 -1; } }
+@media (min-width: 1280px) { .sky--vert { display: none; } }
+.js.m-arrive .sky--home { animation: arrive-fade 1.4s var(--ease) both; }
+.next-bleed { height: var(--light-h) !important; -webkit-mask-image: linear-gradient(to top, var(--light-fade)), var(--bleed-side) !important; mask-image: linear-gradient(to top, var(--light-fade)), var(--bleed-side) !important; }
 .sky i { position: absolute; inset: -12%; }
 .sky i:first-child { background: radial-gradient(52% 70% at 12% 14%, rgb(var(--s1) / var(--sa)), rgb(var(--s1) / 0)), radial-gradient(46% 62% at 78% 84%, rgb(var(--s3) / calc(var(--sa) * .8)), rgb(var(--s3) / 0)); }
 .sky i:last-child { background: radial-gradient(50% 68% at 88% 12%, rgb(var(--s2) / var(--sa)), rgb(var(--s2) / 0)), radial-gradient(48% 60% at 18% 88%, rgb(var(--s4) / var(--sa)), rgb(var(--s4) / 0)); }
@@ -2479,7 +2488,7 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 .cs-say__by { display: flex; flex-direction: column; gap: 4px; font: 500 16px/21px var(--font-sans); letter-spacing: -0.03em; color: var(--neutral-ink-a50); }
 .cs-say__by span:first-child { color: var(--neutral-ink); }
 @media (min-width: 800px) { .cs-say__by { font-size: 20px; line-height: 26px; } }
-.page:has(> .sky) { isolation: isolate; }
+.page:has(> .sky), body:has(> .sky) { isolation: isolate; }   /* the light rests on the page's ground, under everything else */
 /* Solid greys, not see-through ones: half-transparent text also washes out its emoji */
 .cs-header__question, .intro__bio, .panel__bio, .bar__bio { color: #737373; }
 [data-theme="dark"] :is(.cs-header__question, .intro__bio, .panel__bio, .bar__bio) { color: #8e8e8e; }
@@ -2515,3 +2524,4 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 .grad-instagram, .gcard__title[class*="grad"] { padding-bottom: .16em; margin-bottom: -.16em; }
 @media (min-width: 1280px) { .case--nike .cs-group .plate, :is(.case--instagram, .case--playstation) .cs-group--flip .plate { left: auto; right: 20px; } }
 @media (max-width: 799px) { .case .cs-group .cs-hero .plate { justify-content: flex-start; } }
+[data-theme="dark"] .next-bleed { filter: brightness(1.75); }   /* as strong as the light elsewhere */

@@ -831,12 +831,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   var max = function () { return g.scrollWidth - g.clientWidth; };
 
   // Wheel: glide toward a target for notched wheels, follow directly for trackpads
-  var target = null, gliding = false;
-  function glide() {
+  var target = null, gliding = false, pos = 0, then = 0;
+  function glide(t) {
     if (target === null) { gliding = false; return; }
-    var d = target - g.scrollLeft;
-    if (Math.abs(d) < 1) { g.scrollLeft = target; target = null; gliding = false; return; }
-    g.scrollLeft += Math.sign(d) * Math.max(1, Math.abs(d) * 0.18);   // at least a pixel a frame, so rounding can't stall it
+    var k = 1 - Math.exp(-Math.max(1, Math.min(50, t - then)) / 84), d = target - pos;   // by elapsed time, so 60 and 120Hz screens glide alike
+    then = t;
+    if (Math.abs(d) < 0.5) { g.scrollLeft = target; target = null; gliding = false; return; }
+    pos += d * k; g.scrollLeft = pos;   // the position is kept here, unrounded, so small steps neither stall nor stutter
     requestAnimationFrame(glide);
   }
   document.querySelector('.home-main').addEventListener('wheel', function (e) {
@@ -850,7 +851,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     var notched = e.deltaMode !== 0 || (Math.abs(dy) >= 50 && dy % 1 === 0);
     if (!notched || reduce) { target = null; g.scrollLeft += dy; return; }
     target = Math.max(0, Math.min(max(), at + dy * 1.1));
-    if (!gliding) { gliding = true; requestAnimationFrame(glide); }
+    if (!gliding) { gliding = true; pos = g.scrollLeft; then = performance.now(); requestAnimationFrame(glide); }
   }, { passive: false });
 
   // Leaving: remember where the row was. The home mark, on Home, brings it back to the start.
@@ -891,11 +892,14 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     // the click (if any) arrives right after this; drop the guard straight after so it never eats a later click
     setTimeout(function () { removeEventListener('click', swallow, { capture: true }); g.classList.remove('is-dragging'); }, 0);
     if (reduce) return;
-    (function coast() {
-      if (Math.abs(v) < 0.4 || down) return;
-      g.scrollLeft += v; v *= 0.9;
+    if (performance.now() - lastT > 90) return;   // held still before letting go: stay put
+    var at = g.scrollLeft, before = performance.now();
+    requestAnimationFrame(function coast(t) {
+      if (Math.abs(v) < 0.25 || down || target !== null) return;
+      var n = Math.max(1, Math.min(50, t - before)) / 16.67; before = t;   // by elapsed time, as above
+      at = Math.max(0, Math.min(max(), at + v * n)); g.scrollLeft = at; v *= Math.pow(0.92, n);
       requestAnimationFrame(coast);
-    })();
+    });
   }
   addEventListener('pointerup', release);
   addEventListener('pointercancel', release);
@@ -1437,10 +1441,12 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   var lastCard = null;
   root.classList.add('has-cursor');
 
-  var x = -100, y = -100, cx = x, cy = y, shown = false, running = false;
-  function frame() {
-    cx += (x - cx) * (reduce ? 1 : 0.3);
-    cy += (y - cy) * (reduce ? 1 : 0.3);
+  var x = -100, y = -100, cx = x, cy = y, shown = false, running = false, then = 0;
+  function frame(t) {
+    var k = reduce ? 1 : 1 - Math.exp(-Math.max(1, Math.min(50, t - then)) / 47);   // by elapsed time: the same trail at 60 and 120Hz
+    then = t;
+    cx += (x - cx) * k;
+    cy += (y - cy) * k;
     dot.style.transform = 'translate(' + cx.toFixed(1) + 'px, ' + cy.toFixed(1) + 'px)';
     if (Math.abs(x - cx) > 0.1 || Math.abs(y - cy) > 0.1) requestAnimationFrame(frame); else running = false;
   }
@@ -1449,7 +1455,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     x = e.clientX; y = e.clientY;
     if (!shown) { shown = true; cx = x; cy = y; dot.classList.add('is-on'); }
     update(e.target);
-    if (!running) { running = true; requestAnimationFrame(frame); }
+    if (!running) { running = true; then = performance.now(); requestAnimationFrame(frame); }
   }, { passive: true });
   function update(target) {
     var t = target && target.closest ? target : null;
