@@ -1,5 +1,5 @@
 /* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into ten other layouts. They live in
+   Home is the sentence, and stays a plain page. This button deals the same projects into nine other layouts. They live in
    home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
    out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
 (function () {
@@ -7,7 +7,7 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['canvas', 'Canvas'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['word', 'One word'], ['part', 'Part'], ['canvas', 'Canvas'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -71,8 +71,10 @@
    mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
    orbit:{c:[[34,28,16,20,0,3.4],[54,25,12,16,0,3],[65,20,8,10,0,2],[55,16,6,8,0,1.6],[41,15,5,7,0,1.4],[25,16,6,8,0,1.6],[12,20,8,10,0,2],[18,25,12,16,0,3]],t:[[42,1,'c']]},
    cover:{c:[[27.5,14,29,26,0,3]].concat(a.slice(1).map(function(i){return[23.4+i*4.6+(i>0?3.2:0),47.4,2,2,0,1]})),b:[[23.4,47.4,6.4,2,1]],t:[[42,2.2,'c x','Etsy']]},
+   word:{c:[],s:'<i class="c-instagram" style="left:66%;top:36%;width:27%;height:41%;border-radius:3.4px;transform:rotate(8deg)"></i>',t:[[4,14,'w','share.']],b:[[5,7,33,4],[5,46.5,17,2.6]]},
+   part:{c:[],s:'<i class="c-duolingo" style="left:33%;top:20%;width:27%;height:60%;border-radius:3.4px;transform:rotate(8deg)"></i>',t:[[4,3,'p','Etsy'],[80,3,'p r','Instagram'],[4,20,'d','Duo'],[80,20,'d r','lingo'],[4,41,'p','Nike'],[80,41,'p r','Capital One']]},
    canvas:{c:[[6,8,14,16,0,1.4],[23,6,18,14,0,1.4],[44,8,13,12,0,1.4],[63,8,15,15,0,1.4],[6,29,14,16,0,1.4],[23,35,18,13,0,1.4],[44,32,14,16,0,1.4],[63.5,30,14,15,0,1.4]],b:[[6,5,6,1.6],[23,3,9,1.6],[44,5,8,1.6],[63,5,7,1.6],[6,26,9,1.6],[23,32,6,1.6],[44,29,9,1.6]],t:[[23,18.5,'']]},
-   original:{w:184,h:56,c:a.map(function(i){return[4+(i+1)*19.75,4,18.2,hang[i+1]*.92,0,2.4]}),b:[[4,4,18.2,hang[0]*.92,2.4],[74,48,32,5,2.5]],t:[[7,41.5,'s']]}}})();
+   original:{w:284,h:56,c:a.map(function(i){return[4+(i+1)*30.84,4,29.3,hang[i+1]*.92,0,2.4]}),b:[[4,4,29.3,hang[0]*.92,2.4],[124,48,36,5,2.5]],t:[[7,41.5,'s']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {
     var m = MINI[l[0]], W = m.w || 84, H = m.h || 56, b = document.createElement('button');

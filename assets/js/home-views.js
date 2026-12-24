@@ -1370,7 +1370,53 @@
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covF = $('.cov__f', cov),
     covQ = $('.cov__q', cov),
-    covM = $('.cov__m', cov);
+    covM = $('.cov__m', cov),
+    // One word: the line from the sentence with its last word on a reel, and what that word was for
+    wordE = el(
+      'div',
+      'word',
+      '<p class="word__line sf">' +
+        ['I', 'design', 'how', 'people']
+          .map(function (w, i) {
+            return '<span style="--d:' + i + '">' + w + '</span>';
+          })
+          .join(' ') +
+        '</p><div class="word__win"><div class="word__in">' +
+        D.slice(0, N)
+          .map(function (d) {
+            return '<span class="verb sf c-' + d.k + '"><span>' + d.v + '.</span></span>';
+          })
+          .join('') +
+        '</div></div><div class="word__cap"><b class="sf"><span></span></b><p></p></div>',
+    ),
+    wordL = $('.word__line', wordE),
+    wordW = $('.word__win', wordE),
+    wordV = $$('.verb', wordE),
+    wordC = $('.word__cap', wordE),
+    // Part: the names again, letter by letter, so that they can come apart
+    partE = el(
+      'div',
+      'part',
+      D.slice(0, N)
+        .map(function (d) {
+          return (
+            '<div class="part__n sf c-' +
+            d.k +
+            '">' +
+            d.n
+              .split('')
+              .map(function (l) {
+                return '<span>' + (l === ' ' ? '&nbsp;' : l) + '</span>';
+              })
+              .join('') +
+            '</div>'
+          );
+        })
+        .join(''),
+    ),
+    partN = $$('.part__n', partE).map(function (e) {
+      return { last: {}, e: e, l: $$('span', e) };
+    });
   function lines(d) {
     covQ.textContent = d.q;
     covM.innerHTML = '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>';
@@ -1394,7 +1440,7 @@
     });
   });
   stage.parentNode.insertBefore(tools, stage);
-  [orb, grid, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
+  [orb, grid, pickd, ruleV, ruleH, mate, cov, wordE, partE].forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -2685,6 +2731,682 @@
           c.at = 0;
           c.back = performance.now();
         });
+      },
+    },
+
+    /* The sentence with one word at a time, big enough to take hold of. Pull it and the next word comes up in its place, bringing its work
+       with it and turning the page its color. The words go round, so there is no end to pull against. */
+    word: {
+      free: true,
+      sticky: true,
+      swipe: true,
+      flood: true,
+      auto: false, // the words change by themselves until someone takes hold of one
+      p: 0, // where the reel is, in words
+      v: 0,
+      to: 0,
+      r: null,
+      last: {},
+      enter: function () {
+        this.auto = !RM;
+        this.p = this.to = this.r = sel;
+        this.v = 0;
+        this.held = null;
+        this.spun = false;
+        this.t = this.born = performance.now();
+        this.say(sel);
+      },
+      leave: function () {
+        // only the word in front hands its name on
+        cards.forEach(function (c) {
+          if (c.i < N && c.i !== sel) c.s.no.v = 0;
+        });
+        root.classList.remove('is-pull');
+      },
+      geo: function () {
+        var W = V.W,
+          H = V.H,
+          m = V.m,
+          ph = V.phone,
+          mid = !V.wide, // the work goes under the word
+          low = beside(),
+          y0 = ph ? V.top + 66 : V.top + 4,
+          ls = mid ? Math.min(W * 0.121, H * 0.068) : Math.min(W * 0.078, H * 0.125),
+          yl = y0 + ls * 1.06, // the foot of the line
+          cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.062, 40, 88),
+          qs = V.W > 2100 ? 26 : ph ? 16 : 20,
+          foot = low - (ph ? 24 : mid ? 34 : 16),
+          self = this;
+        if (this.r == null) this.enter();
+        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
+        G = { low: low, mid: mid, ls: ls, cs: cs, x: [], w: [], at: [] };
+        G.cw = mid ? W - 2 * m : qs * 17;
+        wordL.style.cssText = 'left:' + (m - ls * 0.03) + 'px;top:' + y0 + 'px;font-size:' + ls + 'px';
+        wordC.className = 'word__cap' + (mid ? ' mid' : '');
+        wordC.style.cssText = 'left:' + m + 'px;width:' + G.cw + 'px;font-size:' + qs + 'px;--cs:' + cs + 'px';
+        // room for the longest of the questions, so that nothing shifts from one to the next
+        for (var i = 0, ch = 0; i < N; i++) {
+          this.say(i);
+          ch = Math.max(ch, wordC.offsetHeight);
+        }
+        this.say(this.r);
+        G.cy = foot - ch;
+        var room = G.cy - yl,
+          gap = clamp(H * 0.02, 10, 26);
+        G.fs = mid ? Math.min(W * 0.455, room * 0.37) : Math.min(W * 0.31, (room - gap - 4) / 0.97);
+        G.yb = yl + gap + G.fs * 0.75;
+        G.L = G.fs * 0.92; // from one word to the next
+        G.wt = yl - ls * 0.18;
+        G.wh = (mid ? G.yb + G.fs * 0.72 : low + 6) - G.wt;
+        wordW.style.cssText =
+          'top:' +
+          G.wt +
+          'px;height:' +
+          G.wh +
+          'px;font-size:' +
+          G.fs +
+          'px;--f1:' +
+          (yl + gap - G.wt) +
+          'px;--f2:' +
+          (mid ? G.fs * 0.3 : (low - G.cy) * 0.6) +
+          'px';
+        D.slice(0, N).forEach(function (d, i) {
+          var b = gc.measureText(d.v + '.'),
+            top = mid ? G.yb + G.fs * 0.08 : y0,
+            tall = (mid ? G.cy - 6 : low) - top,
+            aw = Math.min(W * (mid ? 0.94 : 0.41), tall * (mid ? 1 : 0.8) * ratio[i], ph ? 9999 : tall * 1.4),
+            ah = aw / ratio[i];
+          G.x[i] = Math.max(m - G.fs * 0.02, (b.actualBoundingBoxLeft / 100) * G.fs + (ph ? 5 : 8)); // the tail of a p stays on the page
+          G.w[i] = (b.width / 100) * G.fs;
+          wordV[i].style.left = G.x[i] + 'px';
+          G.at[i] = {
+            w: aw,
+            h: ah,
+            x: mid ? W / 2 : W - m - W * 0.2,
+            y: mid ? top + tall / 2 : Math.min(low - 10 - ah / 2, y0 + tall * 0.64),
+          };
+          self.at = null;
+        });
+        dots.style.cssText = 'left:0;width:' + W + 'px;top:' + (low - (ph ? 8 : 12)) + 'px';
+      },
+      say: function (i) {
+        wordC.firstChild.firstChild.textContent = D[i].n;
+        wordC.lastChild.textContent = V.phone ? D[i].c : D[i].q;
+        wordC.classList.remove(this.sk);
+        wordC.classList.add((this.sk = 'c-' + D[i].k));
+      },
+      mod: function (i) {
+        return ((Math.round(i) % N) + N) % N;
+      },
+      place: function (now) {
+        var dt = clamp((now - (this.n || now)) / 1000, 0, 0.034),
+          lx = RM ? 0 : P.lx - 0.5,
+          ly = RM ? 0 : P.ly - 0.5,
+          out = [],
+          i;
+        this.n = now;
+        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled || Math.abs(this.p - this.to) > 0.02) this.t = now;
+        if (this.auto && now - this.t > 3000) {
+          this.to += 1;
+          this.t = now;
+        }
+        if (!this.held) {
+          if (RM) {
+            this.p = this.to;
+            this.v = 0;
+          } else {
+            var k = this.spun ? 16 : 74,
+              c = this.spun ? 7.6 : 15.8;
+            for (i = 0; i < 4; i++) {
+              this.v += (k * (this.to - this.p) - c * this.v) * (dt / 4);
+              this.p += this.v * (dt / 4);
+            }
+            if (Math.abs(this.to - this.p) < 0.0004 && Math.abs(this.v) < 0.004) {
+              // home; and the count starts again from the first turn of the reel
+              this.p = this.to = this.mod(this.to);
+              this.v = 0;
+              this.spun = false;
+            }
+          }
+        }
+        var r = this.mod(this.p);
+        if (r !== this.r) {
+          this.r = r;
+          this.say(r);
+          if (open < 0) {
+            this.own = true;
+            pick(r);
+            this.own = false;
+          }
+        }
+        for (i = 0; i < N; i++) {
+          var a = G.at[i],
+            d = i - this.p;
+          d = clamp(d - Math.round(d / N) * N, -1.25, 1.25);
+          var f = Math.abs(d),
+            z = 1 - 0.14 * f,
+            t = T0({
+              x: a.x - lx * 22,
+              y: a.y + d * G.L * (V.phone ? 1.5 : 1.05) - ly * 12 + (RM ? 0 : Math.sin(now / 1100) * 4),
+              w: a.w * z,
+              h: a.h * z,
+              fa: 0,
+              z: 12 - Math.round(f * 4),
+              rad: 20,
+              tilt: 0.7,
+              ar: d * 5,
+              att: 0,
+              o: G.mid ? clamp((1 - f) * 4.4 - 2.1, 0, 1) : clamp((1 - f) * 2.8 - 0.62, 0, 1), // under the word, one leaves before the next arrives
+              hard: true,
+              now: true,
+            });
+          artIn(t, i, 0, 0, t.w, t.h);
+          t.nx = V.m;
+          t.ny = G.cy;
+          t.ns = G.cs;
+          if (f >= 1 && now - this.born < 700 && cards[i].s && cards[i].T) {
+            // on the way in, the rest fade where they stand, picture, name and label with them
+            HARD.concat('ar').forEach(function (k) {
+              t[k] = cards[i].s[k].v;
+            });
+            t.hard = false;
+          }
+          out.push(t);
+        }
+        // the open project says its name where it lands; the one under the word just goes
+        if (open >= 0 && this.was !== open && open < N) cards[open].s.no.v = 0;
+        this.was = open;
+        return out;
+      },
+      // two colors at once, while the page is between them
+      mix: function () {
+        var a = Math.floor(this.p),
+          f = this.p - a;
+        return this.spun || f < 0.002 || f > 0.998 ? null : [this.mod(a), this.mod(a + 1), (1 - f * f * (3 - 2 * f)) * 100];
+      },
+      after: function () {
+        var now = this.n,
+          self = this,
+          near = Math.round(this.p),
+          f = this.p - near;
+        put(this, 'd', dots, '--p', this.auto ? F(clamp((now - this.t) / 30, 0, 100)) + '%' : '100%');
+        cards.forEach(function (c) {
+          if (c.i < N) flag('mu' + c.i, c.el, 'mute', c.i !== open);
+        });
+        flag('ow', stage, 'on-word', this.over(P.x, P_y()) && hov >= 0);
+        if (this.at === this.p) return;
+        // the page turns by hand, not in its own time, once the layout has settled in
+        flag('pl', root, 'is-pull', this.at != null && now - this.born > 900 && (!!this.held || this.p !== this.to));
+        this.at = this.p;
+        wordV.forEach(function (e, i) {
+          e.last = e.last || {};
+          var d = i - self.p;
+          d -= Math.round(d / N) * N;
+          var a = Math.abs(d);
+          put(e, 'v', e, 'visibility', a < 1 ? 'inherit' : 'hidden');
+          if (a >= 1) return;
+          put(e, 't', e, 'transform', 'translate3d(0,' + F(G.yb - G.wt - G.fs * 0.84 + d * G.L) + 'px,0)');
+          put(e, 'o', e, 'opacity', F(a <= 0.5 ? 1 : clamp(Math.abs(f) * 7, 0, 1) * (d < 0 ? 1.3 - a * 0.6 : 1)));
+        });
+        put(this, 'co', wordC, 'opacity', F(clamp(1 - Math.abs(f) * 5, 0, 1)));
+        put(this, 'ct', wordC, 'transform', 'translate3d(0,' + F(G.cy - f * G.L * 0.4) + 'px,0)');
+        if (open < 0) mood();
+      },
+      // is this on the word itself, where a finger pulls rather than scrolls?
+      over: function (x, y) {
+        return this.r != null && G.x && x < G.x[this.r] + G.w[this.r] && y > G.yb - G.fs * 0.8 && y < G.yb + G.fs * 0.24;
+      },
+      press: function (e) {
+        return e.pointerType === 'touch' && sy < V.H * 0.05 && this.over(P.x, P_y());
+      },
+      hit: function (x, y) {
+        var c = cards[this.r].s,
+          art = Math.abs(x - c.x.v) < c.w.v * 0.46 && Math.abs(y - c.y.v) < c.h.v * 0.46;
+        return art || this.over(x, y) || (x > V.m && x < V.m + G.cw && y > G.cy && y < G.low - 14) ? this.r : -1;
+      },
+      grab: function () {
+        this.auto = this.spun = false;
+        this.held = {
+          p: this.p,
+          x: P.x,
+          y: P.cy,
+          side: Math.abs(P.x - down.x) > Math.abs(P.cy - down.y) * 1.2, // a pull to the side turns it too
+          lp: this.p,
+          lt: performance.now(),
+          v: 0,
+        };
+      },
+      pull: function () {
+        var h = this.held,
+          n = performance.now();
+        this.p = h.p - (h.side ? (P.x - h.x) / (V.W * (V.phone ? 0.62 : 0.4)) : (P.cy - h.y) / G.L);
+        if (n > h.lt) h.v = h.v * 0.45 + ((this.p - h.lp) / ((n - h.lt) / 1000)) * 0.55;
+        h.lp = this.p;
+        h.lt = n;
+      },
+      drop: function () {
+        var h = this.held,
+          from = Math.round(h.p),
+          moved = this.p - h.p,
+          v = performance.now() - h.lt > 90 ? 0 : clamp(h.v, -7, 7),
+          to = Math.round(this.p + v * 0.2);
+        if (to === from && Math.abs(moved) > 0.12 && v * moved >= 0) to += moved < 0 ? -1 : 1; // a small pull is enough
+        this.to = clamp(to, from - 3, from + 3);
+        this.v = v;
+        this.held = null;
+      },
+      picked: function (now) {
+        if (this.own) return;
+        var d = sel - this.mod(this.to);
+        this.to = Math.round(this.to) + d - Math.round(d / N) * N;
+        if (now) {
+          this.p = this.to;
+          this.v = 0;
+          this.r = sel;
+          this.say(sel);
+        }
+      },
+      keys: function (d) {
+        this.auto = this.spun = false;
+        this.to = Math.round(this.to) + d;
+        onto(this.mod(this.to));
+      },
+      key: function (e) {
+        // up and down as well, for someone already going through them by keyboard
+        var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (!d || !kb || panel || e.metaKey || e.ctrlKey || e.altKey || !document.activeElement.classList.contains('card')) return false;
+        e.preventDefault();
+        this.keys(d);
+        return true;
+      },
+      again: function () {
+        // once round, through all eight
+        this.auto = !RM;
+        this.spun = true;
+        this.to = Math.round(this.to) + N;
+      },
+    },
+
+    /* Eight names and nothing else, until one is opened. Point anywhere along it and its letters part there, and the work steps into the
+       gap. The gap goes where you point next, letter by letter, and the work can be carried along the name by hand. Where the page is
+       narrow the lines part instead. */
+    part: {
+      on: -1, // the name that is open
+      get glow() {
+        return this.on >= 0;
+      },
+      get q() {
+        return !G.side; // the question takes the place of the intro, unless there is room for it beside the name
+      },
+      ask: true,
+      auto: false, // names open by themselves until someone reaches for one
+      nice: [2, 5, 3, 4, 2, 7, 3, 4], // where each name comes apart when nobody has pointed at a letter: Duo, lingo
+      cut: [2, 5, 3, 4, 2, 7, 3, 4],
+      off: [],
+      mine: [], // whose letters are standing in for the name on the card, once that has landed
+      enter: function () {
+        var self = this;
+        this.auto = !RM;
+        this.on = this.lh = -1;
+        this.au = 0;
+        this.t = performance.now() + 1400;
+        this.wt = 0;
+        this.held = null;
+        this.fresh = false;
+        this.tidy = 0;
+        partN.forEach(function (n, i) {
+          self.mine[i] = false;
+          self.off[i] = n.l.map(function () {
+            return { v: 0, u: 0 };
+          });
+        });
+        cov.className = 'cov off';
+      },
+      geo: function () {
+        var W = V.W,
+          ph = V.phone,
+          m = V.m,
+          one = !V.wide,
+          low = beside(),
+          top = ph ? V.top + 58 : V.top + (one ? 6 : 8),
+          bot = low - (ph ? 6 : one ? 20 : 4),
+          hh = bot - top,
+          self = this;
+        if (!this.off.length) this.enter();
+        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
+        if (!this.em)
+          this.em = D.slice(0, N).map(function (d) {
+            // where every letter starts, in ems, and where the ink ends
+            var a = d.n.split('').map(function (l, j) {
+              return j ? gc.measureText(d.n.slice(0, j)).width / 100 : 0;
+            });
+            a.push(gc.measureText(d.n).actualBoundingBoxRight / 100);
+            return a;
+          });
+        G = { one: one, top: top, bot: bot, low: low, at: [], side: !one && W >= 1200, qw: W > 2100 ? 350 : 264 };
+        var x = m - (ph ? 3 : 4);
+        if (one) {
+          G.fs = Math.min((W - 2 * x) / 3.84, hh / 6.7);
+          G.p = (hh - 0.97 * G.fs) / 7;
+          G.fo = Math.min((W - 2 * x) / 3.84, G.fs * 1.08);
+          G.fl = G.fs * 0.56;
+          G.pl = G.fl * 0.84;
+          G.ah = hh - 7 * G.pl - 0.97 * G.fo;
+        } else {
+          G.fs = Math.min(hh / 3.65, (W - 2 * x - 50) / 5.9);
+          G.p = (hh - 0.97 * G.fs) / 3;
+        }
+        G.qg = 24 + G.fs * 0.06; // the space between a name and its question
+        for (var i = 0; i < N; i++) {
+          var nw = this.em[i][this.em[i].length - 1] * G.fs,
+            a = { nw: nw };
+          G.at[i] = a;
+          if (one) {
+            a.x = x;
+            a.aw = Math.min((G.ah + (ph ? 14 : 0)) * ratio[i], W * 0.86);
+            a.ah = a.aw / ratio[i];
+            continue;
+          }
+          a.left = i % 2 === 0;
+          a.x = a.left ? x : W - x - nw;
+          a.base = top + 0.75 * G.fs + (i >> 1) * G.p;
+          a.mid = a.base - 0.27 * G.fs;
+          var most = Math.min(W * 0.37, hh * 0.8 * ratio[i]);
+          a.gw = Math.min(most * 0.96, W - 2 * x - nw - (G.side ? G.qw + G.qg + 2 : 10)); // how far the letters part
+          a.aw = Math.min(most, a.gw * 1.1);
+          a.ah = a.aw / ratio[i];
+          a.cy = clamp(a.mid, 22 + a.ah / 2, low + 2 - a.ah / 2);
+          var n = partN[i].e.style;
+          n.left = px(a.x) + 'px';
+          n.top = px(a.base - 0.84 * G.fs) + 'px';
+          n.fontSize = G.fs + 'px';
+          n.setProperty('--w', nw + 'px');
+          partN[i].l.forEach(function (l, j) {
+            l.style.left = self.em[i][j] * G.fs + 'px';
+            l.style.setProperty('--x', -self.em[i][j] * G.fs + 'px');
+          });
+        }
+        this.lines(true);
+      },
+      // the middle of the gap, for a name that has come apart at letter c
+      gap: function (i, c) {
+        var a = G.at[i];
+        return a.x + this.em[i][c] * G.fs + (a.left ? 0.5 : -0.5) * a.gw + G.fs * 0.03;
+      },
+      // the edge between two letters that is nearest to x: in the whole name, or in one that has already come apart
+      edge: function (i, x) {
+        var a = G.at[i],
+          n = D[i].n.length,
+          best = 1;
+        if (G.one) return this.nice[i];
+        for (var c = 1; c < n; c++) if (Math.abs(a.x + this.em[i][c] * G.fs - x) < Math.abs(a.x + this.em[i][best] * G.fs - x)) best = c;
+        return best;
+      },
+      follow: function (i, x) {
+        var a = G.at[i],
+          e = this.em[i],
+          n = D[i].n.length,
+          c = this.cut[i],
+          l = a.x + e[c] * G.fs - (a.left ? 0 : a.gw),
+          j;
+        if (x < l) {
+          for (j = c - 1; j > 1 && x < l - (e[c] - e[j]) * G.fs; j--);
+          return Math.max(1, j);
+        }
+        if (x > l + a.gw) {
+          for (j = c + 1; j < n - 1 && x > l + a.gw + (e[j] - e[c]) * G.fs; j++);
+          return Math.min(n - 1, j);
+        }
+        return c;
+      },
+      set: function (i, c) {
+        if (i === this.on) return;
+        this.on = i;
+        this.t = this.n || performance.now();
+        if (i >= 0) {
+          this.cut[i] = c || this.nice[i];
+          sel = i;
+          var s = cards[i].s;
+          if (s && s.o.v < 0.06 && !G.one) {
+            // it comes in where the name has been opened, not from where it was last
+            var t = this.pose(i, false);
+            ['x', 'y', 'w', 'h', 'ax', 'ay', 'aw', 'ar'].forEach(function (k) {
+              s[k].v = t[k];
+              s[k].u = 0;
+            });
+          }
+        }
+        mood();
+        say(hov);
+        this.lines();
+      },
+      // the question beside the name, on the side it leaves free
+      lines: function (now) {
+        var i = this.on,
+          f = function () {
+            if (!G.side || i < 0 || cur !== 'part') return;
+            var a = G.at[i];
+            covQ.textContent = D[i].q;
+            cov.className = 'cov c-' + D[i].k + (a.left ? '' : ' rt');
+            cov.style.cssText = 'width:' + G.qw + 'px;left:' + (a.left ? a.x + a.nw + a.gw + G.qg : a.x - a.gw - G.qg - G.qw) + 'px;top:0';
+            cov.style.top = a.mid - cov.offsetHeight / 2 + 'px';
+          };
+        cov.classList.add('off');
+        this.next = null;
+        if (i < 0) return;
+        if (now || RM) f();
+        else {
+          // once the name beside it has stepped back
+          this.next = f;
+          this.askAt = performance.now() + 240;
+        }
+      },
+      pose: function (i, on) {
+        var a = G.at[i],
+          z = on ? 1 : 0.8,
+          t = T0({
+            x: this.gap(i, this.cut[i]),
+            y: a.cy + (on ? 0 : a.ah * 0.09),
+            w: a.aw * z,
+            h: a.ah * z,
+            rad: 20,
+            fa: 0,
+            o: on ? 1 : 0,
+            z: on ? 12 : 4,
+            ar: on ? 0 : a.left ? 6 : -6,
+            att: 0.3,
+            bob: on ? 3 : 0,
+            tilt: on ? 0.7 : 0,
+          });
+        artIn(t, i, 0, 0, t.w, t.h);
+        t.nx = a.x;
+        t.ny = a.base - 0.84 * G.fs;
+        t.ns = G.fs;
+        return t;
+      },
+      // narrow pages: one name to a line, and the lines make room under the one that is open
+      col: function () {
+        var y = G.top;
+        G.y = [];
+        for (var i = 0; i < N; i++) {
+          var on = i === this.on,
+            f = this.on < 0 ? G.fs : on ? G.fo : G.fl,
+            h = this.on < 0 ? G.p : on ? 0.97 * G.fo + G.ah : G.pl;
+          G.y.push({ y: y, h: h, f: f, b: y + 0.75 * f });
+          y += h;
+        }
+      },
+      place: function (now) {
+        var out = [],
+          i,
+          t,
+          busy = piled || now < soften - 700,
+          free = open < 0 && sy < 3 && !busy;
+        this.dt = clamp((now - (this.n || now)) / 1000, 0, 0.034);
+        this.n = now;
+        // a name opens once the pointer has settled on it, not for one that is only passing
+        if (hov !== this.lh) {
+          this.lh = hov;
+          this.wt = now;
+          this.fresh = kb || !P.touch;
+        }
+        if (this.fresh && free && !this.held && now - this.wt > (this.on < 0 ? 70 : 50)) {
+          this.fresh = false;
+          if (hov >= 0) this.auto = false;
+          this.set(hov, hov >= 0 && !kb ? this.edge(hov, P.x) : 0);
+        }
+        if (open < 0 && sy >= 3 && this.on >= 0) this.set(-1);
+        if (!free || panel || down || hov >= 0) this.t = Math.max(this.t, now + (this.on < 0 ? 900 : 0));
+        if (this.auto && now - this.t > (this.on < 0 ? 0 : 3300)) this.set(this.au++ % N);
+        if (free && this.on >= 0 && hov === this.on && !kb && !this.held && !G.one && P.on && Math.abs(P_y() - G.at[hov].mid) < G.p / 2)
+          this.cut[hov] = this.follow(hov, P.x);
+        if (G.one) this.col();
+        for (i = 0; i < N; i++) {
+          var on = i === this.on,
+            a = G.at[i];
+          if (G.one) {
+            var y = G.y[i];
+            t = T0({
+              x: V.W / 2,
+              y: y.y + 0.9 * y.f + G.ah / 2 + (on ? 0 : 30),
+              w: a.aw * (on ? 1 : 0.8),
+              h: a.ah * (on ? 1 : 0.8),
+              rad: 20,
+              fa: 0,
+              o: on ? 1 : 0,
+              z: on ? 12 : 4,
+              ar: on ? 0 : 6,
+              att: 0,
+              bob: on ? 2 : 0,
+            });
+            artIn(t, i, 0, 0, t.w, t.h);
+            t.nx = a.x;
+            t.ny = y.b - 0.84 * y.f;
+            t.ns = y.f;
+            t.no = this.on < 0 || on ? 1 : 0.2;
+          } else {
+            t = this.pose(i, on);
+            if (on && this.held) {
+              t.x = this.held.to;
+              t.bob = 0;
+              t.lock = !RM;
+            }
+          }
+          out.push(t);
+        }
+        // the name on the card leaves for the open project from nothing, as its letters go
+        if (open >= 0 && this.was !== open && open < N && !G.one) cards[open].s.no.v = 0;
+        this.was = open;
+        return out;
+      },
+      after: function () {
+        var self = this,
+          now = this.n,
+          fr = this.dt / 2;
+        if (this.next && now > this.askAt) {
+          this.next();
+          this.next = null;
+        }
+        partN.forEach(function (n, i) {
+          var c = cards[i],
+            s = c.s,
+            a = G.at[i],
+            on = i === self.on;
+          if (piled || G.one || i === open) self.mine[i] = false;
+          else if (!self.mine[i])
+            self.mine[i] =
+              now > c.at &&
+              (RM || (Math.abs(s.nx.v - s.nx.t) + Math.abs(s.ny.v - s.ny.t) < 0.3 && Math.abs(s.ns.v - s.ns.t) < 0.05 && s.no.v > 0.985 && s.no.t === 1));
+          flag('mu' + i, c.el, 'mute', self.mine[i]);
+          flag('pm' + i, n.e, 'on', self.mine[i]);
+          flag('pg' + i, n.e, 'gone', i === open);
+          flag('pd' + i, n.e, 'dim', self.on >= 0 && !on);
+          flag('pr' + i, n.e, 'yield', self.on >= 0 && !on && i >> 1 === self.on >> 1);
+          if (G.one) return;
+          put(n, 'o', n.e, '--p', F(clamp(1 - (c.p || 0) * 3.2, 0, 1)));
+          var cut = self.cut[i],
+            go = on && self.mine[i] ? a.gw : 0;
+          self.off[i].forEach(function (q, j) {
+            var to = a.left ? (j < cut ? 0 : go) : j < cut ? -go : 0;
+            if (q.v === to && !q.u) return;
+            if (RM) q.v = to;
+            else {
+              // the letters nearest the gap go first
+              var k = 170 / (1 + 0.09 * Math.abs(j - cut + 0.5)),
+                d = 1.72 * Math.sqrt(k);
+              for (var r = 0; r < 2; r++) {
+                q.u += (k * (to - q.v) - d * q.u) * fr;
+                q.v += q.u * fr;
+              }
+              if (Math.abs(to - q.v) < 0.05 && Math.abs(q.u) < 0.5) {
+                q.v = to;
+                q.u = 0;
+              }
+            }
+            n.l[j].style.transform = q.v ? 'translate3d(' + F(q.v) + 'px,0,0)' : '';
+          });
+        });
+      },
+      hit: function (x, y) {
+        var i = this.on,
+          a;
+        if (G.one) {
+          for (i = 0; i < N; i++) if (G.y && y >= G.y[i].y && y < G.y[i].y + G.y[i].h) return x < V.W - 6 ? i : -1;
+          return -1;
+        }
+        if (i >= 0) {
+          a = G.at[i];
+          var c = cards[i].s;
+          if (Math.abs(x - c.x.v) < a.aw * 0.45 && Math.abs(y - c.y.v) < a.ah * 0.45) return i;
+          if (Math.abs(y - a.mid) < G.p / 2 && x > a.x - (a.left ? 8 : a.gw) && x < a.x + a.nw + (a.left ? a.gw : 8)) return i;
+        }
+        for (i = 0; i < N; i++) {
+          a = G.at[i];
+          if (Math.abs(y - a.mid) < G.p / 2 && x > a.x - 8 && x < a.x + a.nw + 8) return i;
+        }
+        return -1;
+      },
+      tap: function (touch) {
+        // no pointer to point with: the first tap opens a name, the second its project
+        if (!touch && !V.phone) return false;
+        var i = this.hit(P.x, P_y());
+        this.auto = false;
+        if (i >= 0 && i === this.on) return false;
+        this.set(i, i >= 0 ? this.edge(i, P.x) : 0);
+        return true;
+      },
+      // carry the work along the name, and the letters step over it
+      grab: function (i) {
+        this.auto = false;
+        if (G.one) return;
+        if (i !== this.on) this.set(i, this.edge(i, P.x));
+        this.held = { x: P.x, gx: cards[i].s.x.v, to: cards[i].s.x.v };
+      },
+      pull: function () {
+        var h = this.held,
+          i = this.on;
+        if (!h || i < 0) return;
+        var n = D[i].n.length,
+          x = h.gx + P.x - h.x,
+          a = this.gap(i, 1),
+          b = this.gap(i, n - 1),
+          best = 1;
+        h.to = x < a ? a - (a - x) * 0.25 : x > b ? b + (x - b) * 0.25 : x; // it gives a little at either end
+        for (var c = 1; c < n; c++) if (Math.abs(this.gap(i, c) - x) < Math.abs(this.gap(i, best) - x)) best = c;
+        this.cut[i] = best;
+      },
+      drop: function () {
+        this.held = null;
+      },
+      picked: function (now) {
+        // back from a project: a touch screen keeps the name open, a pointer opens what it is on
+        if (!now) return;
+        this.lh = hov;
+        this.on = -2;
+        this.set(V.phone || P.touch ? sel : -1);
+        this.lines(true);
       },
     },
 
@@ -4253,6 +4975,7 @@
           });
         // the springs bring a card in, then hand over to the layout's own movement without a step
         var hd = t.hard && !(c.p > 0) && i !== open ? clamp((now - Math.max(c.at, c.back || 0) - 380) / 560, 0, 1) : 0;
+        if (hd === 1 && t.now) c.s.o.v = t.o;
         if (hd)
           HARD.forEach(function (k) {
             var q = c.s[k];
@@ -4535,7 +5258,7 @@
         }
       });
     }
-    flag('do', dots, 'on', up && cur === 'cover' && !LAY.cover.wall && sy < V.H * 0.2);
+    flag('do', dots, 'on', up && (cur === 'word' || (cur === 'cover' && !LAY.cover.wall)) && sy < V.H * 0.2);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
       if (fc.fx !== FY.x) focus.style.left = (fc.fx = FY.x) + 'px';
@@ -4551,7 +5274,8 @@
       paper = LAY[cur].paper && open < 0 ? (dk ? '#0c0b10' : '#f6f5f9') : '',
       i = open >= 0 ? open : flood || LAY[cur].glow ? sel : hov < N ? hov : -1,
       st = skyE.style,
-      b = dk ? '#000' : '#fff';
+      b = dk ? '#000' : '#fff',
+      two = open < 0 && LAY[cur].mix && LAY[cur].mix();
     if (i < 0) {
       ['--s1', '--s2', '--s3'].forEach(function (p) {
         st.removeProperty(p);
@@ -4559,9 +5283,12 @@
       paper ? root.style.setProperty('--page', paper) : root.style.removeProperty('--page');
       return;
     }
-    var m = function (p) {
-      return 'color-mix(in srgb,' + cards[i].col + ' ' + p + '%,' + b + ')';
-    };
+    var one = function (i, p) {
+        return 'color-mix(in srgb,' + cards[i].col + ' ' + p + '%,' + b + ')';
+      },
+      m = function (p) {
+        return two ? 'color-mix(in srgb,' + one(two[0], p) + ' ' + F(two[2]) + '%,' + one(two[1], p) + ')' : one(i, p);
+      };
     st.setProperty('--s1', m(dk ? 40 : 34));
     st.setProperty('--s2', m(dk ? 24 : 20));
     st.setProperty('--s3', m(dk ? 46 : 42));
@@ -4576,7 +5303,8 @@
   }
   function say(i) {
     // the line under the greeting speaks for the project you are pointing at
-    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && !V.phone;
+    if (i < 0 && LAY[cur].on >= 0) i = LAY[cur].on;
+    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && (!V.phone || LAY[cur].ask);
     if (on) {
       ask.textContent = D[i].q;
       ask.className = 'ask c-' + D[i].k;
@@ -4835,6 +5563,7 @@
       sy = 0;
       dir();
     }
+    if (LAY[was].leave) LAY[was].leave();
     cur = n;
     if (LAY[n].enter) LAY[n].enter();
     classes();
@@ -5001,7 +5730,7 @@
       var dx = e.clientX - down.x,
         dy = e.clientY - down.y;
       if (!down.mode && Math.hypot(dx, dy) > 7 && open < 0 && sy < V.H * 0.05) {
-        if (LAY[cur].grab && (down.i >= 0 || LAY[cur].free) && (mouse || down.hold || (Math.abs(dx) > Math.abs(dy) && !LAY[cur].press))) {
+        if (LAY[cur].grab && (down.i >= 0 || LAY[cur].free) && (mouse || down.hold || (Math.abs(dx) > Math.abs(dy) && (!LAY[cur].press || LAY[cur].swipe)))) {
           down.mode = 'play';
           hov = LAY[cur].free && !LAY[cur].keep ? -1 : down.i;
           offT = 0;

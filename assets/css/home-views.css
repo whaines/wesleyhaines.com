@@ -497,8 +497,7 @@ img {
 .card.hov .bg::after {
   opacity: 1;
 }
-.is-cover:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-gallery:not(.is-open) .card.hov:not(.lst) .bg::after {
+:is(.is-cover, .is-gallery, .is-word, .is-part):not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -656,6 +655,8 @@ img {
 .card.lst:not(.hov) .name {
   color: var(--ink);
 }
+.c-instagram:is(.word__cap) b span,
+.c-instagram.verb span,
 .c-instagram .name span {
   background: linear-gradient(90deg, var(--ig1), var(--ig2));
   -webkit-background-clip: text;
@@ -1707,6 +1708,7 @@ html:not([data-theme="dark"]) .fd {
 .is-cover.is-wall .stage {
   cursor: grab;
 }
+.is-word.is-open .stage,
 .is-orbit.is-open .stage,
 .is-cover.is-open .stage {
   cursor: auto;
@@ -1845,11 +1847,190 @@ html:not([data-theme="dark"]) .fd {
   transition: 0.2s;
 }
 /* and a row of dots under it, where the one for this cover fills up as its turn runs out */
-.is-cover .dots {
+:is(.is-cover, .is-word) .dots {
   z-index: 3;
 }
-.is-cover .dots i.a {
+:is(.is-cover, .is-word) .dots i.a {
   background: linear-gradient(var(--b), var(--b)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--b) 26%, transparent);
+}
+
+/* one word: the sentence's own line, and its last word on a reel that can be pulled */
+.word {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+.is-word:not(.is-open) .word {
+  visibility: inherit;
+  transition-delay: 0s;
+}
+.word__line {
+  position: absolute;
+  z-index: 1;
+  white-space: nowrap;
+}
+.word__line span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.36em) rotate(1.5deg);
+  transition:
+    opacity 0.25s,
+    transform 0.9s var(--ease);
+}
+.is-word:not(.is-open) .word__line span {
+  opacity: 1;
+  transform: none;
+  transition-duration: 0.6s, 0.9s;
+  transition-delay: calc(0.08s + var(--d) * 0.05s);
+}
+.word__win {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(transparent, #000 var(--f1), #000 calc(100% - var(--f2)), transparent);
+  mask: linear-gradient(transparent, #000 var(--f1), #000 calc(100% - var(--f2)), transparent);
+}
+.word__in {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(0.32em);
+  transition:
+    opacity 0.22s,
+    transform 0.4s var(--ease);
+}
+.is-word:not(.is-open) .word__in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s 0.22s,
+    transform 1.2s var(--ease) 0.22s;
+}
+.verb {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  color: var(--nm);
+  will-change: transform;
+}
+.verb span {
+  display: inline-block;
+}
+.word__cap {
+  position: absolute;
+  top: 0;
+  color: var(--i);
+  line-height: 1.24;
+}
+.word__cap > * {
+  transition: opacity 0.45s 0.3s;
+}
+.is-open .word__cap > * {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.word__cap b {
+  display: block;
+  width: max-content;
+  font-size: var(--cs);
+  color: var(--nm);
+}
+.word__cap p {
+  margin-top: 0.4em;
+  text-wrap: pretty;
+}
+.word__cap.mid {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+.word__cap.mid p {
+  margin: 0;
+  text-align: right;
+  max-width: 24em;
+  text-wrap: balance;
+}
+.is-pull,
+.is-pull .sky {
+  transition: none;
+}
+:is(.is-word, .is-part) .card.mute:not(.lst) .name {
+  opacity: 0 !important;
+}
+.is-word .stage {
+  cursor: grab;
+}
+.is-word .stage.point:not(.on-word, .grabbing) {
+  cursor: pointer;
+}
+
+/* part: the names, letter by letter. Each stands in for the name on its card once that has landed, exactly where it is */
+.part {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  pointer-events: none;
+  display: none;
+}
+.is-part .part {
+  display: block;
+}
+.part__n {
+  position: absolute;
+  height: 1em;
+  color: var(--nm);
+  white-space: nowrap;
+  visibility: hidden;
+  opacity: var(--p, 1);
+}
+.part__n.on {
+  visibility: inherit;
+  transition: opacity 0.5s var(--ease);
+}
+.part__n.dim {
+  opacity: calc(0.16 * var(--p, 1));
+}
+.part__n.yield {
+  opacity: 0;
+  transition-duration: 0.28s;
+}
+.part__n.gone {
+  visibility: inherit;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.part__n span {
+  position: absolute;
+  top: 0;
+}
+.part__n.on.on:not(.dim) span {
+  will-change: transform;
+}
+.c-instagram.part__n span {
+  padding: 0.12em 0.16em 0.12em 0.1em;
+  margin: -0.12em 0 0 -0.1em;
+  background: linear-gradient(90deg, var(--ig1), var(--ig2)) calc(var(--x) + 0.1em) 0 / var(--w) 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.is-part:not(.is-open):not(.is-down) .cov {
+  opacity: 1;
+}
+.is-part .cov p {
+  position: static;
+  max-width: none;
+}
+.is-part .cov.rt {
+  text-align: right;
+}
+.is-part .cov__m {
+  display: none;
 }
 
 /* gallery: sheets of the project's color standing in a row, with a thickness to them */

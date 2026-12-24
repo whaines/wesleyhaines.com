@@ -23,7 +23,7 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-The button beside the sun/moon on Home deals the same projects into seven other layouts: Gallery, Deck, Mosaic, Orbit, Cover, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button.
+The button beside the sun/moon on Home deals the same projects into nine other layouts: Gallery, Deck, Mosaic, Orbit, Cover, One word, Part, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the sentence, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.

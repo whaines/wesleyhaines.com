@@ -203,7 +203,7 @@
     background 0.4s;
 }
 .shuf .tile.wide {
-  grid-column: span 2;
+  grid-column: 1/-1;
 }
 .shuf .tile:hover,
 .shuf .tile[aria-pressed="true"] {
@@ -232,7 +232,7 @@
   pointer-events: none;
 }
 .shuf .wide .mini {
-  aspect-ratio: 184/56;
+  aspect-ratio: 284/56;
 }
 .shuf .mini i {
   position: absolute;
@@ -258,6 +258,31 @@
 .shuf .mini em.x {
   color: #f36302;
   font-size: 28px;
+}
+.shuf .mini em.w {
+  font-size: 25px;
+  padding: 0 0.1em;
+  margin-left: -0.1em;
+  color: transparent;
+  background: linear-gradient(90deg, #fc8b2c, #f5017c 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.shuf .mini em.d {
+  z-index: 1;
+  font-size: 17px;
+  color: #9069cd;
+}
+.shuf .mini em.p {
+  font-size: 12px;
+  opacity: 0.24;
+}
+.shuf .mini em.r {
+  transform: translateX(-100%);
+  white-space: nowrap;
+}
+.shuf .m-word .mini {
+  background: color-mix(in srgb, #f5017c 9%, var(--paper));
 }
 .shuf .m-cover .mini i {
   z-index: 1;
