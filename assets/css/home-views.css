@@ -2337,7 +2337,8 @@ body:not(.is-canvas) .ghost {
   opacity: 0;
   pointer-events: none;
 }
-.mate {
+.mate,
+.hand {
   position: absolute;
   z-index: 72;
   left: 0;
@@ -2346,30 +2347,102 @@ body:not(.is-canvas) .ghost {
   opacity: 0;
   transition: opacity 0.35s;
 }
-.is-canvas:not(.is-open) .mate.on {
+.hand {
+  z-index: 71;
+  transition: opacity 0.2s;
+}
+.is-canvas:not(.is-open) :is(.mate, .hand).on {
   opacity: 1;
 }
-.mate.by.by {
-  opacity: 0;
+.is-canvas:not(.is-open) .mate.on {
+  transition: opacity 0.08s;
 }
-.mate svg {
+.mate svg,
+.hand svg {
   display: block;
-  fill: var(--guide);
+  margin: -2px;
+  overflow: visible;
+  fill: var(--i, var(--ink));
   stroke: #fff;
   stroke-width: 1.5;
   filter: drop-shadow(0 3px 6px rgba(var(--shadow), 0.24));
 }
-.mate b {
+.mate svg {
+  fill: var(--ink);
+  stroke: var(--card);
+}
+.mate.tag svg {
+  visibility: hidden;
+}
+.mate b,
+.hand b {
   position: absolute;
   left: 17px;
-  top: 21px;
+  top: 20px;
   padding: 5px 10px 6px;
   border-radius: 4px 12px 12px;
-  background: var(--guide);
-  color: #fff;
+  background: var(--i, var(--ink));
+  color: var(--card);
   font-weight: 500;
   font-size: 14px;
   line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 0 0;
+  transition:
+    opacity 0.25s,
+    scale 0.5s var(--ease);
+}
+.mate b {
+  background: var(--ink);
+}
+.hand b,
+.mate:not(.on) b,
+.mate.bare b {
+  opacity: 0;
+  scale: 0.8;
+}
+.hand.sz b {
+  opacity: 1;
+  scale: 1;
+}
+.is-xxl :is(.mate, .hand) b {
+  font-size: 17px;
+}
+.hand.in b {
+  left: auto;
+  right: 100%;
+  top: auto;
+  bottom: 100%;
+  border-radius: 12px 12px 4px;
+  transform-origin: 100% 100%;
+}
+.is-m .hand b {
+  display: none;
+}
+/* the work comes up into its box once the box is there */
+.is-canvas .card .art {
+  transition: opacity 0.34s;
+}
+.is-canvas .card.drawn .art {
+  opacity: 0;
+  transition: none;
+}
+/* a box while it is being drawn */
+.is-canvas .card.drawn:not(.lst) .bg.bg {
+  box-shadow: 0 0 0 2px var(--i);
+}
+.made.raw {
+  box-shadow: 0 0 0 2px var(--i);
+  transition: none;
+}
+.made.raw > * {
+  opacity: 0 !important;
+}
+/* once it is the visitor's, the arrow is their pointer everywhere on Canvas */
+.tip.is-canvas,
+.tip.is-canvas :is(a, button) {
+  cursor: var(--tip);
 }
 
 /* a box someone drew, with a note in it */

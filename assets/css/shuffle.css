@@ -486,3 +486,9 @@
     display: none;
   }
 }
+
+/* On Canvas the pointer is an arrow, and it stays one over the button and its menu */
+@media (hover: hover) and (pointer: fine) {
+  html.has-tip .shuf, html.has-tip .shuf * { cursor: var(--tip) !important; }
+  html.has-tip:has(.shuf:hover) .cursor { opacity: 0; }
+}

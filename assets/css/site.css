@@ -2285,7 +2285,7 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
   position: relative; display: inline-block; width: calc(var(--w) * 1em); height: .76em; margin-right: .11em; vertical-align: -.065em;
   border-radius: min(12px, .16em); overflow: hidden; background: var(--chip);
 }
-.say__chip img, .say-peek img { position: absolute; inset: 0; width: auto; height: auto; max-width: 88%; max-height: 86%; margin: auto; scale: var(--zoom, 1); }
+.say__chip img, .say-peek img { position: absolute; inset: 0; width: auto; height: auto; max-width: 88%; max-height: 86%; margin: auto; scale: var(--zoom, 1); translate: var(--shift, 0); }
 
 @media (min-width: 800px) {
   .home .home-main { --pad: 24px; grid-template: "top top" 84px "say say" minmax(0, 1fr) "hello bio" auto / minmax(0, 1fr) auto; column-gap: 24px; height: max(360px, 100vh); height: max(360px, 100dvh); min-height: 0; padding: 0 var(--pad) 88px; }

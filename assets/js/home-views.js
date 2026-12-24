@@ -8,7 +8,7 @@
     etsy: 'assets/img/etsy-card-ec46f3-card.webp',
     instagram: 'assets/img/instagram-card-593650-card.webp',
     duolingo: 'assets/img/duolingo-card-1a8abf-card.webp',
-    spotify: 'assets/img/spotify-card-c0eeb6-card.webp',
+    spotify: 'assets/img/spotify-home-769056-card.webp', // the same two phones, without the empty space around them
     nike: 'assets/img/nike-card-ea07a4-card.webp',
     capitalone: 'assets/img/capitalone-card-fe28b8-card.webp',
     google: 'assets/img/google-card-2b71ca-card.webp',
@@ -1366,14 +1366,11 @@
       return el('div', 'orb__n sf c-' + d.k, '<span>' + d.n + '</span>'); // and its name, across the page
     }),
     grid = el('canvas', 'grid'), // the dotted paper under Canvas
+    ARROW = 'M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z', // the pointer that Canvas has instead of the site's round one
     pickd = el('div', 'pickd', '<i></i><i></i><i></i><i></i><b></b>'), // the outline round what you point at
     ruleV = el('div', 'rule'), // and the lines that show when things line up
     ruleH = el('div', 'rule'),
-    mate = el(
-      'div',
-      'mate',
-      '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z"/></svg><b>Wes</b>',
-    ),
+    mate = el('div', 'mate', '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="' + ARROW + '"/></svg><b>You</b>'),
     ghost = el('div', 'ghost sf', '<span>Your idea here</span>'), // the place on Canvas left open for someone else's box
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covF = $('.cov__f', cov),
@@ -1457,6 +1454,7 @@
   });
   stage.parentNode.insertBefore(tools, stage);
   mate.last = {};
+  var hands = []; // the cursors that draw Canvas when it opens, one for each box
   [orb, grid, ghost, pickd, ruleV, ruleH, mate, cov, wordE, partE].concat(orbS, orbN).forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
@@ -1536,6 +1534,7 @@
     soften = 0,
     frames = 0,
     bare = false;
+  var MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var KEYS = [
     'x',
     'y',
@@ -1623,7 +1622,7 @@
     return t;
   }
   function artIn(t, i, x0, y0, w, h) {
-    t.aw = Math.min(w, h * ratio[i]);
+    t.aw = Math.min(w, h * ratio[i]) * (i === 3 && t.fa ? 1.1 : 1); // on a card, Spotify's two crossed phones fill less of it than the rest do
     t.ax = x0 + w / 2 - t.w / 2;
     t.ay = y0 + h / 2 - t.h / 2;
     return t;
@@ -1693,6 +1692,9 @@
     return bar ? V.H - V.bot + 4 : y - 10;
   }
   // how much a card is being pointed at, eased, for the layouts that move by themselves
+  function away(now) {
+    return !P.on || now - (P.mt || 0) > 5000; // a pointer left lying on something is not pointing at it
+  }
   function near(i, dt) {
     var c = cards[i];
     return (c.nr = (c.nr || 0) + ((i === hov ? 1 : 0) - (c.nr || 0)) * (RM ? 1 : 1 - Math.exp(-dt * 11)));
@@ -2367,7 +2369,8 @@
     // they have landed. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
 
     /* The works stand on a turntable, the site's own sunburst laid flat, and whichever comes to the front has its name across the page and
-       its color in the light. It lingers there, then glides on to the next; a hand can take it anywhere, and pointing at any work names it. */
+       its color in the light. It lingers there, then glides on to the next, in order, round and round; a hand can take it anywhere, and
+       pointing at any work names it. */
     orbit: {
       q: true,
       free: true,
@@ -2409,8 +2412,10 @@
       },
       enter: function () {
         this.v = RM ? 0 : 2.9;
-        this.a = -(sel / N) * 2 * Math.PI - (RM ? 0 : 1.5);
+        this.a = (sel / N) * 2 * Math.PI - (RM ? 0 : 1.5);
         this.to = null;
+        this.go = null;
+        this.rests = 0;
         this.held = null;
         this.lead = -1;
         this.quick = RM ? 0 : 1;
@@ -2425,7 +2430,7 @@
       },
       // how far project i is from the front, either way
       off: function (i) {
-        var d = this.a + (i / N) * 2 * Math.PI;
+        var d = this.a - (i / N) * 2 * Math.PI;
         return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
       },
       place: function (now) {
@@ -2435,16 +2440,48 @@
           i,
           d;
         this.t = now;
+        if (this.to != null && !kb && open < 0 && now - this.kbt > 1600) this.free(); // and on again once the keys are put down
+        if (kb) this.kbt = now;
         if (this.to != null) {
           d = this.to - this.a;
           d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
           this.a += d * (RM ? 1 : 1 - Math.exp(-dt * 7));
           this.v = 0;
         } else if (!this.held && !piled) {
-          // it lingers with a work at the front, and glides between
-          var rest = RM || hov >= 0 || open >= 0 || panel ? 0 : 0.36 * (1 - 0.93 * Math.cos(N * this.a));
-          this.v += (rest - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.9 ? 1.7 : 5)));
-          this.a += this.v * dt;
+          var one = (2 * Math.PI) / N,
+            wait = away(now) && !kb ? false : hov >= 0 || kb;
+          if (open >= 0 || panel || sy > 4) wait = true;
+          if (Math.abs(this.v) > 0.7) {
+            // thrown, or on its way in
+            this.go = null;
+            this.rests = 0;
+            this.v *= Math.exp(-dt * 1.7);
+            this.a += this.v * dt;
+          } else if (!this.go && !this.rests) {
+            // slowing down: on to the next place where a work stands at the front, the way it was going
+            i = this.v > 0.12 ? Math.ceil(this.a / one - 0.12) : this.v < -0.12 ? Math.floor(this.a / one + 0.12) : Math.round(this.a / one);
+            this.go = { f: this.a, t: i * one, v: this.v, s: now, d: RM ? 1 : 900 };
+            this.v = 0;
+          }
+          if (this.go) {
+            // the glide, starting at the speed it already had
+            var g = this.go,
+              q = clamp((now - g.s) / g.d, 0, 1);
+            this.a = g.f + (g.t - g.f) * (q * q * (3 - 2 * q)) + ((g.v * g.d) / 1000) * q * (1 - q) * (1 - q);
+            if (q === 1) {
+              this.go = null;
+              this.rests = now;
+              if (!away(now) && !down && !kb && open < 0) setHov(hit());
+            }
+          } else if (this.rests) {
+            // the wait at the front begins again whenever someone is looking at one of them
+            if (wait || RM) this.rests = now;
+            else if (now - this.rests > 2600) {
+              if (hov >= 0) setHov(-1, true);
+              this.go = { f: this.a, t: (Math.round(this.a / one) + 1) * one, v: 0, s: now, d: 1500 };
+              this.rests = 0;
+            }
+          }
         }
         this.quick += ((Math.abs(this.v) > 1.7 && !this.held ? 1 : 0) - this.quick) * (RM ? 1 : 1 - Math.exp(-dt * 9)); // names wait while it spins
         var lift = RM || V.phone ? 1 : 0.94 + P.ly * 0.12,
@@ -2542,7 +2579,8 @@
         return i;
       },
       grab: function () {
-        this.to = null;
+        this.to = this.go = null;
+        this.rests = 0;
         say(-1);
         this.held = { a: this.a, x: P.x, px: P.x, pt: performance.now(), v: 0 };
       },
@@ -2560,15 +2598,21 @@
       },
       picked: function () {
         if (this.own) return;
-        this.to = (-sel / N) * 2 * Math.PI;
+        this.to = (sel / N) * 2 * Math.PI;
+        this.go = null;
         var self = this;
         clearTimeout(this.w);
         this.w = setTimeout(function () {
-          if (!kb) self.to = null; // brought to the front, and then on it goes
+          if (!kb) self.free(); // brought to the front, and then on it goes
         }, 1600);
       },
+      free: function () {
+        this.to = this.go = null;
+        this.v = this.rests = 0;
+      },
       nudge: function (i) {
-        this.to = (-i / N) * 2 * Math.PI;
+        this.to = (i / N) * 2 * Math.PI;
+        this.go = null;
       },
     },
 
@@ -2872,7 +2916,7 @@
       flood: true,
       q: true,
       on: -1,
-      auto: false, // the words change by themselves until someone takes hold of one
+      auto: false, // the words change by themselves, one after another and round again, and wait while someone has hold of one
       p: 0, // where the reel is, in words
       v: 0,
       to: 0,
@@ -2946,12 +2990,13 @@
         D.slice(0, N).forEach(function (d, i) {
           var b = gc.measureText(d.v + '.'),
             wd = b.width / 100,
+            lap = i === 3 ? -0.02 : 0.22, // how far the work may stand in over the end of the word; Spotify's low corner would cover the period
             tall = G.cy - top - (mid ? 0 : 26),
             aw = mid ? 0 : Math.min(W * 0.43, tall * 0.94 * ratio[i], tall * 1.25);
-          G.fs[i] = mid ? Math.min(max, (W - 2 * m) / wd) : Math.min(max, (W - 2 * m - aw) / (wd - 0.22));
+          G.fs[i] = mid ? Math.min(max, (W - 2 * m) / wd) : Math.min(max, (W - 2 * m - aw) / (wd - lap));
           G.w[i] = wd * G.fs[i];
           G.x[i] = Math.max(m - G.fs[i] * 0.02, (b.actualBoundingBoxLeft / 100) * G.fs[i] + (ph ? 5 : 8)); // the tail of a p stays on the page
-          G.at[i] = { w: aw, h: aw / ratio[i], x: W - m - aw / 2 - Math.max(0, W - 2 * m - aw - (wd - 0.22) * G.fs[i]) * 0.22 };
+          G.at[i] = { w: aw, h: aw / ratio[i], x: W - m - aw / 2 - Math.max(0, W - 2 * m - aw - (wd - lap) * G.fs[i]) * 0.22 };
         });
         G.fm = Math.max.apply(null, G.fs);
         G.yb = yl + gap + G.fm * 0.75;
@@ -2999,8 +3044,9 @@
           out = [],
           i;
         this.n = now;
-        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled || Math.abs(this.p - this.to) > 0.02) this.t = now;
+        if ((hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled || Math.abs(this.p - this.to) > 0.02) this.t = now;
         if (this.auto && now - this.t > 3000) {
+          if (hov >= 0) setHov(-1, true);
           this.to += 1;
           this.t = now;
         }
@@ -3031,6 +3077,7 @@
             this.own = true;
             pick(r);
             this.own = false;
+            if (!away(now) && !P.touch && !down && !kb) setHov(hit()); // the page moved, not the pointer
           }
         }
         for (i = 0; i < N; i++) {
@@ -3127,13 +3174,13 @@
         var k = open < 0 ? this.cell(P.x, P_y()) : -1,
           d;
         if (k < 0) return false;
-        this.auto = this.spun = false;
+        this.spun = false;
         d = k - this.mod(this.to);
         this.to = Math.round(this.to) + d - Math.round(d / N) * N;
         return true;
       },
       grab: function () {
-        this.auto = this.spun = false;
+        this.spun = false;
         this.held = {
           p: this.p,
           x: P.x,
@@ -3175,7 +3222,7 @@
         }
       },
       keys: function (d) {
-        this.auto = this.spun = false;
+        this.spun = false;
         this.to = Math.round(this.to) + d;
         onto(this.mod(this.to));
       },
@@ -3749,7 +3796,14 @@
       text: function (ease) {
         var g = this.box(10),
           v = this.box(11);
-        HB = { x: g.l, y: g.t, s: g.h, ax: 0, max: Math.min(G.x + G.w - g.l, G.home[10][2] * G.w * Math.max(1, g.h / (G.home[10][3] * G.h))) };
+        HB = {
+          x: g.l,
+          y: g.t,
+          s: g.h,
+          ax: 0,
+          o: this.draw && !this.draw.hi ? 0 : 1,
+          max: Math.min(G.x + G.w - g.l, G.home[10][2] * G.w * Math.max(1, g.h / (G.home[10][3] * G.h))),
+        };
         VB = { x: v.l, y: v.t, w: v.w, a: 'left' };
         if (cur !== 'canvas' || !ready) return;
         setHello();
@@ -3915,10 +3969,12 @@
       },
       hit: function (x, y) {
         if (this.op) return -1;
-        this.say = '';
-        if (sy > V.H * 0.05) return -1;
+        if (this.draw || sy > V.H * 0.05) {
+          stage.style.cursor = '';
+          return -1;
+        }
         if (this.tool === 'box') {
-          stage.style.cursor = 'crosshair';
+          stage.style.cursor = this.tip('cross');
           return -1;
         }
         if (P.touch) return this.over(x, y); // a finger picks things up by tapping them, not by passing over them
@@ -3926,20 +3982,15 @@
         if (!e) this.pick(this.over(x, y));
         var i = this.on;
         stage.style.cursor = e
-          ? { nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' }[e] + '-resize'
-          : i < 0
-            ? this.idea(x, y)
-              ? 'text'
-              : 'crosshair'
-            : i > 11
-              ? 'text'
-              : i > 9
-                ? 'move'
-                : 'pointer';
+          ? this.tip({ nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' }[e])
+          : i > 11 || (i < 0 && this.idea(x, y))
+            ? 'text'
+            : this.tip('arrow');
         return i < ALL ? i : -1;
       },
       press: function (e) {
         // answers true when this finger is about to work on something rather than scroll the page
+        this.cut = !!this.draw; // a press that cuts the drawing short does only that, unless it goes on to drag something
         this.stop();
         var x = P.x,
           y = P_y(),
@@ -4116,13 +4167,14 @@
           this.use('move');
           this.fit(o.n);
           live.textContent = 'Box ' + o.n + ' drawn';
-          if (!o.demo && performance.now() - lastTouch > 900) this.write(o.n);
+          if (performance.now() - lastTouch > 900) this.write(o.n);
         }
         this.store(true);
       },
       tap: function (touch) {
         var r = this.ready;
         this.ready = null;
+        if (this.cut) return !(this.cut = false);
         if ((!r || r.type === 'draw') && this.tool !== 'box' && this.idea(P.x, P_y())) {
           // the open place becomes a box of their own, ready to write in
           var g = G.idea,
@@ -4156,10 +4208,11 @@
         this.tool = t;
         toolB.move.setAttribute('aria-pressed', t === 'move');
         toolB.box.setAttribute('aria-pressed', t === 'box');
-        stage.style.cursor = t === 'box' ? 'crosshair' : '';
+        stage.style.cursor = t === 'box' ? this.tip('cross') : '';
         if (t === 'box') this.pick(-1);
       },
       nudge: function (i) {
+        this.stop();
         this.pick(i);
       },
       key: function (e) {
@@ -4211,127 +4264,318 @@
           });
         return false;
       },
-      /* someone shows how it works, once a visit: a pointer comes in, moves a frame until it lines up, draws a box, and leaves */
+      /* Canvas opens by being drawn. A cursor in each project's color pulls its box out from corner to corner and the work comes in behind it;
+         then they all run together into one, and that one is the visitor's. A press, a key or a scroll finishes it at once. */
+      draws: true,
+      mine: 1, // the one cursor: 0 not here yet (or a touch screen, which has none), 1 waiting for a pointer, 2 on its way to it, 3 theirs
       enter: function () {
         this.use('move');
         this.pick(-1);
         this.op = null;
-        clearTimeout(this.w);
-        this.show = null;
-        if (!RM && !this.used && !this.shown) this.show = { at: performance.now() + 2100 };
+        this.at0 = null;
+        this.mine = RM && MOUSE ? 1 : 0;
+        this.draw = RM
+          ? null
+          : {
+              t: performance.now(),
+              k: this.seen ? 0.8 : 1, // quicker once it has been seen
+              list: null,
+              from: cards.map(function (c) {
+                var o = { z: c.z };
+                KEYS.forEach(function (k) {
+                  o[k] = c.s ? c.s[k].v : 0;
+                });
+                return o;
+              }),
+            };
+        body.classList.toggle('is-drawing', !!this.draw);
+      },
+      again: function () {
+        this.enter();
+        this.text();
+        voice.classList.add('off');
+      },
+      leave: function () {
+        this.draw = null;
+        this.mine = 0;
+        this.lay();
+        this.whole();
+        mate.className = 'mate';
+        body.classList.remove('is-drawing', 'tip');
+        if (api.tip) api.tip('');
+      },
+      // no box is left half drawn
+      whole: function () {
+        cards.forEach(function (c, i) {
+          flag('dw' + i, c.el, 'drawn', false);
+        });
+      },
+      // the cursors go
+      lay: function () {
+        hands.forEach(function (h) {
+          h.className = 'hand';
+        });
       },
       stop: function () {
-        if (!this.show) return;
-        if (this.show.on) {
-          if (this.op) this.drop();
-          P.x = this.show.px;
-          P.cy = this.show.py;
+        var d = this.draw,
+          self = this;
+        if (!d) return;
+        (d.list || []).forEach(function (q) {
+          if (q.i > 11 && self.els[self.set.box[q.i - 12].n]) self.els[self.set.box[q.i - 12].n].classList.remove('raw');
+        });
+        this.draw = null;
+        this.seen = true;
+        this.lay();
+        this.whole();
+        if (!d.hi) this.greet();
+        this.at0 = this.at0 || this.spot(performance.now());
+        this.mine = MOUSE ? 1 : 0;
+        body.classList.remove('is-drawing');
+      },
+      // the greeting types itself in, and the intro follows
+      greet: function () {
+        if (this.draw) this.draw.hi = true;
+        HB.o = 1;
+        gauge(HELLOS[0]);
+        for (var k in HS)
+          if (k !== 'o') {
+            HS[k].v = HS[k].t;
+            HS[k].u = 0;
+          }
+        hop = 0;
+        clearTimeout(tt);
+        type();
+        clearTimeout(this.w);
+        this.w = setTimeout(function () {
+          if (cur === 'canvas' && open < 0) voice.classList.remove('off');
+        }, 260);
+      },
+      // who draws what, and when: from the top left across the page
+      plan: function (d) {
+        var self = this,
+          n = 0;
+        d.list = this.ids()
+          .filter(function (i) {
+            return i !== 10 && i !== 11;
+          })
+          .map(function (i) {
+            var b = self.box(i);
+            return { i: i, o: b.l + b.t * 0.7 };
+          })
+          .sort(function (a, b) {
+            return a.o - b.o;
+          });
+        d.list.forEach(function (q) {
+          var b = self.box(q.i),
+            h = hands[n];
+          if (!h) {
+            h = hands[n] = el('div', 'hand', '<svg width="22" height="24" viewBox="0 0 22 24"><path d="' + ARROW + '"/></svg><b></b>');
+            h.setAttribute('aria-hidden', 'true');
+            stage.appendChild(h);
+          }
+          h.last = {};
+          q.h = h;
+          q.c = 'c-' + (q.i < ALL ? D[q.i].k : self.set.box[q.i - 12].k);
+          q.at = (0.06 + n * 0.075) * d.k;
+          q.go = 0.42 * d.k;
+          q.len = (0.46 + 0.34 * Math.min(1, Math.hypot(b.w / G.w, b.h / G.h) * 1.3)) * d.k;
+          q.end = q.at + q.go + q.len;
+          q.in = b.l + b.w > V.W - 120 || b.t + b.h > V.vh - V.bot - 40 ? ' in' : ''; // its size goes inside the box where there is no room beyond it
+          // each comes in from the side of the page it is nearest
+          var L = b.l,
+            T = b.t - V.top,
+            B = V.H - b.t - b.h;
+          q.x = L <= Math.min(T, B) + 40 ? -30 : b.l + b.w * 0.3;
+          q.y = q.x === -30 ? b.t + b.h * 0.4 : T <= B ? -30 : V.vh + 30;
+          n++;
+        });
+        d.end = Math.max.apply(
+          null,
+          d.list
+            .map(function (q) {
+              return q.end;
+            })
+            .concat(0.4),
+        );
+        d.meet = d.end + 0.72 * d.k;
+      },
+      // where the one cursor waits: beside the place left open, or else beside the greeting
+      spot: function (now) {
+        var g = !this.set.box.length && G.idea,
+          b = this.box(10),
+          fx = RM ? 0 : Math.sin(now / 1700) * 5,
+          fy = RM ? 0 : Math.cos(now / 1300) * 4;
+        return g ? { x: g.l + g.w * 0.86 + fx, y: g.t + g.h * 0.58 + fy } : { x: Math.min(b.l + b.w + 26, V.W - 70) + fx, y: b.t + b.h * 0.62 + fy };
+      },
+      // how much of thing i has been drawn: null once it is done
+      part: function (i) {
+        var d = this.draw,
+          q =
+            d &&
+            d.list &&
+            d.list.filter(function (q) {
+              return q.i === i;
+            })[0];
+        if (!q || q.done) return null;
+        var b = this.box(i),
+          p = clamp((d.T - q.at - q.go) / q.len, 0, 1);
+        return { q: q, p: p, l: b.l, t: b.t, w: b.w * ease2(p), h: b.h * Math.pow(ease2(p), 1.18) };
+      },
+      play: function (now) {
+        var d = this.draw,
+          self = this;
+        if (!d) return;
+        if (open >= 0 || kb || panel || sy > 4) return this.stop();
+        if (!d.list) this.plan(d);
+        var T = (d.T = (now - d.t) / 1000),
+          to = P.on && !P.touch ? { x: P.x, y: P_y() } : this.spot(now);
+        d.list.forEach(function (q, n) {
+          var b = self.box(q.i),
+            h = q.h,
+            x,
+            y,
+            p;
+          if (T < q.at + q.go) {
+            p = ease2(clamp((T - q.at) / q.go, 0, 1));
+            x = q.x + (b.l - q.x) * p;
+            y = q.y + (b.t - q.y) * p;
+          } else if (T < q.end) {
+            p = self.part(q.i);
+            x = p.l + p.w;
+            y = p.t + p.h;
+          } else {
+            // done here: all of them curl in to the same point, and get there together
+            var a = q.end + 0.08 * d.k;
+            p = ease2(clamp((T - a) / (d.meet - a), 0, 1));
+            var dx = to.x - b.l - b.w,
+              dy = to.y - b.t - b.h,
+              c = Math.sin(p * Math.PI) * 0.16;
+            x = b.l + b.w + dx * p - dy * c;
+            y = b.t + b.h + dy * p + dx * c;
+          }
+          var cn = 'hand on ' + q.c + (T >= q.at + q.go && T < q.end && p.w > 26 ? ' sz' + q.in : '');
+          if (T < q.at) cn = 'hand ' + q.c;
+          if (h.className !== cn) h.className = cn;
+          put(h, 't', h, 'transform', 'translate(' + F(x) + 'px,' + F(y) + 'px)');
+          if (/ sz/.test(cn)) {
+            var tx = Math.round(p.w) + ' × ' + Math.round(p.h);
+            if (h.tx !== tx) h.lastChild.textContent = h.tx = tx;
+          }
+        });
+        if (!d.hi && T > d.end - 0.5 * d.k) this.greet();
+        if (T < d.meet) return;
+        // and now there is one
+        this.draw = null;
+        this.seen = true;
+        this.lay();
+        this.at0 = { x: to.x, y: to.y };
+        if (!P.on || !MOUSE) this.ring = { x: to.x, y: to.y, r: 4, t: now };
+        this.mine = MOUSE ? 1 : 0;
+        if (!MOUSE) {
+          mate.style.transform = 'translate(' + F(to.x) + 'px,' + F(to.y) + 'px)';
+          mate.last.t = '';
+          mate.className = 'mate on bare';
+          setTimeout(function () {
+            if (!self.mine) mate.className = 'mate bare';
+          }, 420);
         }
-        this.show = null;
-        this.shown = true;
-        if (!G.idea) mate.className = 'mate';
+        body.classList.remove('is-drawing');
       },
       // is this on the open place?
       idea: function (x, y) {
         var g = G.idea;
-        return !!g && !this.set.box.length && !this.op && x > g.l && x < g.l + g.w && y > g.t && y < g.t + g.h;
+        return !!g && !this.set.box.length && !this.op && !this.draw && x > g.l && x < g.l + g.w && y > g.t && y < g.t + g.h;
       },
-      // between times the pointer rests by the open place, until someone starts something of their own
+      // the one cursor waits by the open place, goes to the visitor's pointer as soon as there is one, and from then on it is theirs
       rest: function (now) {
         var g = G.idea,
-          on = !!g && open < 0 && !piled && !this.used && !this.set.box.length && sy < V.H * 0.05,
-          s = this.show;
-        flag('gh', ghost, 'on', !!g && open < 0 && !this.set.box.length && !(this.op && this.op.type === 'draw'));
-        flag('gp', ghost, 'at', on && P.on && this.on < 0 && this.idea(P.x, P_y()));
-        if (!g || (s && s.on)) return;
-        if (on !== / on/.test(mate.className)) mate.className = on ? 'mate on' : 'mate';
-        if (!on) return;
-        var x = g.l + g.w * 0.86 + (RM ? 0 : Math.sin(now / 1700) * 5),
-          y = g.t + g.h * 0.58 + (RM ? 0 : Math.cos(now / 1300) * 4),
-          m = this.at0 || (this.at0 = { x: x, y: y }),
-          k = RM ? 1 : 0.08;
-        m.x += (x - m.x) * k;
-        m.y += (y - m.y) * k;
-        put(mate, 't', mate, 'transform', 'translate(' + F(m.x) + 'px,' + F(m.y) + 'px)');
+          quiet = open < 0 && !piled && !this.draw,
+          free = quiet && !this.set.box.length,
+          m,
+          s,
+          p,
+          f;
+        flag('gh', ghost, 'on', !!g && free && !(this.op && this.op.type === 'draw'));
+        flag('gp', ghost, 'at', free && !this.used && P.on && this.on < 0 && this.idea(P.x, P_y()));
+        if (!this.mine) return;
+        s = this.spot(now);
+        m = this.at0 || (this.at0 = s);
+        if (this.mine === 1) {
+          p = RM ? 1 : 0.08;
+          m.x += (s.x - m.x) * p;
+          m.y += (s.y - m.y) * p;
+          if (P.on && !P.touch && quiet) {
+            this.mine = 2;
+            stage.style.cursor = this.tip('arrow');
+            this.fly = { x: m.x, y: m.y, t: now, d: RM ? 0 : clamp(Math.hypot(P.x - m.x, P_y() - m.y) * 0.45, 40, 320) };
+          }
+        }
+        if (this.mine === 2) {
+          if (!P.on) this.mine = 1;
+          f = this.fly;
+          p = f.d ? clamp((now - f.t) / f.d, 0, 1) : 1;
+          var e = 1 - Math.pow(1 - p, 3);
+          m.x = f.x + (P.x - f.x) * e;
+          m.y = f.y + (P_y() - f.y) * e;
+          if (p === 1 && P.on) {
+            this.mine = 3;
+            this.got = now;
+            this.ring = { x: m.x, y: m.y, r: 4, t: now };
+            this.wear();
+            stage.style.cursor = this.tip('arrow');
+            setHov(hit()); // which may be over a corner, or somewhere to write
+          }
+        }
+        if (this.mine === 3) {
+          m.x = P.x;
+          m.y = P_y();
+        }
+        var cn = 'mate' + (this.mine === 3 ? ' tag' : '') + (quiet && sy < V.H * 0.05 && (this.mine < 3 || (now - this.got < 1500 && P.on)) ? ' on' : '');
+        if (mate.className !== cn) mate.className = cn;
+        if (/ on/.test(cn)) put(mate, 't', mate, 'transform', 'translate(' + F(m.x) + 'px,' + F(m.y) + 'px)');
       },
-      play: function (now) {
-        var s = this.show,
-          self = this;
-        if (!s || now < s.at || piled || open >= 0) return;
-        if (P.on || down || kb || sy > 4) return this.stop();
-        if (!s.on) {
-          // there is only something to show while nothing has been changed
-          if (this.set.box.length || Object.keys(this.set.at).length) return this.stop();
-          s.on = true;
-          s.px = P.x;
-          s.py = P.cy;
-          s.f = V.phone || G.tall ? 3 : 7;
-          var b = this.box(s.f),
-            c = this.box(V.phone || G.tall ? 2 : 6);
-          s.b = b;
-          s.c = c;
-          s.way = [
-            this.at0 && G.idea ? [0, this.at0.x, this.at0.y] : [0, G.x + G.w * 0.98, G.y + G.h * 0.62],
-            [0.9, b.l + b.w * 0.6, b.t + b.h * 0.55],
-            [1.15, 0, 0, 'take'],
-            [2.0, b.l + b.w * 0.6 + G.w * 0.045, b.t + b.h * 0.55 - G.h * 0.05],
-            [2.9, b.l + b.w * 0.6, b.t + b.h * 0.55],
-            [3.15, 0, 0, 'leave'],
-            G.idea ? [4.4, G.idea.l + G.idea.w * 0.86, G.idea.t + G.idea.h * 0.58] : [4.2, G.x + G.w * 1.08, G.y + G.h * 0.9],
-          ];
-          s.t0 = now;
-          mate.className = 'mate on';
+      wear: function () {
+        var t = this.tip('arrow');
+        root.style.setProperty('--tip', t);
+        body.classList.add('tip');
+        if (api.tip) api.tip(t); // the shuffle button stands outside the frame
+      },
+      // the visitor's cursor: the same arrow, and its other shapes
+      tip: function (k) {
+        var plain = { arrow: 'default', cross: 'crosshair', nwse: 'nwse-resize', nesw: 'nesw-resize', ns: 'ns-resize', ew: 'ew-resize' }[k];
+        if (this.mine === 2 && !RM) return 'none'; // it is on its way
+        if (this.mine !== 3) return plain;
+        var dk = root.dataset.theme === 'dark',
+          id = k + dk,
+          a = dk ? '#fff' : '#000',
+          b = dk ? '#000' : '#fff',
+          all = (this.tipS = this.tipS || {});
+        if (!all[id]) {
+          var turn = { ew: 0, nwse: 45, ns: 90, nesw: 135 }[k],
+            path = k === 'cross' ? 'M12 3v18M3 12h18' : 'M7.6 7.6L3.200 12l4.400 4.400M16.400 7.600L20.800 12l-4.400 4.400M3.600 12h16.800',
+            svg =
+              k === 'arrow'
+                ? '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="26" viewBox="0 0 24 26"><g transform="translate(1 1)"><path d="' +
+                  ARROW +
+                  '" fill="' +
+                  a +
+                  '" stroke="' +
+                  b +
+                  '" stroke-width="1.5"/></g></svg>'
+                : '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(' +
+                  (turn || 0) +
+                  ' 12 12)"><path d="' +
+                  path +
+                  '" stroke="' +
+                  b +
+                  '" stroke-width="4.6"/><path d="' +
+                  path +
+                  '" stroke="' +
+                  a +
+                  '" stroke-width="2"/></g></svg>';
+          all[id] = 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '") ' + (k === 'arrow' ? '2 3' : '12 12') + ', ' + plain;
         }
-        var T = (now - s.t0) / 1000,
-          w = s.way,
-          a = w[0],
-          z,
-          i;
-        for (i = 1; i < w.length; i++) {
-          if (w[i][3]) {
-            if (T >= w[i][0] && !w[i][4]) {
-              w[i][4] = 1;
-              if (w[i][3] === 'take') {
-                this.ready = { type: 'move', i: s.f, g: '', x: s.x, y: s.y, b: this.box(s.f) };
-                P.x = s.x;
-                P.cy = s.y - sy;
-                var u = this.used;
-                this.grab();
-                this.used = u;
-                tools.classList.remove('used');
-              } else {
-                this.drop();
-                this.past.pop();
-                delete this.set.at[s.f];
-                this.set.z = [];
-                this.store();
-                setTimeout(function () {
-                  if (!self.op) self.pick(-1);
-                }, 260);
-              }
-            }
-            continue;
-          }
-          if (T < w[i][0]) {
-            z = w[i];
-            break;
-          }
-          a = w[i];
-        }
-        if (!z) return this.stop();
-        var hold = a[0] > 0.8 && a[0] < 1 ? 1.15 : a[0] > 2.8 && a[0] < 3 ? 3.15 : a[0],
-          p = ease(clamp((T - hold) / (z[0] - hold), 0, 1));
-        s.x = a[1] + (z[1] - a[1]) * p;
-        s.y = a[2] + (z[2] - a[2]) * p - Math.sin(p * Math.PI) * 14;
-        mate.style.transform = 'translate(' + F(s.x) + 'px,' + F(s.y) + 'px)';
-        flag('mt', mate, 'by', T > 4 && !G.idea);
-        if (G.idea) this.at0 = { x: s.x, y: s.y };
-        mate.last.t = '';
-        if (this.op) {
-          P.x = s.x;
-          P.cy = s.y - sy;
-          this.pull();
-        }
+        return all[id];
       },
       place: function (now) {
         this.play(now);
@@ -4349,19 +4593,27 @@
           }
           var b = this.box(i),
             held = this.op && this.op.i === i,
-            t = T0({
-              x: b.l + b.w / 2,
-              y: b.t + b.h / 2,
-              w: b.w,
-              h: b.h,
-              rad: 14,
-              z: held ? 60 : 6 + this.rank(i),
-              att: 0,
-              lock: held,
-              r: held ? this.sway : 0,
-              sh: held ? 2.6 : i === this.on ? 1.2 : 0.6,
-              brk: true,
-            });
+            d = this.draw,
+            q = d && this.part(i),
+            t;
+          if (q) {
+            // still being drawn: what was here before goes, then the box follows its cursor, exactly
+            out.push(this.sketch(i, q, d));
+            continue;
+          }
+          t = T0({
+            x: b.l + b.w / 2,
+            y: b.t + b.h / 2,
+            w: b.w,
+            h: b.h,
+            rad: 14,
+            z: held ? 60 : 6 + this.rank(i),
+            att: 0,
+            lock: held,
+            r: held ? this.sway : 0,
+            sh: held ? 2.6 : i === this.on ? 1.2 : 0.6,
+            brk: true,
+          });
           var up = 1 + 0.035 * near(i, 1 / 60);
           if (i < N) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (0.54 - 0.525 * up), t.w * up, t.h * 1.05 * up);
           nameAt(t, 1, -G.nh, Math.min(G.n, (b.w - 4) / NW[i]));
@@ -4369,6 +4621,49 @@
           out.push(t);
         }
         return out;
+      },
+      sketch: function (i, q, d) {
+        var b = this.box(i),
+          was = d.from[i],
+          s = cards[i].s,
+          gone = clamp(1 - d.T / 0.22, 0, 1),
+          t;
+        if (gone > 0 && was.o > 0.01) {
+          t = T0(was);
+          t.o = was.o * gone;
+          t.no = was.no * gone;
+          t.mo = was.mo * gone;
+          t.z = was.z;
+          t.jam = true;
+          return t;
+        }
+        var w = Math.max(1, q.w),
+          h = Math.max(1, q.h);
+        t = T0({
+          x: q.l + w / 2,
+          y: q.t + h / 2,
+          w: w,
+          h: h,
+          rad: Math.min(14, w / 2, h / 2),
+          z: 30,
+          att: 0,
+          fa: 0.36,
+          no: 0,
+          o: q.p > 0 ? 1 : 0,
+          brk: true,
+          jam: true,
+        });
+        artIn(t, i, 0, b.h * 0.015, b.w, b.h * 1.05);
+        nameAt(t, 1, -G.nh, Math.min(G.n, (b.w - 4) / NW[i]));
+        t.mdy = 0;
+        flag('dw' + i, cards[i].el, 'drawn', q.p > 0 && q.p < 1);
+        if (q.p === 1) {
+          // let go: the work comes up into it, and its name with it
+          q.q.done = true;
+          t.aw *= 0.84;
+          t.ay += b.h * 0.05;
+        }
+        return t;
       },
       after: function () {
         var now = performance.now(),
@@ -4383,12 +4678,20 @@
             s = e.s || (e.s = { l: q.l, t: q.t, w: q.w, h: q.h }),
             held = self.op && self.op.i === 12 + j;
           s.r = held ? self.sway : Math.abs(s.r || 0) < 0.02 ? 0 : s.r * 0.86;
+          var pt = self.draw && self.part(12 + j);
+          flagE(e, 'raw', !!pt || (!!self.draw && !self.draw.list));
+          if (pt) {
+            q = { l: pt.l, t: pt.t, w: Math.max(1, pt.w), h: Math.max(1, pt.h) };
+            for (var u in q) s[u] = q[u];
+            e.style.visibility = pt.p > 0 ? '' : 'hidden';
+            if (pt.p === 1) pt.q.done = true;
+          } else e.style.visibility = '';
           for (var p in q) {
             s[p] = held || Math.abs(q[p] - s[p]) < 0.1 ? q[p] : s[p] + (q[p] - s[p]) * k;
           }
           var id = [F(s.l), F(s.t), F(s.w), F(s.h), F(s.r), held, self.rank(12 + j)].join();
           if (e.id2 !== id) {
-            if (e.sz !== q.w + '.' + q.h) {
+            if (!pt && e.sz !== q.w + '.' + q.h) {
               e.sz = q.w + '.' + q.h;
               self.fit(b.n);
             }
@@ -4979,7 +5282,7 @@
       voice.at = '';
       voice.style.cssText = 'left:' + VB.x + 'px;top:' + VB.y + 'px;width:' + VB.w + 'px;text-align:' + VB.a + ';font-size:' + (VB.s || fs0()) + 'px';
       void voice.offsetWidth;
-      if (!piled && !LAY[cur].og) voice.classList.remove('off');
+      if (!piled && !LAY[cur].og && !LAY[cur].draw) voice.classList.remove('off');
     };
     now || RM ? f() : (putVoice.t = setTimeout(f, 250));
   }
@@ -5129,6 +5432,9 @@
   }
 
   /* ---------- targets, every frame ---------- */
+  function ease2(p) {
+    return p * p * (3 - 2 * p);
+  }
   function ease(p) {
     return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   }
@@ -5195,7 +5501,7 @@
           continue;
         }
       }
-      if (RM) jump(c, t);
+      if (RM || t.jam) jump(c, t);
       else {
         apply(c, t, now);
         if (t.lock)
@@ -5390,6 +5696,9 @@
     E12 = 0.12;
   function per(k, dt) {
     return 1 - Math.pow(1 - k, dt * 60);
+  }
+  function flagE(e, cl, v) {
+    if (e.classList.contains(cl) !== v) e.classList.toggle(cl, v);
   }
   function flag(k, e, cl, v) {
     if (fc[k] !== v) {
@@ -5812,7 +6121,13 @@
     soften = now + 1300;
     var wait = 0;
     now = Math.max(now, hold);
-    if (cut && !RM) {
+    if (LAY[n].draws && !RM) {
+      // Canvas is drawn, not dealt
+      cards.forEach(function (c) {
+        c.at = 0;
+        c.far = false;
+      });
+    } else if (cut && !RM) {
       piled = true;
       cutT = now;
       wait = CUT + N * RIF + 130 + Math.max(0, now - performance.now());
@@ -5954,7 +6269,10 @@
   stage.addEventListener('pointermove', function (e) {
     pt(e);
     var mouse = e.pointerType !== 'touch';
-    if (mouse) P.on = true;
+    if (mouse) {
+      P.on = true;
+      P.mt = performance.now();
+    }
     kb = false;
     if (down) {
       var dx = e.clientX - down.x,
@@ -6214,6 +6532,7 @@
   });
   function theme(n) {
     root.dataset.theme = n;
+    if (cur === 'canvas' && LAY.canvas.mine === 3) LAY.canvas.wear();
     if (og) og.theme(n);
     mood();
   }
@@ -6281,6 +6600,7 @@
     tab();
     hiDock();
     mood();
+    LAY.canvas.mine = MOUSE ? 1 : 0;
     cards.forEach(function (c) {
       jump(c, c.i < N ? pile(c.i) : tuck(c.i));
     });

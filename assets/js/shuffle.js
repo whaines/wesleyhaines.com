@@ -21,15 +21,16 @@
     frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
-      api.on = function (n) { cur = n; keep(n === 'sentence' ? null : n); mark(); };
+      api.on = function (n) { cur = n; keep(n === 'sentence' ? null : n); mark(); if (n === 'canvas' && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave')); };
+      api.tip = function (v) { root.classList.toggle('has-tip', !!v); shuf.style.setProperty('--tip', v || 'none'); };   // on Canvas the pointer is an arrow, here too
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointerdown', function () { menu(false, true); }, true);
-      // the site's own pointer keeps following inside the frame; the first Home draws one of its own
+      // the site's own pointer keeps following inside the frame; the first Home and Canvas each have one of their own
       w.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
-        if (cur === 'original') root.dispatchEvent(new MouseEvent('mouseleave'));
+        if (cur === 'original' || cur === 'canvas') root.dispatchEvent(new MouseEvent('mouseleave'));
         else frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
       }, { passive: true });
       if (api.ready) ready(); else api.onready = ready;
@@ -37,7 +38,7 @@
     frame.src = 'home-views.html'; document.body.appendChild(frame);
     slow = setTimeout(function () { if (!api || !api.ready) drop(); }, 12000);   // no connection, say: the sentence simply stays
   }
-  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; keep(null); root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
+  function drop() { clearTimeout(slow); root.classList.remove('has-tip'); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; keep(null); root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
     if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); }
