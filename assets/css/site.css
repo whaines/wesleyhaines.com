@@ -939,12 +939,10 @@ button.cta { cursor: pointer; }
   @keyframes mock-focus { from { filter: blur(14px); scale: 1.04; } to { filter: blur(0); scale: 1; } }
 }
 
-/* 7 · Switching the theme dissolves slowly from one to the other */
-/* 7 · Switching the theme dissolves slowly from one to the other, through a soft blur */
-.theme-dissolve::view-transition-old(root) { animation: theme-out 1.4s var(--ease-in-out) both; }
-.theme-dissolve::view-transition-new(root) { animation: theme-in 1.4s var(--ease-in-out) both; mix-blend-mode: normal; }
-@keyframes theme-out { from { opacity: 1; filter: blur(0); } to { opacity: 0; filter: blur(8px); } }
-@keyframes theme-in { from { opacity: 0; filter: blur(8px); scale: 1.01; } to { opacity: 1; filter: blur(0); scale: 1; } }
+/* 7 · Switching the theme: the new one fades in over the old, which stays solid beneath it, so nothing blurs or dims on the way */
+.theme-dissolve::view-transition-old(root) { animation: none; opacity: 1; }
+.theme-dissolve::view-transition-new(root) { animation: theme-in .7s var(--ease-in-out) both; mix-blend-mode: normal; }
+@keyframes theme-in { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }

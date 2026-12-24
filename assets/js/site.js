@@ -10,7 +10,7 @@
   var on = function (flag) { return !reduceMotion && root.classList.contains('m-' + flag); };
   var raf = window.requestAnimationFrame.bind(window);
 
-  /* ---------- Light / dark (7: the new theme dissolves in slowly) ---------- */
+  /* ---------- Light / dark (7: the new theme fades in over the old) ---------- */
   function setTheme(t) {
     root.classList.add('theme-switching');   // fills follow the new theme at once rather than easing behind the page
     root.dataset.theme = t;
