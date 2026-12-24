@@ -1,5 +1,5 @@
 /* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into six other layouts. They live in
+   Home is the sentence, and stays a plain page. This button deals the same projects into nine other layouts. They live in
    home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
    out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
 (function () {
@@ -7,7 +7,7 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['index', 'Index'], ['dock', 'Dock'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['dock', 'Dock'], ['toss', 'Toss'], ['orbit', 'Orbit'], ['bubbles', 'Bubbles'], ['chimes', 'Chimes'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -69,7 +69,10 @@
    deck:{c:a.map(function(i){var d=i-3.5;return[33.5+d*8.3,27+d*d*.62,17,38,d*4,3.5]}),t:[[42,6,'c']]},
    sentence:{c:[[42,8,10,7],[70,8,9,7],[31,19,10,7],[60,19,10,7],[21,30,10,7],[51,30,10,7],[12,41,10,7],[42,41,10,7]].map(function(p){return p.concat(0,2.6)}),b:[[5,9.5,34,4],[55,9.5,12,4],[5,20.5,23,4],[44,20.5,13,4],[73,20.5,6,4],[5,31.5,13,4],[34,31.5,14,4],[64,31.5,15,4],[5,42.5,4,4],[25,42.5,14,4],[55,42.5,16,4]]},
    mosaic:{c:q.map(function(p){return[5+p[0]*12.5,5+p[1]*15.6,p[2]*12.5-1.6,p[3]*15.6-1.6,0,p[2]>1?3.4:2.6]}),t:[[5,4,'s']],b:[[55,36.2,10.9,14,2.6],[67.5,36.2,10.9,14,2.6]]},
-   index:{c:a.map(function(i){return[53,13+(7-i)*.2,23,30,[0,5,-5,9,-9,3,-3,0][7-i],3.4]}),b:[0,1,2,3,4,5,6,7].map(function(i){return[5,6.4+i*5.7,[24,34,31,26,19,38,29,40][i],2.8,1.4]})},
+   toss:{c:[[8,38,14,13,-8,3],[25,37,13,14,5,3],[41,38,15,13,-3,3],[59,37,14,14,9,3],[17,23,14,14,24,3],[34,23,13,14,-14,3],[52,22,14,14,12,3],[66,20,12,13,-32,3]],t:[[42,2,'c']]},
+   orbit:{c:[[34,28,16,20,0,3.4],[54,25,12,16,0,3],[65,20,8,10,0,2],[55,16,6,8,0,1.6],[41,15,5,7,0,1.4],[25,16,6,8,0,1.6],[12,20,8,10,0,2],[18,25,12,16,0,3]],t:[[42,1,'c']]},
+   bubbles:{c:[[4,14,16,16],[21,17,14,14],[36,12,20,20],[57,15,15,15],[12,33,15,15],[28,34,15,15],[45,34,17,17],[63,32,16,16]].map(function(p){return p.concat(0,p[2]/2)}),t:[[5,1,'s']]},
+   chimes:{c:[[5,13,9,12],[14,30,9,12],[24,17,9,12],[33,34,9,12],[43,12,9,12],[52,29,9,12],[62,16,9,12],[71,33,9,12]].map(function(p,i){return p.concat([4,-3,2,-5,3,-2,4,-3][i],2)}),b:[[9.2,0,.6,13],[18.2,0,.6,30],[28.2,0,.6,17],[37.2,0,.6,34],[47.2,0,.6,12],[56.2,0,.6,29],[66.2,0,.6,16],[75.2,0,.6,33]]},
    dock:{c:[[7,6],[27,4],[47,4.5],[67,7],[6,29],[26,33],[47,33.5],[67,28]].map(function(p,i){return[p[0],p[1],11,11,(i*53%7-3)*3,3.6]}),t:[[42,18,'c']],b:[[23,47.5,38,5.5,2.75]]},
    original:{w:276,h:60,c:a.map(function(i){return[4+(i+1)*28.4,4,26.9,hang[i+1],0,2.6]}),b:[[4,4,26.9,hang[0],2.6],[226,50,46,2],[238,54,34,2],[117,49.5,42,7,3.5]],t:[[5,46.5,'']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
@@ -137,12 +140,13 @@
     e.preventDefault(); e.stopPropagation(); keys = true; if (!open) menu(true, true);
     if (i < 0) { tiles.filter(function (b) { return b.dataset.l === cur; })[0].focus(); return; }
     if (k === 'ArrowUp' && i < 3) { btn.focus(); return; }
-    var j = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'ArrowDown' ? (i === last ? last : Math.min(last, i + 3)) : i === last ? 3 : i - 3;
+    var j = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'ArrowDown' ? (i === last ? last : Math.min(last, i + 3)) : i - 3;
     tiles[Math.max(0, Math.min(last, j))].focus();
   });
   menuEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var q = menuEl.getBoundingClientRect(); menuEl.style.setProperty('--lg-x', Math.round((e.clientX - q.left) / q.width * 100) + '%'); });
 
   shuf.hidden = false; mark();
   // Back on Home within the same visit: it opens in the layout it was left in
-  var left = keep(); if (left && root.classList.contains('views-wait')) { cur = left; load(left); }
+  var left = keep(); if (left && !MINI[left]) { keep(null); root.classList.remove('views-wait'); left = null; }   // a layout that is no longer here
+  if (left && root.classList.contains('views-wait')) { cur = left; load(left); }
 })();

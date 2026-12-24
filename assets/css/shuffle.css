@@ -255,11 +255,11 @@
 .shuf .mini em.s {
   font-size: 11px;
 }
-.shuf .m-index i {
+.shuf .m-toss i {
   box-shadow: 0 0 0 0.5px var(--paper);
 }
 .shuf [data-l="deck"] .mini i,
-.shuf [data-l="index"] .mini i {
+.shuf [data-l="toss"] .mini i {
   box-shadow: 0 0 0 0.75px var(--paper);
 }
 .shuf .ring {

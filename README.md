@@ -7,6 +7,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | URL | File |
 | --- | --- |
 | `/` | `index.html`: one sentence, in which every colored word is a project |
+| | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
 | `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
 | `/me` | Read.me |
@@ -19,6 +20,18 @@ The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are 
 ## Light and dark mode
 
 A single set of pages supports both themes. The site follows the visitor's system setting, and the sun/moon button switches it. The choice is remembered in `localStorage`. Colors are CSS custom properties defined at the top of `assets/css/site.css`, with one value for light and one for dark. Artwork that changes with the theme ships as two images, classed `.for-light` and `.for-dark`.
+
+## Shuffle
+
+The button beside the sun/moon on Home deals the same projects into nine other layouts: Gallery, Deck, Mosaic, Dock, Toss, Orbit, Bubbles, Chimes and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button.
+
+- `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
+- `home-views.html` opens in a frame over the sentence, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
+- `assets/css/home-original.css` belongs to the Original layout alone.
+
+To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
+
+The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on the sentence.
 
 ## Inquiry
 
