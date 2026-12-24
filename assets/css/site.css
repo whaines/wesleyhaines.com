@@ -739,8 +739,8 @@ fieldset.field > legend { margin-bottom: 4px; }
 }
 
 /* =====================================================================
-   Home (horizontal gallery) and Vert (vertical gallery)
-   Below 800px both pages share the mobile layout: intro card, stacked cards, bottom nav.
+   Vert (vertical gallery), and the pieces it shares with Home (which has its own section at the end of this file)
+   Below 800px Vert has the mobile layout: intro card, stacked cards, bottom nav.
    ===================================================================== */
 
 /* ---------- Soft pastel backdrop ---------- */
@@ -789,14 +789,14 @@ fieldset.field > legend { margin-bottom: 4px; }
 [data-theme="dark"] .switch__bars i, [data-theme="dark"] .switch a[aria-current] i { background: var(--neutral-white); }
 
 /* ---------- Page shells ---------- */
-.home-main, .vert-main { padding: 8px; }
+.vert-main { padding: 8px; }
 .intro {
   position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 24px;
   padding: 40px 12px 12px; border-radius: 12px; text-align: center;
 }
 .intro__me img { width: 136px; height: 80px; }
 .intro__bio { color: var(--neutral-ink-a50); }
-.home-main > .gallery, .vert-main > .gallery { margin-top: 40px; padding-bottom: 80px; }
+.vert-main > .gallery { margin-top: 40px; padding-bottom: 80px; }
 .gallery:focus { outline: none; }
 .bar, .panel, .tnav { display: none; }
 
@@ -853,44 +853,6 @@ fieldset.field > legend { margin-bottom: 4px; }
 .gcard__photo { border-radius: inherit; position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 /* Capital One in dark: its navy button fill vanishes on the navy card, so it takes white glass */
 [data-theme="dark"] .gcard[href="capitalone"] .gcard__btn { background: rgba(255, 255, 255, .12); }
-
-/* ---------- Home, tablet and up: horizontal "lopsided" gallery + bottom bar ---------- */
-@media (min-width: 800px) {
-  .home .intro, .home .mnav { display: none; }
-  .home-main { position: relative; height: max(1120px, 100vh); }
-  .home-main > .gallery {
-    flex-direction: row; align-items: flex-start; height: 100%; margin: 0; padding: 0;
-    overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 12px;
-  }
-  .home-main > .gallery::-webkit-scrollbar { display: none; }
-  .home .gcard { width: 500px; height: var(--lop-h); --card-bg: var(--tint); background: var(--card-bg); }
-  .home .gcard__img { left: var(--lop-x); top: var(--lop-y); width: var(--lop-w); height: var(--lop-hh); }
-  .home .gcard[href="etsy"] { height: 800px; }   /* taller than its Figma frame (700), by request */
-  .home .gcard--me { height: 700px; padding: 12px; --holo-w: 1062px; --holo-o: 1; --holo-veil: rgba(0, 0, 0, .2); }
-  [data-theme="dark"] .home .gcard--me { --holo-veil: linear-gradient(90deg, rgba(0, 0, 0, .12), rgba(0, 0, 0, .6)); }
-  .home .gcard--me .gcard__body { flex: 1; gap: 0; }
-  .home .gcard--me .gcard__intro { flex: 1; justify-content: center; gap: 24px; }
-  .home .gcard--me .gcard__btn { width: 100%; }
-  .home .gcard--svc, [data-theme="dark"] .home .gcard--svc { --holo-veil: linear-gradient(rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .28)); }
-
-  .bar {
-    position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; isolation: isolate;
-    display: flex; flex-direction: column; justify-content: flex-end; gap: 24px;
-    height: 248px; padding: 24px;
-  }
-  .bar__row { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; height: 100px; }
-  .bar .hello { width: 376px; }
-  .bar__bio { flex: none; width: 359px; text-align: right; color: var(--neutral-ink-a50); }
-  .bar .hello { min-width: 0; }
-  .homenav { display: flex; justify-content: space-between; align-items: center; height: 64px; }
-  .homenav__left, .homenav__right { display: flex; align-items: center; gap: 8px; }
-  .homenav__me, .homenav__sep1, .homenav .pd { display: none; }
-  .homenav__me img { width: 82px; height: 48px; }
-}
-@media (min-width: 1280px) {
-  .bar .hello { width: 480px; }
-  .homenav__me, .homenav__sep1, .homenav .pd { display: inline-flex; }
-}
 
 /* ---------- Vert, tablet: intro card + two-column grid ---------- */
 @media (min-width: 800px) {
@@ -1162,9 +1124,6 @@ fieldset.field > legend { margin-bottom: 4px; }
 .gcard--svc .gcard__intro { flex: 1; justify-content: flex-end; gap: 24px; width: auto; }
 .gcard.gcard--svc .gcard__btn { width: 100%; }
 @media (min-width: 800px) {
-  .home .gcard.gcard--svc { height: 700px; }
-  .home .gcard--svc .gcard__body { gap: 24px; }
-  .home .gcard--svc .gcard__intro { justify-content: flex-end; }
   /* Vert, tablet and up: a banner across the full row with the text on the left (371px beside the two-column grid, like Read.me's; 400px on desktop) */
   .vert .gcard.gcard--svc { grid-column: 1 / -1; height: 371px; padding: 24px; justify-content: flex-end; align-items: flex-start; }
   .vert .gcard--svc .gcard__body { flex: none; width: 325px; max-width: 100%; }
@@ -1338,12 +1297,6 @@ body :is(.pill, .cta, .gcard__btn, .cases__label, .viewall__btn, .svc-submit, .s
 }
 .gcard__glow { display: none; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .m-glow .gcard__glow { display: block; } }
-
-/* Home's horizontal gallery: it can be dragged with the mouse (site.js); while dragging, nothing gets selected and links don't fire */
-@media (min-width: 800px) {
-  .home-main > .gallery.is-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-  .home-main > .gallery.is-dragging * { pointer-events: none; }
-}
 
 /* Page transitions: whatever is on screen when the new page arrives is already in place, so the crossfade shows a finished page
    rather than an empty one that then fills in. (Opening a project from a card; and returning to the gallery from a project.) */
@@ -1738,19 +1691,6 @@ fieldset.field > legend + * { clear: both; }
    ===================================================================== */
 @property --lg-x { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
 
-/* ambient: a whisper of the centred project's colour behind Home's row (site.js sets --ambient) */
-.ambient { display: none; }
-@media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .m-ambient .ambient {
-    display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background: radial-gradient(120% 90% at 50% 35%, color-mix(in srgb, var(--ambient, transparent) 9%, transparent), transparent 72%);
-    transition: background 1.6s var(--ease-in-out), opacity .8s ease;
-  }
-  [data-theme="dark"] .m-ambient .ambient, .m-ambient[data-theme="dark"] .ambient {
-    background: radial-gradient(120% 90% at 50% 35%, color-mix(in srgb, var(--ambient, transparent) 14%, transparent), transparent 72%);
-  }
-}
-
 /* follow: the aura drifts toward the pointer (site.js sets --ax/--ay on .aura) */
 @media (prefers-reduced-motion: no-preference) {
   .m-follow .aura img { translate: var(--ax, 0%) var(--ay, 0%); }
@@ -1900,10 +1840,6 @@ img.is-lqip { background: var(--lqip) center / 100% 100% no-repeat; filter: blur
      Phones get the same, a little quicker. On a first visit all of it waits for the opening to lift (.arrived). */
   :root { --at: .12s; }
   @media (min-width: 800px) { :root { --at: .3s; } }
-  .js.m-arrive .home :is(.bar, .intro) .aura { animation: arrive-fade 1.4s var(--ease) both; }
-  .js.m-arrive .home .intro__me { animation: arrive-rise .8s var(--ease) both; }
-  .js.m-arrive .home .intro__bio { animation: arrive-fade 1s var(--ease) both; animation-delay: calc(var(--at) + .2s); }
-  .js.m-arrive .home .bar__row { animation: arrive-fade 1.2s var(--ease) both; animation-delay: calc(var(--at) + .1s); }
   .js.m-arrive .home .sitenav__start > * { animation: arrive-rise .9s var(--ease) both; animation-delay: var(--at); }
   .js.m-arrive .home .sitenav__start > :nth-child(2) { animation-delay: calc(var(--at) + .07s); }
   .js.m-arrive .home .sitenav__end { animation: arrive-fade .9s var(--ease) both; animation-delay: calc(var(--at) + .5s); }
@@ -1915,10 +1851,6 @@ img.is-lqip { background: var(--lqip) center / 100% 100% no-repeat; filter: blur
   @keyframes label-in { from { opacity: 0; translate: 0 7px; } }
   /* the clip ends well outside the bar, so its shadow comes in with it */
   @keyframes glass-open { from { opacity: 0; clip-path: inset(0 40% 0 40% round 40px); } 35% { opacity: 1; } to { clip-path: inset(-60px -60px -60px -60px round 100px); } }
-  @media (min-width: 800px) {
-    html.js.m-arrive.m-settle .home .gallery .gcard[data-appear] { transform: translateX(72px); }
-    html.js.m-arrive.m-settle .home .gallery .gcard[data-appear].is-in { transform: none; }
-  }
 
   /* First visit: the mark and name on a field of color. The field then sinks behind its soft top edge into the page's own
      glow, uncovering the cards, while the mark travels to its place. Only transforms move, so it stays smooth. */
@@ -1942,22 +1874,8 @@ img.is-lqip { background: var(--lqip) center / 100% 100% no-repeat; filter: blur
   .js.m-intro.first-visit.arrived .arrive__mark > p { animation: none; opacity: 0; transform: translateY(-10px); }
 
   /* what waits for it */
-  .js.m-intro.first-visit:not(.arrived) .home :is(.bar__row, .intro__bio, .sitenav__menu > *, .sitenav__start > *, .sitenav__end) { animation-play-state: paused; }
+  .js.m-intro.first-visit:not(.arrived) .home :is(.sitenav__menu > *, .sitenav__start > *, .sitenav__end) { animation-play-state: paused; }
   .js.m-intro.first-visit:not(.arrived) .home .sitenav__menu::before { animation-play-state: paused; }
-  .js.m-intro.first-visit .home :is(.bar, .intro) .aura { animation: none; }
-  .js.m-intro.first-visit .home .pd { animation: none; }
-  .js.m-intro.first-visit:not(.landed) .home .pd .letter { animation-play-state: paused; }
-  .js.m-intro.first-visit .home .intro__me { animation: none; }
-  .js.m-intro.first-visit.flight-sm:not(.landed) .home .intro__me { opacity: 0; }
-  .js.m-intro.first-visit.flight-lg .home .sitenav__home { animation: none; }
-  .js.m-intro.first-visit.flight-lg:not(.landed) .home .sitenav__home { opacity: 0; }
-  /* the cards are already there under the color, and rise a little to meet it as it goes */
-  html.js.m-arrive.m-settle.m-intro.first-visit:not(.arrived) .home .gallery .gcard[data-appear] { opacity: 1; transform: translateY(40px); transition: none; }
-
-  /* Back on Home during the same visit: nothing arrives, everything is in place */
-  .js.returning .home .gallery .gcard[data-appear]:not(.settled) { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .js.returning .home .gallery .gcard .gcard__img { animation: none; }
-  .js.returning .home .letter { animation: none; }
 }
 .arrive { display: none; }
 
@@ -2001,40 +1919,6 @@ img.is-lqip { background: var(--lqip) center / 100% 100% no-repeat; filter: blur
 .page { padding-bottom: 56px; }
 @media (min-width: 800px) { .page { padding-top: 96px; } .svc-split, .svc-tile, .svc-formcard { scroll-margin-top: 24px; } }
 
-/* =====================================================================
-   Home fits the window: the row takes the space above the greeting, whatever the window's height.
-   Cards shorten and narrow a little (--kh, --cw) and their mockups scale with them (--s); the type stays full size.
-   ===================================================================== */
-.home { --kh: 1; --s: 1; --cw: 500px; }
-@media (min-width: 800px) and (max-height: 1119px) { .home { --kh: 1.0; --s: 1.0; } }
-@media (min-width: 800px) and (max-height: 1059px) { .home { --kh: 0.925; --s: 0.9; } }
-@media (min-width: 800px) and (max-height: 999px) { .home { --kh: 0.867; --s: 0.82; } }
-@media (min-width: 800px) and (max-height: 949px) { .home { --kh: 0.81; --s: 0.76; } }
-@media (min-width: 800px) and (max-height: 899px) { .home { --kh: 0.79; --s: 0.76; } }
-@media (min-width: 800px) and (max-height: 849px) { .home { --kh: 0.735; --s: 0.69; } }
-@media (min-width: 800px) and (max-height: 799px) { .home { --kh: 0.677; --s: 0.61; } }
-@media (min-width: 800px) and (max-height: 749px) { .home { --kh: 0.62; --s: 0.54; } }
-@media (min-width: 800px) and (max-height: 699px) { .home { --kh: 0.56; --s: 0.46; } }
-@media (min-width: 800px) and (max-height: 949px) { .home { --cw: 460px; } }
-@media (min-width: 800px) and (max-height: 799px) { .home { --cw: 420px; } }
-@media (min-width: 800px) {
-  .home .home-main { height: max(640px, 100vh); height: max(640px, 100dvh); }
-  .home .gallery .gcard { width: var(--cw); height: calc(var(--lop-h) * var(--kh)); }
-  .home .gallery .gcard[href="etsy"] { height: calc(800px * var(--kh)); }
-  .home .gallery .gcard.gcard--me { height: calc(700px * var(--kh)); }
-  .home .gallery .gcard .gcard__img {
-    left: calc(50% + (var(--lop-x) - 250px) * var(--s)); top: calc(var(--lop-y) * var(--s));
-    width: calc(var(--lop-w) * var(--s)); height: calc(var(--lop-hh) * var(--s));
-  }
-  .home .bar { height: auto; gap: 0; padding: 24px 24px 96px; pointer-events: none; }
-  .home .bar__row { height: auto; min-height: 80px; }
-}
-@media (min-width: 800px) and (max-height: 1119px) { .home .bar .hello { font-size: 64px; line-height: 64px; letter-spacing: -2.56px; } .home .bar__row { min-height: 64px; } }
-@media (min-width: 800px) and (max-height: 949px) {
-  .home .bar { padding: 12px 24px 88px; } .home .bar .hello { font-size: 48px; line-height: 56px; letter-spacing: -1.9px; } .home .bar__row { min-height: 57px; }
-  .home .gallery .gcard__title { font-size: 52px; line-height: 52px; }
-  .home .gallery .gcard .gcard__btn { height: 60px; }
-}
 
 /* Vert: its panel fits the window too, and leaves room for the menu */
 @media (min-width: 1280px) { .panel { --panel-h: max(520px, calc(100vh - 16px)); padding-bottom: 104px; } }
@@ -2074,10 +1958,6 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu [aria-current], html .sitena
 @media (prefers-reduced-transparency: reduce) { .sitenav .sitenav__menu { background: var(--neutral-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (forced-colors: active) { .sitenav .sitenav__menu { border: 1px solid CanvasText; } .sitenav .sitenav__menu [aria-current] { outline: 2px solid Highlight; outline-offset: -2px; } }
 
-/* Home's glow rises out of the page with no edge */
-.home .bar .aura { top: -72px; -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
-.home .bar .aura::after { display: none; }
-
 /* A little more body in the menu's glass, so its labels read over any photo or card in either theme */
 :root { --nav-body: rgba(255, 255, 255, .62); --nav-here: rgba(255, 255, 255, .72); }
 [data-theme="dark"] { --nav-body: rgba(18, 16, 24, .5); --nav-here: rgba(255, 255, 255, .15); }
@@ -2085,10 +1965,9 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu [aria-current], html .sitena
 @media (prefers-reduced-transparency: reduce) { .sitenav .sitenav__menu { background: var(--neutral-paper); } }
 html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):not([aria-current]) { color: color-mix(in srgb, var(--neutral-ink) 72%, transparent); }
 
-/* Home's glow fades out with the greeting, so the footer starts on a clean page */
+/* Home's footer slides over the greeting's row */
 @media (min-width: 800px) {
-  .home .bar .aura { -webkit-mask-image: linear-gradient(transparent, #000 45%, #000 70%, transparent); mask-image: linear-gradient(transparent, #000 45%, #000 70%, transparent); }
-  .home .sitefoot { z-index: 12; }   /* above the gallery bar, below the menu (20) */
+  .home .sitefoot { z-index: 12; }   /* below the menu (20) */
 }
 
 /* Every page but Home: a round glass back arrow where Home has the avatar mark, the same glass and height as the menu */
@@ -2289,9 +2168,6 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 .arrive__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .m-gl .arrive__field .aura, .m-gl .arrive__mark { visibility: hidden; }
 .m-gl.gl-on .arrive__field { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .js.m-gl.first-visit .home :is(.sitenav__home, .intro__me) { transition: opacity .45s ease; }
-}
 
 /* Where he has worked: About's tiles, four by two, all alike */
 .who__logos { color: var(--neutral-ink); }
@@ -2396,13 +2272,8 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 [data-theme="dark"] { --nav-body: rgba(16, 14, 22, .72); }
 /* About on phones: the three section titles are one size */
 @media (max-width: 799px) { .me-section--interests .section-head { gap: 24px; } .me-section--interests .section-head__title { font-size: 64px; line-height: 64px; } }
-/* Home cards: descriptions keep clear of the card's edges when cards are narrow */
-.home .gcard:not(.gcard--me) .gcard__q { padding-inline: 14px; text-wrap: balance; }
 /* Footer list on tablets: the cities keep inside the page */
 @media (min-width: 800px) and (max-width: 1099px) { .index a { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2.2fr) minmax(max-content, 2fr); column-gap: 12px; } .index__name { font-size: 46px; } }
-/* Home: "Product Designer" belongs to the greeting, so it bows out before the footer's list slides under it */
-.home .sitenav .pd { transition: opacity .35s ease, translate .5s var(--ease); }
-.home .sitenav.is-past .pd { opacity: 0; translate: -10px 0; animation: none; }
 /* Vert: Read.me's white text reads over the palest parts of its picture */
 [data-theme="light"] .vert .gcard--me:not(.gcard--svc) .gcard__holo { filter: brightness(.74) saturate(1.12); }
 [data-theme="light"] .vert .gcard.gcard--me:not(.gcard--svc) .gcard__btn { background: rgba(0, 0, 0, .3); }
@@ -2488,8 +2359,8 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 @media (min-width: 800px) { .cs-say__by { font-size: 20px; line-height: 26px; } }
 .page:has(> .sky), body:has(> .sky) { isolation: isolate; }   /* the light rests on the page's ground, under everything else */
 /* Solid greys, not see-through ones: half-transparent text also washes out its emoji */
-.cs-header__question, .intro__bio, .panel__bio, .bar__bio { color: #737373; }
-[data-theme="dark"] :is(.cs-header__question, .intro__bio, .panel__bio, .bar__bio) { color: #8e8e8e; }
+.cs-header__question, .intro__bio, .panel__bio { color: #737373; }
+[data-theme="dark"] :is(.cs-header__question, .intro__bio, .panel__bio) { color: #8e8e8e; }
 @media (max-width: 1279px) {   /* stacked layouts: the caption is a plain line under the picture, clear of the art */
   .cs-hero:has(> .plate) { margin-bottom: 44px; }
   .plate { left: 4px; right: 4px; bottom: auto; top: calc(100% + 12px); max-width: none; padding: 0; background: none; border-radius: 0; font-size: 14px; line-height: 20px; }
@@ -2536,3 +2407,173 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
   background: linear-gradient(transparent 74%, rgb(255 255 255 / .14)); }
 [data-theme="dark"] .edge i:nth-child(4) { background: linear-gradient(transparent 74%, rgb(255 255 255 / .05)); }
 @media (prefers-reduced-transparency: reduce), print { .edge { display: none; } }
+
+/* =====================================================================
+   Home: one sentence, and every colored word in it is a project.
+   The type is as large as the window allows: the space between the top row and the greeting (.home-say) is measured by the
+   browser itself, which also picks where the lines break. No script is needed to lay it out.
+   ===================================================================== */
+.home-main { --pad: 16px; position: relative; overflow-x: clip; display: grid; grid-template: "hello" auto "say" minmax(330px, 1fr) "bio" auto / minmax(0, 1fr); min-height: 100vh; min-height: 100svh; padding: 14px var(--pad) 76px; }
+.home-me, .home-theme { display: none; }
+.home-hello { grid-area: hello; margin: 0 0 6px -1px; font-size: 32px; line-height: 44px; letter-spacing: -1.28px; }
+/* (19: in front of the glass along the window's edge) */
+.home-bio { grid-area: bio; position: relative; z-index: 19; display: grid; margin-top: 14px; max-width: 300px; line-height: 19px; }
+.home-bio__line { grid-area: 1 / 1; }
+.home-say { grid-area: say; container-type: size; display: grid; align-items: center; min-width: 0; }
+
+.say {
+  --rows: 9; --wide: 4.55; --pitch: 1.06;   /* lines, the widest of them in em, and the most air between two */
+  margin: 0; outline: none; white-space: nowrap; word-spacing: .035em; color: var(--neutral-ink);
+  font: italic 400 min(100cqw / var(--wide), 100cqh / var(--rows) / 1.05)/1 var(--font-serif); letter-spacing: -0.04em;
+  line-height: clamp(1em, 100cqh / var(--rows), var(--pitch) * 1em);
+}
+.say br { display: none; }
+.say .say__br-p { display: inline; }
+@container (min-aspect-ratio: 65/100) { .say { --rows: 6; --wide: 6.35; --pitch: 1.2; } .say .say__br-p { display: none; } .say .say__br-6 { display: inline; } }
+@container (min-aspect-ratio: 110/100) { .say { --rows: 5; --wide: 7.4; --pitch: 1.12; } .say .say__br-6 { display: none; } .say .say__br-5 { display: inline; } }
+@container (min-aspect-ratio: 161/100) { .say { --rows: 4; --wide: 9; } .say .say__br-5 { display: none; } .say .say__br-4 { display: inline; } }
+@container (min-aspect-ratio: 274/100) { .say { --rows: 3; --wide: 12.2; } .say .say__br-4 { display: none; } .say .say__br-3 { display: inline; } }
+
+.say__w, .say__unit, .say__link, .say__word, .say__dot { display: inline-block; }
+.say__link, .say-peek { --wash: var(--c); --chip: color-mix(in srgb, var(--wash) 24%, var(--neutral-paper)); }
+.say__link { position: relative; border-radius: 16px; color: var(--c); }
+[data-theme="dark"] .say__link, [data-theme="dark"] .say-peek { --chip: color-mix(in srgb, var(--wash) 33%, var(--neutral-paper)); }
+[data-theme="dark"] :is(.say__link, .say-peek)[href="capitalone"] { --wash: #0A6CAB; }   /* its brand color turns white in the dark */
+.say__link--grad .say__word, .say-peek--grad .say-peek__name { color: transparent; background: linear-gradient(90deg, #FD8D32, var(--c)); -webkit-background-clip: text; background-clip: text; }
+.say__link--grad .say__word { margin: 0 -.06em; padding: 0 .06em; }   /* the slant of the first and last letters stays inside the painted box */
+.say__chip {
+  position: relative; display: inline-block; width: calc(var(--w) * 1em); height: .76em; margin-right: .11em; vertical-align: -.065em;
+  border-radius: min(12px, .16em); overflow: hidden; background: var(--chip);
+}
+.say__chip img, .say-peek img { position: absolute; inset: 0; width: auto; height: auto; max-width: 88%; max-height: 86%; margin: auto; scale: var(--zoom, 1); }
+
+@media (min-width: 800px) {
+  .home .home-main { --pad: 24px; grid-template: "top top" 84px "say say" minmax(0, 1fr) "hello bio" auto / minmax(0, 1fr) auto; column-gap: 24px; height: max(360px, 100vh); height: max(360px, 100dvh); min-height: 0; padding: 0 var(--pad) 88px; }
+  .home-me { grid-area: top; justify-self: start; align-self: center; display: flex; align-items: center; gap: 10px; border-radius: 99px; }
+  .home-me__mark img { width: 82px; height: 48px; }
+  .home-me__roll { display: grid; height: 32px; overflow: clip; overflow-clip-margin: 2px; padding: 0 6px 0 2px; font: italic 400 28px/32px var(--font-serif); letter-spacing: -0.04em; white-space: nowrap; }
+  .home-theme { grid-area: top; justify-self: end; align-self: center; display: block; border-radius: 99px; }
+  .home-hello { align-self: end; margin: 20px 0 0 -2px; font-size: 56px; line-height: 64px; letter-spacing: -2.24px; }
+  .home-bio { align-self: end; width: 300px; margin: 20px 0 4px; text-align: right; }
+}
+@media (min-width: 800px) and (max-width: 1079px) { .home-me__roll { display: none; } }
+/* Wide enough for the greeting and the introduction to sit on either side of the menu, on its line */
+@media (min-width: 1080px) {
+  .home .home-main { grid-template-rows: 84px minmax(0, 1fr) 92px; padding-bottom: 0; }
+  .home-hello { margin: 0 0 12px -2px; font-size: 48px; letter-spacing: -1.92px; }
+  .home-bio { margin: 0 0 15px; }
+  .home-hello { position: relative; z-index: 19; }
+}
+@media (min-width: 1500px) and (min-height: 900px) { .home-hello { font-size: 64px; letter-spacing: -2.56px; } }
+/* A very short window, such as a phone on its side */
+@media (min-width: 800px) and (max-height: 540px) {
+  .home .home-main { grid-template-rows: 64px minmax(0, 1fr) 80px; padding-bottom: 0; }
+  .home-hello { position: relative; z-index: 19; margin: 0 0 10px -1px; font-size: 32px; line-height: 44px; letter-spacing: -1.28px; }
+  .home-bio { width: calc(50vw - 205px); max-width: 300px; margin: 0 0 12px; font-size: 12px; line-height: 15px; }
+}
+@media (min-width: 2100px) { .home-bio { width: 380px; margin-bottom: 8px; font-size: 20px; line-height: 24px; } }
+
+/* At the top of Home the mark and the theme button are on the page itself, in its top corners. Once the greeting has scrolled away
+   they turn up in the menu's row, where every other page has them. */
+@media (min-width: 800px) {
+  .home .sitenav :is(.sitenav__start, .sitenav__end) { visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity .35s ease, translate .6s var(--ease), visibility 0s .35s; }
+  .home .sitenav.is-past :is(.sitenav__start, .sitenav__end) { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
+}
+/* The Work menu opens to nearly the width of the window's lower edge: the greeting and introduction step back for it */
+@media (min-width: 1080px) {
+  .home-hello, .home-bio { transition: opacity .35s ease; }
+  .home:has(.viewall.is-open) :is(.home-hello, .home-bio) { opacity: 0; }
+}
+
+/* Pointing at a word: the rest of the sentence steps back, the word's picture leaves its place and opens into a card in the
+   clearest space nearby, the page takes on the project's color, and the introduction gives way to the project's question
+   (site.js; it only plays where there is a pointer that can hover). */
+.say :is(.say__w, .say__word, .say__chip, .say__dot) { transition: opacity .45s var(--ease); }
+.say.is-lit :is(.say__w, .say__word, .say__chip, .say__dot) { opacity: .15; }
+.say.is-lit .say__unit.is-on :is(.say__word, .say__chip) { opacity: 1; }
+.say .is-gone, .say .is-gone :is(.say__word, .say__chip, .say__dot) { opacity: 0 !important; transition-duration: .25s; }
+.say__chip { transition: opacity .45s var(--ease), background-color .5s var(--ease); }
+.say__chip.is-open { background-color: color-mix(in srgb, var(--wash) 14%, transparent); }
+.say__chip.is-out img { visibility: hidden; }
+.say__link:focus-visible { outline-offset: 0; border-radius: 16px; }
+
+.say-peek {
+  position: absolute; z-index: 4; left: 0; top: 0; width: var(--pw); height: var(--ph); transform-origin: 0 0; visibility: hidden; pointer-events: none; color: var(--c); text-align: center;
+}
+.say-peek.is-up { visibility: visible; }
+.say-peek.is-on { z-index: 5; pointer-events: auto; }
+.say-peek.is-moving, .say-peek.is-moving .say-peek__tilt { transition: transform .75s var(--ease); }
+.say-peek.is-moving .say-peek__card { transition: clip-path .75s var(--ease); }
+.say-peek.is-moving .say-peek__shade { transition: inset .75s var(--ease), opacity .3s ease; }
+.say-peek__tilt, .say-peek__card, .say-peek__shade { position: absolute; inset: 0; border-radius: 12px; }
+.say-peek__card::before { content: ""; position: absolute; inset: -60px; background: var(--chip); }
+.say-peek__shade { box-shadow: 0 16px 44px rgba(0, 0, 0, .16); opacity: 0; }
+.say-peek.is-on .say-peek__shade { opacity: 1; }
+[data-theme="dark"] .say-peek__shade { box-shadow: 0 16px 44px rgba(0, 0, 0, .5); }
+.say-peek__art { position: absolute; left: 0; right: 0; top: 5%; bottom: calc(var(--ns) + 58px); }
+.say-peek__name, .say-peek__field { position: absolute; left: 0; right: 0; opacity: 0; translate: 0 10px; transition: opacity .15s ease, translate .3s ease; }
+.say-peek__name { bottom: 40px; font: italic 400 var(--ns)/1.16 var(--font-serif); letter-spacing: -0.04em; }
+.say-peek__field { bottom: 20px; font: 500 clamp(12px, calc(var(--pw) * .085), 16px)/19px var(--font-sans); letter-spacing: -0.04em; color: var(--ink); }
+.say-peek.is-on :is(.say-peek__name, .say-peek__field) { opacity: 1; translate: none; transition: opacity .5s var(--ease) .16s, translate .8s var(--ease) .16s; }
+.say-peek.is-on .say-peek__field { transition-delay: .22s; }
+
+.home-bio__line { transition: opacity .3s ease, translate .6s var(--ease), filter .4s ease; }
+.home-bio__ask { color: var(--ink, inherit); text-wrap: balance; opacity: 0; translate: 0 10px; filter: blur(6px); }
+.home-bio.is-asking .home-bio__line { opacity: 0; translate: 0 -10px; filter: blur(6px); }
+.home-bio.is-asking .home-bio__ask { opacity: 1; translate: none; filter: none; transition-delay: .05s; }
+
+/* The page takes on the color of the project being pointed at, over the shared light and in its place */
+@property --light { syntax: '<color>'; inherits: false; initial-value: transparent; }
+.home-light {
+  --flat: 10%; --glow: 30%;
+  position: fixed; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease), --light .7s var(--ease);
+  background:
+    radial-gradient(60% 260px at 14% 100%, color-mix(in srgb, var(--light) var(--glow), transparent), transparent),
+    radial-gradient(52% 300px at 84% 100%, color-mix(in srgb, var(--light) calc(var(--glow) + 8%), transparent), transparent),
+    color-mix(in srgb, var(--light) var(--flat), var(--neutral-paper));
+}
+[data-theme="dark"] .home-light { --flat: 14%; }
+.home-light.is-on { opacity: 1; }
+
+/* Opening the project: the card, or on touch screens the small picture, grows into the page it leads to */
+.m-vt .say__link.vt-active .say__chip, .m-vt .say-peek.vt-active .say-peek__card { view-transition-name: var(--vt-card); }
+.m-vt .say__link.vt-active .say__chip img, .m-vt .say-peek.vt-active img { view-transition-name: var(--vt-mock); }
+.say-peek.vt-active .say-peek__shade { opacity: 0; transition: none; }
+.m-vt .say-peek.vt-active .say-peek__name { view-transition-name: var(--vt-title); view-transition-class: vt-title; }
+
+/* The pictures arrive as a small deck of cards and are dealt into the sentence while its words come into focus (site.js) */
+.say__back {
+  position: absolute; inset: 0; opacity: 0; border-radius: inherit; background: url(../icons/sunburst.svg) 50% / auto 58% no-repeat, linear-gradient(150deg, #A89EEB, #FCB5B8);
+}
+.say__back::before { content: ""; position: absolute; inset: .05em; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: min(8px, .11em); }
+@media (prefers-reduced-motion: no-preference) {
+  :is(.js.m-arrive .say:not(.is-in), .say.is-away) :is(.say__w, .say__word, .say__dot) { opacity: 0; translate: 0 .36em; rotate: 1.5deg; filter: blur(8px); transition: opacity .3s ease, filter .3s ease, translate .4s ease, rotate .4s ease; }
+  .js.m-arrive .say:not(.is-in) .say__chip { opacity: 0; }
+  .say.is-dealing :is(.say__w, .say__word, .say__dot) {
+    transition: opacity .5s var(--ease), translate .9s var(--ease), rotate .9s var(--ease), filter .6s var(--ease); transition-delay: calc(var(--lead, 0s) + var(--d, 0) * 46ms);
+  }
+  .say:is(.is-dealing, .is-away) .say__chip { z-index: var(--z); }
+
+  .js.m-arrive .home-me, .js.m-arrive .home-theme, .js.m-arrive .home-hello, .js.m-arrive .home-bio { animation: arrive-fade 1s var(--ease) both; animation-delay: calc(var(--at) + .2s); }
+  .js.m-intro.first-visit:not(.arrived) .home :is(.home-me, .home-theme, .home-hello, .home-bio) { animation-play-state: paused; }
+  /* the opening's mark lands on this one */
+  .js.m-intro.first-visit.flight-lg .home-me { animation: none; }
+  .js.m-intro.first-visit.flight-lg .home-me__mark { transition: opacity .45s ease; }
+  .js.m-intro.first-visit.flight-lg:not(.landed) .home-me__mark { opacity: 0; }
+  .home-me__roll { transition: opacity .8s var(--ease), translate .9s var(--ease); }
+  .js.m-intro.first-visit.flight-lg:not(.landed) .home-me__roll { opacity: 0; translate: -8px 0; }
+  .js.m-intro.first-visit.flight-sm .home .sitenav__home { animation: none; transition: opacity .45s ease; }
+  .js.m-intro.first-visit.flight-sm:not(.landed) .home .sitenav__home { opacity: 0; }
+
+  /* The name turns over to the role */
+  .home-me__roll span { transition: translate .6s var(--ease); }
+}
+@media (hover: hover) { .home-me:hover .home-me__roll span { translate: 0 -100%; } }
+@media (forced-colors: active) {
+  .say { forced-color-adjust: none; color: CanvasText; }   /* the plates a high-contrast theme puts behind each line would cut into the line above */
+  .say :is(.say__link, .say__word) { color: LinkText; background: none; }
+  .say__chip { background: none; outline: 1px solid CanvasText; }
+  .say-peek--grad .say-peek__name { color: LinkText; background: none; }
+  .say-peek__card { border: 1px solid CanvasText; }
+}
+@media print { .home-light, .say-peek { display: none; } }

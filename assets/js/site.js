@@ -94,11 +94,12 @@
 
   /* ---------- 1–2: remember which card was opened, for the page transition ---------- */
   document.addEventListener('click', function (e) {
-    var card = e.target.closest('a.gcard, a.next__card, a[data-index-row]');
+    var card = e.target.closest('a.gcard, a.next__card, a[data-index-row], a[data-say], a.say-peek');
     if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     document.querySelectorAll('.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
+    if (card.hasAttribute('data-say')) card = document.querySelector('.say-peek.is-on') || card;   // a word on Home: the card it has opened, if any
     card.classList.add('vt-active');
-    if (!card.classList.contains('gcard')) {   // a next-project card, or a project in the footer with its image showing
+    if (!card.classList.contains('gcard')) {   // a project on Home, a next-project card, or a project in the footer with its image showing
       var plate = card.hasAttribute('data-index-row') ? document.querySelector('.index__art.is-on .index__plate.is-on') : null, slug = card.getAttribute('href');
       [card, plate].forEach(function (x) {
         if (!x) return;
@@ -206,7 +207,7 @@
 
   /* ---------- Photos and mockups fade in once loaded instead of popping in ---------- */
   if (!reduceMotion) {
-    document.querySelectorAll('.gcard__img, .gcard__photo, .gcard__holo, .cs-hero img, .photo img, .cv-sheet img').forEach(function (img) {
+    document.querySelectorAll('.gcard__img, .gcard__photo, .gcard__holo, .say__chip img, .cs-hero img, .photo img, .cv-sheet img').forEach(function (img) {
       if (img.complete || img.hasAttribute('data-lqip')) return;   // gallery images show a blurred placeholder instead   // loaded, or already failed: either way nothing more will arrive
       img.classList.add('img-wait');
       var go = function () { img.classList.remove('img-wait'); };
@@ -496,7 +497,6 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
 })();
 
 /* ---------- Motion, third pass ----------
-   ambient: the Home row tints the page with the project in the middle of the screen
    follow:  the aura drifts a little toward the pointer
    glint:   the light on the glass nav moves with the pointer
    slide:   the Scope and Timing selection glides between options */
@@ -505,32 +505,6 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   var on = function (f) { return root.classList.contains('m-' + f); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
-  // Ambient tint behind Home's horizontal row
-  var g = document.querySelector('.home-main > .gallery');
-  if (g && on('ambient') && !reduce) {
-    var wash = document.createElement('div');
-    wash.className = 'ambient'; wash.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(wash);
-    var cards = [].slice.call(g.querySelectorAll('.gcard')), current = null, pending = false;
-    var pick = function () {
-      pending = false;
-      if (getComputedStyle(g).overflowX !== 'auto') { wash.style.opacity = 0; return; }
-      var mid = innerWidth / 2, best = null, bd = 1e9;
-      cards.forEach(function (c) {
-        var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
-        if (d < bd) { bd = d; best = c; }
-      });
-      if (best && best !== current) {
-        current = best;
-        wash.style.setProperty('--ambient', getComputedStyle(best).getPropertyValue('--brand').trim() || 'transparent');
-      }
-      wash.style.opacity = '';
-    };
-    g.addEventListener('scroll', function () { if (!pending) { pending = true; requestAnimationFrame(pick); } }, { passive: true });
-    addEventListener('resize', pick);
-    setTimeout(pick, 400);
-  }
 
   // Aura follows the pointer, slowly
   var auras = [].slice.call(document.querySelectorAll('.aura'));
@@ -793,12 +767,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
 
   // The mark's flight: across and down run on slightly different curves, so it travels on a gentle arc
   function fly() {
-    var mark = shown('.arrive__logo'), home = shown(small ? '.intro__me img' : '.sitenav__home img');
+    var mark = shown('.arrive__logo'), home = shown(small ? '.sitenav__home img' : '.home-me img');
     var land = function () { root.classList.add('landed'); fly1.style.visibility = 'hidden'; };
     var fly1 = veil.querySelector('.arrive__fly'), fly2 = fly1.firstElementChild;
     if (home && window.WHOpening && root.classList.contains('gl-on')) {   // the shader flies it: to where the sunburst sits in the mark
       window.WHOpening.leave(function () {
         var r = home.getBoundingClientRect();
+        if (small) return { x: r.left + r.width / 2, y: r.top + r.height / 2, d: r.width * .667 };   // phones show the sunburst alone
         return { x: r.left + r.width * .7041, y: r.top + r.height * .4906, d: r.width * .3217 };
       }, land);
       return;
@@ -810,7 +785,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     var T = 1200;
     fly1.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px)' }], { duration: T, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
     fly2.animate([{ transform: 'none' }, { transform: 'translateY(' + dy + 'px) scale(' + s + ')' }], { duration: T, easing: 'cubic-bezier(.55, 0, .16, 1)', fill: 'forwards' });
-    if (small) {   // on phones the place it lands scrolls with the page
+    if (!small) {   // the place it lands scrolls with the page
       var y0 = window.scrollY, box = veil.querySelector('.arrive__mark');
       addEventListener('scroll', function () { box.style.translate = '0 ' + (y0 - window.scrollY) + 'px'; }, { passive: true });
     }
@@ -825,7 +800,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     document.dispatchEvent(new Event('home:arrived'));
     setTimeout(function () { if (window.WHOpening) window.WHOpening.stop(); veil.remove(); cards.forEach(function (c) { if (c.classList.contains('is-in')) c.classList.add('settled'); }); }, 1700);
   };
-  var first = shown('.gallery .gcard img[fetchpriority="high"]');
+  var first = shown('.say__chip img');
   // The shader opening needs about two and a half seconds from its first frame to form the mark and write the name; the simple one, one
   var shader = root.classList.contains('m-gl');
   var minWait = new Promise(function (r) {
@@ -842,90 +817,214 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   ['wheel', 'pointerdown', 'keydown', 'touchstart'].forEach(function (t) { addEventListener(t, lift, { once: true, passive: true }); });
 })();
 
-/* ---------- Home's horizontal gallery: easy to move with any input ----------
-   - A mouse wheel (or a trackpad's up/down swipe) moves the gallery sideways; at either end the page takes over.
-   - Wheel notches glide; a trackpad's fine-grained movement is passed straight through, since it is already smooth.
-   - With a mouse, the gallery can also be dragged, and it coasts briefly when let go. A drag never opens a card. */
+/* ---------- Home: the sentence ----------
+   - Once per visit, and whenever the mark is clicked, its pictures are dealt into it from a small deck while its words come into focus.
+   - With a mouse, pointing at a project's word opens its picture into a card in the clearest space nearby, tints the page with the
+     project's color and asks the project's question. The card can be pointed at and clicked too. Escape puts it away.
+   - Touch screens have neither: a tap goes straight to the project, and its small picture grows into the page. */
 (function () {
-  var g = document.querySelector('.home-main > .gallery');
-  if (!g) return;
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var sideways = function () { return getComputedStyle(g).overflowX === 'auto' && g.scrollWidth > g.clientWidth + 1; };
-  var max = function () { return g.scrollWidth - g.clientWidth; };
+  var say = document.querySelector('.say');
+  if (!say) return;
+  var root = document.documentElement, main = document.querySelector('.home-main'), bio = main.querySelector('.home-bio');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static\b/.test(location.search);
+  var links = [].slice.call(say.querySelectorAll('.say__link')), chips = links.map(function (l) { return l.querySelector('.say__chip'); });
+  var words = [].slice.call(say.querySelectorAll('.say__w, .say__unit'));
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
 
-  // Wheel: glide toward a target for notched wheels, follow directly for trackpads
-  var target = null, gliding = false, pos = 0, then = 0;
-  function glide(t) {
-    if (target === null) { gliding = false; return; }
-    var k = 1 - Math.exp(-Math.max(1, Math.min(50, t - then)) / 84), d = target - pos;   // by elapsed time, so 60 and 120Hz screens glide alike
-    then = t;
-    if (Math.abs(d) < 0.5) { g.scrollLeft = target; target = null; gliding = false; return; }
-    pos += d * k; g.scrollLeft = pos;   // the position is kept here, unrounded, so small steps neither stall nor stutter
-    requestAnimationFrame(glide);
-  }
-  document.querySelector('.home-main').addEventListener('wheel', function (e) {
-    if (e.ctrlKey || !sideways()) return;
-    var dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? g.clientWidth : 1);
-    if (Math.abs(e.deltaX) >= Math.abs(dy)) { target = null; return; }   // already a sideways swipe: the browser handles it
-    if (window.scrollY > 0) { target = null; return; }                    // down at the footer: the page scrolls until it is back at the top
-    var at = target === null ? g.scrollLeft : target;
-    if ((dy < 0 && at <= 0) || (dy > 0 && at >= max() - 1)) return;      // at an end: let the page scroll
-    e.preventDefault();
-    var notched = e.deltaMode !== 0 || (Math.abs(dy) >= 50 && dy % 1 === 0);
-    if (!notched || reduce) { target = null; g.scrollLeft += dy; return; }
-    target = Math.max(0, Math.min(max(), at + dy * 1.1));
-    if (!gliding) { gliding = true; pos = g.scrollLeft; then = performance.now(); requestAnimationFrame(glide); }
-  }, { passive: false });
-
-  // Leaving: remember where the row was. The home mark, on Home, brings it back to the start.
-  addEventListener('pagehide', function () { try { sessionStorage.setItem('homeRow', sideways() ? Math.round(g.scrollLeft) : 0); } catch (e) {} });
-  document.querySelector('.sitenav__home').addEventListener('click', function (e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-    e.preventDefault();
-    target = null;
-    var how = reduce ? 'auto' : 'smooth';
-    g.scrollTo({ left: 0, behavior: how }); window.scrollTo({ top: 0, behavior: how });
-  });
-
-  // Drag with a mouse, then coast to a stop
-  var down = null, dragged = false, v = 0, lastX = 0, lastT = 0;
-  g.addEventListener('dragstart', function (e) { e.preventDefault(); });
-  g.addEventListener('pointerdown', function (e) {
-    if (e.pointerType !== 'mouse' || e.button !== 0 || !sideways()) return;
-    target = null;
-    down = { x: e.clientX, left: g.scrollLeft, id: e.pointerId }; dragged = false; v = 0; lastX = e.clientX; lastT = performance.now();
-  });
-  addEventListener('pointermove', function (e) {
-    if (!down || e.pointerId !== down.id) return;
-    var dx = e.clientX - down.x;
-    if (!dragged && Math.abs(dx) < 6) return;
-    if (!dragged) { dragged = true; g.classList.add('is-dragging'); }
-    g.scrollLeft = down.left - dx;
-    var now = performance.now();
-    v = Math.max(-40, Math.min(40, (lastX - e.clientX) / Math.max(now - lastT, 8) * 16));   // px per frame, kept gentle
-    lastX = e.clientX; lastT = now;
-  });
-  function release() {
-    if (!down) return;
-    down = null;
-    if (!dragged) return;
-    // swallow the click that follows a drag, so a card is not opened by letting go of it
-    var swallow = function (e) { e.preventDefault(); e.stopPropagation(); };
-    addEventListener('click', swallow, { capture: true, once: true });
-    // the click (if any) arrives right after this; drop the guard straight after so it never eats a later click
-    setTimeout(function () { removeEventListener('click', swallow, { capture: true }); g.classList.remove('is-dragging'); }, 0);
-    if (reduce) return;
-    if (performance.now() - lastT > 90) return;   // held still before letting go: stay put
-    var at = g.scrollLeft, before = performance.now();
-    requestAnimationFrame(function coast(t) {
-      if (Math.abs(v) < 0.25 || down || target !== null) return;
-      var n = Math.max(1, Math.min(50, t - before)) / 16.67; before = t;   // by elapsed time, as above
-      at = Math.max(0, Math.min(max(), at + v * n)); g.scrollLeft = at; v *= Math.pow(0.92, n);
-      requestAnimationFrame(coast);
+  /* Dealing: each picture starts in the deck, face down, and turns over on its way to its place in the line */
+  var dealing = false, EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  words.forEach(function (w, k) { w.style.setProperty('--d', k); });
+  var flat = 'translate(0px, 0px) rotate(0deg) scale(1, 1) perspective(900px) rotateY(0deg)';
+  function deck() {
+    var x = innerWidth / 2, y = Math.min(innerHeight, main.offsetHeight) * .58, h = clamp(Math.min(innerWidth, innerHeight) * .2, 84, 190);
+    return chips.map(function (c, i) {
+      var r = c.getBoundingClientRect(), lean = (i % 2 ? -1 : 1) * (1.5 + i * .7);
+      return 'translate(' + (x - r.left - r.width / 2).toFixed(1) + 'px, ' + (y - r.top - r.height / 2 + i * 1.5).toFixed(1) + 'px) rotate(' + lean + 'deg) scale(' +
+        (h * 1.4 / r.width).toFixed(3) + ', ' + (h / r.height).toFixed(3) + ') perspective(900px) rotateY(180deg)';
     });
   }
-  addEventListener('pointerup', release);
-  addEventListener('pointercancel', release);
+  function backs() {
+    chips.forEach(function (c, i) {
+      c.style.setProperty('--z', chips.length - i);
+      if (c.querySelector('.say__back')) return;
+      var b = document.createElement('span'); b.className = 'say__back'; c.appendChild(b);
+    });
+  }
+  // The back shows for the first half of the turn and the picture for the second; both run on one clock, so they swap edge-on
+  function turn(c, from, to, opt, up) {
+    c.lastElementChild.animate([{ opacity: up ? 1 : 0 }, { opacity: up ? 1 : 0, offset: .5 }, { opacity: up ? 0 : 1, offset: .5 }, { opacity: up ? 0 : 1 }], opt);
+    return c.animate([{ transform: from }, { transform: to }], opt);
+  }
+  function deal(lead) {
+    dealing = true; light(-1);
+    backs();
+    say.classList.add('is-in', 'is-away');
+    var from = deck(), gather = say.classList.contains('is-gathered');
+    chips.forEach(function (c, i) {
+      if (!gather) c.animate([{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }], { duration: 520, delay: (chips.length - i) * 22, easing: EASE, fill: 'backwards' });
+      var a = turn(c, from[i], flat, { duration: 1150, delay: lead + i * 72, easing: EASE, fill: 'backwards' }, true);
+      if (i === chips.length - 1) a.finished.then(done, done);
+    });
+    say.style.setProperty('--lead', (lead - 120) / 1000 + 's');
+    say.offsetWidth;   // the words start from away
+    say.classList.remove('is-away', 'is-gathered'); say.classList.add('is-dealing');
+    setTimeout(done, lead + 2600);
+    function done() {
+      if (!dealing) return;
+      dealing = false;
+      say.classList.remove('is-dealing');
+      chips.forEach(function (c) { var b = c.querySelector('.say__back'); if (b) b.remove(); });
+      stale = true;
+      links.some(function (l, i) { if (l.matches(':hover') && hover) { light(i); return true; } });
+    }
+  }
+  function again() {
+    if (dealing || still || !say.animate) return;
+    dealing = true; light(-1);
+    setTimeout(function () {   // any open card goes home first
+      backs();
+      say.classList.add('is-away', 'is-gathered');
+      var to = deck(), n = chips.length, last;
+      chips.forEach(function (c, i) { last = turn(c, flat, to[i], { duration: 640, delay: (n - 1 - i) * 26, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' }, false); if (i === 0) last.finished.then(next, next); });
+      function next() {
+        var old = say.getAnimations({ subtree: true }).filter(function (a) { return a.effect.getTiming().fill === 'both'; });
+        deal(140);
+        old.forEach(function (a) { a.cancel(); });
+      }
+    }, now < 0 && !document.querySelector('.say-peek.is-up') ? 0 : 420);
+  }
+  [].forEach.call(document.querySelectorAll('.home-me, .sitenav__home'), function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault();
+      if (scrollY > 8) window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); else again();
+    });
+  });
+
+  /* Pointing at a word */
+  var hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var now = -1, wait = 0, stale = true, peeks = [], spots = [], W = 0, H = 0, pw = 0, ph = 0, ns = 0, low = 0, tokens = [], corners = [];
+  var glow, ask;
+  function at(e) { var m = main.getBoundingClientRect(), r = e.getBoundingClientRect(); return { e: e, x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height }; }
+  function measure() {
+    stale = false; spots = [];
+    W = main.clientWidth; H = main.clientHeight;
+    pw = Math.round(Math.min(clamp(W * .21, 220, 400), H * .31)); ph = Math.round(pw * 1.24); ns = Math.round(Math.min(W > 1500 ? 64 : 52, pw * .2));
+    main.style.setProperty('--pw', pw + 'px'); main.style.setProperty('--ph', ph + 'px'); main.style.setProperty('--ns', ns + 'px');
+    tokens = words.map(at);
+    corners = [at(main.querySelector('.home-me')), at(main.querySelector('.home-theme'))];
+    low = Math.min(at(main.querySelector('.home-hello')).y, at(bio).y) - 24;
+  }
+  var over = function (t, x, y, w, h, by) { return t.x < x + w + by && t.x + t.w > x - by && t.y < y + h + by && t.y + t.h > y - by; };
+  // The clearest space near a word: never over the word itself or the corners, and over as few other words as possible
+  function spot(i) {
+    if (spots[i]) return spots[i];
+    var me = tokens.filter(function (t) { return t.e.contains(links[i]); })[0], best = null, pad = tokens[0].x, x, y;
+    var word = { x: me.x, y: me.y + me.h * .08, w: me.w, h: me.h * .88 };
+    for (y = 20; y <= Math.max(20, low - ph) + .1; y += Math.max(6, (low - ph - 20) / 26)) for (x = pad; x <= W - pad - pw + .1; x += (W - 2 * pad - pw) / 44) {
+      var c = Math.hypot(x + pw / 2 - me.x - me.w / 2, y + ph / 2 - me.y - me.h / 2) / me.h * .62;
+      if (over(word, x, y, pw, ph, 8)) c += 60;
+      corners.forEach(function (t) { if (t.w && over(t, x, y, pw, ph, 14)) c += 60; });
+      tokens.forEach(function (t) {
+        var ox = Math.min(x + pw + 14, t.x + t.w) - Math.max(x - 14, t.x), oy = Math.min(y + ph, t.y + t.h) - Math.max(y, t.y);
+        if (ox > 0 && oy > 0) c += t.w * t.h * (t.e.classList.contains('say__w') ? .8 : 1) / (pw * ph);
+      });
+      if (!best || c < best.c) best = { c: c, x: x, y: y };
+    }
+    best.lean = best.x + pw / 2 < me.x ? -2 : 2;
+    best.covers = tokens.filter(function (t) { return t !== me && over(t, best.x, best.y, pw, ph, 4); }).map(function (t) { return t.e; });
+    return (spots[i] = best);
+  }
+  function make(i) {
+    var l = links[i], p = document.createElement('a'), img = chips[i].querySelector('img');
+    p.className = 'say-peek' + (l.classList.contains('say__link--grad') ? ' say-peek--grad' : '');
+    p.setAttribute('href', l.getAttribute('href')); p.setAttribute('aria-hidden', 'true'); p.tabIndex = -1; p.draggable = false;
+    p.style.cssText = l.style.cssText;   // the same colors and page-transition names
+    p.innerHTML = '<span class="say-peek__tilt"><span class="say-peek__shade"></span><span class="say-peek__card"><span class="say-peek__art"></span><span class="say-peek__name"></span><span class="say-peek__field"></span></span></span>';
+    p.querySelector('.say-peek__art').appendChild(img.cloneNode());
+    p.querySelector('.say-peek__name').textContent = l.dataset.name;
+    p.querySelector('.say-peek__field').textContent = l.dataset.field;
+    p.addEventListener('pointerenter', function () { if (now === i) clearTimeout(wait); });
+    p.addEventListener('pointerleave', leave);
+    main.appendChild(p);
+    return (peeks[i] = p);
+  }
+  function put(p, x, y, s, edge, round, lean) {
+    p.style.transform = 'translate(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    p.firstElementChild.style.transform = 'rotate(' + lean + 'deg)';
+    p.querySelector('.say-peek__card').style.clipPath = 'inset(' + edge + ' round ' + round + ')';
+    p.querySelector('.say-peek__shade').style.inset = edge;   // the shadow hugs the card as it opens
+  }
+  // Tucked in: the card shrunk and cropped to exactly the small picture in the line, so nothing jumps as it leaves or lands
+  function tuck(i) {
+    var c = at(chips[i]), img = chips[i].querySelector('img'), k = img.getAttribute('width') / img.getAttribute('height');
+    var ah = ph * .95 - ns - 58, ax = pw / 2, ay = ph * .05 + ah / 2;
+    var s = Math.min(c.w * .88, c.h * .86 * k) / Math.min(pw * .88, ah * .86 * k), w = c.w / s, h = c.h / s;
+    var edge = [ay - h / 2, pw - ax - w / 2, ph - ay - h / 2, ax - w / 2].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ');
+    put(peeks[i], c.x + c.w / 2 - ax * s, c.y + c.h / 2 - ay * s, s, edge, (parseFloat(getComputedStyle(chips[i]).borderTopLeftRadius) / s).toFixed(1) + 'px', 0);
+  }
+  function open(i) {
+    var p = peeks[i] || make(i), b = spot(i);
+    clearTimeout(p.timer);
+    if (!p.classList.contains('is-up') && !still) { tuck(i); p.classList.add('is-up'); p.offsetWidth; p.classList.add('is-moving'); }
+    p.classList.add('is-up', 'is-on'); chips[i].classList.add('is-out', 'is-open');
+    put(p, b.x, b.y, 1, '0px 0px 0px 0px', '12px', b.lean);
+    b.covers.forEach(function (e) { e.classList.add('is-gone'); });
+  }
+  function close(i) {
+    var p = peeks[i];
+    if (!p) return;
+    p.classList.remove('is-on'); chips[i].classList.remove('is-open');
+    say.querySelectorAll('.is-gone').forEach(function (e) { e.classList.remove('is-gone'); });
+    var home = function () { p.classList.remove('is-up', 'is-moving'); chips[i].classList.remove('is-out'); };
+    if (still) { home(); return; }
+    tuck(i); p.timer = setTimeout(home, 760);
+  }
+  function light(i) {
+    clearTimeout(wait);
+    if (i === now || !hover || (i >= 0 && dealing)) return;
+    var was = now, roomy = innerWidth >= 800;
+    now = i;
+    if (stale && i >= 0) measure();
+    if (was >= 0) close(was);
+    say.classList.toggle('is-lit', i >= 0);
+    links.forEach(function (l, k) { l.parentNode.classList.toggle('is-on', k === i); });
+    bio.classList.toggle('is-asking', i >= 0 && roomy);
+    if (i >= 0) {
+      if (!glow.classList.contains('is-on')) glow.style.transition = 'none';   // from nothing: straight to this color, rather than from the last one
+      glow.style.setProperty('--light', getComputedStyle(links[i]).getPropertyValue('--wash'));
+      glow.offsetWidth; glow.style.transition = '';
+      if (roomy) { ask.textContent = links[i].dataset.ask; ask.style.setProperty('--ink', links[i].style.getPropertyValue('--ink')); open(i); }
+    }
+    glow.classList.toggle('is-on', i >= 0);
+  }
+  function leave() { clearTimeout(wait); wait = setTimeout(function () { light(-1); }, 130); }   // a moment's grace, to cross from word to word or word to card
+  if (hover) {
+    glow = document.createElement('div'); glow.className = 'home-light'; glow.setAttribute('aria-hidden', 'true');
+    document.querySelector('.sky').insertAdjacentElement('afterend', glow);
+    ask = document.createElement('span'); ask.className = 'home-bio__line home-bio__ask'; ask.setAttribute('aria-hidden', 'true'); bio.appendChild(ask);
+    links.forEach(function (l, i) {
+      l.draggable = false;
+      l.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') light(i); });
+      l.addEventListener('pointerleave', leave);
+      l.addEventListener('focus', function () { if (l.matches(':focus-visible')) light(i); });
+      l.addEventListener('blur', leave);
+    });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') light(-1); });
+    addEventListener('resize', function () { light(-1); stale = true; });
+    addEventListener('pageshow', function (e) { if (e.persisted) light(-1); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { stale = true; });
+  }
+
+  /* When to start: once the opening lifts, or as soon as the type and pictures are here */
+  if (still || !root.classList.contains('m-arrive') || !say.animate) { say.classList.add('is-in'); return; }
+  var ready = Promise.race([
+    Promise.all([document.fonts && document.fonts.ready].concat(chips.map(function (c) { var i = c.querySelector('img'); return i.decode ? i.decode().catch(function () {}) : null; }))),
+    new Promise(function (r) { setTimeout(r, 1200); })
+  ]);
+  if (root.classList.contains('first-visit') && root.classList.contains('m-intro') && document.querySelector('.arrive')) {
+    document.addEventListener('home:arrived', function () { ready.then(function () { deal(620); }); }, { once: true });
+  } else ready.then(function () { deal(420); });
 })();
 
 /* ---------- Services tiles: load one after another, each as a skeleton first ---------- */
@@ -1325,10 +1424,10 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
   }
 
-  // Home: the role beside the mark leaves with the greeting
+  // Home: once the greeting has scrolled away, the mark and the theme button join the menu's row
   var homeNav = document.querySelector('.home .sitenav');
   if (homeNav) {
-    var past = function () { homeNav.classList.toggle('is-past', scrollY > 60); };
+    var past = function () { homeNav.classList.toggle('is-past', scrollY > 72); };
     addEventListener('scroll', past, { passive: true }); past();
   }
 
@@ -1482,7 +1581,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   }, { passive: true });
   function update(target) {
     var t = target && target.closest ? target : null;
-    var card = t && t.closest('.gallery .gcard');
+    var card = t && t.closest('.gallery .gcard, .say-peek');
     if (card && card !== lastCard) {   // the circle carries the project's round logo, the one from its chip in the Work menu (Wes's own mark on Services and Read.me)
       var logo = document.querySelector('.viewall__menu a[href="' + card.getAttribute('href') + '"] .viewall__icon') || document.querySelector('.sitenav__mark--sm');
       label.innerHTML = logo ? logo.innerHTML : '';
