@@ -7,7 +7,7 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['dock', 'Dock'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['canvas', 'Canvas'], ['layers', 'Layers'], ['tunnel', 'Tunnel'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['bloom', 'Bloom'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['canvas', 'Canvas'], ['layers', 'Layers'], ['ribbon', 'Ribbon'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -70,11 +70,11 @@
    sentence:{c:[[42,8,10,7],[70,8,9,7],[31,19,10,7],[60,19,10,7],[21,30,10,7],[51,30,10,7],[12,41,10,7],[42,41,10,7]].map(function(p){return p.concat(0,2.6)}),b:[[5,9.5,34,4],[55,9.5,12,4],[5,20.5,23,4],[44,20.5,13,4],[73,20.5,6,4],[5,31.5,13,4],[34,31.5,14,4],[64,31.5,15,4],[5,42.5,4,4],[25,42.5,14,4],[55,42.5,16,4]]},
    mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
    orbit:{c:[[34,28,16,20,0,3.4],[54,25,12,16,0,3],[65,20,8,10,0,2],[55,16,6,8,0,1.6],[41,15,5,7,0,1.4],[25,16,6,8,0,1.6],[12,20,8,10,0,2],[18,25,12,16,0,3]],t:[[42,1,'c']]},
-   cover:{c:[[27.5,14,29,26,0,3]].concat(a.slice(1).map(function(i){return[20.9+i*5.05,45.6,4.1,4.1,0,1.3]})),b:[[19.2,43.6,45.6,8.1,3]],t:[[42,2.2,'c x','Etsy']]},
+   cover:{c:[[27.5,14,29,26,0,3]].concat(a.slice(1).map(function(i){return[23.4+i*4.6+(i>0?3.2:0),47.4,2,2,0,1]})),b:[[23.4,47.4,6.4,2,1]],t:[[42,2.2,'c x','Etsy']]},
    layers:{c:a.map(function(i){return[29,30.8-i*2.5-(i>4?11:0),26,21,'f',2.6]}),b:[[7.6,14.5,13,2.4],[7.6,18.9,9,2.4]],t:[[7,2,'s']]},
-   tunnel:{c:a.map(function(i){return[4+i*3.7,3.4+i*4.1,76-i*7.4,49.2-i*5.1,0,6-i*.5]}),b:a.slice(0,6).map(function(i){return[7.5+i*3.7,5+i*4.1,11-i,1.2]})},
+   ribbon:{c:[],s:'<svg viewBox="0 0 84 56" fill="none"><g stroke-width="8.5"><path d="M-2 14C10 8 22 9 34 14" stroke="#9069cd"/><path d="M34 14C48 19 61 27 60 36" stroke="#f5017c"/><path d="M24 36C23 25 50 21 62 13S80 10 86 12" stroke="#0fbdf0"/></g><rect class="c-etsy" x="31" y="9" width="22" height="30" rx="3" fill="var(--t2)"/><path d="M60 36C58 46 26 46 24 36" stroke="#f36302" stroke-width="9.5"/></svg>'},
    canvas:{c:[[6,8,14,16,0,1.4],[23,6,18,14,0,1.4],[44,8,13,12,0,1.4],[63,8,15,15,0,1.4],[6,29,14,16,0,1.4],[23,35,18,13,0,1.4],[44,32,14,16,0,1.4],[63.5,30,14,15,0,1.4]],b:[[6,5,6,1.6],[23,3,9,1.6],[44,5,8,1.6],[63,5,7,1.6],[6,26,9,1.6],[23,32,6,1.6],[44,29,9,1.6]],t:[[23,18.5,'']]},
-   dock:{c:[[7,6],[27,4],[47,4.5],[67,7],[6,29],[26,33],[47,33.5],[67,28]].map(function(p,i){return[p[0],p[1],11,11,(i*53%7-3)*3,3.6]}),t:[[42,18,'c']],b:[[23,47.5,38,5.5,2.75]]},
+   bloom:{c:[[35.0,19.0,33.0,18.0,0,9.0],[30.4,31.8,19.0,9.8,56,4.9],[21.8,33.2,19.0,9.8,105,4.9],[15.8,29.0,19.0,9.8,146,4.9],[14.0,23.1,19.0,9.8,180,4.9],[15.8,17.2,19.0,9.8,214,4.9],[21.8,13.0,19.0,9.8,255,4.9],[30.4,14.4,19.0,9.8,304,4.9]]},
    original:{w:184,h:56,c:a.map(function(i){return[4+(i+1)*19.75,4,18.2,hang[i+1]*.92,0,2.4]}),b:[[4,4,18.2,hang[0]*.92,2.4],[74,48,32,5,2.5]],t:[[7,41.5,'s']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {
@@ -83,7 +83,7 @@
       return '<' + tag + ' class="' + cls + '" style="left:' + F(p[0] / W * 100) + '%;top:' + F(p[1] / H * 100) + '%;width:' + F(p[2] / W * 100) + '%;height:' + F(p[3] / H * 100) + '%;border-radius:' + F(p[5] || p[4] || 1.2) + 'px;' + (tag === 'i' && p[4] ? 'transform:' + (p[4] === 'f' ? 'scaleY(.56) rotate(-45deg);' : 'rotate(' + F(p[4]) + 'deg);') : '') + '"></' + tag + '>';
     };
     b.className = 'tile m-' + l[0] + (m.w ? ' wide' : ''); b.type = 'button'; b.dataset.l = l[0];
-    b.innerHTML = '<span class="mini" aria-hidden="true">' + (m.b || []).map(function (p) { return box(p, 'b', ''); }).join('') + m.c.map(function (p, i) { return box(p, 'i', 'c-' + NAMES[i]); }).join('') +
+    b.innerHTML = '<span class="mini" aria-hidden="true">' + (m.s || '') + (m.b || []).map(function (p) { return box(p, 'b', ''); }).join('') + m.c.map(function (p, i) { return box(p, 'i', 'c-' + NAMES[i]); }).join('') +
       (m.t || []).map(function (p) { return '<em class="' + p[2] + '" style="left:' + F(p[0] / W * 100) + '%;top:' + F(p[1] / H * 100) + '%">' + (p[3] || 'Hello') + '</em>'; }).join('') + '</span><span class="tile__name">' + l[1] + '</span>';
     menuEl.appendChild(b); return b;
   });

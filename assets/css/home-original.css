@@ -1803,46 +1803,32 @@ p {
     opacity 0.5s var(--ease),
     translate 0.6s var(--ease);
 }
-@media (min-width: 1360px) {
-  .topnav.sitenav .viewall__menu {
-    grid-template-columns: repeat(4, auto);
-    gap: 2px 4px;
-    padding: 0;
-    border-radius: 32px;
-    background: none !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
+.sitenav .viewall {
+  --viewall-flow: 0;
+  position: static;
 }
-@media (max-width: 1359px) {
-  .sitenav .viewall {
-    --viewall-flow: 0;
-    position: static;
-  }
-  .sitenav .viewall.is-open .viewall__btn {
-    position: static;
-    opacity: 1;
-  }
-  .topnav.sitenav .viewall__menu,
-  .topnav.sitenav .viewall.is-open .viewall__menu {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: auto;
-    bottom: calc(100% + 8px);
-    translate: none;
-    transform-origin: 50% 100%;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    padding: 8px;
-    border-radius: 32px;
-  }
-  .m-glass.m-glass .topnav.sitenav .viewall__menu {
-    background: radial-gradient(60% 50% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint), linear-gradient(var(--nav-body), var(--nav-body));
-    -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
-    backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
-  }
+.sitenav .viewall.is-open .viewall__btn {
+  position: static;
+  opacity: 1;
+}
+.topnav.sitenav .viewall__menu,
+.topnav.sitenav .viewall.is-open .viewall__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: calc(100% + 8px);
+  translate: none;
+  transform-origin: 50% 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 32px;
+}
+.m-glass.m-glass .topnav.sitenav .viewall__menu {
+  background: radial-gradient(60% 50% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint), linear-gradient(var(--nav-body), var(--nav-body));
+  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
+  backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
 }
 @media (max-width: 369px) {
   .sitenav .viewall__menu a {

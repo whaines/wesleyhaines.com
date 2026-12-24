@@ -1811,23 +1811,16 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 }
 .sitenav .viewall__menu a { transition: background-color .35s var(--ease), opacity .5s var(--ease), translate .6s var(--ease); }
 
-@media (min-width: 1360px) {
-  .topnav.sitenav .viewall__menu {
-    grid-template-columns: repeat(4, auto); gap: 2px 4px; padding: 0; border-radius: 32px;
-    background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  }
+/* The menu itself never changes: the projects open in a panel of their own, over it */
+.sitenav .viewall { --viewall-flow: 0; position: static; }
+.sitenav .viewall.is-open .viewall__btn { position: static; opacity: 1; }
+.topnav.sitenav .viewall__menu, .topnav.sitenav .viewall.is-open .viewall__menu {
+  position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% + 8px); translate: none; transform-origin: 50% 100%;
+  grid-template-columns: 1fr 1fr; gap: 2px; padding: 8px; border-radius: 32px;
 }
-@media (max-width: 1359px) {
-  .sitenav .viewall { --viewall-flow: 0; position: static; }
-  .sitenav .viewall.is-open .viewall__btn { position: static; opacity: 1; }
-  .topnav.sitenav .viewall__menu, .topnav.sitenav .viewall.is-open .viewall__menu {
-    position: absolute; left: 0; right: 0; top: auto; bottom: calc(100% + 8px); translate: none; transform-origin: 50% 100%;
-    grid-template-columns: 1fr 1fr; gap: 2px; padding: 8px; border-radius: 32px;
-  }
-  .m-glass.m-glass .topnav.sitenav .viewall__menu {
-    background: radial-gradient(60% 50% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint), linear-gradient(var(--nav-body), var(--nav-body));
-    -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1)); backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
-  }
+.m-glass.m-glass .topnav.sitenav .viewall__menu {
+  background: radial-gradient(60% 50% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint), linear-gradient(var(--nav-body), var(--nav-body));
+  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1)); backdrop-filter: blur(20px) saturate(1.9) brightness(var(--lg-bright, 1));
 }
 @media (max-width: 369px) { .sitenav .viewall__menu a { gap: 7px; padding: 5px 4px; font-size: 14px; } .viewall__icon, .viewall__icon img, .viewall__icon > span { width: 30px !important; height: 30px !important; } .viewall__icon > span img { width: 20px !important; height: 20px !important; } }
 @media (prefers-reduced-transparency: reduce) { .sitenav__menu::before, .m-glass.m-glass .topnav.sitenav .viewall__menu { background: var(--neutral-paper); backdrop-filter: none; -webkit-backdrop-filter: none; } }
@@ -2322,12 +2315,6 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
   .home .sitenav :is(.sitenav__start, .sitenav__end) { visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity .35s ease, translate .6s var(--ease), visibility 0s .35s; }
   .home .sitenav.is-past :is(.sitenav__start, .sitenav__end) { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
 }
-/* The Work menu opens to nearly the width of the window's lower edge: the greeting and introduction step back for it */
-@media (min-width: 1080px) {
-  .home-hello, .home-bio { transition: opacity .35s ease; }
-  .home:has(.viewall.is-open) :is(.home-hello, .home-bio) { opacity: 0; }
-}
-
 /* Pointing at a word: the rest of the sentence steps back, the word's picture leaves its place and opens into a card in the
    clearest space nearby, the page takes on the project's color, and the introduction gives way to the project's question
    (site.js; it only plays where there is a pointer that can hover). */

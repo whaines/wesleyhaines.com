@@ -263,8 +263,7 @@
   z-index: 1;
 }
 .shuf [data-l="deck"] .mini i,
-.shuf [data-l="layers"] .mini i,
-.shuf [data-l="tunnel"] .mini i {
+.shuf [data-l="layers"] .mini i {
   box-shadow: 0 0 0 0.75px var(--paper);
 }
 .shuf [data-l="layers"] .mini i {
@@ -273,6 +272,18 @@
 .shuf [data-l="canvas"] .mini i:nth-of-type(4) {
   outline: 1px solid var(--ink);
   outline-offset: 0.5px;
+}
+.shuf [data-l="bloom"] .mini i {
+  mix-blend-mode: multiply;
+}
+[data-theme="dark"] .shuf [data-l="bloom"] .mini i {
+  mix-blend-mode: screen;
+}
+.shuf .mini svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .shuf [data-l="canvas"] .mini {
   background: radial-gradient(circle, var(--hair) 0.8px, transparent 1px) 3px 3px/7px 7px var(--paper);

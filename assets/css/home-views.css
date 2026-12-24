@@ -498,7 +498,8 @@ img {
   opacity: 1;
 }
 .is-cover:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-dock:not(.is-open) .card.hov:not(.lst) .bg::after {
+.is-bloom:not(.is-open) .card.hov:not(.lst) .bg::after,
+.is-ribbon:not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -1121,95 +1122,127 @@ img {
     width 0.6s var(--ease),
     opacity 0.3s;
 }
-.dock .all {
-  color: var(--ink);
-}
-.dock .all svg {
-  transition: transform 0.5s var(--ease);
-}
-.dock .all:hover svg {
-  transform: translateX(-4px);
-}
-body:not(.is-open) .dock .all,
-.is-open .dock .t:not(.all),
-.is-apps .dock .work {
-  max-width: 0;
-  padding: 0;
-  opacity: 0;
-  visibility: hidden;
-}
+/* Work: every project in a panel of the same glass, over the menu, which itself never changes */
 .apps {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 48px;
-  width: 0;
+  position: fixed;
+  z-index: 101;
+  left: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px);
+  width: max(var(--dw, 480px), 304px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 32px;
+  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
+  backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
+  transform: translateX(-50%) scale(0.97);
+  transform-origin: 50% 100%;
   opacity: 0;
   visibility: hidden;
   transition:
-    width 0.7s var(--ease),
-    opacity 0.3s,
-    visibility 0s 0.4s;
+    opacity 0.25s,
+    transform 0.4s var(--ease),
+    visibility 0s 0.4s,
+    --lg-x 0.9s var(--ease);
 }
-.apps button {
-  position: relative;
-  flex: none;
-  width: calc(48px * var(--g, 1));
-  height: calc(48px * var(--g, 1));
-  border-radius: calc(14px * var(--g, 1));
-  background: #fff;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.14);
-  display: grid;
-  place-items: center;
-  transform: scale(0.3);
-  opacity: 0;
-  transition:
-    transform 0.6s var(--ease),
-    opacity 0.3s;
-}
-.apps img {
-  width: 64%;
-  height: 64%;
-  object-fit: contain;
-}
-.apps button::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: 4px;
-  height: 4px;
-  margin-left: -2px;
-  border-radius: 4px;
-  background: var(--ink);
-  transform: scale(0);
-  transition: transform 0.4s var(--ease);
-}
-.apps button[aria-pressed="true"]::after {
-  transform: none;
-}
-.is-open .apps,
-.is-apps .apps {
-  width: calc(426px + var(--x, 0px));
+.apps.on {
   opacity: 1;
   visibility: visible;
-  margin: 0 6px 0 3px;
+  transform: translateX(-50%);
   transition:
-    width 0.7s var(--ease),
-    opacity 0.4s;
+    opacity 0.4s var(--ease),
+    transform 0.6s var(--ease),
+    visibility 0s,
+    --lg-x 0.9s var(--ease);
 }
-.apps.mag {
-  transition: none !important;
+.apps button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px 6px 6px;
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 19px;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    background-color 0.35s var(--ease),
+    opacity 0.2s,
+    translate 0.2s;
 }
-.is-open .apps button,
-.is-apps .apps button {
-  transform: none;
+.apps.on button {
   opacity: 1;
-  transition-delay: calc(var(--d) * 35ms + 120ms);
+  translate: 0 0;
+  transition:
+    background-color 0.35s var(--ease),
+    opacity 0.5s var(--ease) calc(var(--d) * 30ms + 60ms),
+    translate 0.6s var(--ease) calc(var(--d) * 30ms + 60ms);
 }
-.is-open .dock,
-.is-apps .dock {
-  border-radius: 26px;
+.apps i {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.apps i:has(.g) {
+  background: #fff;
+}
+.apps img {
+  width: 36px;
+  height: 36px;
+}
+.apps .g {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.apps button[aria-current],
+.apps button:focus-visible {
+  background: var(--glass-hi);
+}
+@media (hover: hover) {
+  .apps button:hover {
+    background: color-mix(in srgb, var(--glass-hi) 70%, transparent);
+  }
+}
+/* the way back from a project: where it is on every project's own page */
+.homeb {
+  position: fixed;
+  z-index: 100;
+  left: 24px;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.8);
+  transition:
+    opacity 0.3s,
+    transform 0.6s var(--ease),
+    visibility 0s 0.4s;
+}
+.is-open .homeb {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.1s, 0.1s, 0s;
+}
+.homeb svg {
+  transition: translate 0.45s var(--ease);
+}
+.homeb:hover svg {
+  translate: -2px 0;
 }
 .badge {
   position: fixed;
@@ -1332,33 +1365,6 @@ html:not([data-theme="dark"]) .fd {
     display: none;
   }
 }
-@media (max-width: 759px) {
-  .apps {
-    position: absolute;
-    left: 50%;
-    bottom: 72px;
-    height: auto;
-    width: max-content !important;
-    margin: 0 !important;
-    transform: translateX(-50%);
-    padding: 7px;
-    gap: 5px;
-    border-radius: 22px;
-    background: var(--tint), linear-gradient(var(--body), var(--body));
-    -webkit-backdrop-filter: blur(16px) saturate(1.9);
-    backdrop-filter: blur(16px) saturate(1.9);
-    box-shadow: var(--rim), var(--drop);
-  }
-  .apps button {
-    width: 39px;
-    height: 44px;
-    border-radius: 12px;
-  }
-  .is-open .dock,
-  .is-apps .dock {
-    border-radius: 40px;
-  }
-}
 @media (max-width: 799px) {
   .dock {
     height: 52px;
@@ -1372,9 +1378,6 @@ html:not([data-theme="dark"]) .fd {
   .dock .hl {
     height: 44px;
     top: 4px;
-  }
-  .apps {
-    bottom: 62px;
   }
   .badge {
     left: 14px;
@@ -1408,12 +1411,6 @@ html:not([data-theme="dark"]) .fd {
 @media (max-width: 384px) {
   .dock .t {
     padding: 0 12px;
-  }
-  .apps {
-    gap: 4px;
-  }
-  .apps button {
-    width: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1619,19 +1616,8 @@ html:not([data-theme="dark"]) .fd {
 .dock .t .navart {
   transition: opacity 0.3s;
 }
-body:not(.is-open) .dock .all,
-.is-open .dock .t:not(.all),
-.is-apps .dock .work {
-  overflow: hidden;
-  gap: 0;
-}
 .dock .t + .t {
   margin-left: 2px;
-}
-body:not(.is-open) .dock .all,
-.is-open .dock .t:not(.all),
-.is-apps .dock .work {
-  margin-left: 0;
 }
 @media (max-width: 799px) {
   .dock {
@@ -1649,10 +1635,7 @@ body:not(.is-open) .dock .all,
   .theme {
     bottom: 19px !important;
   }
-  .apps {
-    bottom: 70px;
-  }
-  .dock .t:not(.all) {
+  .dock .t {
     --art: 28px;
     flex-direction: column-reverse;
     justify-content: center;
@@ -1668,19 +1651,8 @@ body:not(.is-open) .dock .all,
   .dock .t + .t {
     margin-left: 2px;
   }
-  .is-open .dock .t:not(.all),
-  .is-apps .dock .work {
-    width: 0;
-    margin-left: 0;
-  }
-  .dock .t.all {
-    height: 54px;
-  }
   .dock .t {
     max-width: none;
-  }
-  body:not(.is-open) .dock .all {
-    width: 0;
   }
 }
 @media (max-width: 379px) {
@@ -1690,7 +1662,7 @@ body:not(.is-open) .dock .all,
   .theme {
     right: 8px !important;
   }
-  .dock .t:not(.all) {
+  .dock .t {
     width: clamp(46px, (100vw - 132px)/4, 76px);
   }
   .dock .t + .t {
@@ -1705,6 +1677,17 @@ body:not(.is-open) .dock .all,
 }
 /* The corner buttons on phones, as they are on the rest of the site */
 @media (max-width: 799px) {
+  .homeb {
+    left: var(--mark-x, 20px);
+    bottom: 19px;
+  }
+  .badge {
+    transition: opacity 0.3s;
+  }
+  .is-open .badge {
+    opacity: 0;
+    visibility: hidden;
+  }
   .badge {
     left: var(--mark-x, 20px) !important;
   }
@@ -1725,12 +1708,14 @@ body:not(.is-open) .dock .all,
 
 /* ---------- the layouts that move ---------- */
 .is-orbit .stage,
-.is-tunnel .stage,
-.is-cover:not(.is-apps) .stage {
+.is-bloom .stage,
+.is-ribbon .stage,
+.is-cover.is-wall .stage {
   cursor: grab;
 }
 .is-orbit.is-open .stage,
-.is-tunnel.is-open .stage,
+.is-bloom.is-open .stage,
+.is-ribbon.is-open .stage,
 .is-cover.is-open .stage {
   cursor: auto;
 }
@@ -1767,7 +1752,7 @@ body:not(.is-open) .dock .all,
   z-index: 20;
 }
 
-/* The lines set about the chosen project: beside it on Cover and Layers, inside the frame on Tunnel */
+/* The lines set about the chosen project: beside it, or under it where the page is narrow */
 .cov {
   position: absolute;
   z-index: 2;
@@ -1780,7 +1765,8 @@ body:not(.is-open) .dock .all,
 }
 .is-cover:not(.is-open):not(.is-down) .cov,
 .is-layers:not(.is-open):not(.is-down) .cov,
-.is-tunnel:not(.is-open):not(.is-down) .cov {
+.is-bloom:not(.is-open):not(.is-down) .cov,
+.is-ribbon:not(.is-open):not(.is-down) .cov {
   opacity: 1;
 }
 .cov p {
@@ -1832,7 +1818,7 @@ body:not(.is-open) .dock .all,
 }
 
 /* cover: the name goes behind the work, with a light behind both and the work's own color on the floor */
-.is-cover.is-apps:not(.is-open) .card:not(.lst) .name {
+.is-cover:not(.is-wall):not(.is-open) .card:not(.lst) .name {
   z-index: -1;
 }
 .is-cover .cov::before {
@@ -1868,13 +1854,12 @@ body:not(.is-open) .dock .all,
   transform: translate(-50%, -46%) scale(0.5);
   transition: 0.2s;
 }
-/* the dot under a cover's icon fills up as its turn runs out */
-.is-cover.is-apps:not(.is-open) .apps button::after {
-  background: linear-gradient(var(--ink), var(--ink)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--ink) 24%, transparent);
+/* and a row of dots under it, where the one for this cover fills up as its turn runs out */
+.is-cover .dots {
+  z-index: 3;
 }
-.is-cover.is-apps:not(.is-open) .apps button[aria-pressed="true"]::after {
-  width: 18px;
-  margin-left: -9px;
+.is-cover .dots i.a {
+  background: linear-gradient(var(--b), var(--b)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--b) 26%, transparent);
 }
 
 /* layers: sheets of the project's color, lying back, with a thickness to them */
@@ -1926,32 +1911,74 @@ body:not(.is-open) .dock .all,
   display: none;
 }
 
-/* tunnel: one frame inside another, each with a lit edge and a little shade under the one it stands in */
-.is-tunnel:not(.is-open) .card:not(.lst) .bg {
-  box-shadow: 0 calc(var(--sh, 0) * 10px) calc(var(--sh, 0) * 44px) calc(var(--sh, 0) * -8px) rgba(var(--shadow), calc(var(--sh, 0) * 0.3));
-}
-.is-tunnel:not(.is-open) .card:not(.lst) .face::after {
-  content: "";
+/* bloom: light through colored petals, which mix where they cross */
+.petals {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--edge);
-  background: linear-gradient(rgba(255, 255, 255, 0.28), transparent 40%);
+  z-index: 0;
+  isolation: isolate;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
 }
-[data-theme="dark"] .is-tunnel:not(.is-open) .card:not(.lst) .face::after {
-  background: linear-gradient(rgba(255, 255, 255, 0.07), transparent 40%);
+.is-bloom:not(.is-open):not(.is-down) .petals {
+  opacity: 1;
 }
-.is-tunnel .cov {
-  z-index: 95;
+body:not(.is-bloom) .petals {
+  visibility: hidden;
 }
-.is-tunnel .cov__q {
-  max-width: 100%;
+.petals i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--b) calc(34% - 14% * var(--q, 0)), #fff),
+    color-mix(in srgb, var(--b) calc(66% - 34% * var(--q, 0)), #fff)
+  );
+  mix-blend-mode: multiply;
 }
-.is-tunnel .cov__m {
-  display: none;
+[data-theme="dark"] .petals i {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--b) calc(34% - 8% * var(--q, 0)), #000),
+    color-mix(in srgb, var(--b) calc(74% - 30% * var(--q, 0)), #000)
+  );
+  mix-blend-mode: screen;
 }
-.is-t.is-tunnel .cov {
-  font-size: 17px;
+.is-bloom .cov {
+  height: 0;
+}
+.is-bloom .cov p {
+  position: static;
+  text-align: left;
+  max-width: 340px;
+}
+.is-bloom .cov__q {
+  padding-top: 18px;
+}
+.is-bloom .cov__m {
+  margin-top: 10px !important;
+}
+
+/* ribbon */
+.rib {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.rib--front {
+  z-index: 30;
+}
+.is-ribbon:not(.is-open):not(.is-down) .rib {
+  opacity: 1;
+}
+body:not(.is-ribbon) .rib {
+  visibility: hidden;
 }
 
 /* canvas: dotted paper to work on, and the outline, handles and lines of a design tool */
