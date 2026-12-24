@@ -581,13 +581,10 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 }
 
 /* ---------- Services ----------
-   Built to the 2026 Portfolio Figma frames: a warm-grey ground, a sticker headline, the aura
-   "Send Inquiry" panel (from 1280px) beside a white inquiry card. The form hands off to the visitor's email app. */
+   Built to the 2026 Portfolio Figma frames: a warm-grey ground, a sticker headline, the service tiles, then the way into
+   an inquiry beside the logo wall. The inquiry itself is in inquiry.css. */
 [hidden] { display: none !important; }
-.cta--ink { --cta-fill: var(--neutral-ink); --cta-ink: var(--neutral-paper); }
-.cta--glass { --cta-fill: var(--neutral-ink-a12); --cta-ink: var(--neutral-ink); }
 button.cta { cursor: pointer; }
-.svc-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) { html:has(.case--services) { scroll-behavior: smooth; } }
 
 /* Entry points: a Services pill in the inner-page top nav and the Home bar */
@@ -641,14 +638,6 @@ button.cta { cursor: pointer; }
 .svc-body { display: flex; flex-direction: column; gap: 40px; }
 .svc-caption .caption__rule { height: 4px; margin: -2px 0; border: 0; border-radius: 2px; background: var(--neutral-ink-a12); opacity: 1; }
 
-/* "About <service>" marker under the Inquiry title, set by an offer's Ask about this */
-.svc-interest { display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: -24px; padding: 0 6px 0 16px; border-radius: 999px;
-  background: color-mix(in srgb, var(--brand-readme-solid) 30%, transparent); font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; }
-.svc-interest[hidden] { display: none; }
-.svc-interest__clear { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 999px; font-size: 18px; line-height: 1; color: var(--neutral-ink-a50); }
-.svc-interest__clear:hover { color: var(--neutral-ink); }
-@media (min-width: 800px) { .svc-interest { margin-top: 8px; } }
-
 /* Panel (from 1280) beside the card */
 .svc-split { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 24px; }
 @media (min-width: 800px) { .svc-split { scroll-margin-top: 100px; } }
@@ -657,84 +646,11 @@ button.cta { cursor: pointer; }
   /* Client logos: two columns of four tiles that share the form card's height */
 }
 
-/* Inquiry card: title top, 566px field column, submit at the bottom */
-.svc-formcard {
-  display: flex; flex-direction: column; align-items: center; gap: 40px; min-width: 0; padding: 24px 16px;
-  border: 2px solid var(--neutral-ink-a12); border-radius: 16px; background: var(--svc-card); color: var(--neutral-ink);
-}
-/* Figma 23:6324: the card is a shade off the page and the fields are the page color itself (white on #FBF9F9); dark is the other way round (12% white fields on a near-black card with a faint purple undertone) */
-:root { --svc-card: #FBF9F9; --svc-field: #FFFFFF; }
-[data-theme="dark"] { --svc-card: #0E0C13; --svc-field: rgba(255, 255, 255, .12); }
-.svc-formcard__title { font: italic 400 36px/47px var(--font-serif); letter-spacing: -0.04em; }
-.svc-form { display: flex; flex-direction: column; align-self: stretch; flex: 1; gap: 24px; }
-.svc-form__body { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 40px; }
-.svc-form__fields { display: grid; grid-template-columns: 1fr; gap: 24px; width: 100%; max-width: 566px; margin: 0 auto; }
-fieldset.field > legend { margin-bottom: 4px; }
-.field { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.field__label { padding: 0; font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; color: var(--neutral-ink); }
-.field__opt, .field__help { color: var(--neutral-ink-a50); }
-.field__help { font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; }
-.field__error { font: 600 16px/19px var(--font-sans); letter-spacing: -0.04em; color: var(--neutral-ink); }
-.field__help:empty, .field__error:empty { display: none; }
-.field__input {
-  width: 100%; height: 72px; padding: 0 20px; border: 2px solid var(--neutral-ink-a12); border-radius: 12px;
-  background: var(--svc-field); color: var(--neutral-ink); caret-color: var(--neutral-ink);
-  font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; -webkit-appearance: none; appearance: none;
-}
-.field__input--area, .field__input--area:focus-visible { height: auto; min-height: 199px; padding: 18px 20px; border-radius: 12px; resize: vertical; }
-.field__input:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 2px; border-radius: 12px; }
-.field__input[aria-invalid="true"] { border-color: var(--neutral-ink); }
-.field__input:-webkit-autofill { -webkit-text-fill-color: var(--neutral-ink); transition: background-color 600000s 0s; }
-.choices { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 0; }
-.choice { position: relative; display: inline-flex; }
-.choice__input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.choice__label {
-  display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 999px;
-  background: var(--neutral-ink-a12); color: var(--neutral-ink-a50); font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; white-space: nowrap;
-  pointer-events: none; transition: background-color .25s ease, color .25s ease, opacity .4s ease;
-}
-.choice__input:checked + .choice__label { background: color-mix(in srgb, var(--brand-readme-solid) 50%, transparent); color: var(--neutral-ink); }
-.choice__input:focus-visible + .choice__label { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) { .choice__label { transition: none; } }
-.svc-submit {
-  align-self: stretch; min-height: 75px; margin-top: auto; padding: 26px 24px; border-radius: 16px; cursor: pointer;
-  background: color-mix(in srgb, var(--brand-readme-solid) 16%, transparent);
-  border: 2px solid var(--brand-readme-solid);
-  color: var(--neutral-ink); font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; transition: opacity .4s ease;
-}
-.svc-submit:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: 16px; }
-.svc-errors { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 566px; margin: 0 auto; padding: 24px; border-radius: 16px; background: rgba(255, 59, 48, .12); color: var(--neutral-ink); }
-.svc-errors:focus, .svc-errors:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: 16px; }
-.svc-done__title { font: italic 400 36px/47px var(--font-serif); letter-spacing: -0.04em; }
-.svc-errors__title { font: 600 20px/24px var(--font-sans); letter-spacing: -0.04em; }
-.svc-errors ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font: 600 16px/19px var(--font-sans); letter-spacing: -0.04em; }
-.svc-done { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; width: 100%; max-width: 566px; margin: 0 auto; font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; }
-.svc-done__title:focus { outline: none; }
-.svc-done__title, .svc-errors { scroll-margin-top: 24px; scroll-margin-bottom: 76px; }
-.svc-done__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.svc-done__preview { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.svc-edit { color: var(--neutral-ink); }
-@media (max-width: 799px) {
-  .svc-done__actions { flex-direction: column; align-items: stretch; }
-  .svc-done__actions .cta { justify-content: center; }
-}
-@media (min-width: 800px) {
-  .svc-formcard { min-height: 1000px; padding: 24px; gap: 40px; }
-  /* As in the frames: title at the top, Submit at the bottom, the fields centered between them */
-  .svc-form__body { gap: 40px; }
-  .svc-form__fields { margin-block: auto; }
-  .svc-submit { margin-top: 0; }
-  .svc-form__fields { grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 24px; }
-  .field--full { grid-column: 1 / -1; }
-  .svc-done__title, .svc-errors { scroll-margin-top: 100px; scroll-margin-bottom: 24px; }
-  .svc-done__title { font-size: 64px; line-height: 64px; }
-}
-@media (min-width: 1280px) { .svc-formcard { flex: 1 1 0; } }
-@media (min-width: 1800px) { .svc-submit { align-self: center; width: 396px; } }
+/* Figma 23:6324: the card is a shade off the page; in dark it is near-black with a faint purple undertone */
+:root { --svc-card: #FBF9F9; }
+[data-theme="dark"] { --svc-card: #0E0C13; }
 @media (forced-colors: active) {
-  .field__input, .choice__label { border: 1px solid CanvasText; }
-  .choice__input:checked + .choice__label { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-  button.cta, .pill, .chip, .viewall__btn, .svc-submit { border: 1px solid ButtonText; }
+  button.cta, .pill, .chip, .viewall__btn { border: 1px solid ButtonText; }
   a.cta { border: 1px solid LinkText; }
 }
 
@@ -1093,7 +1009,7 @@ fieldset.field > legend { margin-bottom: 4px; }
   transition: opacity .4s ease, transform .6s var(--ease), box-shadow .45s var(--ease), background-color .6s var(--ease);
 }
 
-.pill, .icon-btn, a.cta, button.cta, a.chip, .cases, .switch a, .next__card, .gcard__btn, .svc-submit, .choice__label,
+.pill, .icon-btn, a.cta, button.cta, a.chip, .cases, .switch a, .next__card, .gcard__btn,
 .gcard, .cs-card, .cs-hero, .logo-tile, .photo, .cv-sheet, .chip {
   transition: opacity .4s ease, box-shadow .45s var(--ease), background-color .6s var(--ease), color .3s ease, transform .4s var(--ease);
 }
@@ -1106,12 +1022,12 @@ fieldset.field > legend { margin-bottom: 4px; }
 
 @media (hover: hover) {
   /* Buttons and chips: a soft veil over the fill (inset, so it sits under the label and follows the corners) */
-  .pill:hover, a.cta:hover, button.cta:hover, a.chip:hover, .choice:hover .choice__label, .cases:hover, .viewall__btn:hover,
-  .switch a:not([aria-current]):hover, .svc-submit:hover, .gcard:hover .gcard__btn, .next__card:hover,
+  .pill:hover, a.cta:hover, button.cta:hover, a.chip:hover, .cases:hover, .viewall__btn:hover,
+  .switch a:not([aria-current]):hover, .gcard:hover .gcard__btn, .next__card:hover,
   .cs-card:hover, .cs-hero:hover, .logo-tile:hover, .cv-sheet:hover { box-shadow: inset 0 0 0 100vmax var(--veil); }
   .gcard--me:hover .gcard__btn { box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, .12); }
   .icon-btn:hover::after { opacity: 1; }
-  .pill:active, a.cta:active, button.cta:active, .cases:active, .svc-submit:active { box-shadow: inset 0 0 0 100vmax var(--veil-press); }
+  .pill:active, a.cta:active, button.cta:active, .cases:active { box-shadow: inset 0 0 0 100vmax var(--veil-press); }
   a.cta--solid:hover, button.cta--solid:hover { box-shadow: inset 0 0 0 100vmax var(--veil-solid); }
   a.cta--solid:active, button.cta--solid:active { box-shadow: inset 0 0 0 100vmax var(--veil-solid-press); }
   /* Project cards: the tint deepens a touch */
@@ -1133,9 +1049,9 @@ fieldset.field > legend { margin-bottom: 4px; }
    (Navigation pills, chips and the round icon buttons keep their pill shape.)
    ===================================================================== */
 :root { --radius-button: 12px; }
-.cta, .cta--solid, .cta--soon, .svc-cta, .svc-submit, .svc-edit, .gcard__btn,
+.cta, .cta--solid, .cta--soon, .svc-cta, .gcard__btn,
 .vert .gcard:not(.gcard--me) .gcard__btn,
-.cta:focus-visible, .svc-submit:focus-visible, .svc-edit:focus-visible { border-radius: var(--radius-button); }
+.cta:focus-visible { border-radius: var(--radius-button); }
 
 /* Phone bars: Services sits beside View All, which gives up width (and, on the smallest phones, its label) to make room */
 @media (max-width: 799px) {
@@ -1179,7 +1095,7 @@ fieldset.field > legend { margin-bottom: 4px; }
    Every translucent button sits on the same 40px background blur.
    ===================================================================== */
 :root { --glass-blur: 40px; }
-.cta, .cta--soon, .gcard__btn, .cases, .svc-cta, .svc-submit, .svc-edit, .choice__label, .next__card, .icon-btn {
+.cta, .cta--soon, .gcard__btn, .cases, .svc-cta, .next__card, .icon-btn {
   -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
 }
 
@@ -1191,9 +1107,6 @@ fieldset.field > legend { margin-bottom: 4px; }
 .gcard--me .gcard__btn, .gcard.gcard--svc .gcard__btn, [data-theme="dark"] .gcard[href="capitalone"] .gcard__btn { background: rgba(255, 255, 255, .24); }
 .cta[style*="--cta-fill:var(--brand-readme-a16)"], .cta[style*="--cta-fill:transparent"], .svc-cta--inquiry { --cta-fill: var(--cta-readme-24) !important; }
 .cta--soon { background: var(--tint-strong); }
-.cta--glass, .svc-edit { --cta-fill: var(--neutral-ink-a24, color-mix(in srgb, var(--neutral-ink) 24%, transparent)); }
-.pill.svc-edit { background: color-mix(in srgb, var(--neutral-ink) 24%, transparent); }
-.svc-submit { background: color-mix(in srgb, var(--brand-readme-solid) 24%, transparent); }
 
 /* =====================================================================
    Cursor (mouse and trackpad only; site.js adds .has-cursor). A 12px circle that grows to 24px over
@@ -1279,13 +1192,12 @@ fieldset.field > legend { margin-bottom: 4px; }
 }
 
 /* Fixes from the motion-pass review */
-@media (prefers-reduced-motion: reduce) { .choice__label { transition: none; } }
 @media (hover: hover) and (prefers-reduced-motion: reduce) { .viewall.is-open .viewall__menu a:hover { opacity: .72; } }
 /* While the theme flips, fills switch at once instead of trailing the rest of the page */
 .theme-switching, .theme-switching * { transition: none !important; }
 /* Forced colours drop box-shadows, so hover shows as an outline there */
 @media (forced-colors: active) and (hover: hover) {
-  :is(.pill, a.cta, button.cta, a.chip, .cases, .viewall__btn, .switch a, .svc-submit, .next__card):hover, .gcard:hover .gcard__btn, .choice:hover .choice__label {
+  :is(.pill, a.cta, button.cta, a.chip, .cases, .viewall__btn, .switch a, .next__card):hover, .gcard:hover .gcard__btn {
     outline: 2px solid Highlight; outline-offset: -2px;
   }
 }
@@ -1296,7 +1208,7 @@ fieldset.field > legend { margin-bottom: 4px; }
    Every button and CTA uses the same label: Inter semibold, 16/19.
    (Navigation chips that name a project, and the large previous/next cards, keep their own type.)
    ===================================================================== */
-body :is(.pill, .cta, .gcard__btn, .cases__label, .viewall__btn, .svc-submit, .svc-edit, .choice__label) {
+body :is(.pill, .cta, .gcard__btn, .cases__label, .viewall__btn) {
   font-family: var(--font-sans); font-style: normal; font-weight: 600; font-size: 16px; line-height: 19px; letter-spacing: -0.04em;
 }
 
@@ -1320,12 +1232,6 @@ body :is(.pill, .cta, .gcard__btn, .cases__label, .viewall__btn, .svc-submit, .s
 }
 
 /* Text links: a faint underline at rest; on hover a full one draws in from the left */
-.svc-link {
-  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
-  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
-  transition: background-size .5s var(--ease), text-decoration-color .3s ease;
-}
-@media (hover: hover) { .svc-link:hover { background-size: 100% 1px; text-decoration-color: transparent; } }
 
 /* Project cards: a soft light follows the pointer (JS sets --gx/--gy on the card) */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1582,104 +1488,14 @@ html:has(.gcard.vt-active) .gallery .gcard[data-appear] {
 /* The logo wall and the inquiry card split the row evenly, exactly like the service tiles above them (two equal columns, 12px apart) */
 @media (min-width: 1280px) {
   .svc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
-  .svc-split > .who, .svc-split > .svc-formcard { width: auto; min-width: 0; }
+  .svc-split > .who { width: auto; min-width: 0; }
 }
-
-/* =====================================================================
-   Inquiry card, in the service tiles' language: the same fill, border, padding, glow, faint numeral and label row,
-   a serif title and intro, fields that run the full width of the card in two columns, and a foot that mirrors the
-   tiles' (a quiet note on the left, the button on the right).
-   ===================================================================== */
-.svc-formcard {
-  position: relative; isolation: isolate; overflow: hidden; align-items: stretch; gap: 32px; padding: 28px;
-  border: 2px solid var(--neutral-ink-a12); border-radius: 16px;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--neutral-paper) 55%, var(--svc-card)) 0%, var(--svc-card) 60%);
-}
-.svc-formcard__head { display: flex; flex-direction: column; gap: 16px; }
-.svc-formcard__title { font: italic 400 40px/44px var(--font-serif); letter-spacing: -0.04em; text-align: left; }
-.svc-formcard__intro { max-width: 40ch; font: 500 16px/21px var(--font-sans); letter-spacing: -0.03em; color: var(--neutral-ink-a50); text-wrap: pretty; }
-.svc-formcard .svc-interest { align-self: flex-start; margin-top: -8px; }
-.svc-form__body { align-items: stretch; gap: 32px; }
-.svc-form__fields { max-width: none; margin: 0; gap: 20px; }
-.svc-errors, .svc-done { max-width: none; margin: 0; }
-.field { gap: 8px; }
-.field__label { font: 500 16px/19px var(--font-sans); }
-.field__input {
-  height: 56px; padding: 0 16px; border: 1px solid var(--neutral-ink-a12); border-radius: 12px;
-  transition: border-color .4s var(--ease), box-shadow .4s var(--ease), background-color .4s var(--ease);
-}
-.field__input--area, .field__input--area:focus-visible { min-height: 168px; padding: 16px; }
-.field__input:hover { border-color: color-mix(in srgb, var(--neutral-ink) 24%, transparent); }
-.field__input:focus-visible { outline: none; border-color: var(--neutral-ink-a50); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-readme-solid) 22%, transparent); }
-.field__input[aria-invalid="true"] { border-color: var(--neutral-ink); }
-/* Scope and Timing each open with a hairline; the legend is floated so it sits below the line instead of breaking it */
-fieldset.field { padding-top: 20px; border: 0; background: linear-gradient(var(--neutral-ink-a12), var(--neutral-ink-a12)) 0 0 / 100% 1px no-repeat; }
-fieldset.field > legend { float: left; width: 100%; padding: 0; margin-bottom: 8px; }
-fieldset.field > legend + * { clear: both; }
-.choices { padding: 4px 0 0; }
-.choice__label { height: 40px; padding: 0 18px; }
-.svc-form__foot { display: flex; flex-direction: column; align-items: stretch; gap: 16px; margin-top: auto; padding-top: 24px; border-top: 1px solid var(--neutral-ink-a12); }
-.svc-form__note { font: 500 14px/18px var(--font-sans); letter-spacing: -0.02em; color: var(--neutral-ink-a50); }
-.svc-formcard .svc-submit { align-self: stretch; width: auto; min-height: 0; height: 48px; padding: 0 24px; margin: 0; border: 2px solid var(--brand-readme-solid); border-radius: 999px; }
-@media (min-width: 800px) {
-  .svc-formcard { padding: 40px; gap: 40px; }
-  .svc-formcard__title { font-size: 56px; line-height: 58px; }
-  .svc-form__fields { column-gap: 16px; row-gap: 24px; margin-block: 0; }
-  .svc-form__foot { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
-  .svc-formcard .svc-submit { align-self: center; flex: none; }
-}
-@media (min-width: 1280px) {
-  .svc-formcard { padding: 48px; }
-  .svc-formcard__title { font-size: 64px; line-height: 64px; }
-  .svc-formcard__intro { font-size: 20px; line-height: 26px; }
-}
-@media (min-width: 1800px) {
-  .svc-formcard { padding: 56px; }
-  .svc-formcard__title { font-size: 72px; line-height: 72px; }
-  .svc-formcard .svc-submit { width: auto; align-self: center; }
-}
-@media (hover: hover) { .svc-formcard:hover .svc-tile__glow { opacity: 1; scale: 1.15; } }
-.svc-formcard .svc-tile__glow { opacity: .55; }
-.svc-formcard .svc-tile__numeral { opacity: .05; }
-@media (min-width: 800px) { .svc-formcard .svc-tile__numeral { font-size: 180px; right: 32px; top: 12px; } }
-@media (min-width: 1800px) { .svc-formcard .svc-tile__numeral { font-size: 220px; } }
 
 /* "Related work" sits 12px above its chips (no reserved empty rows); the chips and button still share the bottom row */
 .svc-tile__foot > .svc-tile__work, .svc-tile__work { min-height: 0 !important; }
 .svc-tile__foot { row-gap: 12px; }
 /* The tiles, the logo wall and the inquiry card read as one grid: 12px between rows as well as between columns */
 .svc-body > .svc-tiles + .svc-split { margin-top: -28px; }
-
-/* =====================================================================
-   The inquiry card loads the way the service tiles do: it arrives as a skeleton of its own layout (label, title,
-   intro, the field grid, the chips and the foot), then the form fades in over it (site.js adds .is-shown, then .is-loaded).
-   ===================================================================== */
-@media (prefers-reduced-motion: no-preference) {
-  .js .svc-formcard { opacity: 0; translate: 0 24px; transition: opacity .9s var(--ease), translate 1.1s var(--ease); }
-  .js .svc-formcard.is-shown { opacity: 1; translate: 0 0; }
-  .js .svc-formcard > :not(.svc-skel):not(.svc-tile__glow) { opacity: 0; transition: opacity .9s var(--ease); }
-  .js .svc-formcard.is-loaded > :not(.svc-skel):not(.svc-tile__glow) { opacity: 1; }
-  .js .svc-formcard.is-loaded > .svc-form { transition-delay: .15s; }
-  .js .svc-formcard .svc-tile__glow { opacity: 0; scale: .7; }
-  .js .svc-formcard.is-loaded .svc-tile__glow { opacity: .55; scale: 1; transition: opacity 1.6s var(--ease) .1s, scale 2s var(--ease) .1s; }
-  .js .svc-formcard .svc-skel { display: flex; flex-direction: column; gap: 16px; position: absolute; inset: 0; z-index: 2; padding: inherit; pointer-events: none; transition: opacity .6s var(--ease); }
-  .js .svc-formcard.is-loaded .svc-skel { opacity: 0; }
-  .svc-skel__line { width: 70%; }
-  .svc-skel__fields { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 16px; }
-  .svc-skel__fields > div { display: flex; flex-direction: column; gap: 8px; }
-  .svc-skel__flabel { width: 34%; }
-  .svc-skel__input { width: 100%; height: 56px !important; border-radius: 12px !important; }
-  .svc-skel__area { height: 168px !important; }
-  .svc-skel--form .svc-skel__chips { flex-wrap: wrap; margin-top: 8px; }
-  .svc-skel--form .svc-skel__chips i { width: 88px; }
-  .svc-skel--form .svc-skel__foot { align-items: center; }
-  .svc-skel--form .svc-skel__foot .svc-skel__short { width: 40%; }
-  @media (min-width: 800px) {
-    .svc-skel__fields { grid-template-columns: 1fr 1fr; column-gap: 16px; row-gap: 24px; }
-    .svc-skel__fields > .svc-skel__wide { grid-column: 1 / -1; }
-    .js .svc-formcard .svc-skel { gap: 20px; }
-  }
-}
 
 /* =====================================================================
    Liquid glass on the navigation (prototype). Pills, View All, its menu, the layout switch and the project chip
@@ -1786,22 +1602,9 @@ fieldset.field > legend + * { clear: both; }
   transition: --lg-x .9s var(--ease), box-shadow .45s var(--ease), opacity .4s ease;
 }
 
-/* slide: one highlight glides to the chosen Scope / Timing option (site.js adds .choices__glider) */
-.choices.has-glider { position: relative; isolation: isolate; }
-.choices__glider {
-  position: absolute; left: 0; top: 0; z-index: -1; border-radius: 999px; pointer-events: none;
-  background: color-mix(in srgb, var(--brand-readme-solid) 50%, transparent);
-  transition: transform .55s var(--ease), width .55s var(--ease), height .55s var(--ease), opacity .3s ease;
-}
-.choices.has-glider .choice__input:checked + .choice__label { background: var(--neutral-ink-a12); background: transparent; }
-.choices.has-glider .choice__label { position: relative; }
-@media (prefers-reduced-motion: reduce) { .choices__glider { transition: none; } }
-@media (forced-colors: active) { .choices__glider { display: none; } .choices.has-glider .choice__input:checked + .choice__label { background: Highlight; } }
-
 /* ring: keyboard focus rings draw in rather than snapping on */
 @media (prefers-reduced-motion: no-preference) {
-  .m-ring :where(a, button, summary, [tabindex], .choice__input + .choice__label):focus-visible,
-  .m-ring .choice__input:focus-visible + .choice__label { animation: ring-in .45s var(--ease); }
+  .m-ring :where(a, button, summary, [tabindex]):focus-visible { animation: ring-in .45s var(--ease); }
   @keyframes ring-in { from { outline-offset: 9px; outline-color: transparent; } }
 }
 
@@ -1875,16 +1678,6 @@ html.lb-open { overflow: hidden; }
 @media (hover: hover) { .lb__close:hover { box-shadow: inset 0 0 0 100vmax var(--veil); } }
 @media (min-width: 800px) { .lb__cards { grid-template-columns: 1fr 1fr; gap: 32px; } .lb { padding: 88px 48px 40px; } }
 @media (forced-colors: active) { .lb__backdrop { background: Canvas; } }
-
-/* "Send inquiry" uses the gallery cards' button: full width, 75px tall, 12px corners, the accent at 24% with the accent
-   as its label, no outline. The note sits above it. */
-.svc-form__foot { flex-direction: column !important; align-items: stretch !important; gap: 16px; }
-.svc-formcard .svc-submit {
-  align-self: stretch !important; width: 100% !important; height: 75px; padding: 0 24px; border: 0; border-radius: var(--radius-button, 12px);
-  background: color-mix(in srgb, var(--brand-readme-solid) 24%, transparent); color: var(--brand-readme-solid);
-}
-.svc-formcard .svc-submit:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: var(--radius-button, 12px); }
-@media (forced-colors: active) { .svc-formcard .svc-submit { border: 1px solid ButtonText; } }
 
 /* =====================================================================
    Home arrival
@@ -1999,7 +1792,7 @@ img.is-lqip { background: var(--lqip) center / 100% 100% no-repeat; filter: blur
 
 /* Pages no longer clear a bar at the top; the footer clears the menu at the bottom */
 .page { padding-bottom: 56px; }
-@media (min-width: 800px) { .page { padding-top: 96px; } .svc-split, .svc-tile, .svc-formcard { scroll-margin-top: 24px; } }
+@media (min-width: 800px) { .page { padding-top: 96px; } .svc-split, .svc-tile { scroll-margin-top: 24px; } }
 
 /* =====================================================================
    Home fits the window: the row takes the space above the greeting, whatever the window's height.
@@ -2235,7 +2028,6 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 .gcard:not(.gcard--me) .gcard__btn { color: var(--brand-ink); }
 .svc-cta--inquiry { --cta-ink: var(--ink-readme); }
 .svc-cta--cv { --cta-ink: var(--ink-spotify); }
-.svc-formcard .svc-submit { color: var(--ink-readme); }
 
 /* =====================================================================
    Case studies: one large, calm statement between the two halves, saying what the work came to (content.py)
@@ -2356,20 +2148,6 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 /* 6 · The statement fills with color, word by word, as it comes up the screen */
 .cs-say__line .w { transition: opacity .5s var(--ease); }
 
-/* 7 · Sent: the silk runs through the card and the sunburst lands above the word */
-.svc-silk { position: absolute; z-index: 6; inset: -2px; border-radius: 16px; overflow: hidden; opacity: 0; transition: opacity .45s ease; }
-.svc-silk.is-on { opacity: 1; }
-.svc-silk canvas { display: block; width: 100%; height: 100%; }
-.svc-formcard.is-sent { justify-content: flex-start; }
-.svc-formcard.is-sent .svc-formcard__head, .svc-formcard.is-sent .svc-interest { display: none; }
-.svc-formcard.is-sent .svc-done { align-items: center; text-align: center; gap: 24px; padding: 72px 0 40px; }
-.svc-done__mark { display: block; width: 96px; height: 96px; }
-.svc-done__mark[hidden] { display: none; }
-.svc-done__mark svg { display: block; width: 100%; height: 100%; }
-.is-celebrating .svc-done__mark { opacity: 0; }
-.svc-formcard.is-sent .svc-done__title { font-size: 72px; line-height: 72px; }
-.svc-formcard.is-sent .svc-done p { max-width: 30ch; font-size: 18px; line-height: 25px; color: var(--neutral-ink-a50); }
-@media (min-width: 1280px) { .svc-formcard.is-sent .svc-done { position: sticky; top: 12px; padding-top: 150px; } .svc-formcard.is-sent .svc-done__title { font-size: 112px; line-height: 104px; } .svc-done__mark { width: 120px; height: 120px; } }
 /* In flight: no glass blur travelling with the card, and the short name is gone before the full title comes in */
 .next__card.vt-active { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .m-vt .vt-active .next__label > span, .m-vt .index a.vt-active .index__name, .m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-class: vt-title; }

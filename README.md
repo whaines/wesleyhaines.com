@@ -20,6 +20,17 @@ The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are 
 
 A single set of pages supports both themes. The site follows the visitor's system setting, and the sun/moon button switches it. The choice is remembered in `localStorage`. Colors are CSS custom properties defined at the top of `assets/css/site.css`, with one value for light and one for dark. Artwork that changes with the theme ships as two images, classed `.for-light` and `.for-dark`.
 
+## Inquiry
+
+Anything with `data-inquiry` opens the inquiry over the page it is on: the menu, the services, the footer, and "Working on something like this?" at the end of each project. The visitor finishes one sentence, and it goes to the inbox through FormSubmit, since the site has no server. It lives in `assets/js/inquiry.js` and `assets/css/inquiry.css`.
+
+At the top of `inquiry.js`:
+
+- The questions, their answers and the budget ranges are in `F`, and the three sentences are in `KINDS`.
+- `BOOKING` is empty. Put a booking page's address there and "Book a call" appears after a project or a role is sent.
+
+Unsent answers are kept in the visitor's own browser (`localStorage`) and cleared once the message goes. To try sending without sending anything, preview locally and add `?pretend` to the URL.
+
 ## Layout
 
 Breakpoints match the original design: phone below 800px, tablet 800–1279px, desktop 1280–1799px and large desktop from 1800px. The CSS is mobile-first.
