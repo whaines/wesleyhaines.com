@@ -1357,7 +1357,14 @@
   );
   var focus = el('section', 'focus');
   focus.setAttribute('aria-label', 'Project');
-  var orb = el('div', 'orb', '<i></i>'), // the sunburst that Orbit turns around
+  var orb = el('div', 'orb', '<i></i>'), // the sunburst that Orbit turns on
+    orbS = [], // the shadow under each work on it
+    orbN = D.slice(0, N).map(function (d) {
+      var s = el('div', 'orb__s');
+      s.last = {};
+      orbS.push(s);
+      return el('div', 'orb__n sf c-' + d.k, '<span>' + d.n + '</span>'); // and its name, across the page
+    }),
     grid = el('canvas', 'grid'), // the dotted paper under Canvas
     pickd = el('div', 'pickd', '<i></i><i></i><i></i><i></i><b></b>'), // the outline round what you point at
     ruleV = el('div', 'rule'), // and the lines that show when things line up
@@ -1367,6 +1374,7 @@
       'mate',
       '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z"/></svg><b>Wes</b>',
     ),
+    ghost = el('div', 'ghost sf', '<span>Your idea here</span>'), // the place on Canvas left open for someone else's box
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covF = $('.cov__f', cov),
     covQ = $('.cov__q', cov),
@@ -1387,12 +1395,20 @@
             return '<span class="verb sf c-' + d.k + '"><span>' + d.v + '.</span></span>';
           })
           .join('') +
-        '</div></div><div class="word__cap"><b class="sf"><span></span></b><p></p></div>',
+        '</div></div><div class="word__cap"><b class="sf"><span></span></b><p></p></div><div class="word__row">' +
+        D.slice(0, N)
+          .map(function (d) {
+            return '<span class="c-' + d.k + '"><i></i><b class="sf">' + d.v + '</b><em>' + d.n + '</em></span>';
+          })
+          .join('') +
+        '</div>',
     ),
     wordL = $('.word__line', wordE),
     wordW = $('.word__win', wordE),
     wordV = $$('.verb', wordE),
     wordC = $('.word__cap', wordE),
+    wordR = $('.word__row', wordE), // all eight words in a row, each with its project
+    wordT = $$('.word__row > span', wordE),
     // Part: the names again, letter by letter, so that they can come apart
     partE = el(
       'div',
@@ -1440,7 +1456,8 @@
     });
   });
   stage.parentNode.insertBefore(tools, stage);
-  [orb, grid, pickd, ruleV, ruleH, mate, cov, wordE, partE].forEach(function (e) {
+  mate.last = {};
+  [orb, grid, ghost, pickd, ruleV, ruleH, mate, cov, wordE, partE].concat(orbS, orbN).forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -2349,81 +2366,184 @@
     // These run by their own rules rather than by the springs: place() hands back cards marked "hard", which go exactly where it says once
     // they have landed. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
 
+    /* The works stand on a turntable, the site's own sunburst laid flat, and whichever comes to the front has its name across the page and
+       its color in the light. It lingers there, then glides on to the next; a hand can take it anywhere, and pointing at any work names it. */
     orbit: {
       q: true,
       free: true,
+      flood: true,
+      a: 0,
+      v: 0,
+      lead: -1,
       geo: function () {
-        // the projects go round the sunburst: behind the greeting, then in front of it
         var W = V.W,
           H = V.H,
           ph = V.phone,
+          tall = !V.wide, // room above, but not beside
           low = beside(),
-          top = ph ? V.top + 4 : V.top - 18,
-          hs = ph ? clamp(H * 0.092, 56, 84) : clamp(Math.min(W * (V.wide ? 0.15 : 0.18), H * 0.24), 84, 300);
-        HB = { x: W / 2, y: top + (ph ? (V.sb ? 34 : 0) : 0), s: hs, ax: 0.5, max: W - 32 };
-        var y0 = HB.y + hs * 0.95,
-          y1 = low - (ph ? 4 : 14),
-          h = Math.min((y1 - y0) * (ph ? 0.6 : 0.68), ph ? W * 0.62 : W * 0.3),
-          Ry = (y1 - y0 - h) * (ph ? 0.5 : 0.42);
-        G = { cx: W / 2, h: h, w: h * 0.8, Rx: ph ? W / 2 - h * 0.19 - 8 : Math.min(W / 2 - h * 0.3 - V.m, H * 1.05), Ry: Ry, cy: y1 - h / 2 - Ry };
-        var s = Math.min(G.h * 1.5, W * 0.8);
-        orb.style.cssText = 'width:' + s + 'px;height:' + s + 'px;left:' + (G.cx - s / 2) + 'px;top:' + (G.cy - s / 2) + 'px';
+          top = ph ? V.top + 60 : V.top - 2,
+          foot = low - (ph ? 10 : V.wide ? 18 : 12), // where the one in front stands
+          room = foot - top,
+          big = Math.min(room * (tall ? 0.3 : 0.44), W * 0.32); // the tallest a name may be
+        G = { low: low, foot: foot, fs: [], nx: [], nw: [], yb: top + big * 0.77 };
+        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
+        for (var i = 0; i < N; i++) {
+          var b = gc.measureText(D[i].n),
+            l = b.actualBoundingBoxLeft / 100,
+            w = l + b.actualBoundingBoxRight / 100;
+          G.fs[i] = Math.min(big, ((W - 2 * V.m) * (ph ? 0.95 : 0.92)) / w);
+          G.nw[i] = w * G.fs[i];
+          G.nx[i] = W / 2 - G.nw[i] / 2 + l * G.fs[i];
+          orbN[i].style.cssText += ';font-size:' + F(G.fs[i]) + 'px;left:' + F(G.nx[i]) + 'px;top:' + F(G.yb - G.fs[i] * 0.86) + 'px';
+          orbN[i].last = {};
+        }
+        G.h = Math.min((foot - G.yb) * (tall ? 0.74 : 1.02), W * (tall ? 0.66 : 0.34));
+        G.w = G.h * (tall ? 1.2 : 1.34);
+        G.Rx = Math.min(W / 2 - G.w * (tall ? 0.18 : 0.27) - (ph ? 4 : V.m), H * 0.95);
+        var back = tall ? G.yb + (foot - G.yb) * 0.2 : G.yb - big * 0.05; // and the one at the back
+        G.Ry = (foot - back) / 2;
+        G.cy = (foot + back) / 2;
+        var s = G.Rx * (tall ? 2.7 : 2.5);
+        orb.style.cssText = 'width:' + F(s) + 'px;height:' + F(s) + 'px;left:' + F(W / 2 - s / 2) + 'px;top:' + F(G.cy - s / 2) + 'px;--sq:' + F(G.Ry / G.Rx);
       },
-      a: 0,
-      v: 0,
       enter: function () {
-        this.v = RM ? 0 : 2.6;
-        this.a = 0;
+        this.v = RM ? 0 : 2.9;
+        this.a = -(sel / N) * 2 * Math.PI - (RM ? 0 : 1.5);
         this.to = null;
+        this.held = null;
+        this.lead = -1;
+        this.quick = RM ? 0 : 1;
+        this.was = open;
+        this.born = performance.now();
+        orbN.forEach(function (e) {
+          e.o = 0;
+        });
+      },
+      leave: function () {
+        this.to = null;
+      },
+      // how far project i is from the front, either way
+      off: function (i) {
+        var d = this.a + (i / N) * 2 * Math.PI;
+        return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
       },
       place: function (now) {
         var dt = clamp((now - (this.t || now)) / 1000, 0, 0.034),
-          out = [];
+          out = [],
+          step = Math.PI / N,
+          i,
+          d;
         this.t = now;
         if (this.to != null) {
-          var d = this.to - this.a;
+          d = this.to - this.a;
           d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
           this.a += d * (RM ? 1 : 1 - Math.exp(-dt * 7));
           this.v = 0;
         } else if (!this.held && !piled) {
-          var rest = RM || hov >= 0 || open >= 0 ? 0 : 0.13;
-          this.v += (rest - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.5 ? 1.5 : 4)));
+          // it lingers with a work at the front, and glides between
+          var rest = RM || hov >= 0 || open >= 0 || panel ? 0 : 0.36 * (1 - 0.93 * Math.cos(N * this.a));
+          this.v += (rest - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.9 ? 1.7 : 5)));
           this.a += this.v * dt;
         }
-        var lift = RM || V.phone ? 1 : 0.72 + P.ly * 0.56;
-        for (var i = 0; i < N; i++) {
-          var th = this.a + (i / N) * 2 * Math.PI + Math.PI / 2,
-            z = (Math.sin(th) + 1) / 2,
-            k = 0.36 + 0.64 * z * (0.4 + 0.6 * z),
-            m = 1 + 0.07 * near(i, dt),
-            w = G.w * k * m,
-            h = G.h * k * m,
-            ns = Math.min(h * 0.17, (w - 16) / NW[i]),
+        this.quick += ((Math.abs(this.v) > 1.7 && !this.held ? 1 : 0) - this.quick) * (RM ? 1 : 1 - Math.exp(-dt * 9)); // names wait while it spins
+        var lift = RM || V.phone ? 1 : 0.94 + P.ly * 0.12,
+          front = 0;
+        for (i = 0; i < N; i++) {
+          d = this.off(i);
+          if (Math.abs(d) < Math.abs(this.off(front))) front = i;
+          var z = (Math.cos(d) + 1) / 2,
+            k = (0.25 + 0.75 * Math.pow(z, V.wide ? 4 : 6)) * (1 + 0.07 * near(i, dt)),
+            w = G.w * k,
+            h = G.h * k,
+            aw = Math.min(w, h * ratio[i]),
+            ah = aw / ratio[i],
+            y = G.cy + Math.cos(d) * G.Ry * lift + (1 - lift) * G.Ry,
             t = T0({
-              x: G.cx + Math.cos(th) * G.Rx,
-              y: G.cy + Math.sin(th) * G.Ry * lift,
-              w: w,
-              h: h,
-              rad: 8 + 18 * k,
-              fl: Math.cos(th) * 38,
-              z: z > 0.5 ? 30 + Math.round(z * 20) : 1 + Math.round(z * 10),
-              sh: z * 1.2,
+              x: V.W / 2 - Math.sin(d) * G.Rx,
+              y: y - ah / 2,
+              w: aw,
+              h: ah,
+              fa: 0,
+              rad: 12,
+              fl: -Math.sin(d) * 26,
+              o: Math.max(0.36 + 0.64 * clamp(z * 1.7 - 0.35, 0, 1), near(i, 0)),
+              z: z > 0.42 ? 30 + Math.round(z * 20) : 1 + Math.round(z * 10),
+              tilt: 0.5,
               att: 0,
-              no: clamp(z * 2.4 - 0.5, 0, 1),
+              no: 0,
+              nx: G.nx[i],
+              ny: G.yb - G.fs[i],
+              ns: G.fs[i],
               hard: true,
+              now: true,
             });
-          artIn(t, i, w * 0.08, h * 0.05, w * 0.84, h * 0.88 - ns * 1.15);
-          nameAt(t, midX(i, w, ns), h - ns * 1.32, ns);
+          artIn(t, i, 0, 0, aw, ah);
+          if (now - this.born < 500 && cards[i].T)
+            ['nx', 'ny', 'ns', 'nr'].forEach(function (q) {
+              t[q] = cards[i].s[q].v; // the names it came with fade where they are
+            });
           out.push(t);
+          // what it stands on is a little darker for it
+          var s = orbS[i];
+          put(
+            s,
+            't',
+            s,
+            'transform',
+            'translate3d(' + F(t.x - 100) + 'px,' + F(y - 20 - ah * 0.015) + 'px,0) scale(' + F((aw * 1.16) / 200) + ',' + F((aw * 0.2) / 40) + ')',
+          );
+          put(s, 'o', s, 'opacity', F(clamp(z * 1.3 - 0.1, 0.12, 1) * (cards[i].s.o.v > 0.3 ? 1 : 0)));
+          put(s, 'z', s, 'zIndex', z > 0.42 ? 29 : 1);
         }
-        if (orb.last !== this.a) orb.firstChild.style.transform = 'rotate(' + F((-(orb.last = this.a) / rad) * 0.5) + 'deg)';
+        // whose name it is: the work you point at, or else the one in front
+        var lead = hov >= 0 && hov < N && !this.held ? hov : front,
+          loud = -1;
+        for (i = 0; i < N; i++) if (orbN[i].o > 0.1 && i !== lead) loud = i;
+        for (i = 0; i < N; i++) {
+          var e = orbN[i];
+          d = this.off(i);
+          var own = hov === i && !this.held,
+            far = Math.abs(d) / step,
+            want = i !== lead || open >= 0 || piled ? 0 : own ? 1 : RM ? 1 : clamp((1 - far) * 3.4, 0, 1) * (1 - this.quick),
+            x = own ? 0 : -Math.sin(d) * G.Rx * (V.wide ? 0.62 : 0.7);
+          if (want > e.o && loud >= 0) want = e.o; // one goes before the next comes
+          e.o += (want - e.o) * (RM ? 1 : 1 - Math.exp(-dt * 20));
+          if (e.o < 0.03 || e.x == null) e.x = x;
+          else if (i === lead) e.x += (x - e.x) * (RM ? 1 : 1 - Math.exp(-dt * (own ? 10 : 30)));
+          put(e, 'v', e, 'visibility', e.o < 0.01 ? 'hidden' : 'inherit');
+          put(e, 'o', e, 'opacity', F(e.o));
+          put(e, 't', e, 'transform', 'translate3d(' + F(e.x) + 'px,' + F((1 - e.o) * G.fs[i] * 0.05) + 'px,0)');
+        }
+        if (lead !== this.lead && this.quick < 0.5 && open < 0 && !piled) {
+          this.lead = lead;
+          this.own = true;
+          pick(lead);
+          this.own = false;
+          orb.className = 'orb c-' + D[lead].k;
+        }
+        if (orb.last !== this.a) orb.firstChild.style.transform = 'rotate(' + F(-(orb.last = this.a) / rad) + 'deg)';
+        if (this.was !== open) {
+          // the big name and the one beside an open project are never both there
+          i = open >= 0 ? open : this.was;
+          if (i >= 0 && i < N) cards[i].s.no.v = 0;
+          if (open >= 0)
+            orbN.forEach(function (e) {
+              e.o = 0;
+            });
+        }
+        this.was = open;
         return out;
       },
       hit: function (x, y) {
-        return inside(x, y);
+        var i = inside(x, y),
+          l = this.lead;
+        if (i < 0 && l >= 0 && Math.abs(x - V.W / 2) < G.nw[l] / 2 && y < G.yb + G.fs[l] * 0.1 && y > G.yb - G.fs[l] * 0.74) return l;
+        return i;
       },
       grab: function () {
         this.to = null;
+        say(-1);
         this.held = { a: this.a, x: P.x, px: P.x, pt: performance.now(), v: 0 };
       },
       pull: function () {
@@ -2437,6 +2557,15 @@
       drop: function () {
         this.v = performance.now() - this.held.pt > 90 ? 0 : clamp(this.held.v, -9, 9);
         this.held = null;
+      },
+      picked: function () {
+        if (this.own) return;
+        this.to = (-sel / N) * 2 * Math.PI;
+        var self = this;
+        clearTimeout(this.w);
+        this.w = setTimeout(function () {
+          if (!kb) self.to = null; // brought to the front, and then on it goes
+        }, 1600);
       },
       nudge: function (i) {
         this.to = (-i / N) * 2 * Math.PI;
@@ -2741,6 +2870,8 @@
       sticky: true,
       swipe: true,
       flood: true,
+      q: true,
+      on: -1,
       auto: false, // the words change by themselves until someone takes hold of one
       p: 0, // where the reel is, in words
       v: 0,
@@ -2762,6 +2893,8 @@
           if (c.i < N && c.i !== sel) c.s.no.v = 0;
         });
         root.classList.remove('is-pull');
+        this.on = -1;
+        say(-1);
       },
       geo: function () {
         var W = V.W,
@@ -2770,71 +2903,91 @@
           ph = V.phone,
           mid = !V.wide, // the work goes under the word
           low = beside(),
-          y0 = ph ? V.top + 66 : V.top + 4,
-          ls = mid ? Math.min(W * 0.121, H * 0.068) : Math.min(W * 0.078, H * 0.125),
+          y0 = ph ? V.top + 58 : V.top + 2,
+          ls = mid ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, 44, W * 0.062),
           yl = y0 + ls * 1.06, // the foot of the line
-          cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.062, 40, 88),
-          qs = V.W > 2100 ? 26 : ph ? 16 : 20,
-          foot = low - (ph ? 24 : mid ? 34 : 16),
+          cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.05, 34, 64),
+          big = W > 2100,
+          bare = (W - 2 * m) / N < 96, // no room for the projects' names in the row
+          rh = bare ? 34 : big ? 82 : 66,
+          rt = low - (ph ? 12 : 20) - rh, // the row of words
+          ch = mid ? cs * 1.24 : 0,
           self = this;
         if (this.r == null) this.enter();
         gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
         if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
-        G = { low: low, mid: mid, ls: ls, cs: cs, x: [], w: [], at: [] };
-        G.cw = mid ? W - 2 * m : qs * 17;
+        G = { low: low, mid: mid, ls: ls, cs: cs, rt: rt, rh: rh, x: [], w: [], at: [], fs: [] };
+        G.cw = W - 2 * m;
         wordL.style.cssText = 'left:' + (m - ls * 0.03) + 'px;top:' + y0 + 'px;font-size:' + ls + 'px';
-        wordC.className = 'word__cap' + (mid ? ' mid' : '');
-        wordC.style.cssText = 'left:' + m + 'px;width:' + G.cw + 'px;font-size:' + qs + 'px;--cs:' + cs + 'px';
-        // room for the longest of the questions, so that nothing shifts from one to the next
-        for (var i = 0, ch = 0; i < N; i++) {
-          this.say(i);
-          ch = Math.max(ch, wordC.offsetHeight);
-        }
-        this.say(this.r);
-        G.cy = foot - ch;
-        var room = G.cy - yl,
-          gap = clamp(H * 0.02, 10, 26);
-        G.fs = mid ? Math.min(W * 0.455, room * 0.37) : Math.min(W * 0.31, (room - gap - 4) / 0.97);
-        G.yb = yl + gap + G.fs * 0.75;
-        G.L = G.fs * 0.92; // from one word to the next
-        G.wt = yl - ls * 0.18;
-        G.wh = (mid ? G.yb + G.fs * 0.72 : low + 6) - G.wt;
-        wordW.style.cssText =
-          'top:' +
-          G.wt +
+        wordR.className = 'word__row' + (bare ? ' bare' : '');
+        wordR.style.cssText =
+          'left:' +
+          m +
+          'px;width:' +
+          G.cw +
+          'px;top:' +
+          rt +
           'px;height:' +
-          G.wh +
-          'px;font-size:' +
-          G.fs +
-          'px;--f1:' +
-          (yl + gap - G.wt) +
-          'px;--f2:' +
-          (mid ? G.fs * 0.3 : (low - G.cy) * 0.6) +
+          rh +
+          'px;--rs:' +
+          (bare ? clamp(W * 0.043, 14, 20) : big ? 34 : 26) +
+          'px;--rn:' +
+          (big ? 20 : 16) +
           'px';
+        G.cy = mid ? rt - ch - (ph ? 10 : 18) : rt;
+        wordC.className = 'word__cap mid';
+        wordC.style.cssText = mid ? 'left:' + m + 'px;width:' + G.cw + 'px;font-size:' + (ph ? 16 : 20) + 'px;--cs:' + cs + 'px' : 'display:none';
+        this.say(this.r);
+        // the word and its work fill the page between them, whichever word it is
+        var gap = clamp(H * 0.012, 6, 18),
+          room = G.cy - yl - gap,
+          top = mid ? 0 : y0 + ls * 0.3,
+          max = mid ? room * (ph ? 0.44 : 0.46) : (room - 12) / 0.99;
         D.slice(0, N).forEach(function (d, i) {
           var b = gc.measureText(d.v + '.'),
-            top = mid ? G.yb + G.fs * 0.08 : y0,
-            tall = (mid ? G.cy - 6 : low) - top,
-            aw = Math.min(W * (mid ? 0.94 : 0.41), tall * (mid ? 1 : 0.8) * ratio[i], ph ? 9999 : tall * 1.4),
-            ah = aw / ratio[i];
-          G.x[i] = Math.max(m - G.fs * 0.02, (b.actualBoundingBoxLeft / 100) * G.fs + (ph ? 5 : 8)); // the tail of a p stays on the page
-          G.w[i] = (b.width / 100) * G.fs;
-          wordV[i].style.left = G.x[i] + 'px';
-          G.at[i] = {
-            w: aw,
-            h: ah,
-            x: mid ? W / 2 : W - m - W * 0.2,
-            y: mid ? top + tall / 2 : Math.min(low - 10 - ah / 2, y0 + tall * 0.64),
-          };
-          self.at = null;
+            wd = b.width / 100,
+            tall = G.cy - top - (mid ? 0 : 26),
+            aw = mid ? 0 : Math.min(W * 0.43, tall * 0.94 * ratio[i], tall * 1.25);
+          G.fs[i] = mid ? Math.min(max, (W - 2 * m) / wd) : Math.min(max, (W - 2 * m - aw) / (wd - 0.22));
+          G.w[i] = wd * G.fs[i];
+          G.x[i] = Math.max(m - G.fs[i] * 0.02, (b.actualBoundingBoxLeft / 100) * G.fs[i] + (ph ? 5 : 8)); // the tail of a p stays on the page
+          G.at[i] = { w: aw, h: aw / ratio[i], x: W - m - aw / 2 - Math.max(0, W - 2 * m - aw - (wd - 0.22) * G.fs[i]) * 0.22 };
         });
-        dots.style.cssText = 'left:0;width:' + W + 'px;top:' + (low - (ph ? 8 : 12)) + 'px';
+        G.fm = Math.max.apply(null, G.fs);
+        G.yb = yl + gap + G.fm * 0.75;
+        G.L = G.fm * 0.94; // from one word to the next
+        G.wt = yl - ls * 0.18;
+        G.wh = (mid ? G.yb + G.fm * 0.72 : rt - 4) - G.wt;
+        D.slice(0, N).forEach(function (d, i) {
+          var a = G.at[i];
+          if (mid) {
+            var t0 = G.yb + G.fm * (ph ? 0.02 : 0),
+              tall = G.cy - (ph ? 8 : 16) - t0;
+            a.w = Math.min(W * 0.94, tall * 1.02 * ratio[i]);
+            a.h = a.w / ratio[i];
+            a.x = W / 2;
+            a.y = t0 + tall / 2;
+          } else a.y = Math.min(rt - 34 - a.h / 2, top + (rt - top) * 0.52);
+          wordV[i].style.left = G.x[i] + 'px';
+          wordV[i].style.fontSize = F(G.fs[i]) + 'px';
+        });
+        wordW.style.cssText = 'top:' + G.wt + 'px;height:' + G.wh + 'px;--f1:' + (yl + gap - G.wt) + 'px;--f2:' + (mid ? G.fm * 0.3 : 24) + 'px';
+        self.at = null;
       },
       say: function (i) {
         wordC.firstChild.firstChild.textContent = D[i].n;
-        wordC.lastChild.textContent = V.phone ? D[i].c : D[i].q;
+        wordC.lastChild.textContent = D[i].c;
         wordC.classList.remove(this.sk);
         wordC.classList.add((this.sk = 'c-' + D[i].k));
+        wordT.forEach(function (e, j) {
+          e.classList.toggle('on', j === i);
+        });
+        this.on = i;
+        say(-1);
+      },
+      // the word in the row that is under a point
+      cell: function (x, y) {
+        return y > G.rt - 6 && y < G.rt + G.rh + 4 && x > V.m && x < V.W - V.m ? Math.floor(((x - V.m) / G.cw) * N) : -1;
       },
       mod: function (i) {
         return ((Math.round(i) % N) + N) % N;
@@ -2930,7 +3083,7 @@
           self = this,
           near = Math.round(this.p),
           f = this.p - near;
-        put(this, 'd', dots, '--p', this.auto ? F(clamp((now - this.t) / 30, 0, 100)) + '%' : '100%');
+        put(this, 'd', wordR, '--p', this.auto ? F(clamp((now - this.t) / 30, 0, 100)) + '%' : '100%');
         cards.forEach(function (c) {
           if (c.i < N) flag('mu' + c.i, c.el, 'mute', c.i !== open);
         });
@@ -2946,7 +3099,7 @@
           var a = Math.abs(d);
           put(e, 'v', e, 'visibility', a < 1 ? 'inherit' : 'hidden');
           if (a >= 1) return;
-          put(e, 't', e, 'transform', 'translate3d(0,' + F(G.yb - G.wt - G.fs * 0.84 + d * G.L) + 'px,0)');
+          put(e, 't', e, 'transform', 'translate3d(0,' + F(G.yb - G.wt - G.fs[i] * 0.84 + d * G.L) + 'px,0)');
           put(e, 'o', e, 'opacity', F(a <= 0.5 ? 1 : clamp(Math.abs(f) * 7, 0, 1) * (d < 0 ? 1.3 - a * 0.6 : 1)));
         });
         put(this, 'co', wordC, 'opacity', F(clamp(1 - Math.abs(f) * 5, 0, 1)));
@@ -2955,7 +3108,7 @@
       },
       // is this on the word itself, where a finger pulls rather than scrolls?
       over: function (x, y) {
-        return this.r != null && G.x && x < G.x[this.r] + G.w[this.r] && y > G.yb - G.fs * 0.8 && y < G.yb + G.fs * 0.24;
+        return this.r != null && G.x && x < G.x[this.r] + G.w[this.r] && y > G.yb - G.fs[this.r] * 0.8 && y < G.yb + G.fs[this.r] * 0.24;
       },
       press: function (e) {
         return e.pointerType === 'touch' && sy < V.H * 0.05 && this.over(P.x, P_y());
@@ -2963,7 +3116,21 @@
       hit: function (x, y) {
         var c = cards[this.r].s,
           art = Math.abs(x - c.x.v) < c.w.v * 0.46 && Math.abs(y - c.y.v) < c.h.v * 0.46;
-        return art || this.over(x, y) || (x > V.m && x < V.m + G.cw && y > G.cy && y < G.low - 14) ? this.r : -1;
+        var k = this.cell(x, y);
+        wordT.forEach(function (e, j) {
+          e.classList.toggle('h', j === k && !P.touch);
+        });
+        return k >= 0 ? -2 : art || this.over(x, y) || (G.mid && x > V.m && x < V.m + G.cw && y > G.cy && y < G.rt - 6) ? this.r : -1;
+      },
+      tap: function () {
+        // a word in the row brings itself up, the short way round
+        var k = open < 0 ? this.cell(P.x, P_y()) : -1,
+          d;
+        if (k < 0) return false;
+        this.auto = this.spun = false;
+        d = k - this.mod(this.to);
+        this.to = Math.round(this.to) + d - Math.round(d / N) * N;
+        return true;
       },
       grab: function () {
         this.auto = this.spun = false;
@@ -3421,51 +3588,68 @@
       tool: 'move',
       geo: function () {
         var ph = V.phone || !V.wide, // two columns, on anything taller than it is wide
+          slim = V.W < 1240,
+          short = V.H < 800,
           // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting, the intro
           S = ph ? [358, 676] : [1392, 726],
           L = ph
             ? [
-                [0, 6, 166, 138],
-                [184, 0, 174, 132],
-                [0, 160, 178, 140],
-                [196, 148, 162, 152],
-                [0, 424, 166, 120],
-                [184, 418, 174, 126],
-                [0, 558, 178, 118],
-                [196, 558, 162, 118],
+                [0, 186, 172, 138],
+                [0, 0, 358, 176],
+                [186, 186, 172, 138],
+                [0, 446, 150, 118],
+                [246, 574, 112, 102],
+                [0, 574, 112, 102],
+                [123, 574, 112, 102],
+                [164, 446, 194, 118],
                 null,
                 null,
-                [0, 308, 330, 44],
-                [2, 354, 354, 56],
+                [0, 332, 330, 44],
+                [2, 378, 354, 56],
               ]
             : [
-                [0, 22, 244, 316],
-                [282, 0, 330, 270],
-                [650, 22, 226, 248],
-                [914, 0, 212, 270],
-                [1164, 22, 228, 330],
-                [0, 376, 244, 278],
-                [282, 482, 330, 244],
-                [650, 482, 226, 244],
-                [1164, 390, 228, 264],
-                [914, 482, 212, 244],
-                [282, 302, 596, 148],
-                [914, 316, 214, 130],
+                [0, 0, 286, 326],
+                [310, 0, 560, 404],
+                [894, 0, 254, 336],
+                [602, 540, 268, 186],
+                [1172, 0, 220, 336],
+                [0, 350, 286, 208],
+                [310, 540, 268, 186],
+                [894, 360, 498, 366],
+                null,
+                null,
+                [310, short ? 428 : 418, slim ? 560 : short ? 256 : 340, short ? 92 : 108],
+                slim ? [2, 598, 284, 96] : short ? [590, 432, 280, 80] : [664, 436, 208, 96],
               ],
           i;
-        this.all = !ph; // Services and Read.me join in where there is room
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone ? 2 : -6) - G.y;
         G.nh = G.n * 1.24;
+        // a place left open for whoever is looking, where there is room for one
+        G.idea = ph || slim ? null : { l: G.x + 1, t: G.y + (594 / 726) * G.h, w: (286 / 1392) * G.w - 2, h: (132 / 726) * G.h - 1 };
+        ghost.style.cssText = G.idea
+          ? 'left:' +
+            px(G.idea.l) +
+            'px;top:' +
+            px(G.idea.t) +
+            'px;width:' +
+            px(G.idea.w) +
+            'px;height:' +
+            px(G.idea.h) +
+            'px;font-size:' +
+            F(Math.min(G.idea.w * 0.135, G.idea.h * 0.34)) +
+            'px'
+          : 'display:none';
         this.way = ph ? 'tall' : 'wide';
         var b = L[11];
         if (ph) {
           // the intro takes the lines it needs, and the frames under it share what is left
           b[3] = (voiceH((b[2] / S[0]) * G.w) / G.h) * S[1];
-          for (i = 4; i < N; i++) {
+          for (i = 0; i < N; i++) {
+            if (L[i][1] < b[1]) continue;
             var y2 = b[1] + b[3] + 10,
-              r = (S[1] - y2) / (S[1] - 418);
-            L[i][1] = y2 + (L[i][1] - 418) * r;
+              r = (S[1] - y2) / (S[1] - 446);
+            L[i][1] = y2 + (L[i][1] - 446) * r;
             L[i][3] *= r;
           }
         }
@@ -3744,7 +3928,9 @@
         stage.style.cursor = e
           ? { nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' }[e] + '-resize'
           : i < 0
-            ? 'crosshair'
+            ? this.idea(x, y)
+              ? 'text'
+              : 'crosshair'
             : i > 11
               ? 'text'
               : i > 9
@@ -3937,6 +4123,22 @@
       tap: function (touch) {
         var r = this.ready;
         this.ready = null;
+        if ((!r || r.type === 'draw') && this.tool !== 'box' && this.idea(P.x, P_y())) {
+          // the open place becomes a box of their own, ready to write in
+          var g = G.idea,
+            n = 1;
+          this.snap();
+          this.used = true;
+          tools.classList.add('used');
+          this.set.box.push({ n: n, k: 'spotify', c: [0, 0, 0, 0], txt: '' });
+          this.put(12, { l: g.l - 1, t: g.t, w: g.w + 2, h: g.h + 1 });
+          this.front(12);
+          this.store(true);
+          this.fit(n);
+          live.textContent = 'Box ' + n + ' drawn';
+          this.write(n);
+          return true;
+        }
         if (!r || r.type === 'draw') {
           this.pick(-1);
           return true;
@@ -4027,7 +4229,30 @@
         }
         this.show = null;
         this.shown = true;
-        mate.className = 'mate';
+        if (!G.idea) mate.className = 'mate';
+      },
+      // is this on the open place?
+      idea: function (x, y) {
+        var g = G.idea;
+        return !!g && !this.set.box.length && !this.op && x > g.l && x < g.l + g.w && y > g.t && y < g.t + g.h;
+      },
+      // between times the pointer rests by the open place, until someone starts something of their own
+      rest: function (now) {
+        var g = G.idea,
+          on = !!g && open < 0 && !piled && !this.used && !this.set.box.length && sy < V.H * 0.05,
+          s = this.show;
+        flag('gh', ghost, 'on', !!g && open < 0 && !this.set.box.length && !(this.op && this.op.type === 'draw'));
+        flag('gp', ghost, 'at', on && P.on && this.on < 0 && this.idea(P.x, P_y()));
+        if (!g || (s && s.on)) return;
+        if (on !== / on/.test(mate.className)) mate.className = on ? 'mate on' : 'mate';
+        if (!on) return;
+        var x = g.l + g.w * 0.86 + (RM ? 0 : Math.sin(now / 1700) * 5),
+          y = g.t + g.h * 0.58 + (RM ? 0 : Math.cos(now / 1300) * 4),
+          m = this.at0 || (this.at0 = { x: x, y: y }),
+          k = RM ? 1 : 0.08;
+        m.x += (x - m.x) * k;
+        m.y += (y - m.y) * k;
+        put(mate, 't', mate, 'transform', 'translate(' + F(m.x) + 'px,' + F(m.y) + 'px)');
       },
       play: function (now) {
         var s = this.show,
@@ -4046,13 +4271,13 @@
           s.b = b;
           s.c = c;
           s.way = [
-            [0, G.x + G.w * 0.98, G.y + G.h * 0.62],
+            this.at0 && G.idea ? [0, this.at0.x, this.at0.y] : [0, G.x + G.w * 0.98, G.y + G.h * 0.62],
             [0.9, b.l + b.w * 0.6, b.t + b.h * 0.55],
             [1.15, 0, 0, 'take'],
             [2.0, b.l + b.w * 0.6 + G.w * 0.045, b.t + b.h * 0.55 - G.h * 0.05],
             [2.9, b.l + b.w * 0.6, b.t + b.h * 0.55],
             [3.15, 0, 0, 'leave'],
-            [4.2, G.x + G.w * 1.08, G.y + G.h * 0.9],
+            G.idea ? [4.4, G.idea.l + G.idea.w * 0.86, G.idea.t + G.idea.h * 0.58] : [4.2, G.x + G.w * 1.08, G.y + G.h * 0.9],
           ];
           s.t0 = now;
           mate.className = 'mate on';
@@ -4099,7 +4324,9 @@
         s.x = a[1] + (z[1] - a[1]) * p;
         s.y = a[2] + (z[2] - a[2]) * p - Math.sin(p * Math.PI) * 14;
         mate.style.transform = 'translate(' + F(s.x) + 'px,' + F(s.y) + 'px)';
-        flag('mt', mate, 'by', T > 4);
+        flag('mt', mate, 'by', T > 4 && !G.idea);
+        if (G.idea) this.at0 = { x: s.x, y: s.y };
+        mate.last.t = '';
         if (this.op) {
           P.x = s.x;
           P.cy = s.y - sy;
@@ -4108,6 +4335,7 @@
       },
       place: function (now) {
         this.play(now);
+        this.rest(now);
         // what is carried hangs back a little, like a sheet of paper held at the top
         var out = [],
           o = this.op,
@@ -4131,9 +4359,11 @@
               att: 0,
               lock: held,
               r: held ? this.sway : 0,
-              sh: held ? 2.4 : i === this.on ? 0.9 : 0.35,
+              sh: held ? 2.6 : i === this.on ? 1.2 : 0.6,
+              brk: true,
             });
-          if (i < N) artIn(t, i, t.w * 0.07, t.h * 0.07, t.w * 0.86, t.h * 0.86);
+          var up = 1 + 0.035 * near(i, 1 / 60);
+          if (i < N) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (0.54 - 0.525 * up), t.w * up, t.h * 1.05 * up);
           nameAt(t, 1, -G.nh, Math.min(G.n, (b.w - 4) / NW[i]));
           t.mdy = 0;
           out.push(t);
@@ -5082,7 +5312,7 @@
         py = RM ? 0 : (P.ly - 0.5) * -9 * pw,
         lag = RM ? 0 : clamp(s.x.u * -0.01, -w * 0.05, w * 0.05) * big * s.att.v;
       var ups = clamp(s.up.v, 0, 1); // standing up on a sheet that lies back
-      put(c, 'ov', c.bg, 'overflow', s.fa.v < 0.03 || ups > 0.02 ? 'visible' : 'hidden');
+      put(c, 'ov', c.bg, 'overflow', s.fa.v < 0.03 || ups > 0.02 || (c.T && c.T.brk) ? 'visible' : 'hidden');
       put(
         c,
         'art',
@@ -5258,7 +5488,7 @@
         }
       });
     }
-    flag('do', dots, 'on', up && (cur === 'word' || (cur === 'cover' && !LAY.cover.wall)) && sy < V.H * 0.2);
+    flag('do', dots, 'on', up && cur === 'cover' && !LAY.cover.wall && sy < V.H * 0.2);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
       if (fc.fx !== FY.x) focus.style.left = (fc.fx = FY.x) + 'px';

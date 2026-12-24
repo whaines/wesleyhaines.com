@@ -268,6 +268,26 @@
   -webkit-background-clip: text;
   background-clip: text;
 }
+.shuf .mini em.o {
+  font-size: 24px;
+  color: #1db954;
+}
+.shuf .mini em.h {
+  font-size: 9px;
+}
+.shuf .m-orbit .mini {
+  background: color-mix(in srgb, #1db954 9%, var(--paper));
+}
+.shuf .m-orbit .mini i:nth-of-type(n + 3):nth-of-type(-n + 5) {
+  z-index: 1;
+}
+.shuf .m-word .mini b:nth-of-type(3) {
+  background: #f5017c;
+}
+.shuf [data-l="canvas"] .mini b {
+  background: none;
+  border: 1px dashed var(--grey);
+}
 .shuf .mini em.d {
   z-index: 1;
   font-size: 17px;
@@ -290,7 +310,7 @@
 .shuf [data-l="deck"] .mini i {
   box-shadow: 0 0 0 0.75px var(--paper);
 }
-.shuf [data-l="canvas"] .mini i:nth-of-type(4) {
+.shuf [data-l="canvas"] .mini i:nth-of-type(2) {
   outline: 1px solid var(--ink);
   outline-offset: 0.5px;
 }
