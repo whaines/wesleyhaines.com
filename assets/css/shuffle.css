@@ -203,7 +203,7 @@
     background 0.4s;
 }
 .shuf .tile.wide {
-  grid-column: 1/-1;
+  grid-column: span 2;
 }
 .shuf .tile:hover,
 .shuf .tile[aria-pressed="true"] {
@@ -232,7 +232,7 @@
   pointer-events: none;
 }
 .shuf .wide .mini {
-  aspect-ratio: 276/60;
+  aspect-ratio: 184/56;
 }
 .shuf .mini i {
   position: absolute;
@@ -257,13 +257,25 @@
 }
 .shuf .mini em.x {
   color: #f36302;
-  font-size: 32px;
+  font-size: 28px;
 }
 .shuf .m-cover .mini i {
   z-index: 1;
 }
-.shuf [data-l="deck"] .mini i {
+.shuf [data-l="deck"] .mini i,
+.shuf [data-l="layers"] .mini i,
+.shuf [data-l="tunnel"] .mini i {
   box-shadow: 0 0 0 0.75px var(--paper);
+}
+.shuf [data-l="layers"] .mini i {
+  box-shadow: -0.75px 0.75px 0 0.5px var(--paper);
+}
+.shuf [data-l="canvas"] .mini i:nth-of-type(4) {
+  outline: 1px solid var(--ink);
+  outline-offset: 0.5px;
+}
+.shuf [data-l="canvas"] .mini {
+  background: radial-gradient(circle, var(--hair) 0.8px, transparent 1px) 3px 3px/7px 7px var(--paper);
 }
 .shuf .ring {
   position: absolute;

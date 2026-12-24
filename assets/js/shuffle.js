@@ -1,5 +1,5 @@
 /* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into nine other layouts. They live in
+   Home is the sentence, and stays a plain page. This button deals the same projects into ten other layouts. They live in
    home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
    out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
 (function () {
@@ -7,7 +7,7 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['dock', 'Dock'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['panorama', 'Panorama'], ['canvas', 'Canvas'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['dock', 'Dock'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['canvas', 'Canvas'], ['layers', 'Layers'], ['tunnel', 'Tunnel'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -68,18 +68,19 @@
    gallery:{c:a.map(function(i){return i===0?[5,18,23,33,0,3]:[29.2+(i-1)*7.1,18,6,33,0,2]}),t:[[5,4,'']]},
    deck:{c:a.map(function(i){var d=i-3.5;return[33.5+d*8.3,27+d*d*.62,17,38,d*4,3.5]}),t:[[42,6,'c']]},
    sentence:{c:[[42,8,10,7],[70,8,9,7],[31,19,10,7],[60,19,10,7],[21,30,10,7],[51,30,10,7],[12,41,10,7],[42,41,10,7]].map(function(p){return p.concat(0,2.6)}),b:[[5,9.5,34,4],[55,9.5,12,4],[5,20.5,23,4],[44,20.5,13,4],[73,20.5,6,4],[5,31.5,13,4],[34,31.5,14,4],[64,31.5,15,4],[5,42.5,4,4],[25,42.5,14,4],[55,42.5,16,4]]},
-   mosaic:{c:q.map(function(p){return[5+p[0]*12.5,5+p[1]*15.6,p[2]*12.5-1.6,p[3]*15.6-1.6,0,p[2]>1?3.4:2.6]}),t:[[5,4,'s']],b:[[55,36.2,10.9,14,2.6],[67.5,36.2,10.9,14,2.6]]},
+   mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
    orbit:{c:[[34,28,16,20,0,3.4],[54,25,12,16,0,3],[65,20,8,10,0,2],[55,16,6,8,0,1.6],[41,15,5,7,0,1.4],[25,16,6,8,0,1.6],[12,20,8,10,0,2],[18,25,12,16,0,3]],t:[[42,1,'c']]},
-   cover:{c:[[29.5,20,25,23.5,0,3]].concat(a.slice(1).map(function(i){return[13+(i-1)*8.5,47,7,5.4,0,1.6]})),t:[[42,-.5,'c x','Etsy']]},
-   panorama:{c:[[4,7,6.5,46,0,1.5,22],[11.6,12.6,11.6,35,0,2,9],[24.2,15.2,11.6,29.6,0,2,4],[36.4,16,11.6,28,0,2],[48.4,15.2,11.6,29.6,0,2,-4],[61,12.6,11.6,35,0,2,-9],[73.6,7,6.5,46,0,1.5,-22]],t:[[42,1,'c']]},
-   canvas:{c:[[7,11,14,12,0,1],[24,8,19,12,0,1],[46,10,13,12.5,0,1],[63,8.5,14,17,0,1],[7,31,14,14,0,1],[24,37,17,12.5,0,1],[45,35.5,15,14,0,1],[64,33.5,13,16,0,1]],b:[[7,7.9,6,1.7],[24,4.9,9,1.7],[46,6.9,8,1.7],[63,5.4,7,1.7],[7,27.9,9,1.7],[24,33.9,6,1.7],[45,32.4,9,1.7],[64,30.4,6,1.7]],t:[[24,18.5,'']]},
+   cover:{c:[[27.5,14,29,26,0,3]].concat(a.slice(1).map(function(i){return[20.9+i*5.05,45.6,4.1,4.1,0,1.3]})),b:[[19.2,43.6,45.6,8.1,3]],t:[[42,2.2,'c x','Etsy']]},
+   layers:{c:a.map(function(i){return[29,30.8-i*2.5-(i>4?11:0),26,21,'f',2.6]}),b:[[7.6,14.5,13,2.4],[7.6,18.9,9,2.4]],t:[[7,2,'s']]},
+   tunnel:{c:a.map(function(i){return[4+i*3.7,3.4+i*4.1,76-i*7.4,49.2-i*5.1,0,6-i*.5]}),b:a.slice(0,6).map(function(i){return[7.5+i*3.7,5+i*4.1,11-i,1.2]})},
+   canvas:{c:[[6,8,14,16,0,1.4],[23,6,18,14,0,1.4],[44,8,13,12,0,1.4],[63,8,15,15,0,1.4],[6,29,14,16,0,1.4],[23,35,18,13,0,1.4],[44,32,14,16,0,1.4],[63.5,30,14,15,0,1.4]],b:[[6,5,6,1.6],[23,3,9,1.6],[44,5,8,1.6],[63,5,7,1.6],[6,26,9,1.6],[23,32,6,1.6],[44,29,9,1.6]],t:[[23,18.5,'']]},
    dock:{c:[[7,6],[27,4],[47,4.5],[67,7],[6,29],[26,33],[47,33.5],[67,28]].map(function(p,i){return[p[0],p[1],11,11,(i*53%7-3)*3,3.6]}),t:[[42,18,'c']],b:[[23,47.5,38,5.5,2.75]]},
-   original:{w:276,h:60,c:a.map(function(i){return[4+(i+1)*28.4,4,26.9,hang[i+1],0,2.6]}),b:[[4,4,26.9,hang[0],2.6],[226,50,46,2],[238,54,34,2],[117,49.5,42,7,3.5]],t:[[5,46.5,'']]}}})();
+   original:{w:184,h:56,c:a.map(function(i){return[4+(i+1)*19.75,4,18.2,hang[i+1]*.92,0,2.4]}),b:[[4,4,18.2,hang[0]*.92,2.4],[74,48,32,5,2.5]],t:[[7,41.5,'s']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {
     var m = MINI[l[0]], W = m.w || 84, H = m.h || 56, b = document.createElement('button');
     var box = function (p, tag, cls) {
-      return '<' + tag + ' class="' + cls + '" style="left:' + F(p[0] / W * 100) + '%;top:' + F(p[1] / H * 100) + '%;width:' + F(p[2] / W * 100) + '%;height:' + F(p[3] / H * 100) + '%;border-radius:' + F(p[5] || p[4] || 1.2) + 'px;' + (tag === 'i' && p[4] ? 'transform:rotate(' + F(p[4]) + 'deg);' : '') + (p[6] ? 'clip-path:polygon(' + (p[6] > 0 ? '0 0,100% ' + p[6] + '%,100% ' + (100 - p[6]) + '%,0 100%' : '0 ' + -p[6] + '%,100% 0,100% 100%,0 ' + (100 + p[6]) + '%') + ')' : '') + '"></' + tag + '>';
+      return '<' + tag + ' class="' + cls + '" style="left:' + F(p[0] / W * 100) + '%;top:' + F(p[1] / H * 100) + '%;width:' + F(p[2] / W * 100) + '%;height:' + F(p[3] / H * 100) + '%;border-radius:' + F(p[5] || p[4] || 1.2) + 'px;' + (tag === 'i' && p[4] ? 'transform:' + (p[4] === 'f' ? 'scaleY(.56) rotate(-45deg);' : 'rotate(' + F(p[4]) + 'deg);') : '') + '"></' + tag + '>';
     };
     b.className = 'tile m-' + l[0] + (m.w ? ' wide' : ''); b.type = 'button'; b.dataset.l = l[0];
     b.innerHTML = '<span class="mini" aria-hidden="true">' + (m.b || []).map(function (p) { return box(p, 'b', ''); }).join('') + m.c.map(function (p, i) { return box(p, 'i', 'c-' + NAMES[i]); }).join('') +

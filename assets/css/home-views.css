@@ -66,7 +66,11 @@ html {
   --menu: rgba(255, 255, 255, 0.84);
   --veil: rgba(255, 255, 255, 0.5);
   --hair: rgba(0, 0, 0, 0.07);
-  --dot: rgba(0, 0, 0, 0.2);
+  --dot: rgba(28, 26, 40, 0.13);
+  --dot-on: rgba(28, 26, 40, 0.3);
+  --lamp: rgba(255, 255, 255, 0.62);
+  --guide: #f5017c;
+  --card: #fff;
 }
 [data-theme="dark"] {
   color-scheme: dark;
@@ -89,7 +93,10 @@ html {
   --menu: rgba(16, 14, 22, 0.84);
   --veil: rgba(255, 255, 255, 0.07);
   --hair: rgba(255, 255, 255, 0.1);
-  --dot: rgba(255, 255, 255, 0.26);
+  --dot: rgba(255, 255, 255, 0.15);
+  --dot-on: rgba(255, 255, 255, 0.42);
+  --lamp: rgba(255, 255, 255, 0.1);
+  --card: #15131b;
 }
 body {
   margin: 0;
@@ -1125,7 +1132,7 @@ img {
 }
 body:not(.is-open) .dock .all,
 .is-open .dock .t:not(.all),
-.is-dock .dock .work {
+.is-apps .dock .work {
   max-width: 0;
   padding: 0;
   opacity: 0;
@@ -1182,7 +1189,7 @@ body:not(.is-open) .dock .all,
   transform: none;
 }
 .is-open .apps,
-.is-dock .apps {
+.is-apps .apps {
   width: calc(426px + var(--x, 0px));
   opacity: 1;
   visibility: visible;
@@ -1195,13 +1202,13 @@ body:not(.is-open) .dock .all,
   transition: none !important;
 }
 .is-open .apps button,
-.is-dock .apps button {
+.is-apps .apps button {
   transform: none;
   opacity: 1;
   transition-delay: calc(var(--d) * 35ms + 120ms);
 }
 .is-open .dock,
-.is-dock .dock {
+.is-apps .dock {
   border-radius: 26px;
 }
 .badge {
@@ -1348,7 +1355,7 @@ html:not([data-theme="dark"]) .fd {
     border-radius: 12px;
   }
   .is-open .dock,
-  .is-dock .dock {
+  .is-apps .dock {
     border-radius: 40px;
   }
 }
@@ -1614,7 +1621,7 @@ html:not([data-theme="dark"]) .fd {
 }
 body:not(.is-open) .dock .all,
 .is-open .dock .t:not(.all),
-.is-dock .dock .work {
+.is-apps .dock .work {
   overflow: hidden;
   gap: 0;
 }
@@ -1623,7 +1630,7 @@ body:not(.is-open) .dock .all,
 }
 body:not(.is-open) .dock .all,
 .is-open .dock .t:not(.all),
-.is-dock .dock .work {
+.is-apps .dock .work {
   margin-left: 0;
 }
 @media (max-width: 799px) {
@@ -1662,7 +1669,7 @@ body:not(.is-open) .dock .all,
     margin-left: 2px;
   }
   .is-open .dock .t:not(.all),
-  .is-dock .dock .work {
+  .is-apps .dock .work {
     width: 0;
     margin-left: 0;
   }
@@ -1718,11 +1725,13 @@ body:not(.is-open) .dock .all,
 
 /* ---------- the layouts that move ---------- */
 .is-orbit .stage,
-.is-panorama .stage {
+.is-tunnel .stage,
+.is-cover:not(.is-apps) .stage {
   cursor: grab;
 }
 .is-orbit.is-open .stage,
-.is-panorama.is-open .stage {
+.is-tunnel.is-open .stage,
+.is-cover.is-open .stage {
   cursor: auto;
 }
 .stage.grabbing.grabbing {
@@ -1758,10 +1767,7 @@ body:not(.is-open) .dock .all,
   z-index: 20;
 }
 
-/* cover: the name goes behind the work, and the rest of the project is set beside it */
-.is-cover:not(.is-open) .card:not(.lst) .name {
-  z-index: -1;
-}
+/* The lines set about the chosen project: beside it on Cover and Layers, inside the frame on Tunnel */
 .cov {
   position: absolute;
   z-index: 2;
@@ -1772,7 +1778,9 @@ body:not(.is-open) .dock .all,
   opacity: 0;
   transition: opacity 0.3s;
 }
-.is-cover:not(.is-open):not(.is-down) .cov {
+.is-cover:not(.is-open):not(.is-down) .cov,
+.is-layers:not(.is-open):not(.is-down) .cov,
+.is-tunnel:not(.is-open):not(.is-down) .cov {
   opacity: 1;
 }
 .cov p {
@@ -1794,29 +1802,17 @@ body:not(.is-open) .dock .all,
 .cov__m span {
   display: block;
 }
+.cov__m span + span {
+  opacity: 0.72;
+}
 .cov.off p {
   opacity: 0;
   transform: translateY(12px);
   transition-duration: 0.18s;
 }
-.cov__slot {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 12px;
-  box-shadow: inset 0 0 0 1.5px currentColor;
-  opacity: 0.45;
-  transition: transform 0.7s var(--ease);
-}
-.cov__slot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
+.cov__f,
+.cov__lead {
+  display: none;
 }
 .is-m .cov {
   font-size: 16px;
@@ -1827,49 +1823,195 @@ body:not(.is-open) .dock .all,
   text-align: center;
   text-wrap: balance;
 }
-.cov.mid .cov__m {
+.cov.mid .cov__m,
+.cov.none {
   display: none;
 }
 .is-xxl .cov {
   font-size: 26px;
 }
 
-/* canvas: dotted paper, and an outline round the frame you point at */
+/* cover: the name goes behind the work, with a light behind both and the work's own color on the floor */
+.is-cover.is-apps:not(.is-open) .card:not(.lst) .name {
+  z-index: -1;
+}
+.is-cover .cov::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(1200px, 112%);
+  aspect-ratio: 1.5;
+  max-height: 128%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, var(--lamp), transparent);
+  transition: opacity 0.6s;
+}
+.is-cover .cov__f {
+  display: block;
+  position: absolute;
+  height: clamp(26px, 5vh, 52px);
+  transform: translate(-50%, -46%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--i) 52%, transparent), transparent);
+  transition:
+    opacity 0.5s var(--ease) 0.12s,
+    transform 0.7s var(--ease) 0.12s;
+}
+[data-theme="dark"] .is-cover .cov__f {
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
+}
+.is-cover .cov.off::before {
+  opacity: 0;
+}
+.is-cover .cov.off .cov__f {
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.5);
+  transition: 0.2s;
+}
+/* the dot under a cover's icon fills up as its turn runs out */
+.is-cover.is-apps:not(.is-open) .apps button::after {
+  background: linear-gradient(var(--ink), var(--ink)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.is-cover.is-apps:not(.is-open) .apps button[aria-pressed="true"]::after {
+  width: 18px;
+  margin-left: -9px;
+}
+
+/* layers: sheets of the project's color, lying back, with a thickness to them */
+.is-layers:not(.is-open) .card:not(.lst) .bg {
+  box-shadow:
+    -1.5px 1.5px 0 color-mix(in srgb, var(--b) 60%, var(--t)),
+    -5px 5px 0 color-mix(in srgb, var(--b) 34%, var(--t)),
+    -26px 26px 44px rgba(var(--shadow), 0.13);
+}
+.is-layers:not(.is-open) .card:not(.lst) .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 55%);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+[data-theme="dark"] .is-layers:not(.is-open) .card:not(.lst) .face::after {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 55%);
+}
+.is-layers .cov p {
+  position: static;
+  text-align: left;
+  max-width: 340px;
+}
+.is-layers .cov__q {
+  padding-top: 16px;
+}
+.is-layers .cov__m {
+  margin-top: 10px !important;
+}
+.is-layers .cov__lead {
+  display: block;
+  position: absolute;
+  left: calc(var(--lead) * -1);
+  top: 0;
+  width: calc(100% + var(--lead));
+  height: 1.5px;
+  background: var(--i);
+  opacity: 0.4;
+  transform-origin: 0 0;
+  transition: transform 0.8s var(--ease);
+}
+.is-layers .cov.off .cov__lead {
+  transform: scaleX(0);
+  transition: transform 0.18s ease-in;
+}
+.is-layers:not(.is-w) .cov {
+  display: none;
+}
+
+/* tunnel: one frame inside another, each with a lit edge and a little shade under the one it stands in */
+.is-tunnel:not(.is-open) .card:not(.lst) .bg {
+  box-shadow: 0 calc(var(--sh, 0) * 10px) calc(var(--sh, 0) * 44px) calc(var(--sh, 0) * -8px) rgba(var(--shadow), calc(var(--sh, 0) * 0.3));
+}
+.is-tunnel:not(.is-open) .card:not(.lst) .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  background: linear-gradient(rgba(255, 255, 255, 0.28), transparent 40%);
+}
+[data-theme="dark"] .is-tunnel:not(.is-open) .card:not(.lst) .face::after {
+  background: linear-gradient(rgba(255, 255, 255, 0.07), transparent 40%);
+}
+.is-tunnel .cov {
+  z-index: 95;
+}
+.is-tunnel .cov__q {
+  max-width: 100%;
+}
+.is-tunnel .cov__m {
+  display: none;
+}
+.is-t.is-tunnel .cov {
+  font-size: 17px;
+}
+
+/* canvas: dotted paper to work on, and the outline, handles and lines of a design tool */
 .grid {
   position: absolute;
   z-index: 0;
   left: 0;
   top: 0;
   width: 100%;
-  color: var(--dot);
+  color: var(--dot-on);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
   opacity: 0;
   transition: opacity 0.6s;
   pointer-events: none;
-  -webkit-mask: linear-gradient(#000 70%, transparent);
-  mask: linear-gradient(#000 70%, transparent);
+  -webkit-mask: linear-gradient(#000 82%, transparent);
+  mask: linear-gradient(#000 82%, transparent);
 }
 .is-canvas:not(.is-open):not(.is-down) .grid {
   opacity: 1;
 }
+.is-canvas:not(.is-open) .card:not(.lst) .bg {
+  box-shadow:
+    0 0 0 1px rgba(var(--shadow), 0.04),
+    0 calc(var(--sh, 0) * 3px) calc(var(--sh, 0) * 8px) rgba(var(--shadow), 0.05),
+    0 calc(var(--sh, 0) * 14px) calc(var(--sh, 0) * 32px) calc(var(--sh, 0) * -4px) rgba(var(--shadow), 0.16);
+}
+.is-canvas .card.ph .bg::before {
+  display: none;
+}
+.is-canvas .card.ph .name {
+  color: var(--ink);
+}
 .pickd {
   position: absolute;
-  z-index: 24;
+  z-index: 70;
   left: 0;
   top: 0;
   pointer-events: none;
   opacity: 0;
+  border-radius: 14px;
   box-shadow: 0 0 0 2px var(--i);
 }
-.is-canvas .pickd.on {
+.pickd.c-none {
+  --i: var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 0 0 1.5px var(--i);
+}
+.is-canvas:not(.is-open):not(.is-down) .pickd.on {
   opacity: 1;
 }
 .pickd i {
   position: absolute;
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   margin: -6px;
-  background: var(--paper);
-  box-shadow: 0 0 0 1.5px var(--i);
+  border-radius: 3.5px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1.5px var(--i),
+    0 2px 5px rgba(var(--shadow), 0.2);
 }
 .pickd i:nth-child(2) {
   right: 0;
@@ -1881,6 +2023,15 @@ body:not(.is-open) .dock .all,
   right: 0;
   bottom: 0;
 }
+.pickd.sides i {
+  top: 50%;
+  bottom: auto;
+  height: 18px;
+  margin: -9px -6px;
+}
+.pickd.sides i:nth-child(n + 3) {
+  display: none;
+}
 .pickd b {
   position: absolute;
   left: 50%;
@@ -1889,18 +2040,254 @@ body:not(.is-open) .dock .all,
   padding: 5px 10px;
   border-radius: 8px;
   background: var(--i);
-  color: var(--paper);
+  color: var(--card);
   font-weight: 500;
   font-size: 14px;
   line-height: 1.2;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.is-canvas .voice {
-  transform-origin: 0 0;
+.is-m .pickd b {
+  padding: 4px 8px;
+  font-size: 12.5px;
 }
-.is-canvas .card.ph .bg::before {
+.pickd.bare b {
   display: none;
 }
-.is-canvas .card.ph .name {
+.rule {
+  position: absolute;
+  z-index: 69;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  background: var(--guide);
+  opacity: 0;
+  pointer-events: none;
+}
+.mate {
+  position: absolute;
+  z-index: 72;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.is-canvas:not(.is-open) .mate.on {
+  opacity: 1;
+}
+.mate.by.by {
+  opacity: 0;
+}
+.mate svg {
+  display: block;
+  fill: var(--guide);
+  stroke: #fff;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 3px 6px rgba(var(--shadow), 0.24));
+}
+.mate b {
+  position: absolute;
+  left: 17px;
+  top: 21px;
+  padding: 5px 10px 6px;
+  border-radius: 4px 12px 12px;
+  background: var(--guide);
+  color: #fff;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.1;
+}
+
+/* a box someone drew, with a note in it */
+.made {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 14px;
+  background: var(--t);
+  color: var(--i);
+  display: grid;
+  place-content: center;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(var(--shadow), 0.04);
+  transition:
+    opacity 0.3s,
+    box-shadow 0.4s var(--ease);
+}
+.is-canvas:not(.is-open):not(.is-down) .made {
+  opacity: 1;
+  pointer-events: auto;
+}
+.is-canvas .made.gone {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.made.held {
+  box-shadow: 0 26px 54px -8px rgba(var(--shadow), 0.24);
+}
+.made__n {
+  position: absolute;
+  left: 1px;
+  bottom: 100%;
+  font-size: var(--label, 24px);
+  line-height: 1.24;
+  white-space: nowrap;
+}
+.made__t {
+  margin: 0;
+  line-height: 1.02;
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  outline: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.made__t:empty::before {
+  content: "Write here";
+  opacity: 0.4;
+}
+.made.writing .made__t {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+.made.writing {
+  cursor: text;
+}
+.made__x {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 5px);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--i);
+  background: var(--t);
+  opacity: 0;
+  transform: scale(0.7);
+  transition:
+    opacity 0.2s,
+    transform 0.4s var(--ease);
+}
+.made__x::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.made.on .made__x,
+.made:focus-within .made__x,
+.made__x:focus-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* the tools, along the top */
+.tools {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  top: max(18px, env(safe-area-inset-top));
+  height: 48px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 18px;
+  opacity: 0;
+  visibility: hidden;
+  translate: -50% -14px;
+  transition:
+    opacity 0.3s,
+    translate 0.7s var(--ease),
+    visibility 0s 0.3s;
+}
+.is-canvas:not(.is-open):not(.is-down) .tools {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  transition:
+    opacity 0.4s 0.3s,
+    translate 0.8s var(--ease) 0.3s;
+}
+.tools button {
+  height: 40px;
+  min-width: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
   color: var(--ink);
+  transition:
+    background 0.25s,
+    opacity 0.3s;
+}
+.tools svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .tools button:not(:disabled):hover {
+    background: var(--press);
+  }
+}
+.tools button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tools button[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+.tools button[data-t="box"][aria-pressed="true"] svg {
+  fill: none;
+}
+.tools button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.tools i {
+  width: 1px;
+  height: 20px;
+  margin: 0 5px;
+  background: var(--line);
+}
+.tools .tools__t {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.tools__say {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 260px;
+  padding: 0 14px 0 8px;
+  color: var(--grey);
+  transition:
+    max-width 0.7s var(--ease),
+    padding 0.7s var(--ease),
+    opacity 0.3s;
+}
+.tools.used .tools__say,
+.is-t .tools__say,
+.is-m .tools__say {
+  max-width: 0;
+  padding: 0;
+  opacity: 0;
+}
+.is-m .tools {
+  left: 14px;
+  top: max(14px, env(safe-area-inset-top));
+  translate: 0 -14px;
+}
+.is-m.is-canvas:not(.is-open):not(.is-down) .tools {
+  translate: none;
 }
