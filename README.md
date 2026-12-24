@@ -6,7 +6,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 
 | URL | File |
 | --- | --- |
-| `/` | `index.html`: horizontal project gallery |
+| `/` | `index.html`: one sentence, in which every colored word is a project |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
 | `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
 | `/me` | Read.me |
@@ -34,6 +34,8 @@ Unsent answers are kept in the visitor's own browser (`localStorage`) and cleare
 ## Layout
 
 Breakpoints match the original design: phone below 800px, tablet 800–1279px, desktop 1280–1799px and large desktop from 1800px. The CSS is mobile-first.
+
+Home is laid out by the space it has rather than by breakpoints. The sentence fills the area between the top row and the greeting (`.home-say` in `site.css`), and container queries on that area's shape choose between three and nine lines. To change the sentence, edit it in `index.html`, then set the widest line of each version in `--wide` (in em) and place its `<br class="say__br-N">`.
 
 ## Previewing locally
 
