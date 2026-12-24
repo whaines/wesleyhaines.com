@@ -498,9 +498,7 @@ img {
   opacity: 1;
 }
 .is-cover:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-gallery:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-dial:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-book:not(.is-open) .card.hov:not(.lst) .bg::after {
+.is-gallery:not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -1758,9 +1756,7 @@ html:not([data-theme="dark"]) .fd {
   transition: opacity 0.3s;
 }
 .is-cover:not(.is-open):not(.is-down) .cov,
-.is-gallery:not(.is-open):not(.is-down) .cov,
-.is-layers:not(.is-open):not(.is-down) .cov,
-.is-dial:not(.is-open):not(.is-down) .cov {
+.is-gallery:not(.is-open):not(.is-down) .cov {
   opacity: 1;
 }
 .cov p {
@@ -1856,56 +1852,7 @@ html:not([data-theme="dark"]) .fd {
   background: linear-gradient(var(--b), var(--b)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--b) 26%, transparent);
 }
 
-/* layers: sheets of the project's color, lying back, with a thickness to them */
-.is-layers:not(.is-open) .card:not(.lst) .bg {
-  box-shadow:
-    -1.5px 1.5px 0 color-mix(in srgb, var(--b) 60%, var(--t)),
-    -5px 5px 0 color-mix(in srgb, var(--b) 34%, var(--t)),
-    -26px 26px 44px rgba(var(--shadow), 0.13);
-}
-.is-layers:not(.is-open) .card:not(.lst) .face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.5), transparent 55%);
-  box-shadow: inset 0 0 0 1px var(--edge);
-}
-[data-theme="dark"] .is-layers:not(.is-open) .card:not(.lst) .face::after {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 55%);
-}
-.is-layers .cov p {
-  position: static;
-  text-align: left;
-  max-width: 340px;
-}
-.is-layers .cov__q {
-  padding-top: 16px;
-}
-.is-layers .cov__m {
-  margin-top: 10px !important;
-}
-.is-layers .cov__lead {
-  display: block;
-  position: absolute;
-  left: calc(var(--lead) * -1);
-  top: 0;
-  width: calc(100% + var(--lead));
-  height: 1.5px;
-  background: var(--i);
-  opacity: 0.4;
-  transform-origin: 0 0;
-  transition: transform 0.8s var(--ease);
-}
-.is-layers .cov.off .cov__lead {
-  transform: scaleX(0);
-  transition: transform 0.18s ease-in;
-}
-.is-layers:not(.is-w) .cov {
-  display: none;
-}
-
-/* gallery: the same sheets standing in a row */
+/* gallery: sheets of the project's color standing in a row, with a thickness to them */
 .is-gallery:not(.is-open) .card:not(.lst) .bg {
   box-shadow:
     2px 0 0 color-mix(in srgb, var(--b) 60%, var(--t)),
@@ -1950,228 +1897,6 @@ html:not([data-theme="dark"]) .fd {
 .is-gallery .cov.off .cov__lead {
   transform: scaleY(0);
   transition: transform 0.18s ease-in;
-}
-
-/* dial: a ring marked like a watch */
-.dial,
-.book {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.25s,
-    visibility 0s 0.25s;
-}
-.is-dial:not(.is-open):not(.is-down) .dial,
-.is-book:not(.is-open):not(.is-down) .book {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.7s 0.15s;
-}
-.dial svg {
-  position: absolute;
-  inset: 0;
-  overflow: visible;
-}
-.dial circle {
-  fill: none;
-  stroke: var(--ink);
-}
-.dial__s {
-  stroke-width: 2.6;
-  stroke-dasharray: 0.7 9.3;
-  opacity: 0.3;
-}
-.dial__l {
-  stroke-width: 4.6;
-  stroke-dasharray: 0.9 49.1;
-  opacity: 0.55;
-}
-.is-dial .cov:not(.mid) {
-  transform: translateY(-50%);
-}
-.is-dial .cov:not(.mid) p {
-  position: static;
-  text-align: left;
-  max-width: 300px;
-}
-.is-dial .cov:not(.mid) .cov__m {
-  margin-top: 10px !important;
-}
-.is-dial:not(.is-open) .card:not(.lst) .bg {
-  background: var(--b);
-}
-.is-dial:not(.is-open) .card:not(.lst) .face {
-  background: radial-gradient(circle at 34% 24%, color-mix(in srgb, var(--t) 40%, #fff), var(--t) 62%);
-}
-
-[data-theme="dark"] .is-dial:not(.is-open) .card:not(.lst) .face {
-  background: radial-gradient(circle at 34% 24%, color-mix(in srgb, var(--b) 24%, var(--t)), var(--t) 66%);
-}
-
-/* book: two pages, a shadow in the fold and the edges of the pages under them */
-.book {
-  --paper: #fff;
-  --fold: rgba(var(--shadow), 0.2);
-  --sheen: rgba(255, 255, 255, 0.16);
-}
-[data-theme="dark"] .book {
-  --paper: #17151d;
-  --fold: rgba(0, 0, 0, 0.6);
-  --sheen: rgba(255, 255, 255, 0.05);
-}
-.pg,
-.leaf {
-  position: absolute;
-  inset: 0;
-}
-.pg--l {
-  left: calc(var(--pw) * -1);
-  right: auto;
-  width: 100%;
-}
-.pg--r {
-  border-radius: 2px 8px 8px 2px;
-  box-shadow:
-    1.5px 1px 0 var(--paper),
-    2.5px 1.5px 0 rgba(var(--shadow), 0.22),
-    4.5px 2px 0 var(--paper),
-    5.5px 2.5px 0 rgba(var(--shadow), 0.18),
-    7.5px 3px 0 var(--paper),
-    8.5px 3.5px 0 rgba(var(--shadow), 0.14),
-    26px 34px 70px rgba(var(--shadow), 0.18);
-}
-.pg--l {
-  border-radius: 8px 2px 2px 8px;
-  box-shadow:
-    -1.5px 1px 0 var(--paper),
-    -2.5px 1.5px 0 rgba(var(--shadow), 0.22),
-    -4.5px 2px 0 var(--paper),
-    -5.5px 2.5px 0 rgba(var(--shadow), 0.18),
-    -7.5px 3px 0 var(--paper),
-    -8.5px 3.5px 0 rgba(var(--shadow), 0.14),
-    -10px 34px 70px rgba(var(--shadow), 0.14);
-}
-.one .pg--l {
-  display: none;
-}
-.pg b {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  border-radius: inherit;
-}
-.pg--r b {
-  background: linear-gradient(90deg, rgba(var(--shadow), 0.42), rgba(var(--shadow), 0.06) 80%);
-}
-.pg--l b {
-  background: linear-gradient(-90deg, rgba(var(--shadow), 0.42), rgba(var(--shadow), 0.06) 80%);
-}
-.pp {
-  position: absolute;
-  left: 0;
-  top: 0;
-  overflow: hidden;
-  color: var(--i);
-  background: var(--t);
-  border-radius: 2px 8px 8px 2px;
-}
-.pp--l {
-  background: color-mix(in srgb, var(--t) 42%, var(--paper));
-  border-radius: 8px 2px 2px 8px;
-}
-.pp--x {
-  background: color-mix(in srgb, var(--t) 42%, var(--paper));
-}
-.pp::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--fold), transparent 5%, var(--sheen) 13%, transparent 30%);
-}
-.pp--l::after,
-.pp--x::after {
-  background: linear-gradient(-90deg, var(--fold), transparent 5%, var(--sheen) 13%, transparent 30%);
-}
-.pp img {
-  position: absolute;
-  max-width: none;
-  transform: translate(-50%, -50%);
-}
-.pp p {
-  position: absolute;
-  left: 9%;
-  right: 12%;
-  font-size: clamp(16px, calc(var(--pw) * 0.037), 28px);
-  line-height: 1.24;
-}
-.pp__q {
-  top: 51%;
-  max-width: 21em;
-  text-wrap: pretty;
-}
-.pp__m {
-  bottom: 6.5%;
-}
-.pp__m span {
-  display: block;
-}
-.pp__m span + span {
-  opacity: 0.72;
-}
-.one .pp p {
-  left: 7%;
-  right: 7%;
-  text-align: center;
-}
-.one .pp__q {
-  top: auto;
-  bottom: 5.5%;
-  max-width: none;
-  text-wrap: balance;
-}
-.one .pp__m {
-  display: none;
-}
-.leaf,
-.st {
-  transform-style: preserve-3d;
-}
-.st {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  transform-origin: 0 50%;
-}
-.lf {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-}
-.lf--b {
-  transform: rotateY(180deg);
-}
-.lf > div {
-  position: absolute;
-  top: 0;
-}
-.lf u {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-}
-/* the card's own work and name bring it here, then hand over to the page */
-.is-book:not(.is-lit) .pg img,
-.is-book:not(.is-lit) .pg .name {
-  opacity: 0;
-}
-.is-book.is-lit:not(.is-down) .card:not(.lst) .art,
-.is-book.is-lit:not(.is-down) .card:not(.lst) .name {
-  opacity: 0 !important;
 }
 
 /* canvas: dotted paper to work on, and the outline, handles and lines of a design tool */

@@ -1368,13 +1368,6 @@
       '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z"/></svg><b>Wes</b>',
     ),
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
-    dialE = el(
-      'div',
-      'dial',
-      '<svg viewBox="-100 -100 200 200"><circle r="97" pathLength="1200" class="dial__s"/><circle r="96" pathLength="1200" class="dial__l"/></svg><i class="dial__h"></i>',
-    ),
-    dialS = $('svg', dialE),
-    bookE = el('div', 'book', '<div class="pg pg--l"></div><div class="pg pg--r"></div><div class="leaf"></div>'),
     covF = $('.cov__f', cov),
     covQ = $('.cov__q', cov),
     covM = $('.cov__m', cov);
@@ -1401,7 +1394,7 @@
     });
   });
   stage.parentNode.insertBefore(tools, stage);
-  [orb, dialE, bookE, grid, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
+  [orb, grid, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1670,13 +1663,17 @@
   }
 
   var LAY = {
-    /* Layers on its side: the sheets stand in a row, seen a little from the left, with a name up the edge of each. The open one has room in front of
+    /* Sheets of color standing in a row, seen a little from the left, with a name up the edge of each. The open one has room in front of
        it for its work to step into. */
     gallery: {
       sticky: true,
       taps: true,
       glow: true,
-      auto: false,
+      auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
+      enter: function () {
+        this.auto = !RM;
+        this.t = performance.now();
+      },
       geo: function () {
         var W = V.W,
           m = V.m,
@@ -1799,6 +1796,24 @@
         var d = P.x - this.held.x;
         this.held = null;
         if (Math.abs(d) > 36) pick(clamp(sel + (d < 0 ? 1 : -1), 0, N - 1));
+      },
+      picked: function (now) {
+        var f = function () {
+          cov.className = 'cov c-' + D[sel].k + (G.mid ? ' mid' : '');
+          lines(D[sel]);
+        };
+        this.t = performance.now();
+        clearTimeout(this.w);
+        if (now || RM) f();
+        else {
+          cov.classList.add('off');
+          this.w = setTimeout(f, 170);
+        }
+        mood();
+      },
+      keys: function (d) {
+        pick((sel + d + N) % N);
+        cards[sel].el.focus({ preventScroll: true });
       },
     },
 
@@ -2670,569 +2685,6 @@
           c.at = 0;
           c.back = performance.now();
         });
-      },
-    },
-
-    /* Eight sheets stacked in the air. The one you point at opens: everything above it lifts, its work stands up on it, and its name
-       comes off the sheet to the size of a headline. Lower sheets never move, so the one under the pointer stays under the pointer.
-       Left alone, they open in turn. */
-    layers: {
-      sticky: true,
-      taps: true,
-      glow: true,
-      auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
-      enter: function () {
-        this.auto = !RM;
-        this.t = performance.now();
-      },
-      geo: function () {
-        var W = V.W,
-          H = V.H,
-          ph = V.phone,
-          wide = V.wide && W >= 1000,
-          m = V.m,
-          sq = 0.56,
-          low = wide ? H - V.bot + 6 : beside(),
-          top = ph ? V.top + 62 : V.top - (wide ? 20 : 6),
-          nh = wide ? 0 : clamp(H * 0.1, 62, 120), // on a narrow page the headline goes above the stack
-          A,
-          k = wide ? [0.36, 0.33] : [0.34, 0.35];
-        top += nh * 1.02;
-        A = low - top - (wide ? 6 : 4);
-        var dh = A * k[0],
-          g = (A * k[1]) / (N - 1),
-          E = A - dh - g * (N - 1),
-          sum = Math.min(dh / (Math.SQRT1_2 * sq), ((W - 2 * m) * (wide ? 0.4 : 0.94)) / Math.SQRT1_2),
-          w = sum * 0.55,
-          h = sum * 0.45;
-        dh = sum * Math.SQRT1_2 * sq;
-        G = { sq: sq, w: w, h: h, g: g, E: E, y0: top + dh / 2, dh: dh, dw: sum * Math.SQRT1_2, cx: wide ? W * 0.485 : W / 2, wide: wide, nh: nh };
-        G.band = (g / sq) * Math.SQRT1_2;
-        G.ns = Math.min(G.band * 0.8, (w * 0.86) / maxNW(), 60);
-        G.rx = G.cx + G.dw / 2 + clamp(W * 0.03, 28, 70); // the headline's column
-        G.rw = W - m - G.rx;
-        if (wide) {
-          var vw = Math.min(G.cx - G.dw / 2 - m - 30, W > 2100 ? 420 : 300),
-            vh = voiceH(vw),
-            hw = G.cx - G.dw / 2 - m - 10,
-            hs = Math.min(hw / 3.9, H * 0.16, 190),
-            y = top + (A - hs - 14 - vh) * 0.5;
-          HB = { x: m - 2, y: y, s: hs, ax: 0, max: hw };
-          VB = { x: m + 2, y: y + hs + 14, w: vw, a: 'left' };
-        }
-        cov.style.cssText = wide ? 'left:' + G.rx + 'px;width:' + G.rw + 'px;right:auto;top:0' : 'display:none';
-        cov.style.setProperty('--lead', G.rx - G.cx - G.dw / 2 + 'px');
-        this.ly = null;
-        cov.at = '';
-        this.picked(true);
-      },
-      picked: function (now) {
-        var f = function () {
-          cov.className = 'cov c-' + D[sel].k + (G.mid ? ' mid' : '');
-          lines(D[sel]);
-        };
-        this.t = performance.now();
-        clearTimeout(this.w);
-        if (now || RM) f();
-        else {
-          cov.classList.add('off');
-          this.w = setTimeout(f, 170);
-        }
-        mood();
-      },
-      at: function (i) {
-        return G.y0 + i * G.g + (i >= sel ? G.E : 0);
-      },
-      place: function (now) {
-        var out = [],
-          lx = RM ? 0 : P.lx - 0.5,
-          ly = RM ? 0 : P.ly - 0.5,
-          r = (this.r = -45 + lx * 11),
-          sq = (this.sq = G.sq - ly * 0.05),
-          C = Math.cos(r * rad),
-          S = Math.sin(r * rad),
-          on = function (t, x, y) {
-            return [t.x + x * C - y * S, t.y + (x * S + y * C) * sq];
-          };
-        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled) this.t = now;
-        if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
-        for (var i = 0; i < N; i++) {
-          var a = i === sel,
-            t = T0({
-              x: G.cx,
-              y: this.at(i) + (RM || i >= sel ? 0 : Math.sin(now / 1300 + i * 0.3) * 1.6),
-              w: G.w,
-              h: G.h,
-              r: r,
-              sq: sq,
-              rad: Math.min(22, G.w * 0.05),
-              z: 20 - i,
-              att: 0,
-              up: a ? 1 : 0,
-            }),
-            ns = G.ns,
-            q;
-          if (a) {
-            var top = this.at(i) - (i ? G.g + G.E - G.dh * 0.5 : G.E + G.dh * 0.32),
-              foot = this.at(i) + G.dh * (i ? 0.3 : 0.24),
-              ah = Math.min(foot - top - 4, G.dw * 0.8),
-              aw = Math.min(ah * ratio[i], G.dw * 0.8),
-              dy = (foot - aw / ratio[i] / 2 - t.y - (RM ? 0 : Math.sin(now / 1000) * 3)) / sq,
-              dx = -lx * 14;
-            t.aw = aw;
-            t.ax = dx * C + dy * S;
-            t.ay = -dx * S + dy * C;
-            t.nr = 0;
-            t.nq = 1;
-            if (G.wide) {
-              t.ns = Math.min(G.rw / (NW[i] - 0.02), V.H * 0.2, 210);
-              t.nx = G.rx - t.ns * 0.02;
-              t.ny = this.at(i) - t.ns * 1.02 - 4;
-            } else {
-              t.ns = Math.min((V.W - 2 * V.m - 8) / NW[i], G.nh * 1.16);
-              t.nx = V.W / 2 - ((NW[i] - 0.08) * t.ns) / 2;
-              t.ny = G.y0 - G.dh / 2 - G.nh * 1.02 - t.ns * 0.1;
-            }
-          } else {
-            artIn(t, i, G.w * 0.14, G.h * 0.08, G.w * 0.72, G.h * 0.6);
-            q = on(t, -G.w / 2 + G.band * 0.5, G.h / 2 - G.band * 0.46 - ns * 0.56);
-            t.nx = q[0];
-            t.ny = q[1];
-            t.ns = ns;
-            t.nr = r;
-            t.nq = sq;
-          }
-          out.push(t);
-        }
-        return out;
-      },
-      after: function () {
-        if (!G.wide) return;
-        var y = cards[sel].T ? this.at(sel) : 0;
-        this.ly = this.ly == null || RM ? y : this.ly + (y - this.ly) * E12;
-        var t = 'translateY(' + F(this.ly) + 'px)';
-        if (cov.at !== t) cov.style.transform = cov.at = t;
-      },
-      hit: function (x, y) {
-        var C = Math.cos(this.r * rad),
-          S = Math.sin(this.r * rad),
-          self = this,
-          on = function (i, cy) {
-            var dx = x - G.cx,
-              dy = (y - cy) / self.sq;
-            return Math.abs(dx * C + dy * S) < G.w / 2 && Math.abs(-dx * S + dy * C) < G.h / 2;
-          };
-        for (var i = 0; i < N; i++) if (on(i, this.at(i))) return i;
-        // the open sheet's own air, where its work stands
-        return Math.abs(x - G.cx) < G.dw / 2 && y > this.at(sel) - G.E - G.dh * 0.4 && y < this.at(sel) ? sel : -1;
-      },
-      keys: function (d) {
-        pick((sel + d + N) % N);
-        cards[sel].el.focus({ preventScroll: true });
-      },
-    },
-
-    /* A finely marked ring with a bead on it for each project. It turns, and the bead that comes round opens into a disc with the work on it. */
-    dial: {
-      free: true,
-      steps: true,
-      glow: true,
-      auto: false,
-      pos: 0,
-      geo: function () {
-        var W = V.W,
-          m = V.m,
-          ph = V.phone,
-          wide = V.wide && W >= 1000,
-          low = beside() - (wide ? 6 : ph ? 58 : 72),
-          top = ph ? V.top + 58 : V.top - (wide ? 24 : 4),
-          nh = wide ? 0 : clamp(V.H * 0.1, 62, 120),
-          A = low - top - nh * 1.06,
-          R = wide ? Math.min(A / 2, W * 0.232) : Math.min(A / 2, W / 2 - m - 6);
-        G = { wide: wide, mid: !wide, nh: nh, top: top, R: R, cx: wide ? W * 0.45 : W / 2, cy: low - A / 2, d: R * 0.86, r0: R * 1.13, ns: R * 0.135 };
-        G.max = W - m - G.cx - G.r0 - 4; // the room for the chosen name
-        cov.style.cssText = wide
-          ? 'left:' + (m + 2) + 'px;width:' + (G.cx - R - m - R * 0.13) + 'px;right:auto;top:' + G.cy + 'px'
-          : 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + (low + (ph ? 48 : 58)) + 'px';
-        dialE.style.cssText = 'left:' + (G.cx - R) + 'px;top:' + (G.cy - R) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px';
-        this.held = null;
-        this.pos = sel;
-        this.picked(true);
-      },
-      enter: function () {
-        this.auto = !RM;
-        this.t = performance.now();
-      },
-      keys: function (d) {
-        pick((sel + d + N) % N);
-        onto(sel);
-      },
-      place: function (now) {
-        var out = [],
-          dt = clamp((now - (this.last || now)) / 1000, 0, 0.04),
-          i;
-        this.last = now;
-        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled || now < soften) this.t = now;
-        if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
-        var to = sel - this.pos;
-        to -= Math.round(to / N) * N;
-        if (!this.held) this.pos += to * (RM ? 1 : 1 - Math.exp(-dt * 5.5));
-        for (i = 0; i < N; i++) {
-          var d = i - this.pos;
-          d -= Math.round(d / N) * N;
-          var ad = Math.abs(d),
-            s = clamp(1 - ad, 0, 1),
-            e = s * s * s * (s * (s * 6 - 15) + 10),
-            g = Math.pow(e, 1.7),
-            an = G.wide ? d * 12.4 + clamp(d, -1, 1) * 4.6 : -90 + d * 45,
-            C = Math.cos(an * rad),
-            S = Math.sin(an * rad),
-            n = RM ? 0 : near(i, dt),
-            b = clamp(G.R * 0.05, 11, 22) * (1 + n * 0.5),
-            r = G.R * 0.965,
-            w = b + (2 * G.d - b) * g,
-            t = T0({ x: G.cx + C * r * (1 - g), y: G.cy + S * r * (1 - g), w: w, h: w, rad: w / 2, z: g > 0.02 ? 12 : 6, att: 0, up: 1, hard: true }), // a bead is its color, a disc is paper
-            box = 2 * G.d;
-          t.aw = Math.min(box * 1.04, box * 0.84 * ratio[i]) * Math.max(0.001, (g - 0.04) / 0.96);
-          t.fa = clamp(g * 12, 0, 1);
-          t.ay = RM ? 0 : Math.sin(now / 1100) * 4 * g;
-          t.o = G.wide ? clamp((3.9 - ad) * 2, 0, 1) : 1;
-          if (G.wide) {
-            var big = Math.min(G.max / (NW[i] - 0.02), G.R * 0.46),
-              ns = G.ns * (1 + n * 0.1) + (big - G.ns) * e,
-              r0 = G.r0 + n * 6 * (1 - e),
-              y0 = -ns * 0.57;
-            t.nx = G.cx + r0 * C - y0 * S;
-            t.ny = G.cy + r0 * S + y0 * C;
-            t.ns = ns;
-            t.nr = an;
-            t.no = clamp((3.5 - ad) * 2, 0, 1);
-          } else {
-            t.ns = Math.min((V.W - 2 * V.m - 8) / NW[i], G.nh * 1.1);
-            t.nx = V.W / 2 - ((NW[i] - 0.08) * t.ns) / 2;
-            t.ny = G.top - t.ns * 0.08;
-            t.no = clamp(s * 5 - 4, 0, 1);
-          }
-          out.push(t);
-        }
-        var tr = 'rotate(' + F(-this.pos * (G.wide ? 12.4 : 45)) + 'deg)';
-        if (dialE.at !== tr) dialS.style.transform = dialE.at = tr;
-        return out;
-      },
-      hit: function (x, y) {
-        var dx = x - G.cx,
-          dy = y - G.cy,
-          r = Math.hypot(dx, dy),
-          a = Math.atan2(dy, dx) / rad;
-        if (r < G.d) return sel;
-        for (var i = 0; i < N; i++) {
-          var d = i - this.pos;
-          d -= Math.round(d / N) * N;
-          if (!G.wide) {
-            var an = (-90 + d * 45) * rad;
-            if (Math.hypot(dx - Math.cos(an) * G.R, dy - Math.sin(an) * G.R) < 28) return i;
-          } else if (Math.abs(d) < 3.4) {
-            var h = Math.abs(d) < 0.5 ? 9 : 6.2;
-            if (Math.abs(a - d * 12.4 - clamp(d, -1, 1) * 4.6) < h && r < G.r0 + NW[i] * cards[i].s.ns.v + 12) return i;
-          }
-        }
-        return -1;
-      },
-      turn: function () {
-        // how far round the pointer is, in projects
-        return G.wide ? (P.x - G.cx) / 260 + (P_y() - G.cy) / (G.R * 0.26) : (P.x - G.cx) / 92;
-      },
-      grab: function () {
-        this.held = { a: this.turn(), p: this.pos, v: 0, l: this.pos };
-      },
-      pull: function () {
-        var h = this.held;
-        this.pos = h.p - this.turn() + h.a;
-        h.v += (this.pos - h.l - h.v) * 0.4;
-        h.l = this.pos;
-        pick(((Math.round(this.pos) % N) + N) % N);
-      },
-      drop: function () {
-        var q = Math.round(this.pos + clamp(this.held.v * 5, -1.5, 1.5));
-        this.held = null;
-        pick(((q % N) + N) % N);
-      },
-    },
-
-    /* An open book of the work: a name and its question on one page, the work on the other. The pages bend as they turn, by themselves or by hand. */
-    book: {
-      free: true,
-      glow: true,
-      auto: false,
-      shown: -1,
-      n: 7, // how many strips a page bends in
-      geo: function () {
-        var W = V.W,
-          m = V.m,
-          ph = V.phone,
-          two = V.wide,
-          low = beside() - (two ? 16 : 14),
-          top = ph ? V.top + 62 : V.top - (two ? 12 : 0),
-          A = low - top,
-          h = two ? Math.min(A, W * 0.46) : Math.min(A, (W - 2 * m - 22) * 1.62),
-          w = two ? Math.min(h * 0.86, (W - 2 * m - 90) / 2) : Math.min(W - 2 * m - 22, h * 0.8);
-        G = { two: two, w: w, h: h, x: two ? W / 2 : (W - w) / 2, y: top + (A - h) / 2 };
-        cov.style.cssText = 'display:none';
-        bookE.style.cssText =
-          'left:' + G.x + 'px;top:' + G.y + 'px;width:' + w + 'px;height:' + h + 'px;--pw:' + w + 'px;perspective:' + Math.round(Math.max(1800, w * 7)) + 'px';
-        bookE.classList.toggle('one', !two);
-        this.build();
-        this.rest(sel);
-      },
-      enter: function () {
-        this.auto = !RM;
-        this.born = this.t = performance.now();
-      },
-      // where things go on a page, in the page's own measure
-      nameIn: function (i) {
-        var w = G.w,
-          h = G.h,
-          ns = Math.min((w * 0.84) / (NW[i] - 0.06), h * (G.two ? 0.27 : 0.19));
-        return G.two ? { s: ns, x: w * 0.085, y: h * 0.47 - ns * 1.02 } : { s: ns, x: (w - (NW[i] - 0.08) * ns) / 2, y: h * 0.045 };
-      },
-      artIn: function (i) {
-        var w = G.w,
-          h = G.h,
-          aw = Math.min(w * 0.88, h * (G.two ? 0.8 : 0.54) * ratio[i]);
-        return { w: aw, x: w / 2, y: G.two ? h / 2 : h * 0.52 };
-      },
-      page: function (kind, i) {
-        var d = D[i],
-          o = '<div class="pp pp--' + kind + ' c-' + d.k + '" style="width:' + F(G.w) + 'px;height:' + F(G.h) + 'px">',
-          n = this.nameIn(i),
-          a = this.artIn(i);
-        if (kind !== 'r' && kind !== 'x') {
-          var nm = cards[i].nm.cloneNode(true);
-          nm.style.cssText = 'transform:translate(' + F(n.x) + 'px,' + F(n.y) + 'px) scale(' + (n.s / 100).toFixed(4) + ')';
-          o += nm.outerHTML + '<p class="pp__q">' + d.q + '</p><p class="pp__m"><span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span></p>';
-        }
-        if (kind === 'r' || kind === 's')
-          o +=
-            '<img alt="" decoding="sync" draggable="false" src="' +
-            (cards[i].art.currentSrc || cards[i].art.src) +
-            '" style="width:' +
-            F(a.w) +
-            'px;left:' +
-            F(a.x) +
-            'px;top:' +
-            F(a.y) +
-            'px">';
-        return o + '</div>';
-      },
-      put: function (e, kind, i) {
-        var k = kind + i + '|' + G.w + '|' + G.h;
-        if (e.at !== k) {
-          e.at = k;
-          e.innerHTML = this.page(kind, i) + '<b></b>';
-        }
-      },
-      build: function () {
-        // the page that turns: strips, each hinged on the one before
-        var self = this,
-          leaf = $('.leaf', bookE),
-          at = leaf,
-          lap = 1.5, // strips overlap a little, so no light shows between them
-          cut = function (k) {
-            return Math.round((k * G.w) / self.n);
-          };
-        leaf.textContent = '';
-        this.st = [];
-        for (var k = 0; k < this.n; k++) {
-          var s = el('div', 'st', '<div class="lf"><div></div><u></u></div><div class="lf lf--b"><div></div><u></u></div>');
-          s.style.cssText = 'width:' + (cut(k + 1) - cut(k) + (k < this.n - 1 ? lap : 0)) + 'px;left:' + (k ? cut(k) - cut(k - 1) : 0) + 'px';
-          var f = s.firstChild,
-            b = f.nextSibling;
-          f.firstChild.style.left = -cut(k) + 'px';
-          b.firstChild.style.left = cut(k + 1) - G.w + (k < this.n - 1 ? lap : 0) + 'px';
-          // the shade runs on from one strip to the next
-          var dim = function (e, way, x, y) {
-            e.style.background = 'linear-gradient(' + way + 'deg,rgba(var(--shadow),' + x.toFixed(3) + '),rgba(var(--shadow),' + y.toFixed(3) + '))';
-          };
-          dim(f.lastChild, 90, 0.03 + (0.17 * k) / this.n, 0.03 + (0.17 * (k + 1)) / this.n);
-          dim(b.lastChild, -90, 0.2 - (0.17 * k) / this.n, 0.2 - (0.17 * (k + 1)) / this.n);
-          at.appendChild(s);
-          this.st.push({ e: s, f: f.firstChild, b: b.firstChild, fs: f.lastChild, bs: b.lastChild });
-          at = s;
-        }
-        this.leaf = leaf;
-        this.L = $('.pg--l', bookE);
-        this.R = $('.pg--r', bookE);
-      },
-      rest: function (i) {
-        this.shown = i;
-        this.go = null;
-        if (G.two) this.put(this.L, 'l', i);
-        this.put(this.R, G.two ? 'r' : 's', i);
-        this.leaf.style.visibility = 'hidden';
-        this.R.lastChild.style.opacity = 0;
-        if (G.two) this.L.lastChild.style.opacity = 0;
-      },
-      // take hold of the page between the one that shows and another
-      start: function (b, way) {
-        var a = this.shown,
-          fw = way > 0,
-          two = G.two,
-          front = this.page(two ? 'r' : 's', fw ? a : b),
-          back = two ? this.page('l', fw ? b : a) : this.page('x', fw ? a : b);
-        this.st.forEach(function (s) {
-          s.f.innerHTML = front;
-          s.b.innerHTML = back;
-        });
-        if (two) this.put(this.L, 'l', fw ? a : b);
-        this.put(this.R, two ? 'r' : 's', fw ? b : a);
-        this.go = { b: b, way: way, q: 0, v: 0, to: 0 };
-        this.bend();
-        this.leaf.style.visibility = 'visible';
-      },
-      bend: function () {
-        var g = this.go,
-          q = clamp(g.q, 0, 1),
-          p = g.way > 0 ? q : 1 - q,
-          s = Math.sin(Math.PI * p),
-          B = s * 27 * g.way,
-          n = this.n,
-          self = this;
-        this.st.forEach(function (o, k) {
-          o.e.style.transform = 'rotateY(' + F(k ? (2 * B) / (n - 1) : -180 * p - B) + 'deg)';
-          o.fs.style.opacity = o.bs.style.opacity = F(s);
-        });
-        this.R.lastChild.style.opacity = F(s * (1 - p) * 1.3);
-        if (G.two) this.L.lastChild.style.opacity = F(s * p * 1.3);
-        if (!G.two) self.leaf.style.opacity = F(clamp((1 - p) * 4, 0, 1));
-      },
-      picked: function () {
-        this.t = performance.now();
-        mood();
-        if (this.shown === sel && !this.go) return;
-        if (RM || cur !== 'book') return this.rest(sel);
-        var g = this.go;
-        if (g && g.b === sel) {
-          g.to = 1;
-          return;
-        }
-        if (g) {
-          if (g.to) this.rest(g.b);
-          else this.rest(this.shown);
-          if (this.shown === sel) return;
-        }
-        var d = sel - this.shown;
-        d -= Math.round(d / N) * N;
-        this.start(sel, d < 0 ? -1 : 1);
-        this.go.to = 1;
-      },
-      keys: function (d) {
-        pick((sel + d + N) % N);
-        onto(sel);
-      },
-      place: function (now) {
-        if (piled) this.born = now;
-        var out = [],
-          dt = clamp((now - (this.last || now)) / 1000, 0, 0.034),
-          lit = !piled && open < 0 && (RM || now - this.born > 1150),
-          g = this.go,
-          n = this.nameIn(sel),
-          a = this.artIn(sel);
-        this.last = now;
-        if (hov >= 0 || this.edge || down || open >= 0 || kb || panel || sy > 4 || piled || now < soften || g) this.t = now;
-        if (this.auto && now - this.t > 3000) pick((sel + 1) % N);
-        flag('lit', body, 'is-lit', lit);
-        if (g && !this.held) {
-          var w = g.to === 1 ? 4.6 : 10;
-          g.v += (w * w * (g.to - g.q) - 2 * w * g.v) * dt;
-          g.q += g.v * dt;
-          if (g.to === 1 && g.q > 0.996) this.rest(g.b);
-          else if (g.to === 0 && g.q < 0.003 && g.v <= 0) this.rest(this.shown);
-          else this.bend();
-        }
-        for (var i = 0; i < N; i++) {
-          var on = i === sel,
-            x0 = G.two ? G.x - G.w : G.x,
-            W = G.two ? 2 * G.w : G.w,
-            t = T0({ x: x0 + W / 2, y: G.y + G.h / 2, w: W, h: G.h, rad: 8, fa: 0, att: 0, o: on ? 1 : 0, no: on ? 1 : 0, z: on ? 12 : 2 });
-          t.aw = a.w;
-          t.ax = G.x + a.x - t.x;
-          t.ay = G.y + a.y - t.y;
-          t.nx = x0 + n.x;
-          t.ny = G.y + n.y;
-          t.ns = n.s;
-          if (!on && now < soften && cards[i].T) t = Object.assign({}, cards[i].T, { o: 0, no: 0, mo: 0, go: 0, st: 0, sh: 0, hard: false, lock: false }); // on the way in, the others go quietly from where they were
-          out.push(t);
-        }
-        return out;
-      },
-      // the outer edges are for turning the page
-      side: function (x, y) {
-        if (y < G.y || y > G.y + G.h) return 0;
-        var l = G.two ? G.x - G.w : G.x,
-          r = G.x + G.w,
-          e = G.w * (G.two ? 0.13 : 0.17);
-        return x > r - e && x < r + 40 ? 1 : x < l + e && x > l - 40 ? -1 : 0;
-      },
-      hit: function (x, y) {
-        var e = this.side(x, y),
-          g = this.go;
-        this.edge = e;
-        if (!P.touch && !RM) {
-          // the page lifts a little to say so
-          if (e && !g) {
-            this.start((this.shown + e + N) % N, e);
-            this.go.to = 0.045;
-          } else if (g && g.to < 1 && !this.held) g.to = e === g.way ? 0.045 : 0;
-        }
-        if (e) return -2;
-        return x > (G.two ? G.x - G.w : G.x) && x < G.x + G.w && y > G.y && y < G.y + G.h ? sel : -1;
-      },
-      // the pointer has gone: a lifted page lies down again
-      leave: function () {
-        this.edge = 0;
-        if (this.go && this.go.to < 1) this.go.to = 0;
-      },
-      tap: function () {
-        var e = this.side(P.x, P_y());
-        if (!e) return false;
-        pick((sel + e + N) % N);
-        return true;
-      },
-      grab: function () {
-        this.held = { x: P.x, q: 0, l: 0, v: 0 };
-        if (this.go && this.go.to === 1) this.rest(this.go.b);
-      },
-      pull: function () {
-        var h = this.held,
-          d = P.x - h.x,
-          way = d < 0 ? 1 : -1,
-          q = clamp(Math.abs(d) / (G.w * (G.two ? 1.7 : 1.05)), 0, 0.98);
-        if (RM) return;
-        if (!this.go || this.go.way !== way) {
-          this.rest(this.shown);
-          this.start((this.shown + way + N) % N, way);
-        }
-        h.v += (q - h.l - h.v) * 0.4;
-        h.l = q;
-        this.go.q = q;
-        this.go.v = 0;
-        this.bend();
-      },
-      drop: function () {
-        var h = this.held,
-          g = this.go;
-        this.held = null;
-        if (RM) {
-          var d = P.x - h.x;
-          if (Math.abs(d) > 40) pick((sel + (d < 0 ? 1 : -1) + N) % N);
-          return;
-        }
-        if (!g) return;
-        g.to = 0;
-        if (g.q > 0.3 || (h.v > 0.006 && g.q > 0.05)) {
-          g.v = 0.6;
-          pick(g.b);
-        }
       },
     },
 
@@ -4120,10 +3572,6 @@
       },
     },
   };
-  LAY.dial.picked = LAY.layers.picked;
-  ['enter', 'picked', 'keys'].forEach(function (f) {
-    LAY.gallery[f] = LAY.layers[f];
-  });
   function hitCards(x, y) {
     var b = -1,
       z = -1;
@@ -4798,11 +4246,6 @@
       if (RM) jump(c, t);
       else {
         apply(c, t, now);
-        if (c.fresh && now >= c.at && now >= hold) {
-          c.fresh = false;
-          jump(c);
-          c.s.o.v = c.s.no.v = 0;
-        }
         if (t.lock)
           HARD.forEach(function (k) {
             c.s[k].v = c.s[k].t; // in the hand, it goes exactly where the hand goes
@@ -5379,10 +4822,6 @@
     var now = performance.now(),
       was = cur;
     if (was === 'original') ogLeave();
-    if (was === 'book')
-      cards.forEach(function (c) {
-        c.fresh = c.i < N && c.i !== sel; // out of sight there, so they appear in place
-      });
     if (sy > 0) {
       cards.forEach(function (c) {
         ['y', 'ny'].forEach(function (k) {
@@ -5663,7 +5102,6 @@
     if (down) return;
     P.on = false;
     setHov(-1);
-    if (LAY[cur].leave) LAY[cur].leave();
   });
   stage.addEventListener('click', function (e) {
     if (e.target.closest(OUT)) return;
@@ -5687,7 +5125,7 @@
     if (i === -2) i = sel;
     if (sy < V.H * 0.05 && LAY[cur].tap && LAY[cur].tap(touch)) return;
     if (i < 0) return;
-    if (prog(0) < 0.05 && i < N && i !== sel && (LAY[cur].steps || (LAY[cur].taps && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
+    if (prog(0) < 0.05 && i < N && i !== sel && ((LAY[cur].taps && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
       pick(i);
       return;
     }
@@ -5698,7 +5136,7 @@
     if (!a || !a.matches(':focus-visible') || open >= 0) return;
     kb = true;
     var i = +a.dataset.i;
-    if (i < N && (V.phone || LAY[cur].sticky || LAY[cur].steps)) pick(i);
+    if (i < N && (V.phone || LAY[cur].sticky)) pick(i);
     var rowY = LAY[cur].list ? -1 : i < N ? Q.ly + i * Q.rh : -1;
     if (rowY >= 0 && (prog(i) > 0.5 || (cur === 'sentence' && a.classList.contains('card')))) {
       if (rowY < sy + 20 || rowY + Q.rh > sy + V.vh - 110) scrollTo({ top: rowY - V.vh / 2 });
