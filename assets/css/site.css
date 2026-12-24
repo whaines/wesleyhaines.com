@@ -2182,6 +2182,8 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
   }
 }
 @media (max-width: 799px) { .home .home-main:has(.say) { padding-bottom: 92px; } }   /* Home's sentence ends above the menu */
+@media (min-width: 1080px) and (max-width: 2099px) { .home .home-bio { width: min(300px, 50vw - 303px); } }   /* and its introduction stops short of it */
+@media (min-width: 800px) and (max-width: 1079px) and (max-height: 540px) { .home .home-bio { width: max(116px, 50vw - 303px); font-size: 11px; line-height: 13px; } }
 @media (max-width: 379px) { .topnav.sitenav { gap: 4px; left: 8px; right: 8px; } .topnav.sitenav .sitenav__menu { --side: 132px; gap: 0; } }
 @media (max-width: 349px) { .topnav.sitenav .sitenav__menu { --side: 116px; } .sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img, .sitenav__mark--sm, .sitenav__mark--sm img { width: 40px; height: 40px; } }
 
