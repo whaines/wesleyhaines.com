@@ -2155,6 +2155,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .navart--inquiry { --l: -1.5px; --r: -1.5px; }
 .navart__back { fill: var(--brand-readme-solid); }
 .navart__front { fill: #fff; }
+:root:not([data-theme="dark"]) .navart__front { filter: drop-shadow(0 0 .6px rgba(60, 40, 0, .4)) drop-shadow(0 1.5px 2.5px rgba(60, 40, 0, .2)); }   /* a white bubble on light glass needs an edge */
 .navart circle { fill: var(--brand-duolingo-solid); }
 .navart circle + circle { fill: var(--brand-spotify-solid); }
 .navart circle + circle + circle { fill: var(--brand-etsy-solid); }
@@ -2168,8 +2169,6 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
   @keyframes navart-say { 40% { translate: 0 -3px; } }
 }
 .nav-inq { position: relative; }
-.sitenav .sitenav__menu .pill.nav-inq { background-color: color-mix(in srgb, var(--brand-readme-solid) 34%, transparent) !important; color: var(--neutral-ink) !important; }
-@media (hover: hover) { .sitenav .sitenav__menu .pill.nav-inq:hover { background-color: color-mix(in srgb, var(--brand-readme-solid) 58%, transparent) !important; } }
 /* Every item has the same room on both sides, measured to what can be seen: --l and --r are how far its cluster reaches past its box */
 @media (min-width: 800px) {
   html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) { gap: 8px; width: auto; padding: 0 18px; }
