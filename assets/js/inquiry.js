@@ -33,7 +33,7 @@
     timing: { c: 'blue', ghost: 'sometime', label: 'Timing', ask: 'When would we start?', need: 'Pick a rough start. It can change.', of: [
       ['as soon as possible', 'As soon as possible'], ['in the next two weeks', 'Next 2 weeks'], ['in the next two months', 'Next 2 months'], ['sometime, no rush', 'Just exploring']] },
     budget: { c: 'brown', ghost: 'somewhere', label: 'Budget', ask: 'What’s the rough range?', opt: true, of: [
-      ['under $25k', 'Under $25k'], ['between $25k and $75k', '$25k to $75k'], ['between $75k and $150k', '$75k to $150k'], ['over $150k', 'Over $150k'], ['not sure yet', 'Not sure yet']] },
+      ['between $25k and $75k', '$25k to $75k'], ['between $75k and $150k', '$75k to $150k'], ['over $150k', 'Over $150k'], ['not sure yet', 'Not sure yet']] },
     title: { c: 'purple', ghost: 'someone like you', label: 'Role title', cap: 'words', need: 'What’s the role called?' },
     type: { c: 'green', ghost: 'some of the time', label: 'Type', ask: 'What kind of role?', need: 'Pick the kind of role.', of: [
       ['full-time', 'Full-time'], ['part-time', 'Part-time'], ['on contract', 'Contract']] },
