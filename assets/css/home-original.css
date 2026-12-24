@@ -1,7 +1,7 @@
 /* The first Home, kept as one of the layouts. home-views.js puts this in a layer of its own, so none of it reaches the rest of the site. */
 .R {
-  --font-sans: In, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-serif: IS, ui-serif, Georgia, serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
   --brand-capital-one-a12: rgba(0, 73, 119, 0.122);
   --brand-capital-one-a24: rgba(0, 73, 119, 0.239);
   --brand-capital-one-a50: rgba(0, 73, 119, 0.502);
