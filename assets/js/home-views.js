@@ -1650,8 +1650,10 @@
           s = Math.sin(o.a),
           rx = held.lx * c - held.ly * s,
           ry = held.lx * s + held.ly * c,
-          ex = P.x - o.x - rx,
-          ey = P_y() - o.y - ry,
+          ew = Math.abs(c) * (o.W / 2 - R) + Math.abs(s) * (o.H / 2 - R) + R,
+          eh = Math.abs(s) * (o.W / 2 - R) + Math.abs(c) * (o.H / 2 - R) + R,
+          ex = clamp(P.x - rx, G.l + ew, G.r - ew) - o.x, // it stays on the page, however far the hand goes
+          ey = clamp(P_y() - ry, eh + 8, G.f - eh + 8) - o.y,
           l = Math.hypot(ex, ey);
         if (l > 0.01) {
           ex /= l;
@@ -1794,6 +1796,10 @@
         if (vt > 0.01) kick(tx / vt, ty / vt, -Math.min(vt, vt * 0.22 + 3));
       });
     }
+    live.forEach(function (o) {
+      var e = Math.abs(Math.cos(o.a)) * (o.W / 2 - R) + Math.abs(Math.sin(o.a)) * (o.H / 2 - R) + R + 4;
+      o.x = clamp(o.x, e, V.W - e); // even a hard shove leaves it on the page
+    });
   }
   /* ---------- the layouts: nine on this engine, and the original home ---------- */
   // geo() measures once per size, place() runs every frame and returns where everything wants to be.
@@ -2734,8 +2740,8 @@
               return;
             }
             if (mine) {
-              x = P.x - self.held.dx;
-              y = P_y() - self.held.dy;
+              x = clamp(P.x - self.held.dx, G.x0 + o.r, G.x1 - o.r); // it stays on the page, however far the hand goes
+              y = clamp(P_y() - self.held.dy, o.r + 8, V.H - o.r - 8);
             }
             var k = mine ? 420 : 46,
               c = mine ? 34 : 6.4;
@@ -2862,7 +2868,8 @@
           });
         at.forEach(function (q, i) {
           var o = self.b[i];
-          o.x = clamp(q[0], w / 2 + (ph ? 12 : V.m), W - w / 2 - (ph ? 12 : V.m));
+          var e = w / 2 + (ph ? 14 : V.m + w * 0.14); // room to swing before it meets the edge of the screen
+          o.x = clamp(q[0], e, W - e);
           o.L = y0 + q[1] * h + left * q[2] + h / 2 + 14;
         });
       },
@@ -2947,6 +2954,13 @@
             });
           artIn(t, i, w * 0.08, h * 0.1, w * 0.84, h * 0.84 - ns * 1.15);
           nameAt(t, midX(i, w, ns), h - ns * 1.32, ns);
+          // the edges of the screen are walls: a tag bumps into them and never leaves the page
+          var half = (w / 2) * Math.abs(Math.cos(r)) + (h / 2) * Math.abs(Math.sin(r)),
+            wall = clamp(t.x, 6 + half, V.W - 6 - half);
+          if (o.on && wall !== t.x) {
+            if (o.v * (t.x - wall) > 0) o.v *= -0.35;
+            t.x = wall;
+          }
           t.top = [tx, ty];
           out.push(t);
         }
