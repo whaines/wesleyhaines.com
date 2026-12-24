@@ -967,6 +967,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     var here = things.filter(function (t) { return t.hasAttribute('aria-current'); })[0] || null, at = here;
     var glider = document.createElement('span'); glider.className = 'sitenav__glider is-still'; glider.setAttribute('aria-hidden', 'true');
     menu.appendChild(glider); menu.classList.add('has-glider');
+    var top = function (el) { for (var y = 0; el && el !== menu; el = el.offsetParent) y += el.offsetTop; return y; };   // its place at rest, even while Home's menu is still rising in
     var put = function (el, still) {
       at = el;
       var gone = !el || (el === things[0] && work.classList.contains('is-open') && getComputedStyle(work).getPropertyValue('--viewall-flow').trim() === '1');   // Work has opened out in its place
@@ -976,7 +977,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
       glider.classList.toggle('is-still', !!still || fresh || reduce);
       var m = menu.getBoundingClientRect(), r = el.getBoundingClientRect();
       glider.style.width = r.width + 'px'; glider.style.height = r.height + 'px';
-      glider.style.transform = 'translate(' + (r.left - m.left) + 'px,' + (r.top - m.top) + 'px)';
+      glider.style.transform = 'translate(' + (r.left - m.left) + 'px,' + top(el) + 'px)';
     };
     var was = keep('navAt'), from = was !== null && things[+was] ? things[+was] : null;
     if (from && here && from !== here && !reduce) { put(from, true); setTimeout(function () { if (at === from) put(here); }, 160); }

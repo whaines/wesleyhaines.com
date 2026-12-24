@@ -448,7 +448,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
   .cs-hero { flex: 1; height: auto; }
   .cs-hero img { width: var(--w-lg); translate: calc(-50% + var(--dx-lg, 0px)) calc(-50% + var(--dy-lg, 0px)); }
   .cs-cards { width: 488px; flex: none; min-width: 0; }
-  .cs-card { flex: none; height: 492px; padding: 60px; }
+  .cs-card { flex: none; height: 494px; padding: 60px; }
   .cs-card__inner { height: 360px; justify-content: space-between; gap: 0; }
   .cs-card__label { display: block; font: 500 20px/24px var(--font-sans); letter-spacing: -0.04em; }
   .cs-card__text { width: var(--tw-lg, 368px); }
@@ -2151,6 +2151,8 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 [data-theme="dark"] :is(.navart--services, .navart--about) i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 .navart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .navart svg > * { transform-box: fill-box; transition: translate .6s var(--ease); }
+:is(.navart--work, .navart--about) { --l: 1px; --r: .7px; }
+.navart--inquiry { --l: -1.5px; --r: -1.5px; }
 .navart__back { fill: var(--brand-readme-solid); }
 .navart__front { fill: #fff; }
 .navart circle { fill: var(--brand-duolingo-solid); }
@@ -2168,7 +2170,11 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .nav-inq { position: relative; }
 .sitenav .sitenav__menu .pill.nav-inq { background-color: color-mix(in srgb, var(--brand-readme-solid) 34%, transparent) !important; color: var(--neutral-ink) !important; }
 @media (hover: hover) { .sitenav .sitenav__menu .pill.nav-inq:hover { background-color: color-mix(in srgb, var(--brand-readme-solid) 58%, transparent) !important; } }
-@media (min-width: 800px) { html .sitenav.topnav .sitenav__menu .pill { gap: 9px; padding: 0 14px 0 20px; } }
+/* Every item has the same room on both sides, measured to what can be seen: --l and --r are how far its cluster reaches past its box */
+@media (min-width: 800px) {
+  html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) { gap: 8px; width: auto; padding: 0 18px; }
+  .navart { margin: 0 var(--r, 0px) 0 var(--l, 0px); }
+}
 /* Phones: the cluster stands on its label, and the four share the width evenly */
 @media (max-width: 799px) {
   .topnav.sitenav { align-items: center; }
