@@ -1341,7 +1341,7 @@
     'lh',
     '<h2>Selected work</h2><a class="link" href="' +
       U +
-      'services#inquiry">Start an inquiry<svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12.5M9 1.5 13.5 6 9 10.5"/></svg></a>',
+      'inquiry">Start an inquiry<svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12.5M9 1.5 13.5 6 9 10.5"/></svg></a>',
   );
   var rows = D.slice(0, N).map(function (d) {
     var r = el('div', 'row c-' + d.k, '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>');
@@ -6343,7 +6343,7 @@
     'click',
     function (e) {
       var a = e.composedPath().filter(function (n) {
-        return n.tagName === 'A' && n.getAttribute('href') === 'services#inquiry';
+        return n.tagName === 'A' && n.getAttribute('href') === 'inquiry';
       })[0];
       if (a && api.inquiry && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
         e.preventDefault();
