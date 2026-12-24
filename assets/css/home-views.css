@@ -498,8 +498,8 @@ img {
   opacity: 1;
 }
 .is-cover:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-bloom:not(.is-open) .card.hov:not(.lst) .bg::after,
-.is-ribbon:not(.is-open) .card.hov:not(.lst) .bg::after {
+.is-rooms:not(.is-open) .card.hov:not(.lst) .bg::after,
+.is-glass:not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -1708,14 +1708,10 @@ html:not([data-theme="dark"]) .fd {
 
 /* ---------- the layouts that move ---------- */
 .is-orbit .stage,
-.is-bloom .stage,
-.is-ribbon .stage,
 .is-cover.is-wall .stage {
   cursor: grab;
 }
 .is-orbit.is-open .stage,
-.is-bloom.is-open .stage,
-.is-ribbon.is-open .stage,
 .is-cover.is-open .stage {
   cursor: auto;
 }
@@ -1765,8 +1761,7 @@ html:not([data-theme="dark"]) .fd {
 }
 .is-cover:not(.is-open):not(.is-down) .cov,
 .is-layers:not(.is-open):not(.is-down) .cov,
-.is-bloom:not(.is-open):not(.is-down) .cov,
-.is-ribbon:not(.is-open):not(.is-down) .cov {
+.is-glass:not(.is-open):not(.is-down) .cov {
   opacity: 1;
 }
 .cov p {
@@ -1911,74 +1906,64 @@ html:not([data-theme="dark"]) .fd {
   display: none;
 }
 
-/* bloom: light through colored petals, which mix where they cross */
-.petals {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  isolation: isolate;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.is-bloom:not(.is-open):not(.is-down) .petals {
-  opacity: 1;
-}
-body:not(.is-bloom) .petals {
-  visibility: hidden;
-}
-.petals i {
+/* rooms and glass: drawn behind the cards */
+.scene {
   position: absolute;
   left: 0;
   top: 0;
-  transform-origin: 0 50%;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--b) calc(34% - 14% * var(--q, 0)), #fff),
-    color-mix(in srgb, var(--b) calc(66% - 34% * var(--q, 0)), #fff)
-  );
-  mix-blend-mode: multiply;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
 }
-[data-theme="dark"] .petals i {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--b) calc(34% - 8% * var(--q, 0)), #000),
-    color-mix(in srgb, var(--b) calc(74% - 30% * var(--q, 0)), #000)
-  );
-  mix-blend-mode: screen;
+.is-rooms .scene,
+.is-glass .scene {
+  visibility: visible;
+  transition: opacity 0.4s;
 }
-.is-bloom .cov {
+.is-rooms:not(.is-open):not(.is-down) .scene,
+.is-glass.is-lit:not(.is-down) .scene {
+  opacity: 1;
+}
+
+/* rooms: the names are written along the front of the floor */
+.is-rooms:not(.is-open) .card:not(.lst) .name,
+.is-rooms:not(.is-open) .card:not(.lst) .name span {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--i);
+}
+[data-theme="dark"] .is-rooms:not(.is-open) .card:not(.lst) .name,
+[data-theme="dark"] .is-rooms:not(.is-open) .card:not(.lst) .name span {
+  color: #fff;
+}
+
+/* glass: the work is behind it, so the card's own picture waits until it is wanted */
+.is-glass .scene {
+  transition: opacity 0.7s;
+  -webkit-mask: linear-gradient(#000 74%, transparent);
+  mask: linear-gradient(#000 74%, transparent);
+}
+.is-glass.is-open .scene {
+  transition: opacity 0.25s;
+}
+.is-glass.is-lit:not(.is-down) .card:not(.lst) .art {
+  opacity: 0;
+  transition: opacity 0.4s 0.5s;
+}
+.is-glass.is-w .cov {
   height: 0;
 }
-.is-bloom .cov p {
+.is-glass.is-w .cov p {
   position: static;
   text-align: left;
   max-width: 340px;
 }
-.is-bloom .cov__q {
-  padding-top: 18px;
+.is-glass.is-w .cov__q {
+  padding-top: 14px;
 }
-.is-bloom .cov__m {
+.is-glass.is-w .cov__m {
   margin-top: 10px !important;
-}
-
-/* ribbon */
-.rib {
-  position: absolute;
-  z-index: 1;
-  left: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-.rib--front {
-  z-index: 30;
-}
-.is-ribbon:not(.is-open):not(.is-down) .rib {
-  opacity: 1;
-}
-body:not(.is-ribbon) .rib {
-  visibility: hidden;
 }
 
 /* canvas: dotted paper to work on, and the outline, handles and lines of a design tool */

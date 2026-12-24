@@ -1368,17 +1368,7 @@
       '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z"/></svg><b>Wes</b>',
     ),
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
-    petals = el(
-      'div',
-      'petals',
-      D.slice(0, N)
-        .map(function (d) {
-          return '<i class="c-' + d.k + '"></i>';
-        })
-        .join(''),
-    ), // Bloom's flower
-    petalE = $$('i', petals),
-    ribs = [el('canvas', 'rib'), el('canvas', 'rib rib--front')], // Ribbon, behind the work and in front of it
+    scene = el('canvas', 'scene'), // what Rooms and Glass are drawn on
     RGB = D.slice(0, N).map(function (d) {
       return [1, 3, 5].map(function (i) {
         return parseInt(BR[d.k].substr(i, 2), 16);
@@ -1410,7 +1400,7 @@
     });
   });
   stage.parentNode.insertBefore(tools, stage);
-  [orb, petals, ribs[0], ribs[1], grid, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
+  [orb, scene, grid, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1643,56 +1633,13 @@
     var c = cards[i];
     return (c.nr = (c.nr || 0) + ((i === hov ? 1 : 0) - (c.nr || 0)) * (RM ? 1 : 1 - Math.exp(-dt * 11)));
   }
-  // Bloom and Ribbon turn: `a` is where they are, `to` where they are going, and they go on by themselves until someone takes hold
-  function turnTo(now) {
-    var d = sel - (((this.to % N) + N) % N);
-    d -= Math.round(d / N) * N; // the short way round
-    this.to = Math.round(this.to) + d;
-    this.t = performance.now();
-    if ((now || RM) && !this.held) this.a = this.to;
-    cov.classList.add('off');
-    this.late = true; // the lines come back once their project has arrived
-    mood();
-  }
-  function turning(L, now, wait, k, c) {
-    var dt = clamp((now - (L.last || now)) / 1000, 0, 0.034);
-    L.last = now;
-    if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled || now < soften - 400 || (P.on && L.hit(P.x, P_y()) >= 0)) L.t = now;
-    if (L.auto && now - L.t > wait) pick((sel + 1) % N);
-    if (L.held) return;
-    if (RM) L.a = L.to;
-    else {
-      L.v += ((L.to - L.a) * k - L.v * c) * dt;
-      L.a += L.v * dt;
-    }
-  }
-  function arrived() {
-    if (!this.late || this.held || Math.abs(this.to - this.a) > 0.14) return;
-    this.late = false;
-    cov.className = 'cov c-' + D[sel].k + (V.wide ? '' : ' mid');
-    lines(D[sel]);
-  }
-  function turnKeys(d) {
-    this.auto = false;
-    pick((sel + d + N) % N);
-    onto(sel);
-  }
   // a card that is still on its way in can already be the one the keyboard is on
   function onto(i) {
     cards[i].s.o.v = Math.max(cards[i].s.o.v, 0.05);
+    cards[i].s.o.u = 0;
+    cards[i].at = 0;
     put(cards[i], 'v', cards[i].el, 'visibility', 'visible');
     cards[i].el.focus({ preventScroll: true });
-  }
-  function letGo() {
-    // a flick carries it on
-    var h = this.held,
-      v = performance.now() - h.pt > 90 ? 0 : clamp(h.v, -8, 8),
-      i = Math.round(this.a + v * 0.22);
-    this.held = null;
-    this.v = v;
-    this.to = i;
-    sel = car.g = ((i % N) + N) % N;
-    this.picked();
   }
   // the frontmost card under a point, turned cards included
   function inside(x, y) {
@@ -1712,6 +1659,54 @@
       }
     }
     return best;
+  }
+  /* ---------- Rooms and Glass draw their light on one canvas behind the cards ---------- */
+  function scenery() {
+    var q = (scene.q = Math.min(devicePixelRatio || 1, V.W > 1700 ? 1 : V.phone ? 2 : 1.5));
+    scene.width = Math.round(V.W * q);
+    scene.height = Math.round(V.H * q);
+    scene.style.cssText = 'width:' + V.W + 'px;height:' + V.H + 'px';
+  }
+  // a project's color, toward white or toward black
+  function shade(i, v, bare) {
+    v = clamp(v, -1, 1);
+    var c = RGB[i].map(function (n) {
+      return Math.round(v > 0 ? n + (255 - n) * v : n * (1 + v));
+    });
+    return bare ? c.join() : 'rgb(' + c + ')';
+  }
+  // the same color, further round the wheel
+  function hue(c, deg) {
+    var a = deg * rad,
+      s = Math.sin(a),
+      k = Math.cos(a),
+      t = (1 - k) / 3,
+      u = Math.sqrt(1 / 3) * s,
+      m = [k + t, t - u, t + u];
+    return [0, 1, 2]
+      .map(function (j) {
+        return Math.round(clamp(c[0] * m[(3 - j) % 3] + c[1] * m[(4 - j) % 3] + c[2] * m[(5 - j) % 3], 0, 255));
+      })
+      .join();
+  }
+  // the soft shadow of a piece of work, made once; kx and ky are how much larger it is than the work
+  function ghost(i) {
+    var c = cards[i];
+    if (c.gh) return c.gh;
+    var g = (c.gh = el('canvas')),
+      w = 200,
+      h = Math.round(w / ratio[i]),
+      p = 40,
+      x = g.getContext('2d');
+    g.width = w + 2 * p;
+    g.height = h + 2 * p;
+    x.shadowColor = 'rgb(' + shade(i, -0.86, 1) + ')';
+    x.shadowBlur = 22;
+    x.shadowOffsetX = 2000;
+    x.drawImage(c.art, p - 2000, p, w, h);
+    g.kx = g.width / w;
+    g.ky = g.height / h;
+    return g;
   }
   /* ---------- the layouts: ten on this engine, and the original home ---------- */
   // geo() measures once per size, place() runs every frame and returns where everything wants to be.
@@ -2844,482 +2839,525 @@
       },
     },
 
-    /* A flower with a petal for every project. The colors mix where the petals cross, and the petal at the front unfurls to hold its
-       work. Turn the flower by hand and let go, or press a petal to bring it round. */
-    bloom: {
+    /* Eight rooms, each lit in its project's color, with its work standing inside. The pointer is where your eyes are, so every room
+       shows its depth as you move. The one you look into turns up its lights and gets a little more space. */
+    rooms: {
       free: true,
-      steps: true,
-      glow: true,
+      q: true,
       auto: false,
-      a: 0,
-      to: 0,
-      v: 0,
+      ex: 0.5,
+      ey: 0.5,
+      geo: function () {
+        var ph = V.phone,
+          low = beside(),
+          top = ph ? V.top + 54 : V.top - (V.wide ? (V.W > 1500 ? 14 : 4) : 0),
+          n = V.wide ? 4 : 2,
+          gap = ph ? 8 : V.W > 2100 ? 18 : 12;
+        G = { top: top, h: low - top - (ph ? 8 : 6), n: n, gap: gap, rad: ph ? 14 : V.W > 2100 ? 28 : 20 };
+        cov.style.cssText = 'display:none';
+        scenery();
+        this.k = '';
+      },
+      enter: function () {
+        this.auto = !RM;
+        this.born = this.t = performance.now();
+        this.on = sel;
+      },
+      place: function (now) {
+        if (piled) this.born = now;
+        var dt = clamp((now - (this.last || now)) / 1000, 0, 0.034),
+          out = [],
+          n = G.n,
+          W = V.W - 2 * V.m,
+          s = now / 1000,
+          eye = this.held || P.on,
+          tx = RM ? 0.5 : eye ? P.x / V.W : 0.5 + 0.36 * Math.sin(s * 0.42),
+          ty = RM ? 0.46 : eye ? P_y() / V.H : 0.42 + 0.2 * Math.sin(s * 0.31 + 1),
+          e = RM ? 1 : 1 - Math.exp(-dt * (eye ? 6 : 1.6)),
+          row = [],
+          i,
+          r;
+        this.last = now;
+        this.ex += (tx - this.ex) * e;
+        this.ey += (ty - this.ey) * e;
+        // with nobody pointing, the light goes from room to room
+        if (hov >= 0) {
+          this.on = hov;
+          this.t = now;
+        } else if (this.auto && open < 0 && !panel && now - this.t > 2600) {
+          this.on = (this.on + 1) % N;
+          this.t = now;
+        }
+        this.R = [];
+        for (r = 0; r < N / n; r++) {
+          row[r] = 1;
+          for (i = r * n; i < (r + 1) * n; i++) row[r] += 0.13 * near(i, dt);
+        }
+        var sum = row.reduce(function (a, b) {
+            return a + b;
+          }),
+          y = G.top,
+          H = G.h - G.gap * (row.length - 1);
+        for (r = 0; r < row.length; r++) {
+          var h = (H * row[r]) / sum,
+            x = V.m,
+            ws = [],
+            tot = 0;
+          for (i = 0; i < n; i++) {
+            ws[i] = (0.72 + 0.28 * clamp(ratio[r * n + i], 0.7, 1.5)) * (1 + 0.24 * cards[r * n + i].nr);
+            tot += ws[i];
+          }
+          for (i = 0; i < n; i++) {
+            var w = ((W - G.gap * (n - 1)) * ws[i]) / tot;
+            this.R.push(this.room(r * n + i, x, y, w, h, now, dt, out));
+            x += w + G.gap;
+          }
+          y += h + G.gap;
+        }
+        if (open < 0 && sy < V.H) this.draw(now);
+        return out;
+      },
+      room: function (i, x, y, w, h, now, dt, out) {
+        var c = cards[i],
+          g = RM ? 1 : 1 - Math.pow(1 - clamp((now - this.born - 420 - ((i * 5) % N) * 80) / 1100, 0, 1), 4), // a flat sheet of color opens into a room
+          want = i === this.on ? 1 : hov >= 0 ? 0 : 0.34,
+          cx = x + w / 2,
+          cy = y + h / 2,
+          sx = Math.tanh((this.ex * V.W - cx) / (V.W * 0.32)),
+          sy1 = Math.tanh((this.ey * V.H - cy) / (V.H * 0.42)),
+          f = 1 - 0.4 * g,
+          bw = w * f,
+          bh = h * (1 - 0.43 * g),
+          bx = cx + sx * w * 0.17 * g,
+          by = cy + (sy1 * 0.06 - 0.1) * h * g,
+          m = c.nr,
+          d = 0.68,
+          fy = y + h + (by + bh / 2 - y - h) * d, // where it stands on the floor
+          fx = cx + (bx - cx) * d,
+          roof = y + (by - bh / 2 - y) * d,
+          ah = Math.min((fy - roof) * (0.86 + 0.07 * m), (w * (1 - 0.4 * d) * 1.02) / ratio[i]),
+          aw = ah * ratio[i],
+          pad = V.phone ? 9 : clamp(w * 0.045, 12, 26),
+          ns = Math.min(h * (V.phone ? 0.16 : 0.145), (w - 2 * pad) / NW[i], V.W > 2100 ? 84 : 58);
+        c.lit = RM ? want : (c.lit || 0) + (want - (c.lit || 0)) * (1 - Math.exp(-dt * 6));
+        var t = T0({ x: cx, y: cy, w: w, h: h, rad: G.rad, fa: 0, att: 0, hard: true, z: 2 });
+        t.aw = aw;
+        t.ax = fx - cx;
+        t.ay = fy - ah * 0.485 - cy;
+        nameAt(t, pad - ns * 0.02, h - ns * 1.12 - pad * 0.4, ns);
+        out[i] = t;
+        return { x: x, y: y, w: w, h: h, bx: bx - bw / 2, by: by - bh / 2, bw: bw, bh: bh, fx: fx, fy: fy, aw: aw, ah: ah, sx: sx, g: g, lit: c.lit };
+      },
+      draw: function (now) {
+        var dk = root.dataset.theme === 'dark',
+          c = scene.getContext('2d'),
+          key = RM ? [dk, hov, V.W, V.H].join() : now;
+        if (this.k === key) return;
+        this.k = key;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, scene.width, scene.height);
+        c.setTransform(scene.q, 0, 0, scene.q, 0, 0);
+        this.R.forEach(function (r, i) {
+          var x0 = r.x,
+            y0 = r.y,
+            x1 = r.x + r.w,
+            y1 = r.y + r.h,
+            u0 = r.bx,
+            v0 = r.by,
+            u1 = r.bx + r.bw,
+            v1 = r.by + r.bh,
+            l = r.lit,
+            tone = function (v) {
+              return shade(i, dk ? v + (l - 0.34) * 0.2 : v + (l - 0.34) * 0.12);
+            },
+            wall = function (p, gx0, gy0, gx1, gy1, a, b) {
+              // from the front of the room to the back, where the light is
+              var gr = c.createLinearGradient(gx0, gy0, gx1, gy1);
+              gr.addColorStop(0, tone(a));
+              gr.addColorStop(1, tone(b));
+              c.fillStyle = gr;
+              c.beginPath();
+              p.forEach(function (q) {
+                c.lineTo(q[0], q[1]);
+              });
+              c.fill();
+            },
+            z = 0.6; // the walls overlap by a hair, so no seams show
+          c.save();
+          c.globalAlpha = clamp(r.g * 1.6, 0, 1);
+          c.beginPath();
+          c.roundRect ? c.roundRect(x0, y0, r.w, r.h, G.rad) : c.rect(x0, y0, r.w, r.h);
+          c.clip();
+          c.fillStyle = tone(dk ? -0.6 : 0.5);
+          c.fillRect(x0, y0, r.w, r.h);
+          wall(
+            [
+              [x0, y0],
+              [x1, y0],
+              [u1 + z, v0 + z],
+              [u0 - z, v0 + z],
+            ],
+            0,
+            y0,
+            0,
+            v0,
+            dk ? -0.8 : 0.2,
+            dk ? -0.56 : 0.44,
+          );
+          wall(
+            [
+              [x0, y0],
+              [u0 + z, v0],
+              [u0 + z, v1],
+              [x0, y1],
+            ],
+            x0,
+            0,
+            u0,
+            0,
+            dk ? -0.74 : 0.34,
+            dk ? -0.44 : 0.58,
+          );
+          wall(
+            [
+              [x1, y0],
+              [u1 - z, v0],
+              [u1 - z, v1],
+              [x1, y1],
+            ],
+            x1,
+            0,
+            u1,
+            0,
+            dk ? -0.7 : 0.4,
+            dk ? -0.4 : 0.62,
+          );
+          wall(
+            [
+              [x0, y1],
+              [x1, y1],
+              [u1 + z, v1 - z],
+              [u0 - z, v1 - z],
+            ],
+            0,
+            y1,
+            0,
+            v1,
+            dk ? -0.8 : 0.78,
+            dk ? -0.42 : 0.7,
+          );
+          // the far wall glows
+          var bx = (u0 + u1) / 2,
+            by = v0 + r.bh * 0.44,
+            gl = c.createRadialGradient(bx, by, 0, bx, by, Math.max(r.bw, r.bh) * 0.72);
+          gl.addColorStop(0, tone(dk ? 0.02 + l * 0.22 : 0.9 + l * 0.06));
+          gl.addColorStop(1, tone(dk ? -0.42 : 0.56));
+          c.fillStyle = gl;
+          c.fillRect(u0, v0, r.bw, r.bh);
+          // and some of it spills over the walls
+          var sp = c.createRadialGradient(bx, by, r.bh * 0.3, bx, by, Math.max(r.w, r.h) * 0.75);
+          sp.addColorStop(0, 'rgba(255,255,255,' + (dk ? 0.05 + 0.1 * l : 0.1 + 0.26 * l) + ')');
+          sp.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = sp;
+          c.fillRect(x0, y0, r.w, r.h);
+          // the shadow of the work: soft on the far wall, close under its feet
+          var sh = ghost(i),
+            k = 0.94,
+            sw = r.aw * k * sh.kx,
+            hh = r.ah * k * sh.ky,
+            a = c.globalAlpha;
+          c.save();
+          c.beginPath();
+          c.rect(u0, v0, r.bw, r.bh + (y1 - v1) * 0.3);
+          c.clip();
+          c.globalAlpha = a * (dk ? 0.5 : 0.2 + 0.1 * l);
+          c.drawImage(sh, r.fx - r.sx * r.w * 0.1 - sw / 2, r.fy - r.ah * 0.52 - hh / 2 + r.h * 0.015, sw, hh);
+          c.restore();
+          c.save();
+          c.translate(r.fx, r.fy - r.ah * 0.015);
+          c.scale(1, 0.13);
+          var fs = c.createRadialGradient(0, 0, 0, 0, 0, r.aw * 0.56),
+            dark = shade(i, dk ? -0.96 : -0.62, 1);
+          fs.addColorStop(0, 'rgba(' + dark + ',' + (dk ? 0.75 : 0.42) + ')');
+          fs.addColorStop(0.55, 'rgba(' + dark + ',' + (dk ? 0.34 : 0.15) + ')');
+          fs.addColorStop(1, 'rgba(' + dark + ',0)');
+          c.fillStyle = fs;
+          c.fillRect(-r.aw, -r.aw, r.aw * 2, r.aw * 2);
+          c.restore();
+          c.restore();
+        });
+      },
+      hit: function (x, y) {
+        return (this.R || []).findIndex(function (r) {
+          return x > r.x - G.gap / 2 && x < r.x + r.w + G.gap / 2 && y > r.y && y < r.y + r.h;
+        });
+      },
+      grab: function () {
+        this.held = true;
+      },
+      pull: function () {},
+      drop: function () {
+        this.held = false;
+      },
+    },
+
+    /* One project at a time behind reeded glass. The ribs go clear where you point, and turn over one after another to bring in the
+       next project. */
+    glass: {
+      free: true,
+      flood: true,
+      auto: false,
+      from: -1,
+      way: 1,
+      go: 0,
+      fx: 0,
       geo: function () {
         var W = V.W,
           H = V.H,
           ph = V.phone,
           wide = V.wide,
+          m = V.m,
           low = beside(),
-          top = ph ? V.top + 58 : V.top - (wide ? 26 : 6),
-          A = low - top - (ph ? 6 : 10),
-          K = wide ? 1.74 : 1.5, // how far the open petal reaches, in petals
-          nh = wide ? 0 : clamp(H * 0.1, 60, 120),
-          rw = clamp(W * 0.24, 230, 560),
-          gap = clamp(W * 0.028, 24, 60),
-          L = wide ? Math.min(A / 2, (W - 2 * V.m - rw - gap) / (1 + K)) : Math.min((A - nh - 6) / (1 + K), W / 2 - (ph ? 12 : 40));
-        G = { L: L, K: K, wide: wide, B: wide ? 0 : -90, r0: L * 0.05, hw: L * 0.255, ow: L * (wide ? 0.49 : 0.62), rw: rw, nh: nh, top: top };
-        if (wide) {
-          G.cx = (W - L * (1 + K) - gap - rw) / 2 + L;
-          G.cy = top + A / 2;
-          G.rx = G.cx + L * K + gap;
-        } else {
-          G.cx = W / 2;
-          G.cy = top + nh + 6 + (A - nh - 6 - L * (1 + K)) / 2 + L * K;
-        }
-        cov.style.cssText = wide ? 'left:' + G.rx + 'px;width:' + rw + 'px;right:auto;top:' + G.cy + 'px' : 'display:none';
-        petalE.forEach(function (p) {
-          p.k = '';
-        });
-        this.picked(true);
-      },
-      enter: function () {
-        this.a = this.to = sel;
-        this.v = 0;
-        this.auto = !RM;
-        this.t = this.born = performance.now();
-      },
-      picked: turnTo,
-      place: function (now) {
-        if (piled) this.born = now;
-        turning(this, now, 3800, 26, 9.4);
-        var out = [],
-          self = this,
-          L = G.L;
+          top = ph ? V.top + 56 : V.top - (wide ? 22 : 6),
+          bot = low - (ph ? 10 : 16),
+          nh = wide ? 0 : clamp(H * 0.105, 64, 124),
+          tw = wide ? clamp(W * 0.3, 250, 760) : W - 2 * m,
+          x0 = wide ? m + tw + W * 0.02 : ph ? 14 : 40,
+          bw = W - x0 - (wide ? m + W * 0.02 : x0);
+        G = { wide: wide, tw: tw, at: [], nh: nh, top: top };
+        cov.style.cssText = wide ? 'left:' + (m + 2) + 'px;width:' + tw + 'px;right:auto;' : 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + bot + 'px';
+        if (!wide) bot -= ph ? 50 : 66;
+        var y0 = top + nh + (wide ? 0 : 8),
+          A = bot - y0;
         for (var i = 0; i < N; i++) {
-          var d = this.a - i;
-          d = -(d - Math.round(d / N) * N);
-          var ad = Math.abs(d),
-            q = ease(clamp(1 - ad, 0, 1)),
-            m = near(i, 0.016) * (1 - q),
-            g = RM ? 1 : 1 - Math.pow(1 - clamp((now - self.born - 60 - ((i - sel + N) % N) * 70) / 950, 0, 1), 4), // it opens petal by petal
-            ang = G.B + 45 * d + 15 * Math.sin((Math.PI * d) / 4), // the others make room for the open one
-            len = L * (1 + 0.07 * m) + (G.K - 1) * L * q,
-            hw = G.hw * (1 + 0.05 * m) + (G.ow - G.hw) * q,
-            c = Math.cos(ang * rad),
-            s = Math.sin(ang * rad),
-            rc = L * (0.715 + 0.05 * m) * (1 - q) + (G.r0 + len) * 0.525 * q,
-            big = [G.wide ? len * 0.72 : hw * 1.72, G.wide ? hw * 1.7 : len * 0.72],
-            sm = L * 0.36 * (1 + 0.1 * m),
-            w = sm + (big[0] - sm) * q,
-            h = sm + (big[1] - sm) * q,
-            t = T0({
-              x: G.cx + c * rc * g,
-              y: G.cy + s * rc * g,
-              w: w,
-              h: h,
-              fa: 0,
-              att: 0,
-              z: 30 - Math.round(ad * 4),
-              zn: true,
-              o: clamp(g * 2 - 0.8, 0, 1),
-              tilt: q > 0.9 ? 0.7 : 0,
-              hard: true,
-            }),
-            b = petalE[i],
-            k = F(ang) + '|' + F(len) + '|' + F(hw) + '|' + F(g);
-          artIn(t, i, 0, 0, w, h);
-          if (i === sel) t.y += RM ? 0 : Math.sin(now / 1100) * 3;
-          if (b.k !== k) {
-            b.k = k;
-            b.style.cssText =
-              'width:' +
-              F(len - G.r0) +
-              'px;height:' +
-              F(hw * 2) +
-              'px;border-radius:' +
-              F(hw) +
-              'px;transform:translate(' +
-              F(G.cx) +
-              'px,' +
-              F(G.cy - hw) +
-              'px) rotate(' +
-              F(ang) +
-              'deg) translateX(' +
-              F(G.r0) +
-              'px) scale(' +
-              g.toFixed(3) +
-              ');--q:' +
-              q.toFixed(3);
-          }
-          b.at = [ang * rad, len, hw, q];
-          t.ns = G.wide ? Math.min(G.rw / (NW[i] - 0.02), V.H * 0.17, 190) : Math.min((V.W - 2 * V.m - 8) / NW[i], G.nh * 1.14);
-          t.nx = G.wide ? G.rx - t.ns * 0.02 : V.W / 2 - ((NW[i] - 0.08) * t.ns) / 2;
-          t.ny = G.wide ? G.cy - t.ns * 1.06 : G.top - t.ns * 0.12;
-          t.no = i === sel && !this.late && !this.held ? 1 : 0;
-          out.push(t);
+          var h = Math.min(A * (wide ? 0.97 : 0.95), (bw * 0.98) / ratio[i]);
+          G.at[i] = { x: x0 + bw / 2, y: y0 + A / 2, w: h * ratio[i], h: h };
         }
-        return out;
-      },
-      after: arrived,
-      hit: function (x, y) {
-        var dx = x - G.cx,
-          dy = y - G.cy,
-          best = -1,
-          z = -9;
-        petalE.forEach(function (p, i) {
-          if (!p.at) return;
-          var c = Math.cos(p.at[0]),
-            s = Math.sin(p.at[0]),
-            u = dx * c + dy * s,
-            v = Math.abs(dy * c - dx * s),
-            r = p.at[2],
-            e = clamp(u, G.r0 + r, Math.max(G.r0 + r, p.at[1] - r)),
-            n = p.at[3] > 0.5 ? 9 : 1 - Math.hypot(u - e, v) / r;
-          if (Math.hypot(u - e, v) < r && n > z) {
-            z = n;
-            best = i;
-          }
-        });
-        return best;
-      },
-      keys: turnKeys,
-      grab: function () {
-        this.auto = false;
-        this.held = { a: this.a, w: Math.atan2(P_y() - G.cy, P.x - G.cx), pt: performance.now(), v: 0 };
-        cov.classList.add('off');
-      },
-      pull: function () {
-        var h = this.held,
-          w = Math.atan2(P_y() - G.cy, P.x - G.cx),
-          d = w - h.w,
-          n = performance.now();
-        d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
-        d = (-d / (2 * Math.PI)) * N;
-        this.a += d;
-        if (n > h.pt) h.v = h.v * 0.5 + (d / ((n - h.pt) / 1000)) * 0.5;
-        h.w = w;
-        h.pt = n;
-      },
-      drop: letGo,
-    },
-
-    /* One long ribbon of satin in every project's color. It comes in from one side, winds once round the work and leaves by the other,
-       with each project's name printed on its own stretch. Pull it and the next project comes round. */
-    ribbon: {
-      free: true,
-      glow: true,
-      auto: false,
-      a: 0,
-      to: 0,
-      v: 0,
-      geo: function () {
-        var W = V.W,
-          ph = V.phone,
-          mid = !V.wide,
-          low = beside(),
-          top = ph ? V.top + 58 : V.top - (V.wide ? 22 : 4),
-          bot = low - (ph ? 8 : 14),
-          cx = W / 2,
-          self = this;
-        cov.style.cssText = 'left:' + V.m + 'px;right:' + V.m + 'px;top:0;height:' + bot + 'px';
-        if (mid) bot -= ph ? 46 : 60;
-        var A = bot - top,
-          R = Math.min(W * (mid ? 0.43 : 0.245), A * (mid ? 0.72 : 0.66)),
-          hb = clamp(Math.min(A * 0.19, R * 0.42), 54, 230),
-          e = W / 2 + 90,
-          f = W * 0.32;
-        G = { top: top, A: A, R: R, cx: cx, hb: hb, mid: mid };
-        // the way it goes, as points to pass through: across, up and down, and how near
-        var pts = [
-            [-e, 0.3, -0.35],
-            [-Math.max(f, R * 1.02), 0.15, -0.5],
-            [-R * 0.3, 0.24, -1],
-            [R * 0.68, 0.43, -0.74],
-            [R, 0.6, 0],
-            [R * 0.7, 0.735, 0.72],
-            [0, 0.79, 1],
-            [-R * 0.7, 0.765, 0.72],
-            [-R, 0.66, 0],
-            [-R * 0.68, 0.53, -0.74],
-            [R * 0.25, 0.4, -1],
-            [Math.max(f, R * 1.02), 0.2, -0.5],
-            [e, 0.3, -0.35],
-          ].map(function (p) {
-            return [cx + p[0], top + p[1] * A, p[2] * R];
-          }),
-          line = [],
-          n = ph ? 16 : 24,
-          at = function (i) {
-            return pts[clamp(i, 0, pts.length - 1)];
-          };
-        for (var i = 0; i < pts.length - 1; i++)
-          for (var j = 0; j < n; j++) {
-            var u = j / n,
-              p = [0, 1, 2].map(function (k) {
-                var a = at(i - 1)[k],
-                  b = at(i)[k],
-                  c = at(i + 1)[k],
-                  d = at(i + 2)[k];
-                return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
-              });
-            line.push(p);
-          }
-        // the same way in even steps, small enough for the shading to run smoothly
-        var fine = [],
-          gap = ph ? 5 : 7,
-          left = 0;
-        line.forEach(function (p, i) {
-          var o = line[i - 1];
-          if (!o) return fine.push(p);
-          var l = Math.hypot(p[0] - o[0], p[1] - o[1], p[2] - o[2]);
-          for (var u = gap - left; u < l; u += gap)
-            fine.push(
-              o.map(function (v, k) {
-                return v + ((p[k] - v) * u) / l;
-              }),
-            );
-          left = (left + l) % gap;
-        });
-        line = fine;
-        // its length along the way, from the middle of the front
-        var len = 0;
-        line.forEach(function (p, i) {
-          if (i) len += Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1], p[2] - line[i - 1][2]);
-          p[3] = len;
-        });
-        var zero = line.reduce(function (a, b) {
-          return b[2] > a[2] ? b : a;
-        })[3];
-        line.forEach(function (p, i) {
-          p[3] -= zero;
-          var a = line[Math.max(0, i - 3)],
-            b = line[Math.min(line.length - 1, i + 3)],
-            l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
-          p[4] = (b[0] - a[0]) / l; // which way it faces there
-          p[5] = (b[1] - a[1]) / l;
-          p[6] = (b[2] - a[2]) / l;
-        });
-        G.line = line;
-        G.S = Math.PI * R * 1.04; // a stretch for each project
-        var y0 = (G.y0 = Math.floor(top - hb * 0.35)),
-          h = Math.ceil(Math.max(A + hb, bot + hb * 0.4 - y0)),
-          q = (G.q = Math.min(devicePixelRatio || 1, W > 1700 ? 1 : ph ? 2 : 1.5));
-        ribs.forEach(function (c) {
-          c.width = Math.round(W * q);
-          c.height = Math.round(h * q);
-          c.style.cssText = 'top:' + y0 + 'px;width:' + W + 'px;height:' + h + 'px';
-        });
-        G.fs = hb * 0.82;
-        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-        if ('letterSpacing' in gc) gc.letterSpacing = '0px';
-        G.ink = D.slice(0, N).map(function (d) {
-          // where each letter of a name goes, from its middle
-          var l = Array.from(d.n),
-            x = 0,
-            z = Math.min(G.fs, (R * 1.5) / (gc.measureText(d.n).width / 100 - 0.03 * l.length)),
-            o = l.map(function (c, i) {
-              var w0 = gc.measureText(d.n.slice(0, i)).width / 100 - i * 0.03;
-              x = gc.measureText(c).width / 100;
-              return [c, w0 + x / 2];
-            }),
-            w = o.length ? o[o.length - 1][1] + x / 2 : 0;
-          return {
-            z: z,
-            l: o.map(function (p) {
-              return [p[0], (p[1] - w / 2) * z];
-            }),
-          };
-        });
+        G.cx = x0 + bw / 2;
+        G.cy = y0 + A / 2;
+        G.bw = bw;
+        if (wide) cov.style.top = G.cy + (H > 800 ? 10 : 0) + 'px';
+        G.f = 2 * Math.round(clamp(W / 42, 11, 60) / 2); // a rib
+        scenery();
+        this.sky = {};
+        this.reed = null;
         this.k = '';
+        this.go = 0;
         this.picked(true);
       },
       enter: function () {
-        this.a = this.to = sel;
-        this.v = 0;
         this.auto = !RM;
-        this.t = this.born = performance.now();
+        this.born = this.t = performance.now();
+        this.from = -1;
+        this.go = 0;
+        this.fx = 0;
       },
-      picked: turnTo,
+      picked: function (now) {
+        var self = this,
+          f = function () {
+            cov.className = 'cov c-' + D[sel].k + (V.wide ? '' : ' mid');
+            lines(D[sel]);
+            self.late = false;
+          },
+          n = performance.now();
+        this.t = n;
+        clearTimeout(this.w);
+        if (this.shown == null || now || RM) {
+          this.shown = sel;
+          this.go = 0;
+          f();
+        } else if (this.shown !== sel) {
+          var d = sel - this.shown;
+          d -= Math.round(d / N) * N;
+          this.from = this.shown;
+          this.way = d < 0 ? -1 : 1;
+          this.shown = sel;
+          this.go = n;
+          this.late = true;
+          cov.classList.add('off');
+          this.w = setTimeout(f, 620);
+        }
+        mood();
+      },
+      keys: function (d) {
+        this.auto = false;
+        pick((sel + d + N) % N);
+        onto(sel);
+      },
       place: function (now) {
         if (piled) this.born = now;
-        turning(this, now, 4200, 15, 7.6);
+        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled || now < soften) this.t = now;
+        if (this.auto && now - this.t > 4600) pick((sel + 1) % N);
         var out = [],
-          ah = Math.min(G.A * 0.88, 2 * (G.A * 0.33 + G.hb * 0.26)), // its foot stays tucked in behind the ribbon
-          lx = RM ? 0 : P.lx - 0.5;
+          lx = RM ? 0 : P.lx - 0.5,
+          ly = RM ? 0 : P.ly - 0.5,
+          lit = !piled && open < 0 && (RM || now - this.born > 1150);
+        flag('lit', body, 'is-lit', lit);
+        this.dx = -lx * (V.phone ? 0 : 26);
+        this.dy = -ly * (V.phone ? 0 : 16) + (RM ? 0 : Math.sin(now / 1200) * 4);
         for (var i = 0; i < N; i++) {
-          var d = this.a - i;
-          d = -(d - Math.round(d / N) * N);
-          var ad = Math.abs(d),
-            k = 1 - 0.34 * clamp(ad, 0, 1),
-            aw = Math.min(ah * ratio[i], G.R * 1.72),
-            h = aw / ratio[i],
-            t = T0({
-              x: G.cx + clamp(d, -1, 1) * V.W * 0.24 - lx * 18,
-              y: G.top + G.A * 0.46 + ad * 14 + (RM ? 0 : Math.sin(now / 1200) * 4),
-              w: aw * k,
-              h: h * k,
-              fa: 0,
-              att: 0,
-              no: 0,
-              z: 12 - Math.round(ad * 2),
-              zn: true,
-              o: Math.max(i === sel ? 0.05 : 0, clamp(1.5 - ad * 2.3, 0, 1)),
-              tilt: 0.8,
-              hard: true,
-            });
-          artIn(t, i, 0, 0, t.w, t.h);
-          t.ns = G.fs;
-          t.nx = G.cx - (NW[i] * G.fs) / 2;
-          t.ny = G.top + G.A * 0.79 - G.fs * 0.6;
+          var a = G.at[i],
+            t = T0({ x: a.x + this.dx, y: a.y + this.dy, w: a.w, h: a.h, fa: 0, att: 0, o: i === sel ? 1 : 0, z: i === sel ? 12 : 2, hard: true });
+          artIn(t, i, 0, 0, a.w, a.h);
+          t.ns = G.wide ? Math.min(G.tw / (NW[i] - 0.02), V.H * 0.22, 250) : Math.min((V.W - 2 * V.m - 8) / NW[i], G.nh * 1.14);
+          t.nx = G.wide ? V.m : V.W / 2 - ((NW[i] - 0.08) * t.ns) / 2;
+          t.ny = G.wide ? G.cy - t.ns * 1.02 : G.top - t.ns * 0.12;
+          t.no = i === sel && !this.late ? 1 : 0;
+          if (i !== sel && now < soften && cards[i].T) t = Object.assign({}, cards[i].T, { o: 0, no: 0, mo: 0, go: 0, st: 0, sh: 0, hard: false, lock: false }); // on the way in, the others go quietly from where they were
           out.push(t);
         }
         if (open < 0 && sy < V.H) this.draw(now);
         return out;
       },
-      color: function (s) {
-        var x = this.a - s / G.S,
-          i = Math.round(x),
-          f = x - i,
-          j = i + (f < 0 ? -1 : 1),
-          m = clamp((Math.abs(f) - 0.4) / 0.2, 0, 1), // the colors run into each other at the joins
-          a = RGB[((i % N) + N) % N],
-          b = RGB[((j % N) + N) % N];
-        return [a[0] + (b[0] - a[0]) * m, a[1] + (b[1] - a[1]) * m, a[2] + (b[2] - a[2]) * m];
+      // the light behind the glass, in the project's color and the two beside it on the wheel
+      light: function (i, dk) {
+        var id = i + (dk ? 'd' : '');
+        if (this.sky[id]) return this.sky[id];
+        var s = 6,
+          c = (this.sky[id] = el('canvas')),
+          w = (c.width = Math.ceil((V.W * 1.3) / s)),
+          h = (c.height = Math.ceil(V.H / s)),
+          x = c.getContext('2d'),
+          ox = (V.W * 0.15 + G.cx) / s,
+          oy = G.cy / s,
+          R = Math.min(w, h * 1.5),
+          blob = function (px, py, r, rgb, a) {
+            var g = x.createRadialGradient(px, py, 0, px, py, r);
+            [0, 0.25, 0.5, 0.75, 1].forEach(function (p) {
+              g.addColorStop(p, 'rgba(' + rgb + ',' + (a * Math.pow(Math.cos((p * Math.PI) / 2), 2)).toFixed(3) + ')');
+            });
+            x.fillStyle = g;
+            x.fillRect(0, 0, w, h);
+          },
+          soft = function (deg) {
+            // a neighbor on the wheel, kept light so it never turns muddy
+            return hue(RGB[i], deg)
+              .split(',')
+              .map(function (n) {
+                return Math.round(dk ? n * 0.8 : +n + (255 - n) * 0.3);
+              })
+              .join();
+          },
+          near1 = soft(-30),
+          near2 = soft(16);
+        x.fillStyle = shade(i, dk ? -0.8 : 0.86);
+        x.fillRect(0, 0, w, h);
+        blob(ox + R * 0.3, oy - h * 0.34, R * 0.52, near1, dk ? 0.5 : 0.62);
+        blob(ox - R * 0.34, oy + h * 0.24, R * 0.5, near2, dk ? 0.42 : 0.5);
+        blob(ox, oy, R * 0.44, shade(i, dk ? -0.1 : 0.12, 1), dk ? 0.72 : 0.78);
+        blob(ox - R * 0.06, oy - h * 0.06, R * 0.24, shade(i, dk ? 0.3 : 0.75, 1), dk ? 0.4 : 0.7);
+        return c;
       },
       draw: function (now) {
-        var g = RM ? 1 : ease(clamp((now - this.born) / 1700, 0, 1)),
-          key = RM ? this.a + root.dataset.theme : now;
+        var dk = root.dataset.theme === 'dark',
+          F1 = G.f,
+          n = Math.ceil(V.W / F1),
+          c = scene.getContext('2d'),
+          a = G.at[sel],
+          dt = clamp((now - (this.last || now)) / 1000, 0, 0.034),
+          use = RM ? 0 : P.on || this.held ? 1 : 0,
+          key = RM ? [sel, dk, V.W, V.H].join() : now;
+        this.last = now;
         if (this.k === key) return;
         this.k = key;
-        var L = G.line,
-          n = L.length,
-          q = G.q,
-          wv = RM ? 0 : now / 1000,
-          c0 = ribs[0].getContext('2d'),
-          c1 = ribs[1].getContext('2d'),
-          end = Math.round((n - 1) * g),
-          self = this,
-          y = [],
-          hh = [],
-          i;
-        [c0, c1].forEach(function (c) {
-          c.setTransform(1, 0, 0, 1, 0, 0);
-          c.clearRect(0, 0, ribs[0].width, ribs[0].height);
-          c.setTransform(q, 0, 0, q, 0, -G.y0 * q);
-        });
-        for (i = 0; i < n; i++) {
-          var s = L[i][3];
-          y[i] = L[i][1] + Math.sin(s * 0.0052 - wv * 1.1 + this.a * 2) * G.hb * 0.055;
-          hh[i] = (G.hb / 2) * (1 + (0.1 * L[i][2]) / G.R + 0.05 * Math.sin(s * 0.0071 + wv * 0.8));
-        }
-        // a soft shade under the front of it, on the work
-        var a0 = -1,
-          a1 = -1;
-        for (i = 0; i <= end; i++)
-          if (L[i][2] >= 0) {
-            if (a0 < 0) a0 = i;
-            a1 = i;
-          }
-        if (a1 > a0 + 2)
-          [5, 11, 18, 27].forEach(function (o) {
-            c1.beginPath();
-            for (var i = a0; i <= a1; i++) c1.lineTo(L[i][0], y[i] + hh[i] * 0.4);
-            for (i = a1; i >= a0; i--) c1.lineTo(L[i][0], y[i] + hh[i] + o * (0.25 + (0.75 * L[i][2]) / G.R));
-            c1.fillStyle = 'rgba(20,10,40,.045)';
-            c1.fill();
+        if (!this.fx) this.fx = G.cx;
+        this.fx += ((use ? P.x : G.cx) - this.fx) * (RM ? 1 : 1 - Math.exp(-dt * 9));
+        this.use = (this.use || 0) + (use - (this.use || 0)) * (1 - Math.exp(-dt * 5));
+        this.near = (this.near || 0) + ((!RM && (this.held || hov >= 0) ? 1 : 0) - (this.near || 0)) * (1 - Math.exp(-dt * 5)); // it ripples only while someone is at it
+        if (!this.reed || this.reed.dk !== dk) {
+          // light along one side of a rib, shade along the other
+          var r = (this.reed = el('canvas')),
+            x = r.getContext('2d'),
+            g;
+          r.dk = dk;
+          r.width = 64;
+          r.height = 1;
+          g = x.createLinearGradient(0, 0, 64, 0);
+          [
+            [0, 255, dk ? 0.26 : 0.62],
+            [0.07, 255, dk ? 0.12 : 0.34],
+            [0.4, 255, 0],
+            [0.6, 0, 0],
+            [0.93, 0, dk ? 0.34 : 0.1],
+            [1, 0, dk ? 0.5 : 0.17],
+          ].forEach(function (p) {
+            g.addColorStop(p[0], 'rgba(' + [p[1], p[1], p[1], p[2]] + ')');
           });
-        for (i = 0; i < end; i++) {
-          var p = L[i],
-            r = L[i + 1],
-            front = p[2] + r[2] >= 0,
-            c = front ? c1 : c0,
-            face = Math.abs(p[4]), // one when it faces you, nothing when it is edge on
-            turned = p[6] * (p[4] < 0 ? 1 : -1),
-            glint = Math.exp(-Math.pow((turned - 0.42 + 0.1 * Math.sin(wv * 0.7 + p[3] * 0.004)) / 0.2, 2)),
-            fold = 0.5 + 0.5 * Math.sin(p[3] * 0.011 - wv * 0.9 + this.a * 3),
-            v = front ? -0.2 * (1 - face) + 0.32 * glint + 0.06 * fold : -0.2 - 0.12 * (1 - face) + 0.1 * fold,
-            rgb = this.color((p[3] + r[3]) / 2),
-            tone = function (v) {
-              return (
-                'rgb(' +
-                rgb
-                  .map(function (n) {
-                    return Math.round(v > 0 ? n + (255 - n) * v : n * (1 + v));
-                  })
-                  .join() +
-                ')'
-              );
-            },
-            yt = Math.min(y[i] - hh[i], y[i + 1] - hh[i + 1]),
-            yb = Math.max(y[i] + hh[i], y[i + 1] + hh[i + 1]),
-            gr = c.createLinearGradient(0, yt, 0, yb),
-            x2 = r[0] + (r[0] > p[0] ? 0.8 : -0.8);
-          gr.addColorStop(0, tone(v + 0.16));
-          gr.addColorStop(0.07, tone(v + 0.04));
-          gr.addColorStop(0.45, tone(v + 0.1));
-          gr.addColorStop(1, tone(v - 0.12));
-          c.fillStyle = gr;
-          c.beginPath();
-          c.moveTo(p[0], y[i] - hh[i]);
-          c.lineTo(x2, y[i + 1] - hh[i + 1]);
-          c.lineTo(x2, y[i + 1] + hh[i + 1]);
-          c.lineTo(p[0], y[i] + hh[i]);
-          c.fill();
+          x.fillStyle = g;
+          x.fillRect(0, 0, 64, 1);
         }
-        // the names, printed on it: each letter lies the way the ribbon does
-        c1.fillStyle = '#fff';
-        c1.textAlign = 'center';
-        c1.textBaseline = 'alphabetic';
-        for (var b = Math.floor(this.a) - 1; b <= Math.ceil(this.a) + 1; b++) {
-          var ink = G.ink[((b % N) + N) % N],
-            k = a0;
-          c1.font = 'italic ' + ink.z.toFixed(1) + 'px "Instrument Serif", ui-serif, Georgia, serif';
-          ink.l
-            .slice()
-            .reverse()
-            .forEach(function (l) {
-              var s = (self.a - b) * G.S - l[1];
-              if (a0 < 0) return;
-              while (k < a1 && L[k + 1][3] < s) k++;
-              var p = L[k],
-                r = L[Math.min(a1, k + 1)],
-                f = clamp((s - p[3]) / (r[3] - p[3] || 1), 0, 1),
-                sx = -(p[4] + (r[4] - p[4]) * f),
-                ky = -(p[5] + (r[5] - p[5]) * f),
-                al = s < p[3] - 2 || k >= a1 ? 0 : clamp((sx - 0.3) / 0.3, 0, 1);
-              if (al <= 0) return;
-              c1.save();
-              c1.globalAlpha = al;
-              c1.transform(sx, ky, 0, 1, p[0] + (r[0] - p[0]) * f, y[k] + (y[k + 1] - y[k]) * f + ink.z * 0.25);
-              c1.fillText(l[0], 0, 0);
-              c1.restore();
-            });
+        c.setTransform(scene.q, 0, 0, scene.q, 0, 0);
+        c.globalAlpha = 1;
+        var self = this,
+          bell = function (d, w) {
+            return Math.exp(-Math.pow(d / w, 4));
+          },
+          drift = RM ? 0 : Math.sin(now / 3400) * V.W * 0.05,
+          pane = function (i, x, w, mid, span) {
+            // one project seen through a stretch of glass: a wide view, pressed into a narrow rib
+            var sky = self.light(i, dk),
+              b = G.at[i],
+              x0 = mid - span / 2;
+            c.drawImage(sky, (x0 + V.W * 0.15 + drift) / 6, 0, span / 6, sky.height, x, 0, w, V.H);
+            var part = function (im, iw, ih, rx, ry, rw, rh) {
+                var p = Math.max(x0, rx),
+                  q = Math.min(x0 + span, rx + rw);
+                if (q - p > 0.05) c.drawImage(im, ((p - rx) / rw) * iw, 0, ((q - p) / rw) * iw, ih, x + ((p - x0) / span) * w, ry, ((q - p) / span) * w, rh);
+              },
+              im = cards[i].art,
+              l = b.x + self.dx - b.w / 2,
+              t = b.y + self.dy - b.h / 2,
+              sh = ghost(i),
+              sw = b.w * sh.kx,
+              hh = b.h * sh.ky;
+            c.globalAlpha = dk ? 0.5 : 0.26;
+            part(sh, sh.width, sh.height, b.x + self.dx * 0.4 - sw / 2 - b.w * 0.02, b.y + self.dy * 0.4 - hh / 2 + b.h * 0.045, sw, hh);
+            c.globalAlpha = 1;
+            part(im, im.naturalWidth, im.naturalHeight, l, t, b.w, b.h);
+          };
+        for (var j = 0; j < n; j++) {
+          var x1 = j * F1,
+            mid = x1 + F1 / 2,
+            rest = bell(mid - G.cx, Math.max(a.w * 0.98, G.bw * 0.4)),
+            clear = rest * (1 - 0.3 * this.near),
+            fog = 1 - Math.max(clear, this.use * bell(mid - this.fx, V.W * (V.phone ? 0.3 : 0.17))),
+            order = this.way > 0 ? n - 1 - j : j,
+            p = this.go ? clamp((now - this.go - order * (620 / n)) / 560, 0, 1) : 1;
+          if (p < 1) fog = Math.max(fog, Math.sin(Math.PI * clamp((now - this.go + 60) / 1300, 0, 1)));
+          var span = F1 * (1 + 2.6 * fog);
+          p = ease(p);
+          if (p >= 1 || this.from < 0) pane(sel, x1, F1, mid, span);
+          else {
+            var w = F1 * p,
+              o = F1 - w;
+            // the rib turns: the old project narrows to one side as the new one widens from the other
+            if (this.way > 0) {
+              pane(this.from, x1, o, mid, span);
+              if (w > 0.2) pane(sel, x1 + o, w, mid, span);
+            } else {
+              if (w > 0.2) pane(sel, x1, w, mid, span);
+              pane(this.from, x1 + w, o, mid, span);
+            }
+          }
+          c.globalAlpha = 0.16 + 0.84 * fog;
+          c.drawImage(this.reed, x1, 0, F1, V.H);
+          c.globalAlpha = 1;
         }
       },
-      after: arrived,
       hit: function (x, y) {
-        var t = cards[sel].T;
-        if (!t || Math.abs(this.to - this.a) > 0.4) return -1;
-        return (Math.abs(x - t.x) < t.w / 2 && Math.abs(y - t.y) < t.h / 2) || (Math.abs(x - G.cx) < G.R && Math.abs(y - G.top - G.A * 0.78) < G.hb / 2)
-          ? sel
-          : -1;
+        var a = G.at[sel];
+        return Math.abs(x - a.x) < a.w / 2 && Math.abs(y - a.y) < a.h / 2 ? sel : -1;
       },
-      keys: turnKeys,
       grab: function () {
+        this.held = { x: P.x };
         this.auto = false;
-        this.held = { x: P.x, pt: performance.now(), v: 0 };
-        cov.classList.add('off');
       },
-      pull: function () {
-        var h = this.held,
-          n = performance.now(),
-          d = -(P.x - h.x) / (G.S * (V.phone ? 0.4 : 0.62));
-        this.a += d;
-        if (n > h.pt) h.v = h.v * 0.5 + (d / ((n - h.pt) / 1000)) * 0.5;
-        h.x = P.x;
-        h.pt = n;
+      pull: function () {},
+      drop: function () {
+        var d = P.x - this.held.x;
+        this.held = null;
+        if (Math.abs(d) > 44) pick((sel + (d < 0 ? 1 : -1) + N) % N);
       },
-      drop: letGo,
     },
 
     /* A design file to work in. Everything on the paper can be picked up, moved and resized, the greeting and the intro too, and a drag on
@@ -4870,6 +4908,11 @@
       if (RM) jump(c, t);
       else {
         apply(c, t, now);
+        if (c.fresh && now >= c.at && now >= hold) {
+          c.fresh = false;
+          jump(c);
+          c.s.o.v = c.s.no.v = 0;
+        }
         if (t.lock)
           HARD.forEach(function (k) {
             c.s[k].v = c.s[k].t; // in the hand, it goes exactly where the hand goes
@@ -5430,6 +5473,10 @@
     var now = performance.now(),
       was = cur;
     if (was === 'original') ogLeave();
+    if (was === 'glass')
+      cards.forEach(function (c) {
+        c.fresh = c.i < N && c.i !== sel; // out of sight there, so they appear in place
+      });
     if (sy > 0) {
       cards.forEach(function (c) {
         ['y', 'ny'].forEach(function (k) {

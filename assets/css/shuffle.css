@@ -273,12 +273,6 @@
   outline: 1px solid var(--ink);
   outline-offset: 0.5px;
 }
-.shuf [data-l="bloom"] .mini i {
-  mix-blend-mode: multiply;
-}
-[data-theme="dark"] .shuf [data-l="bloom"] .mini i {
-  mix-blend-mode: screen;
-}
 .shuf .mini svg {
   position: absolute;
   inset: 0;
