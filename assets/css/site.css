@@ -880,6 +880,10 @@ button.cta { cursor: pointer; }
 .nf__title { font: italic 400 36px/47px var(--font-serif); letter-spacing: -0.04em; }
 .nf__text { max-width: 360px; color: var(--neutral-ink-a50); }
 .nf__home { --cta-fill: var(--neutral-ink); --cta-ink: var(--neutral-paper); }
+.nf__go { display: grid; gap: 8px; }
+.nf__go .cta { justify-content: center; }
+@media (min-width: 800px) { .nf__go { grid-template-columns: 1fr 1fr; } }
+.nf__ask { --cta-fill: var(--neutral-ink-a8, color-mix(in srgb, var(--neutral-ink) 8%, transparent)); --cta-ink: var(--neutral-ink); }
 
 /* =====================================================================
    Motion. Each block is keyed to an m-* class the head script sets on <html>.

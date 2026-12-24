@@ -11,6 +11,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
 | `/me` | Read.me |
 | `/cv` | CV |
+| `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
 
@@ -22,7 +23,9 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Inquiry
 
-Anything with `data-inquiry` opens the inquiry over the page it is on: the menu, the services, the footer, and "Working on something like this?" at the end of each project. The visitor finishes one sentence, and it goes to the inbox through FormSubmit, since the site has no server. It lives in `assets/js/inquiry.js` and `assets/css/inquiry.css`.
+Anything with `data-inquiry` opens the inquiry over the page it is on: the menu, the services, the footer, and the invitation at the end of a page: "Working on something like this?" on each project, "Hiring someone like me?" on the CV and "How about you?" on Read.me. The visitor finishes one sentence, and it goes to the inbox through FormSubmit, since the site has no server. It lives in `assets/js/inquiry.js` and `assets/css/inquiry.css`.
+
+To send someone straight to it, link to `/inquiry`, which asks what it is about first, or to `/inquiry?project`, `/inquiry?role` or `/inquiry?hello`, which open that sentence. Closing it there leads to Home.
 
 At the top of `inquiry.js`:
 

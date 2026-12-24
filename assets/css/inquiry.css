@@ -393,6 +393,29 @@ html:not(.js) .svc-door :is(.svc-door__intro, .inq-cards) { display: none; }
 @media (hover: hover) { .like__go:hover { background: color-mix(in srgb, var(--brand) 34%, transparent); } }
 @media (min-width: 800px) { .like { gap: 40px; padding: 120px 24px 112px; } .like__line { font-size: min(112px, 8vw); } .like__go { min-height: 80px; padding: 0 44px; border-radius: 24px; font-size: 20px; } }
 
+/* On the CV and Read.me the picture in the line is Wes, and the color is the one the form opens in */
+.like__line--two { font-size: min(48px, 11.4vw); }
+.case--cv .stack > .like { margin-top: 0; }
+.like__chip--photo img { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; object-position: 50% 30%; }
+.like__chip--memoji img { max-height: 96%; }
+
+/* /inquiry: the form is the whole page. What is written here is for when it can't run */
+.inq-page { min-height: 100vh; background: var(--neutral-paper); }
+.inq-plain { display: grid; align-content: center; justify-items: center; gap: 24px; min-height: 100vh; padding: 40px 24px; text-align: center; color: var(--neutral-ink); font: 500 17px/24px var(--font-sans); letter-spacing: -0.04em; }
+.js .inq-plain { visibility: hidden; }
+/* Someone who arrives here from a link sees whose page it is */
+.inq-page .inq__me { position: absolute; left: var(--pad); top: 12px; display: flex; align-items: center; gap: 10px; width: auto; height: 48px; font: italic 400 28px/1 var(--font-serif); letter-spacing: -0.04em; white-space: nowrap; transition: opacity .5s var(--ease), visibility 0s; }
+.inq-page .inq__me img { width: 82px; height: 48px; }
+.inq-page[data-inquiry-page] .is-writing .inq__me { opacity: 0; visibility: hidden; transition-delay: 0s, .5s; }
+[data-theme="dark"] .inq-page .inq__me .for-light, :root:not([data-theme="dark"]) .inq-page .inq__me .for-dark { display: none; }
+.inq__me:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 4px; border-radius: 24px; }
+@media (min-width: 1000px) { .inq-page .inq__me { position: static; justify-self: start; } .inq-page[data-inquiry-page] .is-writing .inq__me { opacity: 1; visibility: visible; } }
+@media (min-width: 800px) and (max-width: 999px) { .inq-page .inq__top { grid-template-columns: 1fr auto 1fr; } .inq-page .inq__kinds { grid-column: 2; } .inq-page .inq__x { grid-column: 3; } .inq-page .inq__me { top: 18px; } }
+@media (min-width: 800px) { .like__line--two { font-size: min(112px, 8vw); } }
+.inq-plain h1 { margin: 0; font: italic 400 clamp(48px, 9vw, 96px)/1 var(--font-serif); letter-spacing: -0.04em; }
+.inq-plain p { max-width: 420px; margin: 0; }
+.inq-plain .cta { --cta-fill: var(--neutral-ink); --cta-ink: var(--neutral-paper); }
+
 @media (forced-colors: active) {
   .blank::before { border: 1px solid CanvasText; } .inq-card, .inq-next, .inq__send, .inq__chip, .inq__menu, .svc-door__back, .like__go { border: 1px solid ButtonText; }
   .inq__opt:has(input:checked), .inq__kind input:checked + span { outline: 2px solid Highlight; }

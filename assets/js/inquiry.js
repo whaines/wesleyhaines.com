@@ -4,12 +4,15 @@
      data-inquiry="project"   goes straight to that sentence (project, role or hello)
      data-service="…"         with "help to…" already answered (Services)
      data-from="spotify"      "Your Spotify work brought me here." (the end of each project)
+   It is also a page of its own, to link to from anywhere: /inquiry asks first; /inquiry?project, ?role and ?hello go straight to
+   that sentence, and &from=spotify can be added.
    Every blank is a real, labeled field. Answers stay on the visitor's own device until the message is sent, straight to Wes's
    inbox through FormSubmit (the site has no server). The styles are in inquiry.css. */
 (function () {
   var TO = 'ahaines90@gmail.com';
   var BOOKING = '';   // a booking page's address: "Book a call" then appears once a project or a role has been sent
   var root = document.documentElement;
+  var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
   var EASE = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.65, 0, .35, 1)', KEY = 'inquiry-draft';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -140,6 +143,7 @@
     + '<div class="inq__foot"><p class="inq__mail">Prefer email? <a class="inq__link" data-mail href="">Write to me directly</a></p>'
     + '<div class="inq__left"><span class="inq__rays" aria-hidden="true"></span><p class="inq__status"><b></b><span></span></p></div><button type="submit" class="inq__send">Send</button></div></form>'
     + '<fieldset class="inq__menu"></fieldset><div class="inq__tip"></div><p class="sr-only" aria-live="polite" data-live></p>';
+  if (PAGE) { var me = el.querySelector('.inq__me'), home = document.createElement('a'); home.className = 'inq__me'; home.href = './'; home.setAttribute('aria-label', 'Wesley Haines, home'); home.innerHTML = me.innerHTML + 'Wesley Haines'; me.replaceWith(home); }
   document.body.appendChild(el);
   var veil = document.createElement('div'); veil.className = 'inq-veil'; veil.hidden = true; veil.setAttribute('aria-hidden', 'true'); veil.setAttribute('data-over-inquiry', ''); document.body.appendChild(veil);
   var $ = function (s, r) { return (r || el).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || el).querySelectorAll(s)); };
@@ -441,7 +445,7 @@
     }
     else if (t.closest('[data-link]')) { reflow(function () { $('.inq__more', gist).hidden = false; }); chips(); $('#inq-link').focus({ preventScroll: true }); setTimeout(function () { keep(gist); }, 80); }
     else if ((b = t.closest('[data-fix]'))) { var m = node('email'); m.value = b.dataset.fix; m.dispatchEvent(new Event('input', { bubbles: true })); hideTip(); m.focus(); }
-    else if ((b = t.closest('.inq-next')) && !b.target && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) { e.preventDefault(); pushed = false; location.replace(b.href); }   // in place of the entry the sheet added, so Back returns to this page
+    else if ((b = t.closest('.inq-next')) && !PAGE && !b.target && !(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) { e.preventDefault(); pushed = false; location.replace(b.href); }   // in place of the entry the sheet added, so Back returns to this page
     else if ((b = t.closest('[data-copy]'))) copy(b);
   });
   document.addEventListener('keydown', function (e) {
@@ -479,7 +483,7 @@
     if (!el.hidden) return;
     leaving = false;
     var d = load(); if (d) { S.kind = d.kind; S.from = d.from; S.v = d.v; }
-    source = o.source || null; came = document.activeElement;
+    source = o.source || null; came = document.activeElement; if (PAGE) $('.inq__x').setAttribute('aria-label', 'Close, and go to the site');
     if (o.kind) S.kind = o.kind; if (o.from) S.from = o.from; if (o.help) S.v.help = o.help;
     var bar = innerWidth - root.clientWidth; root.style.overflow = 'hidden'; if (bar > 0) document.body.style.paddingRight = bar + 'px';
     el.classList.remove('is-sent', 'is-sending', 'is-writing'); sent.hidden = true; el.hidden = false; relayout();
@@ -492,14 +496,19 @@
       opening = play(el, [{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1 }], { duration: 820, easing: 'linear' });
       opening.finished.then(function () { if (!leaving) veil.hidden = true; }, function () {});
     }
-    else opening = play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
+    else opening = PAGE ? { finished: Promise.resolve() } : play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
     opening.finished.then(function () { if (!el.hidden && !leaving) root.classList.add('is-covered'); }, function () {});
     var back = d && Object.keys(d.v).some(function (k) { return d.v[k]; });
     if (S.kind && (o.kind || back)) { begin(S.kind); if (back) { hold('Welcome back' + (S.v.name ? ', ' + S.v.name.split(' ')[0] : '')); say('Picked up where you left off.'); } } else { S.kind = null; ask(); }
-    try { history.pushState({ inquiry: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+    if (!PAGE) try { history.pushState({ inquiry: 1 }, ''); pushed = true; } catch (e) { pushed = false; }
+  }
+  function leave() {   // back to the page of this site they came from, or on to Home
+    closeMenu(true); hideTip(); busy = true; if (el.classList.contains('is-sent')) forget();
+    if (history.length > 1 && document.referrer.indexOf(location.origin + '/') === 0) history.back(); else location.href = './';
   }
   function close(quiet, popped) {
     if (el.hidden || busy) return;
+    if (PAGE) { leave(); return; }
     leaving = true; root.classList.remove('is-covered');
     closeMenu(true); hideTip(); clearTimeout(go.t); busy = true;
     if (pushed && !popped) { pushed = false; try { history.back(); } catch (e) {} } pushed = false;
@@ -522,7 +531,7 @@
   }
   addEventListener('popstate', function () { if (pushed) { pushed = false; if (busy) { busy = false; } close(false, true); } });
 
-  addEventListener('pageshow', function (e) { if (e.persisted && !el.hidden) { busy = false; close(true, true); } });   // Back, to a page that was left with the sheet open
+  addEventListener('pageshow', function (e) { if (e.persisted && !el.hidden) { busy = false; if (!PAGE) close(true, true); } });   // Back, to a page that was left with the sheet open
 
   // First: what brings you here? The cards are dealt out, as on Home.
   function ask(again) {
@@ -714,4 +723,9 @@
   ['pointerover', 'focusin', 'touchstart'].forEach(function (t) { document.addEventListener(t, warm, { capture: true, passive: true }); });
 
   var d0 = load(); if (d0) { S.kind = d0.kind; S.from = d0.from; S.v = d0.v; } mark();
+  if (PAGE) {
+    var q = new URLSearchParams(location.search), from = q.get('from');
+    $$('img').forEach(function (i) { i.loading = 'eager'; });
+    open({ kind: ORDER.filter(function (k) { return q.has(k); })[0] || null, from: WORK[from] ? from : null });
+  }
 })();
