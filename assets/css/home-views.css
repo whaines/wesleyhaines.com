@@ -1,22 +1,22 @@
 /* Home's other layouts (home-views.html). Loaded only when the shuffle button is used. */
 
 @property --s1 {
-  syntax: '<color>';
+  syntax: "<color>";
   inherits: true;
   initial-value: #dcdcff;
 }
 @property --s2 {
-  syntax: '<color>';
+  syntax: "<color>";
   inherits: true;
   initial-value: #eee6ff;
 }
 @property --page {
-  syntax: '<color>';
+  syntax: "<color>";
   inherits: false;
   initial-value: #fff;
 }
 @property --s3 {
-  syntax: '<color>';
+  syntax: "<color>";
   inherits: true;
   initial-value: #ffd9ee;
 }
@@ -33,11 +33,11 @@ html {
   background: var(--page);
   transition: --page 0.8s var(--ease);
 }
-[data-theme='dark'] {
+[data-theme="dark"] {
   --page: #000;
 }
 @property --lg-x {
-  syntax: '<percentage>';
+  syntax: "<percentage>";
   inherits: true;
   initial-value: 30%;
 }
@@ -66,8 +66,9 @@ html {
   --menu: rgba(255, 255, 255, 0.84);
   --veil: rgba(255, 255, 255, 0.5);
   --hair: rgba(0, 0, 0, 0.07);
+  --dot: rgba(0, 0, 0, 0.2);
 }
-[data-theme='dark'] {
+[data-theme="dark"] {
   color-scheme: dark;
   --ink: #fff;
   --grey: rgba(255, 255, 255, 0.6);
@@ -88,6 +89,7 @@ html {
   --menu: rgba(16, 14, 22, 0.84);
   --veil: rgba(255, 255, 255, 0.07);
   --hair: rgba(255, 255, 255, 0.1);
+  --dot: rgba(255, 255, 255, 0.26);
 }
 body {
   margin: 0;
@@ -130,7 +132,7 @@ img {
   user-select: none;
 }
 .sf {
-  font-family: 'Instrument Serif', ui-serif, Georgia, serif;
+  font-family: "Instrument Serif", ui-serif, Georgia, serif;
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.04em;
@@ -166,7 +168,7 @@ img {
   --on: var(--i);
   --nm: #f36302;
 }
-[data-theme='dark'] .c-etsy {
+[data-theme="dark"] .c-etsy {
   --b: #f36302;
   --i: #f7924e;
   --t: color-mix(in srgb, #f36302 33%, #000);
@@ -182,7 +184,7 @@ img {
   --on: var(--i);
   --nm: #f5017c;
 }
-[data-theme='dark'] .c-instagram {
+[data-theme="dark"] .c-instagram {
   --b: #f5017c;
   --i: #f96cb3;
   --t: color-mix(in srgb, #f5017c 33%, #000);
@@ -198,7 +200,7 @@ img {
   --on: var(--i);
   --nm: #9069cd;
 }
-[data-theme='dark'] .c-duolingo {
+[data-theme="dark"] .c-duolingo {
   --b: #9069cd;
   --i: #b094dc;
   --t: color-mix(in srgb, #9069cd 33%, #000);
@@ -214,7 +216,7 @@ img {
   --on: var(--i);
   --nm: #1db954;
 }
-[data-theme='dark'] .c-spotify {
+[data-theme="dark"] .c-spotify {
   --b: #1db954;
   --i: #58cb80;
   --t: color-mix(in srgb, #1db954 33%, #000);
@@ -230,7 +232,7 @@ img {
   --on: var(--i);
   --nm: #be854d;
 }
-[data-theme='dark'] .c-nike {
+[data-theme="dark"] .c-nike {
   --b: #be854d;
   --i: #cfa57b;
   --t: color-mix(in srgb, #be854d 33%, #000);
@@ -246,7 +248,7 @@ img {
   --on: var(--i);
   --nm: #004977;
 }
-[data-theme='dark'] .c-capitalone {
+[data-theme="dark"] .c-capitalone {
   --b: #0a6cab;
   --i: #ffffff;
   --t: color-mix(in srgb, #0a6cab 33%, #000);
@@ -262,7 +264,7 @@ img {
   --on: var(--i);
   --nm: #b65885;
 }
-[data-theme='dark'] .c-google {
+[data-theme="dark"] .c-google {
   --b: #b65885;
   --i: #cc8aaa;
   --t: color-mix(in srgb, #b65885 33%, #000);
@@ -278,7 +280,7 @@ img {
   --on: var(--i);
   --nm: #0fbdf0;
 }
-[data-theme='dark'] .c-playstation {
+[data-theme="dark"] .c-playstation {
   --b: #0fbdf0;
   --i: #49cdf4;
   --t: color-mix(in srgb, #0fbdf0 33%, #000);
@@ -294,7 +296,7 @@ img {
   --on: var(--i);
   --nm: #fff;
 }
-[data-theme='dark'] .c-services {
+[data-theme="dark"] .c-services {
   --b: #8c78a4;
   --i: #fff;
   --t: color-mix(in srgb, #8c78a4 33%, #000);
@@ -310,7 +312,7 @@ img {
   --on: var(--i);
   --nm: #000;
 }
-[data-theme='dark'] .c-me {
+[data-theme="dark"] .c-me {
   --b: #8c78a4;
   --i: #fff;
   --t: color-mix(in srgb, #8c78a4 33%, #000);
@@ -336,7 +338,7 @@ img {
     --s2 0.9s var(--ease),
     --s3 0.9s var(--ease);
 }
-[data-theme='dark'] .sky {
+[data-theme="dark"] .sky {
   --s1: #0c0f52;
   --s2: #170a38;
   --s3: #3a0a40;
@@ -476,7 +478,7 @@ img {
   outline-offset: 3px;
 }
 .bg::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   opacity: 0;
@@ -488,6 +490,7 @@ img {
 .card.hov .bg::after {
   opacity: 1;
 }
+.is-cover:not(.is-open) .card.hov:not(.lst) .bg::after,
 .is-dock:not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
@@ -512,7 +515,7 @@ img {
   transform: scale(1.07);
 }
 .card.ph .bg::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 35% 0 0;
   z-index: 1;
@@ -521,7 +524,7 @@ img {
 .card.c-me .bg::before {
   display: none;
 }
-[data-theme='dark'] .card.c-me .bg::before {
+[data-theme="dark"] .card.c-me .bg::before {
   display: block;
   inset: 0;
   background: linear-gradient(90deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6));
@@ -579,7 +582,7 @@ img {
   place-items: center;
 }
 .back::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 9px;
   border: 1.5px solid rgba(255, 255, 255, 0.6);
@@ -818,7 +821,7 @@ img {
   transition: color 0.3s;
 }
 .row::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   right: 0;
@@ -979,7 +982,7 @@ img {
   white-space: nowrap;
   transition: box-shadow 0.45s var(--ease);
 }
-[data-theme='dark'] .c-capitalone .btn {
+[data-theme="dark"] .c-capitalone .btn {
   background: rgba(255, 255, 255, 0.12);
 }
 .btn:hover {
@@ -1050,12 +1053,12 @@ img {
     transform 0.7s var(--ease);
 }
 @property --lg-x {
-  syntax: '<percentage>';
+  syntax: "<percentage>";
   inherits: false;
   initial-value: 30%;
 }
 @property --hero-zoom {
-  syntax: '<number>';
+  syntax: "<number>";
   inherits: true;
   initial-value: 1;
 }
@@ -1163,7 +1166,7 @@ body:not(.is-open) .dock .all,
   object-fit: contain;
 }
 .apps button::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 50%;
   bottom: -6px;
@@ -1175,7 +1178,7 @@ body:not(.is-open) .dock .all,
   transform: scale(0);
   transition: transform 0.4s var(--ease);
 }
-.apps button[aria-pressed='true']::after {
+.apps button[aria-pressed="true"]::after {
   transform: none;
 }
 .is-open .apps,
@@ -1282,7 +1285,7 @@ body:not(.is-open) .dock .all,
 .theme:hover {
   transform: scale(1.06) rotate(12deg);
 }
-[data-theme='dark'] .theme {
+[data-theme="dark"] .theme {
   background: linear-gradient(135deg, #4f6fe8, #8655ea);
 }
 .theme svg {
@@ -1290,14 +1293,14 @@ body:not(.is-open) .dock .all,
   height: 26px;
 }
 .theme .mo,
-[data-theme='dark'] .theme .su {
+[data-theme="dark"] .theme .su {
   display: none;
 }
-[data-theme='dark'] .theme .mo {
+[data-theme="dark"] .theme .mo {
   display: block;
 }
-[data-theme='dark'] .fl,
-html:not([data-theme='dark']) .fd {
+[data-theme="dark"] .fl,
+html:not([data-theme="dark"]) .fd {
   display: none;
 }
 ::view-transition-old(root),
@@ -1422,7 +1425,7 @@ html:not([data-theme='dark']) .fd {
   --brand-spotify-solid: #1db954;
   --brand-etsy-solid: #f36302;
 }
-[data-theme='dark'] {
+[data-theme="dark"] {
   --brand-readme-solid: #8c78a4;
   --brand-duolingo-solid: #9069cd;
   --brand-spotify-solid: #1db954;
@@ -1537,7 +1540,7 @@ html:not([data-theme='dark']) .fd {
 .navart--about i:nth-child(5) {
   --p: 100%;
 }
-[data-theme='dark'] :is(.navart--services, .navart--about) i {
+[data-theme="dark"] :is(.navart--services, .navart--about) i {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .navart svg {
@@ -1564,7 +1567,7 @@ html:not([data-theme='dark']) .fd {
 .navart__front {
   fill: #fff;
 }
-:root:not([data-theme='dark']) .navart__front {
+:root:not([data-theme="dark"]) .navart__front {
   filter: drop-shadow(0 0 0.6px rgba(60, 40, 0, 0.4)) drop-shadow(0 1.5px 2.5px rgba(60, 40, 0, 0.2));
 } /* a white bubble on light glass needs an edge */
 .navart circle {
@@ -1705,7 +1708,7 @@ body:not(.is-open) .dock .all,
     box-shadow: none;
     background: url(../icons/wes-memoji-b1b0f7.svg) center/contain no-repeat;
   }
-  [data-theme='dark'] .badge .sun {
+  [data-theme="dark"] .badge .sun {
     background-image: url(../icons/wes-memoji-0f67a3.svg);
   }
   .badge .sun i {
@@ -1713,14 +1716,13 @@ body:not(.is-open) .dock .all,
   }
 }
 
-/* ---------- the layouts to play with ---------- */
-.is-toss .stage.point,
+/* ---------- the layouts that move ---------- */
 .is-orbit .stage,
-.is-bubbles .stage.point,
-.is-chimes .stage.point {
+.is-panorama .stage {
   cursor: grab;
 }
-.is-orbit.is-open .stage {
+.is-orbit.is-open .stage,
+.is-panorama.is-open .stage {
   cursor: auto;
 }
 .stage.grabbing.grabbing {
@@ -1755,25 +1757,150 @@ body:not(.is-open) .dock .all,
 .is-orbit .hello {
   z-index: 20;
 }
-.strings {
+
+/* cover: the name goes behind the work, and the rest of the project is set beside it */
+.is-cover:not(.is-open) .card:not(.lst) .name {
+  z-index: -1;
+}
+.cov {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
+  color: var(--i);
+  font-size: 20px;
+  line-height: 1.24;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.is-cover:not(.is-open):not(.is-down) .cov {
+  opacity: 1;
+}
+.cov p {
+  position: absolute;
+  bottom: 0;
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.7s var(--ease);
+}
+.cov__q {
+  left: 0;
+  max-width: min(300px, 21vw);
+  text-wrap: pretty;
+}
+.cov__m {
+  right: 0;
+  text-align: right;
+}
+.cov__m span {
+  display: block;
+}
+.cov.off p {
+  opacity: 0;
+  transform: translateY(12px);
+  transition-duration: 0.18s;
+}
+.cov__slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  opacity: 0.45;
+  transition: transform 0.7s var(--ease);
+}
+.cov__slot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.is-m .cov {
+  font-size: 16px;
+}
+.cov.mid .cov__q {
+  max-width: none;
+  width: 100%;
+  text-align: center;
+  text-wrap: balance;
+}
+.cov.mid .cov__m {
+  display: none;
+}
+.is-xxl .cov {
+  font-size: 26px;
+}
+
+/* canvas: dotted paper, and an outline round the frame you point at */
+.grid {
+  position: absolute;
+  z-index: 0;
   left: 0;
   top: 0;
   width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
+  color: var(--dot);
   opacity: 0;
-  transition: opacity 0.25s;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 70%, transparent);
+  mask: linear-gradient(#000 70%, transparent);
 }
-.is-chimes:not(.is-down) .strings {
+.is-canvas:not(.is-open):not(.is-down) .grid {
   opacity: 1;
 }
-.strings path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  opacity: 0.42;
+.pickd {
+  position: absolute;
+  z-index: 24;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 0 0 2px var(--i);
+}
+.is-canvas .pickd.on {
+  opacity: 1;
+}
+.pickd i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -6px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1.5px var(--i);
+}
+.pickd i:nth-child(2) {
+  right: 0;
+}
+.pickd i:nth-child(3) {
+  bottom: 0;
+}
+.pickd i:nth-child(4) {
+  right: 0;
+  bottom: 0;
+}
+.pickd b {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translate(-50%, -50%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--i);
+  color: var(--paper);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.is-canvas .voice {
+  transform-origin: 0 0;
+}
+.is-canvas .card.ph .bg::before {
+  display: none;
+}
+.is-canvas .card.ph .name {
+  color: var(--ink);
 }

@@ -1358,12 +1358,10 @@
   var focus = el('section', 'focus');
   focus.setAttribute('aria-label', 'Project');
   var orb = el('div', 'orb', '<i></i>'), // the sunburst that Orbit turns around
-    strings = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), // what Chimes hangs from
-    lines = D.slice(0, N).map(function () {
-      return strings.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
-    });
-  strings.setAttribute('class', 'strings');
-  [orb, strings].forEach(function (e) {
+    grid = el('canvas', 'grid'), // the dotted paper under Canvas
+    pickd = el('div', 'pickd', '<i></i><i></i><i></i><i></i><b></b>'), // the outline round the frame you point at
+    cov = el('div', 'cov', '<i class="cov__slot"></i><p class="cov__q"></p><p class="cov__m"></p>'); // the lines on a cover
+  [orb, grid, pickd, cov].forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1453,9 +1451,9 @@
     'att',
     'bob',
     'fl',
+    'pv',
   ];
-  var HARD = ['x', 'y', 'r', 'nx', 'ny', 'nr'],
-    HARD2 = HARD.concat(['w', 'h', 'rad', 'ax', 'ay', 'aw', 'ns', 'fl']); // what a simulation decides outright, at once and after the cards have landed
+  var HARD = ['x', 'y', 'w', 'h', 'r', 'rad', 'ax', 'ay', 'aw', 'nx', 'ny', 'ns', 'nr', 'fl', 'pv']; // what a moving layout decides outright, once a card has landed in it
   var FAST = { o: 1, no: 1, mo: 1, go: 1, qo: 1 };
   function T0(o) {
     var t = {
@@ -1488,6 +1486,7 @@
       att: 1,
       bob: 0,
       fl: 0,
+      pv: 1300,
       z: 1,
       tilt: 0,
     };
@@ -1547,29 +1546,7 @@
     return bioP.offsetHeight;
   }
 
-  /* ---------- shared by the layouts to play with ---------- */
-  var touching = false; // a finger is on a card
-  // the greeting and intro in the middle, at the top
-  function crown() {
-    var ph = V.phone,
-      hs = ph ? clamp(V.H * 0.1, 58, 92) : clamp(Math.min(V.W * 0.13, V.H * 0.21), 84, 260),
-      vw = ph ? V.W - 44 : Math.min(520, V.W - 80),
-      y = V.top + (ph ? (V.sb ? 40 : 0) : -22);
-    HB = { x: V.W / 2, y: y, s: hs, ax: 0.5, max: V.W - 40 };
-    VB = { x: (V.W - vw) / 2, y: y + hs * 1.06 + 6, w: vw, a: 'center' };
-    return VB.y + voiceH(vw);
-  }
-  // the greeting on the left and the intro on the right, on one line at the top (one under the other on phones)
-  function shelf() {
-    var ph = V.phone,
-      W = V.W,
-      hs = ph ? clamp(Math.min(W * 0.2, V.H * 0.095), 54, 84) : clamp(Math.min(W * 0.092, V.H * 0.15), 72, 170),
-      vw = ph ? W - 2 * V.m : 340,
-      vh = voiceH(vw);
-    HB = { x: V.m, y: ph ? V.top : V.top - 14, s: hs, ax: 0, max: ph ? W - V.m - (V.sb ? V.sb + 8 : V.m) : W - 2 * V.m - vw - 24 };
-    VB = ph ? { x: V.m, y: V.top + hs + 8, w: vw, a: 'left' } : { x: W - V.m - vw, y: HB.y + hs * 0.94 - vh, w: vw, a: 'left' };
-    return ph ? VB.y + vh : HB.y + hs * 1.1;
-  }
+  /* ---------- shared by the layouts that move ---------- */
   // either side of the menu, as with the sentence; answers with the height that is left above
   function beside() {
     var ph = V.phone,
@@ -1584,6 +1561,11 @@
     VB = { x: ph ? V.m : W - V.m - vw, y: ph ? y + hs + 6 : y + (row - vh) / 2, w: vw, a: ph ? 'left' : 'right' };
     return bar ? V.H - V.bot + 4 : y - 10;
   }
+  // how much a card is being pointed at, eased, for the layouts that move by themselves
+  function near(i, dt) {
+    var c = cards[i];
+    return (c.nr = (c.nr || 0) + ((i === hov ? 1 : 0) - (c.nr || 0)) * (RM ? 1 : 1 - Math.exp(-dt * 11)));
+  }
   // the frontmost card under a point, turned cards included
   function inside(x, y) {
     var best = -1,
@@ -1596,216 +1578,19 @@
         dy = y - s.y.v,
         u = dx * Math.cos(a) - dy * Math.sin(a),
         v = dx * Math.sin(a) + dy * Math.cos(a);
-      if (Math.abs(u) < (s.w.v / 2) * Math.cos(s.fl.v * rad) && Math.abs(v) < s.h.v / 2 && c.z >= z) {
+      if (s.o.v > 0.3 && Math.abs(u) < (s.w.v / 2) * Math.cos(s.fl.v * rad) && Math.abs(v) < s.h.v / 2 && c.z >= z) {
         best = i;
         z = c.z;
       }
     }
     return best;
   }
-  /* A heap of rounded blocks. Each small step moves them, pushes apart what overlaps, and reads the speed back from how far they
-     really went; bounce and grip are then settled where they touch. */
-  function heap(b, dt, held) {
-    var n = 6,
-      h = dt / n,
-      R = V.phone ? 16 : 24,
-      live = b.filter(function (o) {
-        return o.on;
-      }),
-      turn = function (o, rx, ry, nx, ny) {
-        return rx * ny - ry * nx;
-      },
-      corners = function (o) {
-        var c = Math.cos(o.a),
-          s = Math.sin(o.a),
-          x = o.W / 2 - R,
-          y = o.H / 2 - R;
-        return [
-          [x, y],
-          [-x, y],
-          [-x, -y],
-          [x, -y],
-        ].map(function (p) {
-          return [o.x + p[0] * c - p[1] * s, o.y + p[0] * s + p[1] * c];
-        });
-      },
-      speed = function (o, rx, ry) {
-        return [o.vx - o.w * ry, o.vy + o.w * rx];
-      };
-    while (n--) {
-      var hits = [];
-      live.forEach(function (o) {
-        o.vy += 2500 * h;
-        if (Math.abs(o.vx) + Math.abs(o.vy) > 70) o.w -= Math.sin(o.a) * 24 * h; // bottom-heavy, so most land the right way up
-        o.px = o.x;
-        o.py = o.y;
-        o.pa = o.a;
-        o.x += o.vx * h;
-        o.y += o.vy * h;
-        o.a += o.w * h;
-      });
-      if (held && held.o.on) {
-        var o = held.o,
-          c = Math.cos(o.a),
-          s = Math.sin(o.a),
-          rx = held.lx * c - held.ly * s,
-          ry = held.lx * s + held.ly * c,
-          ew = Math.abs(c) * (o.W / 2 - R) + Math.abs(s) * (o.H / 2 - R) + R,
-          eh = Math.abs(s) * (o.W / 2 - R) + Math.abs(c) * (o.H / 2 - R) + R,
-          ex = clamp(P.x - rx, G.l + ew, G.r - ew) - o.x, // it stays on the page, however far the hand goes
-          ey = clamp(P_y() - ry, eh + 8, G.f - eh + 8) - o.y,
-          l = Math.hypot(ex, ey);
-        if (l > 0.01) {
-          ex /= l;
-          ey /= l;
-          var t = turn(o, rx, ry, ex, ey),
-            q = (Math.min(l, 90) * 0.16) / (o.im + o.ii * t * t);
-          o.x += ex * q * o.im;
-          o.y += ey * q * o.im;
-          o.a += t * q * o.ii;
-        }
-      }
-      // push a out of b (or out of a wall) along n, at the point p
-      var push = function (a, z, px, py, nx, ny, d) {
-        d = Math.min(d, 7);
-        var ax = px - a.x,
-          ay = py - a.y,
-          ta = turn(a, ax, ay, nx, ny),
-          w = a.im + a.ii * ta * ta,
-          bx = 0,
-          by = 0,
-          tb = 0;
-        if (z) {
-          bx = px - z.x;
-          by = py - z.y;
-          tb = turn(z, bx, by, nx, ny);
-          w += z.im + z.ii * tb * tb;
-        }
-        var q = (d * 0.8) / w,
-          va = speed(a, ax, ay),
-          vb = z ? speed(z, bx, by) : [0, 0];
-        a.x -= nx * q * a.im;
-        a.y -= ny * q * a.im;
-        a.a -= ta * q * a.ii;
-        if (z) {
-          z.x += nx * q * z.im;
-          z.y += ny * q * z.im;
-          z.a += tb * q * z.ii;
-        }
-        hits.push([a, z, ax, ay, bx, by, nx, ny, q, (vb[0] - va[0]) * nx + (vb[1] - va[1]) * ny]);
-      };
-      live.forEach(function (o) {
-        corners(o).forEach(function (p) {
-          if (p[1] + R > G.f) push(o, null, p[0], p[1] + R, 0, 1, p[1] + R - G.f);
-          if (p[0] - R < G.l) push(o, null, p[0] - R, p[1], -1, 0, G.l - p[0] + R);
-          if (p[0] + R > G.r) push(o, null, p[0] + R, p[1], 1, 0, p[0] + R - G.r);
-        });
-      });
-      for (var i = 0; i < live.length; i++)
-        for (var j = i + 1; j < live.length; j++) {
-          var A = live[i],
-            B = live[j],
-            dx = B.x - A.x,
-            dy = B.y - A.y;
-          if (dx * dx + dy * dy > Math.pow((Math.hypot(A.W, A.H) + Math.hypot(B.W, B.H)) / 2, 2)) continue;
-          var ca = corners(A),
-            cb = corners(B),
-            best = null;
-          [A.a, A.a + Math.PI / 2, B.a, B.a + Math.PI / 2].every(function (g) {
-            var nx = Math.cos(g),
-              ny = Math.sin(g);
-            if (nx * dx + ny * dy < 0) {
-              nx = -nx;
-              ny = -ny;
-            }
-            var hi = -1e9,
-              lo = 1e9;
-            ca.forEach(function (p) {
-              hi = Math.max(hi, p[0] * nx + p[1] * ny);
-            });
-            cb.forEach(function (p) {
-              lo = Math.min(lo, p[0] * nx + p[1] * ny);
-            });
-            hi += R;
-            lo -= R;
-            if (hi <= lo) return false;
-            if (!best || hi - lo < best.d - 0.2) best = { d: hi - lo, nx: nx, ny: ny, hi: hi, lo: lo };
-            return true;
-          }) || (best = null);
-          if (!best) continue;
-          var nx = best.nx,
-            ny = best.ny,
-            within = function (o, p) {
-              var c = Math.cos(o.a),
-                s = Math.sin(o.a),
-                x = p[0] - o.x,
-                y = p[1] - o.y;
-              return Math.abs(x * c + y * s) < o.W / 2 + 1 && Math.abs(-x * s + y * c) < o.H / 2 + 1;
-            },
-            any = false;
-          cb.forEach(function (p) {
-            var q = [p[0] - nx * R, p[1] - ny * R],
-              d = best.hi - (q[0] * nx + q[1] * ny);
-            if (d > 0 && within(A, q)) {
-              any = true;
-              push(A, B, q[0], q[1], nx, ny, d);
-            }
-          });
-          ca.forEach(function (p) {
-            var q = [p[0] + nx * R, p[1] + ny * R],
-              d = q[0] * nx + q[1] * ny - best.lo;
-            if (d > 0 && within(B, q)) {
-              any = true;
-              push(A, B, q[0], q[1], nx, ny, d);
-            }
-          });
-        }
-      live.forEach(function (o) {
-        o.vx = clamp((o.x - o.px) / h, -3200, 3200);
-        o.vy = clamp((o.y - o.py) / h, -3200, 3200);
-        o.w = clamp((o.a - o.pa) / h, -14, 14) * 0.9985;
-      });
-      hits.forEach(function (k) {
-        var a = k[0],
-          z = k[1],
-          nx = k[6],
-          ny = k[7],
-          va = speed(a, k[2], k[3]),
-          vb = z ? speed(z, k[4], k[5]) : [0, 0],
-          rx = vb[0] - va[0],
-          ry = vb[1] - va[1],
-          kick = function (ux, uy, dv) {
-            var ta = turn(a, k[2], k[3], ux, uy),
-              tb = z ? turn(z, k[4], k[5], ux, uy) : 0,
-              p = dv / (a.im + a.ii * ta * ta + (z ? z.im + z.ii * tb * tb : 0));
-            a.vx -= ux * p * a.im;
-            a.vy -= uy * p * a.im;
-            a.w -= ta * p * a.ii;
-            if (z) {
-              z.vx += ux * p * z.im;
-              z.vy += uy * p * z.im;
-              z.w += tb * p * z.ii;
-            }
-          },
-          vn = rx * nx + ry * ny,
-          want = k[9] < -150 ? -k[9] * 0.3 : 0,
-          tx = rx - vn * nx,
-          ty = ry - vn * ny,
-          vt = Math.hypot(tx, ty);
-        kick(nx, ny, want - vn);
-        if (vt > 0.01) kick(tx / vt, ty / vt, -Math.min(vt, vt * 0.22 + 3));
-      });
-    }
-    live.forEach(function (o) {
-      var e = Math.abs(Math.cos(o.a)) * (o.W / 2 - R) + Math.abs(Math.sin(o.a)) * (o.H / 2 - R) + R + 4;
-      o.x = clamp(o.x, e, V.W - e); // even a hard shove leaves it on the page
-    });
-  }
   /* ---------- the layouts: nine on this engine, and the original home ---------- */
   // geo() measures once per size, place() runs every frame and returns where everything wants to be.
   var LAY = {
     gallery: {
       sticky: true,
+      taps: true, // on a touch screen the first tap picks, the second opens
       geo: function () {
         var W = V.W,
           H = V.H,
@@ -2448,121 +2233,9 @@
       },
     },
 
-    /* ---------- four layouts to play with ---------- */
-    // These move by their own rules rather than by the springs: place() runs a small simulation, and hands back cards marked "hard",
-    // which go exactly where it says. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
-
-    toss: {
-      q: true,
-      grip: true,
-      geo: function () {
-        // a heap on top of the menu: pick one up, throw it, it lands where it lands
-        crown();
-        var a = Math.sqrt(V.W * (V.H - V.top - V.bot)),
-          b = V.phone ? a * 0.208 : clamp(a * 0.192, 118, 330),
-          self = this;
-        G = { l: V.phone ? 6 : V.m, r: V.W - (V.phone ? 6 : V.m), f: V.H - V.bot + (V.phone ? 4 : 10) };
-        if (!this.b)
-          this.b = D.slice(0, N).map(function () {
-            return { on: false, x: 0, y: 0, a: 0, vx: 0, vy: 0, w: 0 };
-          });
-        this.b.forEach(function (o, i) {
-          var k = [1.06, 0.98, 1, 0.92, 0.94, 1.08, 1.06, 1][i],
-            R = clamp(ratio[i], 0.86, 1.22);
-          o.W = b * k * Math.sqrt(R);
-          o.H = (b * k * 1.1) / Math.sqrt(R);
-          o.im = 40000 / (o.W * o.H);
-          o.ii = (12 * o.im) / (o.W * o.W + o.H * o.H);
-        });
-        this.wake = 0;
-        if (RM) {
-          this.b.forEach(function (o, i) {
-            o.on = true;
-            o.x = G.l + ((i % 4) + 0.5) * ((G.r - G.l) / 4);
-            o.y = G.f - 200 - (i >> 2) * b * 1.3;
-            o.a = (i % 3) * 0.12 - 0.12;
-            o.vx = o.vy = o.w = 0;
-          });
-          for (var n = 0; n < 260; n++) heap(self.b, 1 / 60);
-        }
-      },
-      enter: function () {
-        if (this.b)
-          this.b.forEach(function (o) {
-            o.on = false;
-          });
-        this.held = null;
-      },
-      place: function (now) {
-        var self = this,
-          dt = clamp((now - (this.t || now)) / 1000, 0, 0.03),
-          out = [];
-        this.t = now;
-        this.b.forEach(function (o, i) {
-          var c = cards[i];
-          if (o.on || piled || now < c.at || now < hold) return;
-          o.on = true;
-          o.x = c.s.x.v;
-          o.y = c.s.y.v;
-          o.a = c.s.r.v * rad;
-          o.vx = (Math.random() - 0.5) * V.W * 0.9;
-          o.vy = -240 - Math.random() * V.H * 0.5;
-          o.w = (Math.random() - 0.5) * 5;
-          self.wake = now;
-        });
-        if (dt && !piled && !(RM && !this.held)) {
-          var quick = this.b.some(function (o) {
-            return Math.abs(o.vx) + Math.abs(o.vy) > 9 || Math.abs(o.w) > 0.06;
-          });
-          if (quick || this.held) this.wake = now;
-          if (now - this.wake < 450) heap(this.b, dt, this.held); // at rest, it stays at rest
-        }
-        for (var i = 0; i < N; i++) {
-          var o = this.b[i],
-            up = this.held && this.held.o === o,
-            ns = Math.min(o.H * 0.2, (o.W - 24) / NW[i]),
-            t = T0({
-              x: o.x,
-              y: o.y,
-              w: o.W,
-              h: o.H,
-              r: o.a / rad,
-              rad: V.phone ? 16 : 24,
-              z: up ? 40 : i === hov ? 12 : 3,
-              sh: up ? 2.2 : 0.5,
-              att: 0,
-              hard: o.on,
-              go: i === hov && !V.phone && o.W > 170 ? 1 : 0,
-            });
-          artIn(t, i, o.W * 0.08, o.H * 0.06, o.W * 0.84, o.H * 0.9 - ns * 1.15);
-          nameAt(t, midX(i, o.W, ns), o.H - ns * 1.28, ns);
-          out.push(t);
-        }
-        return out;
-      },
-      hit: function (x, y) {
-        return inside(x, y);
-      },
-      grab: function (i) {
-        var o = this.b[i],
-          c = Math.cos(o.a),
-          s = Math.sin(o.a),
-          dx = P.x - o.x,
-          dy = P_y() - o.y;
-        this.held = { o: o, lx: dx * c + dy * s, ly: -dx * s + dy * c };
-      },
-      pull: function () {},
-      drop: function () {
-        this.held = null;
-        this.wake = performance.now();
-      },
-      nudge: function (i) {
-        var o = this.b[i];
-        o.vy -= 520;
-        o.w += (Math.random() - 0.5) * 3;
-        this.wake = performance.now();
-      },
-    },
+    /* ---------- the layouts that move ---------- */
+    // These run by their own rules rather than by the springs: place() hands back cards marked "hard", which go exactly where it says once
+    // they have landed. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
 
     orbit: {
       q: true,
@@ -2610,8 +2283,7 @@
           var th = this.a + (i / N) * 2 * Math.PI + Math.PI / 2,
             z = (Math.sin(th) + 1) / 2,
             k = 0.36 + 0.64 * z * (0.4 + 0.6 * z),
-            on = i === hov,
-            m = on ? 1.07 : 1,
+            m = 1 + 0.07 * near(i, dt),
             w = G.w * k * m,
             h = G.h * k * m,
             ns = Math.min(h * 0.17, (w - 16) / NW[i]),
@@ -2659,338 +2331,460 @@
       },
     },
 
-    bubbles: {
-      q: true,
-      grip: true,
-      all: true,
+    /* One project at a time, like the front of a magazine: the name across the top, the work in front of it. */
+    cover: {
+      sticky: true,
+      flood: true,
+      free: true,
+      taps: true,
       geo: function () {
-        // foam: whatever you come near swells, and the rest make room
         var W = V.W,
+          H = V.H,
           ph = V.phone,
-          y0 = shelf() + (ph ? 6 : 10),
-          y1 = V.H - V.bot + (ph ? 6 : 10),
-          rows = ph ? [2, 3, 2, 3] : V.wide ? [5, 5] : [3, 4, 3],
-          wide = V.wide ? 5.5 : Math.max.apply(null, rows),
-          s = Math.min((W - 2 * (ph ? 8 : V.m)) / wide, (y1 - y0) / (1 + (rows.length - 1) * 0.87)),
-          sx = (W - 2 * (ph ? 8 : V.m)) / wide,
-          sy = rows.length > 1 ? (y1 - y0 - s) / (rows.length - 1) : 0,
-          at = [],
+          mid = !V.wide, // the question goes under the work
+          m = V.m,
+          low = beside(),
+          g = ph ? 5 : 10,
+          tw = ph ? Math.min(44, (W - 2 * m - 7 * g) / N) : clamp(W * 0.05, 58, 96),
+          th = ph ? tw : tw * 0.78,
+          sy0 = low - th / 2 - (ph ? 4 : 10),
+          top = ph ? V.top + 58 : V.top - 48,
+          bot = sy0 - th / 2 - (ph ? 12 : 20),
+          qh = 0,
           self = this;
-        rows.forEach(function (n, r) {
-          for (var j = 0; j < n; j++)
-            at.push([
-              W / 2 + (j - (n - 1) / 2 + (V.wide ? (r % 2 ? 0.25 : -0.25) : 0)) * sx,
-              y0 + (y1 - y0 - (rows.length - 1) * Math.min(sy, s * 0.93)) / 2 + r * Math.min(sy, s * 0.93),
-            ]);
+        cov.firstChild.style.cssText = 'width:' + tw + 'px;height:' + th + 'px';
+        G = { tw: tw, th: th, g: g, x0: W / 2 - (N * tw + (N - 1) * g) / 2 + tw / 2, sy: sy0, bot: bot, at: [] };
+        cov.style.cssText = 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + bot + 'px';
+        if (mid) {
+          qh = ph ? 64 : 58;
+          bot -= qh + 12;
+        }
+        cov.classList.toggle('mid', mid);
+        var A = bot - top,
+          Lq = $('.cov__q', cov),
+          Lm = $('.cov__m', cov),
+          em = function (t) {
+            gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+            if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
+            return gc.measureText(t).width / 100;
+          };
+        D.slice(0, N).forEach(function (d, i) {
+          self.lines(d);
+          var qr = m + Lq.offsetWidth + 16,
+            ml = W - m - Lm.offsetWidth - 16,
+            qt = bot - Lq.offsetHeight - 6,
+            mt = bot - Lm.offsetHeight - 6,
+            // do the letters, or the tail of a p or a y, run into the lines set beside the work?
+            meets = function (ns, y) {
+              var x0 = W / 2 - ((NW[i] - 0.08) * ns) / 2;
+              return (
+                !mid &&
+                d.n.split('').some(function (l, j) {
+                  var a = x0 + em(d.n.slice(0, j)) * ns,
+                    b = x0 + em(d.n.slice(0, j + 1)) * ns,
+                    low = y + (/[gpy]/.test(l) ? 1 : 0.7) * ns;
+                  return (a < qr && low > qt) || (b > ml && low > mt);
+                })
+              );
+            };
+          var ns = Math.min((W - 2 * m - (ph ? 4 : 44)) / (NW[i] - 0.02), A * (mid ? 0.6 : 0.92)),
+            wide = !ph && NW[i] * ns > W - 2 * (m + 250), // clear of the corners
+            y = wide ? Math.max(top, V.top + 4) : top;
+          while (ns > 60 && meets(ns, y)) ns *= 0.98;
+          var ny = y - ns * 0.135, // where the letters start on their line
+            ay = y + ns * 0.69 * (mid ? 0.62 : 0.4),
+            ah = Math.min(bot - ay, A * 0.78),
+            aw = Math.min(ah * ratio[i], W * (mid ? 0.86 : 0.46));
+          ah = aw / ratio[i];
+          G.at[i] = { ns: ns, x: W / 2 - ((NW[i] - 0.08) * ns) / 2, y: ny, aw: aw, ah: ah, ay: bot - ah / 2 };
         });
-        G = { s: s, y0: y0, y1: y1, x0: ph ? 6 : 14, x1: W - (ph ? 6 : 14) };
-        var order = ph ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] : V.wide ? [0, 1, 2, 3, 8, 9, 4, 5, 6, 7] : [0, 1, 2, 8, 3, 4, 9, 5, 6, 7];
-        if (!this.b)
-          this.b = cards.map(function () {
-            return { on: false, x: 0, y: 0, vx: 0, vy: 0, r: 20, q: 0, qv: 0 };
-          });
-        order.forEach(function (i, n) {
-          var o = self.b[i];
-          o.hx = at[n][0];
-          o.hy = at[n][1];
-          o.k = [1.05, 0.94, 0.98, 1.04, 0.92, 1, 1.03, 0.95, 0.9, 0.88][i];
-        });
+        self.picked(true);
+      },
+      lines: function (d) {
+        $('.cov__q', cov).textContent = d.q;
+        $('.cov__m', cov).innerHTML = '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>';
       },
       enter: function () {
-        if (this.b)
-          this.b.forEach(function (o) {
-            o.on = false;
-          });
-        this.held = null;
+        this.auto = !RM;
+        this.t = 0;
+      },
+      picked: function (now) {
+        var d = D[sel],
+          self = this,
+          f = function () {
+            cov.className = 'cov c-' + d.k + (V.wide ? '' : ' mid');
+            self.lines(d);
+          };
+        this.t = performance.now();
+        cov.firstChild.style.transform = 'translate(' + (G.x0 - V.m + sel * (G.tw + G.g) - G.tw / 2) + 'px,' + (G.sy - G.th / 2) + 'px)';
+        clearTimeout(this.w);
+        if (now || RM) f();
+        else {
+          cov.classList.add('off');
+          this.w = setTimeout(f, 190);
+        }
       },
       place: function (now) {
-        var dt = clamp((now - (this.t || now)) / 1000, 0, 0.032),
-          self = this,
-          out = [],
-          near = hov >= 0 && !this.held,
-          b = this.b,
-          i,
-          j,
-          n;
-        this.t = now;
-        b.forEach(function (o, i) {
-          var c = cards[i];
-          if (o.on || piled || now < c.at || now < hold) return;
-          o.on = true;
-          o.x = c.s.x.v;
-          o.y = c.s.y.v;
-          o.r = Math.min(c.s.w.v, c.s.h.v) / 2;
-          o.vx = (Math.random() - 0.5) * 500;
-          o.vy = (Math.random() - 0.5) * 500;
-        });
-        for (n = 0; n < 3; n++) {
-          var h = dt / 3;
-          b.forEach(function (o, i) {
-            if (!o.on) return;
-            var base = G.s * 0.5 * o.k,
-              d = P.on || touching ? Math.hypot(P.x - o.hx, P_y() - o.hy) / G.s : 9,
-              want = base * (near && i === hov ? (V.phone ? 1.42 : 1.44) : near || self.held ? 0.88 + 0.16 * Math.exp(-d * d) : 1),
-              x = o.hx + (RM ? 0 : Math.sin(now / 1700 + i * 1.9) * G.s * 0.018),
-              y = o.hy + (RM ? 0 : Math.cos(now / 1450 + i * 2.3) * G.s * 0.022),
-              mine = self.held && self.held.o === o;
-            if (RM) {
-              o.x = x;
-              o.y = y;
-              o.r = want;
-              return;
-            }
-            if (mine) {
-              x = clamp(P.x - self.held.dx, G.x0 + o.r, G.x1 - o.r); // it stays on the page, however far the hand goes
-              y = clamp(P_y() - self.held.dy, o.r + 8, V.H - o.r - 8);
-            }
-            var k = mine ? 420 : 46,
-              c = mine ? 34 : 6.4;
-            o.vx += (k * (x - o.x) - c * o.vx) * h;
-            o.vy += (k * (y - o.y) - c * o.vy) * h;
-            o.x += o.vx * h;
-            o.y += o.vy * h;
-            o.r += (want - o.r) * (1 - Math.exp(-h * 11));
-            // a wobble, set off by being pushed or thrown
-            o.qv += (-190 * o.q - 9 * o.qv + clamp(Math.abs(o.vx) - Math.abs(o.vy), -900, 900) * 0.014) * h;
-            o.q += o.qv * h;
-          });
-          for (i = 0; i < ALL; i++)
-            for (j = i + 1; j < ALL; j++) {
-              var p = b[i],
-                q = b[j];
-              if (!p.on || !q.on) continue;
-              var dx = q.x - p.x,
-                dy = q.y - p.y,
-                l = Math.hypot(dx, dy) || 1,
-                gap = p.r + q.r + (V.phone ? 3 : 6) - l;
-              if (gap <= 0) continue;
-              dx /= l;
-              dy /= l;
-              var pw = i === hov || (self.held && self.held.o === p) ? 0.12 : j === hov || (self.held && self.held.o === q) ? 0.88 : 0.5,
-                firm = clamp((now - Math.max(cards[i].at, cards[j].at) - 250) / 900, 0, 1), // fresh ones slip past each other to their places
-                f = RM ? 1 : 0.34 * firm,
-                rv = (q.vx - p.vx) * dx + (q.vy - p.vy) * dy;
-              p.x -= dx * gap * f * pw;
-              p.y -= dy * gap * f * pw;
-              q.x += dx * gap * f * (1 - pw);
-              q.y += dy * gap * f * (1 - pw);
-              if (rv < 0 && firm === 1) {
-                p.vx += dx * rv * 0.8 * pw;
-                p.vy += dy * rv * 0.8 * pw;
-                q.vx -= dx * rv * 0.8 * (1 - pw);
-                q.vy -= dy * rv * 0.8 * (1 - pw);
-              }
-            }
-          b.forEach(function (o) {
-            if (!o.on || (self.held && self.held.o === o)) return;
-            var lo = G.x0 + o.r,
-              hi = G.x1 - o.r;
-            if (o.x < lo) {
-              o.x = lo;
-              o.vx = Math.abs(o.vx) * 0.5;
-            } else if (o.x > hi) {
-              o.x = hi;
-              o.vx = -Math.abs(o.vx) * 0.5;
-            }
-            if (o.y > G.y1 - o.r + 6) {
-              o.y = G.y1 - o.r + 6;
-              o.vy = -Math.abs(o.vy) * 0.5;
-            } else if (o.y < G.y0 + o.r - 8) {
-              o.y += (G.y0 + o.r - 8 - o.y) * 0.3;
-              if (o.vy < 0) o.vy *= 0.6;
-            }
-          });
-        }
-        for (i = 0; i < ALL; i++) {
-          var o = b[i],
-            e = clamp(o.q, -0.09, 0.09),
-            w = o.r * 2 * (1 + e),
-            hh = o.r * 2 * (1 - e),
-            on = i === hov,
-            ns = Math.min(o.r * 0.36, (o.r * 1.42) / NW[i]),
-            t = T0({ x: o.x, y: o.y, w: w, h: hh, rad: Math.max(w, hh) / 2, z: on ? 20 : 3, sh: on ? 1.1 : 0.35, att: 0, hard: o.on });
-          artIn(t, i, w * 0.17, hh * 0.09, w * 0.66, hh * 0.56);
-          nameAt(t, midX(i, w, ns), hh * 0.67, ns);
+        var out = [],
+          W = V.W,
+          lx = RM ? 0 : P.lx - 0.5,
+          ly = RM ? 0 : P.ly - 0.5;
+        if (hov >= 0 || down || open >= 0 || kb || sy > 4) this.t = now;
+        if (hov >= 0) this.auto = false; // the covers turn by themselves until someone reaches for one
+        if (this.auto && !piled && now > soften && now - this.t > 4200) pick((sel + 1) % N);
+        for (var i = 0; i < N; i++) {
+          var a = G.at[i],
+            t;
+          if (i === sel) {
+            var dx = this.held ? P.x - this.held.x : 0;
+            t = T0({
+              x: W / 2 - lx * 34 + dx * 0.24,
+              y: a.ay - ly * 16 + (RM ? 0 : Math.sin(now / 1100) * 5),
+              w: a.aw,
+              h: a.ah,
+              fa: 0,
+              z: 12,
+              tilt: 0.8,
+              rad: 20,
+              att: 0.5,
+            });
+            artIn(t, i, 0, 0, t.w, t.h);
+            t.nx = a.x + lx * 16 + dx * 0.12;
+            t.ny = a.y;
+            t.ns = a.ns;
+          } else {
+            t = T0({ x: G.x0 + i * (G.tw + G.g), y: G.sy, w: G.tw, h: G.th, z: 3, no: 0, rad: Math.min(RD, G.tw * 0.24), att: 0 });
+            artIn(t, i, t.w * 0.12, t.h * 0.1, t.w * 0.76, t.h * 0.8);
+            t.nx = a.x + (i < sel ? -1 : 1) * W * 0.07;
+            t.ny = a.y;
+            t.ns = a.ns;
+          }
           out.push(t);
         }
         return out;
       },
       hit: function (x, y) {
-        for (var i = 0; i < ALL; i++) if (Math.hypot(x - this.b[i].x, y - this.b[i].y) < this.b[i].r) return i;
-        return -1;
+        var i = Math.floor((x - G.x0 + G.tw / 2 + G.g / 2) / (G.tw + G.g)),
+          a = G.at[sel];
+        if (Math.abs(y - G.sy) < G.th / 2 + 8 && i >= 0 && i < N) return i;
+        return Math.abs(x - V.W / 2) < a.aw / 2 && Math.abs(y - a.ay) < a.ah / 2 ? sel : -1;
       },
-      grab: function (i) {
-        var o = this.b[i];
-        this.held = { o: o, dx: P.x - o.x, dy: P_y() - o.y };
+      grab: function () {
+        this.held = { x: P.x };
+        this.auto = false;
       },
       pull: function () {},
       drop: function () {
+        var dx = P.x - this.held.x;
         this.held = null;
+        if (Math.abs(dx) > 44) pick((sel + (dx < 0 ? 1 : -1) + N) % N);
       },
     },
 
-    chimes: {
+    /* A curved wall of work with you in the middle of it. Every card is where a real wall would put it: the camera stands K radii back,
+       and each card is turned and foreshortened to match, so the wall narrows to nothing at the sides and nothing is ever cut off. */
+    panorama: {
       q: true,
-      grip: true,
+      free: true,
       geo: function () {
-        // eight tags on strings: brush through them, or pull one down and let go
         var W = V.W,
           H = V.H,
           ph = V.phone,
-          low = beside(),
-          y0 = ph ? V.top + 58 : V.top - 4,
-          rows = V.wide ? 2 : 3,
-          p = V.wide ? (W - 2 * V.m) / 8 : (W - 2 * (ph ? 10 : V.m)) / 3,
-          h = Math.min(((low - y0) / rows) * (V.wide ? 0.86 : 0.9), (V.wide ? p * 1.16 : p * 0.84) * 1.24),
-          w = h / 1.24,
-          left = low - y0 - rows * h,
-          self = this,
-          at = V.wide
-            ? [0, 1, 2, 3, 4, 5, 6, 7].map(function (i) {
-                return [V.m + (i + 0.5) * p, i % 2, [0.04, 0.42, 0.2, 0.96, 0.08, 0.5, 0.22, 0.88][i]];
-              })
-            : [
-                [0.5, 0, 0.1],
-                [1.5, 0, 0.35],
-                [2.5, 0, 0],
-                [0.97, 1, 0.55],
-                [2.03, 1, 0.35],
-                [0.5, 2, 0.85],
-                [1.5, 2, 1],
-                [2.5, 2, 0.8],
-              ].map(function (a) {
-                return [(ph ? 10 : V.m) + a[0] * p, a[1], a[2]];
-              });
-        G = { w: w, h: h };
-        if (!this.b)
-          this.b = at.map(function () {
-            return { on: false, a: 0, v: 0, l: 0, lv: 0, s: 0, sv: 0 };
-          });
-        at.forEach(function (q, i) {
-          var o = self.b[i];
-          var e = w / 2 + (ph ? 14 : V.m + w * 0.14); // room to swing before it meets the edge of the screen
-          o.x = clamp(q[0], e, W - e);
-          o.L = y0 + q[1] * h + left * q[2] + h / 2 + 14;
-        });
+          K = ph ? 2.3 : 2,
+          end = Math.acos(-1 / K) - 0.13, // where the wall would be seen edge on, less a little
+          step = (2 * end) / (ph ? 3.5 : V.wide ? 7.15 : 4.5),
+          hw = Math.tan(step / 2) * 0.95,
+          reach = 0,
+          tall = 0,
+          f,
+          i,
+          top = ph ? V.top + 62 : V.top + 6,
+          bot = ph ? H - V.bot - 4 : H - (W >= 1080 ? 34 : V.bot),
+          cy = (top + bot) / 2;
+        for (i = 0; i <= 60; i++) {
+          // how far out, and how tall, the near edge of a card gets on its way round
+          var e = (end * i) / 60,
+            z = K + Math.cos(e) - hw * Math.sin(e);
+          reach = Math.max(reach, (Math.sin(e) + hw * Math.cos(e)) / z);
+          tall = Math.max(tall, 1 / z);
+        }
+        f = (W / 2 - (ph ? 8 : V.m)) / reach;
+        var h = Math.min((bot - top) / (f * tall), 2 * hw * (ph ? 2.4 : 1.9));
+        G = { K: K, end: end, step: step, f: f, cy: cy, h: h, w: 2 * hw };
+        var s2 = f / (K + Math.cos(step * 1.6)), // the greeting and the intro sit in the dips above and below
+          rise = (h * s2) / 2,
+          vw = ph ? Math.min(W - 48, 330) : Math.min(500, W * 0.4),
+          vh = voiceH(vw),
+          room = cy - rise - (top - (ph ? 10 : 46)),
+          hs = clamp(room * 0.96, ph ? 40 : 60, ph ? 84 : 250);
+        HB = { x: W / 2, y: cy - rise - hs * 1.1 - (ph ? 4 : 6), s: hs, ax: 0.5, max: W * (ph ? 0.8 : 0.5) };
+        VB = { x: (W - vw) / 2, y: cy + rise + (ph ? 12 : 18), w: vw, a: 'center' };
       },
+      a: 0,
+      v: 0,
+      look: 0,
       enter: function () {
-        if (this.b)
-          this.b.forEach(function (o) {
-            o.on = false;
-          });
-        this.held = null;
-        this.px = null;
+        this.a = 0.4;
+        this.v = RM ? 0 : -1.7;
+        this.to = null;
       },
       place: function (now) {
-        var dt = clamp((now - (this.t || now)) / 1000, 0, 0.032),
-          self = this,
+        var dt = clamp((now - (this.t || now)) / 1000, 0, 0.034),
           out = [],
-          x = P.x,
-          y = P_y(),
-          from = this.px;
+          span = N * G.step,
+          K = G.K;
         this.t = now;
-        this.px = P.on || touching ? x : null;
-        this.b.forEach(function (o, i) {
-          var c = cards[i];
-          if (!o.on && !piled && now >= c.at && now >= hold) {
-            o.on = true;
-            var dx = c.s.x.v - o.x,
-              dy = c.s.y.v + 14;
-            o.a = RM ? 0 : clamp(Math.atan2(dx, dy), -1.3, 1.3);
-            o.l = RM ? o.L : Math.hypot(dx, dy);
-            o.v = o.lv = o.s = o.sv = 0;
-          }
-          if (!o.on || RM) return;
-          var mine = self.held && self.held.i === i;
-          if (mine) {
-            var tx = x - self.held.dx - o.x,
-              ty = Math.max(60, y - self.held.dy + 14),
-              a = clamp(Math.atan2(tx, ty), -1.35, 1.35);
-            o.v = dt ? clamp((a - o.a) / dt, -9, 9) * 0.5 : 0;
-            o.a += (a - o.a) * (1 - Math.exp(-dt * 26));
-            o.lv = 0;
-            o.l += (Math.min(Math.hypot(tx, ty), o.L + 190) - o.l) * (1 - Math.exp(-dt * 26));
-          } else {
-            // brushed: the pointer went through the string, or is moving across the tag
-            if (from != null && dt && !self.held && x !== from && sy < V.H * 0.08) {
-              var at = o.x + Math.tan(o.a) * (y + 14),
-                tag = Math.abs(x - (o.x + Math.sin(o.a) * o.l)) < G.w / 2 && Math.abs(y - (Math.cos(o.a) * o.l - 14)) < G.h / 2;
-              if (tag || (y < o.l * Math.cos(o.a) - G.h / 2 && (from - at) * (x - at) <= 0))
-                o.v += (clamp((x - from) / dt, -2200, 2200) / o.l) * (tag ? 0.05 : 0.22);
-            }
-            for (var n = 0; n < 4; n++) {
-              var h = dt / 4;
-              o.v += (-(2600 / o.L) * Math.sin(o.a) - 1.15 * o.v + Math.sin(now / 1900 + o.x * 0.006) * 0.05) * h;
-              o.a = clamp(o.a + o.v * h, -1.35, 1.35);
-              o.lv += (-150 * (o.l - o.L) - 7 * o.lv) * h;
-              o.l += o.lv * h;
-            }
-          }
-          // the tag trails its string a little
-          o.sv += (-120 * o.s - 8 * o.sv - o.v * 26) * dt;
-          o.s += o.sv * dt;
-        });
+        if (this.to != null) {
+          var d = this.to - this.a;
+          d -= Math.round(d / span) * span;
+          this.a += d * (RM ? 1 : 1 - Math.exp(-dt * 7));
+          this.v = 0;
+        } else if (!this.held && !piled) {
+          var rest = RM || hov >= 0 || open >= 0 || kb ? 0 : -0.045;
+          this.v += (rest - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.4 ? 1.7 : 3)));
+          this.a += this.v * dt;
+        }
+        this.look = RM || this.held ? this.look : (P.lx - 0.5) * -0.34;
         for (var i = 0; i < N; i++) {
-          var o = this.b[i],
-            on = i === hov,
-            k = on && !this.held ? 1.06 : 1,
-            w = G.w * k,
-            h = G.h * k,
-            r = -o.a + clamp(o.s, -0.5, 0.5),
-            tx = o.x + Math.sin(o.a) * (o.l - G.h / 2),
-            ty = Math.cos(o.a) * (o.l - G.h / 2) - 14,
-            ns = Math.min(h * 0.17, (w - 18) / NW[i]),
+          var th = (i - (N - 1) / 2) * G.step + this.a + this.look;
+          th -= Math.round(th / span) * span;
+          var e = clamp(th, -G.end, G.end),
+            z = K + Math.cos(e),
+            s = G.f / z,
+            m = near(i, dt),
+            c = clamp((K * Math.cos(e) + 1) / z, 0, 1),
+            w = G.w * s * (1 + 0.06 * m),
+            h = G.h * s * (1 + 0.06 * m),
+            nw = (w - (V.phone ? 16 : 28)) / NW[i],
+            ns = Math.min(h * 0.2, nw, w * 0.36),
             t = T0({
-              x: tx - Math.sin(r) * (h / 2),
-              y: ty + Math.cos(r) * (h / 2),
+              x: V.W / 2 + s * Math.sin(e),
+              y: G.cy + (RM ? 0 : (P.ly - 0.5) * -14 * (s / G.f)),
               w: w,
               h: h,
-              r: r / rad,
-              rad: V.phone ? 14 : 20,
-              z: this.held && this.held.i === i ? 30 : on ? 20 : 3,
-              sh: on ? 1.3 : 0.7,
+              rad: clamp(w * 0.07, 10, 26),
+              fl: (-(e < 0 ? -1 : 1) * Math.acos(c) * (1 - 0.3 * m)) / rad,
+              pv: (G.f * Math.sqrt(K * K - 1)) / z,
+              z: 2 + Math.round(Math.abs(e) * 10) + (i === hov ? 30 : 0),
+              sh: m * 1.3,
               att: 0,
-              hard: o.on,
+              o: clamp((G.end - Math.abs(th)) / 0.22, 0.012, 1), // never quite nothing, so the keyboard can still reach the one round the back
+              hard: true,
             });
-          artIn(t, i, w * 0.08, h * 0.1, w * 0.84, h * 0.84 - ns * 1.15);
-          nameAt(t, midX(i, w, ns), h - ns * 1.32, ns);
-          // the edges of the screen are walls: a tag bumps into them and never leaves the page
-          var half = (w / 2) * Math.abs(Math.cos(r)) + (h / 2) * Math.abs(Math.sin(r)),
-            wall = clamp(t.x, 6 + half, V.W - 6 - half);
-          if (o.on && wall !== t.x) {
-            if (o.v * (t.x - wall) > 0) o.v *= -0.35;
-            t.x = wall;
-          }
-          t.top = [tx, ty];
+          t.no = t.o < 0.05 ? 0 : t.o;
+          artIn(t, i, w * 0.08, h * 0.07, w * 0.84, h * 0.82 - ns * 1.1);
+          nameAt(t, midX(i, w, ns), h - ns * 1.32 - h * 0.02, ns);
           out.push(t);
         }
         return out;
-      },
-      after: function () {
-        // the strings, drawn to wherever the tags ended up
-        for (var i = 0; i < N; i++) {
-          var o = this.b[i],
-            s = cards[i].s,
-            a = s.r.v * rad,
-            x = s.x.v + (Math.sin(a) * s.h.v) / 2,
-            y = s.y.v - (Math.cos(a) * s.h.v) / 2,
-            show = o.on && !piled && open !== i && !((cards[i].p || 0) > 0),
-            d = show ? 'M' + F(o.x) + ' -14Q' + F((o.x + x) / 2 - clamp(o.v * o.l * 0.05, -60, 60)) + ' ' + F((y - 14) / 2) + ' ' + F(x) + ' ' + F(y + 3) : '';
-          if (o.d !== d) lines[i].setAttribute('d', (o.d = d));
-        }
       },
       hit: function (x, y) {
         return inside(x, y);
       },
-      grab: function (i) {
-        this.held = { i: i, dx: P.x - cards[i].s.x.v, dy: P_y() - cards[i].s.y.v };
+      grab: function () {
+        this.to = null;
+        this.held = { a: this.a, x: P.x, px: P.x, pt: performance.now(), v: 0, r: (V.W / 2) * 0.72 };
       },
-      pull: function () {},
+      pull: function () {
+        var h = this.held,
+          n = performance.now();
+        this.a = h.a + (P.x - h.x) / h.r;
+        if (n > h.pt) h.v = h.v * 0.5 + ((P.x - h.px) / h.r / ((n - h.pt) / 1000)) * 0.5;
+        h.px = P.x;
+        h.pt = n;
+      },
       drop: function () {
+        this.v = performance.now() - this.held.pt > 90 ? 0 : clamp(this.held.v, -7, 7);
         this.held = null;
       },
       nudge: function (i) {
-        this.b[i].v += 1.6;
+        this.to = -(i - (N - 1) / 2) * G.step - this.look;
+      },
+    },
+
+    /* Everything laid out like a design file, on paper that stretches: the spot you point at gets more of the page and the rest makes
+       room for it. The edges stay where they are and the spot stays under the pointer, so nothing is pushed off the page or covered. */
+    canvas: {
+      q: true,
+      free: true,
+      k: 0,
+      fx: 0.5,
+      fy: 0.5,
+      geo: function () {
+        var ph = V.phone || !V.wide, // two columns, on anything taller than it is wide
+          // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting, the intro
+          S = ph ? [358, 676] : [1392, 726],
+          L = ph
+            ? [
+                [0, 6, 166, 138],
+                [184, 0, 174, 132],
+                [0, 160, 178, 140],
+                [196, 148, 162, 152],
+                [0, 424, 166, 120],
+                [184, 418, 174, 126],
+                [0, 558, 178, 118],
+                [196, 558, 162, 118],
+                null,
+                null,
+                [0, 308, 330, 44],
+                [2, 354, 354, 56],
+              ]
+            : [
+                [0, 30, 244, 306],
+                [282, 0, 330, 264],
+                [650, 24, 226, 276],
+                [918, 0, 204, 268],
+                [1164, 44, 228, 330],
+                [0, 378, 256, 276],
+                [300, 480, 308, 246],
+                [650, 464, 274, 262],
+                [1172, 412, 220, 292],
+                [964, 486, 168, 240],
+                [280, 296, 636, 166],
+                [932, 322, 214, 150],
+              ];
+        this.all = !ph; // Services and Read.me join in where there is room
+        G = { x: V.m, tall: ph, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, c: L, S: S };
+        G.h = V.H - V.bot - (V.phone ? 2 : -6) - G.y;
+        G.ns = V.phone ? 19 : clamp(Math.min(V.W * 0.018, G.h * 0.038), 20, 44);
+        var g = L[10],
+          b = L[11];
+        if (ph) {
+          // the intro takes the lines it needs, and the frames under it share what is left
+          b[3] = (voiceH((b[2] / S[0]) * G.w) / G.h) * S[1];
+          for (var i = 4; i < N; i++) {
+            var y2 = b[1] + b[3] + 10,
+              r = (S[1] - y2) / (S[1] - 418);
+            L[i][1] = y2 + (L[i][1] - 418) * r;
+            L[i][3] *= r;
+          }
+        }
+        G.hs = (g[3] / S[1]) * G.h * (ph ? 0.94 : 0.9);
+        G.gx = 1;
+        HB = { x: G.x + (g[0] / S[0]) * G.w, y: G.y + (g[1] / S[1]) * G.h, s: G.hs, ax: 0, max: (g[2] / S[0]) * G.w };
+        VB = { x: G.x + (b[0] / S[0]) * G.w, y: G.y + (b[1] / S[1]) * G.h, w: (b[2] / S[0]) * G.w, a: 'left' };
+        G.max = HB.max;
+        grid.style.height = V.H + 'px';
+        grid.width = Math.round(V.W * DP);
+        grid.height = Math.round(V.H * DP);
+        grid.at = '';
+      },
+      enter: function () {
+        this.k = 0;
+        this.t = 0;
+      },
+      // one side of the sheet: where p (0 to 1) ends up when the paper is stretched round f
+      warp: function (p, f, sg) {
+        var k = this.k,
+          I = function (d) {
+            return d + k * sg * Math.tanh(d / sg);
+          };
+        return p < f ? f - (f * I(f - p)) / I(f) : p > f ? f + ((1 - f) * I(p - f)) / I(1 - f) : p;
+      },
+      box: function (c) {
+        var S = G.S,
+          a = this.warp(c[0] / S[0], this.fx, this.sx),
+          b = this.warp((c[0] + c[2]) / S[0], this.fx, this.sx),
+          d = this.warp(c[1] / S[1], this.fy, this.sy),
+          e = this.warp((c[1] + c[3]) / S[1], this.fy, this.sy);
+        return { x: G.x + a * G.w, y: G.y + d * G.h, w: (b - a) * G.w, h: (e - d) * G.h, k: Math.min(((b - a) * S[0]) / c[2], ((e - d) * S[1]) / c[3]) };
+      },
+      place: function (now) {
+        var dt = clamp((now - (this.t || now)) / 1000, 0, 0.034),
+          ph = G.tall,
+          y = P_y(),
+          on = open < 0 && !piled && sy < V.H * 0.05 && now > soften - 700 && (this.held || (kb ? hov >= 0 : P.on && y > G.y - 40 && y < G.y + G.h + 16)),
+          e = RM ? 1 : 1 - Math.exp(-dt * 10),
+          out = [],
+          q = this.k > 0.02 ? e : 1;
+        this.t = now;
+        this.sx = ph ? 0.3 : 0.15;
+        this.sy = ph ? 0.14 : 0.26;
+        this.k += ((on ? (V.phone ? 2.4 : 1.5) : 0) - this.k) * (RM ? 1 : 1 - Math.exp(-dt * (on ? 5 : 4)));
+        if (!on && this.k < 0.002) this.k = 0;
+        if (on) {
+          var fx = clamp((P.x - G.x) / G.w, 0.001, 0.999),
+            fy = clamp((y - G.y) / G.h, 0.001, 0.999),
+            c = hov >= 0 && G.c[hov];
+          if (kb && c) {
+            fx = (c[0] + c[2] / 2) / G.S[0];
+            fy = (c[1] + c[3] / 2) / G.S[1];
+          }
+          this.fx += (fx - this.fx) * q;
+          this.fy += (fy - this.fy) * q;
+        }
+        for (var i = 0; i < ALL; i++) {
+          if (!G.c[i]) {
+            out.push(null);
+            continue;
+          }
+          var b = this.box(G.c[i]),
+            ns = G.ns * clamp(b.k, 0.72, 1.5),
+            nh = ns * 1.14,
+            t = T0({ x: b.x + b.w / 2, y: b.y + nh + (b.h - nh) / 2, w: b.w, h: b.h - nh, rad: 8, z: i === hov ? 20 : 4, att: 0, hard: true });
+          if (i < N) artIn(t, i, t.w * 0.07, t.h * 0.07, t.w * 0.86, t.h * 0.86);
+          nameAt(t, 0, -nh, ns);
+          out.push(t);
+        }
+        var g = this.box(G.c[10]),
+          v = this.box(G.c[11]);
+        HB.x = g.x;
+        HB.y = g.y;
+        HB.s = G.hs * g.k;
+        HB.max = g.w;
+        if (!hop) setHello();
+        this.v = 'translate(' + F(v.x - VB.x) + 'px,' + F(v.y - VB.y) + 'px) scale(' + clamp(v.k, 0.9, 1.3).toFixed(4) + ')';
+        return out;
+      },
+      after: function () {
+        if (voice.at !== this.v) voice.style.transform = voice.at = this.v;
+        // the paper
+        var id = [this.k, this.fx, this.fy, root.dataset.theme, grid.width].join();
+        if (grid.at !== id && open < 0) {
+          grid.at = id;
+          var x = grid.getContext('2d'),
+            gap = V.phone ? 20 : 26,
+            r = 1.15,
+            X = [],
+            i,
+            j;
+          x.setTransform(DP, 0, 0, DP, 0, 0);
+          x.clearRect(0, 0, V.W, V.H);
+          x.fillStyle = getComputedStyle(grid).color;
+          for (i = -Math.ceil(G.x / gap); i * gap < G.w + G.x; i++) {
+            var p = (i * gap) / G.w;
+            X.push(p < 0 || p > 1 ? G.x + i * gap : G.x + this.warp(p, this.fx, this.sx) * G.w);
+          }
+          for (j = -Math.ceil(G.y / gap); j * gap < V.H - G.y; j++) {
+            var u = (j * gap) / G.h,
+              Y = u < 0 || u > 1 ? G.y + j * gap : G.y + this.warp(u, this.fy, this.sy) * G.h;
+            for (i = 0; i < X.length; i++) x.fillRect(X[i] - r, Y - r, 2 * r, 2 * r);
+          }
+        }
+        // the outline
+        var on = hov >= 0 && open < 0 && !piled && sy < V.H * 0.05 && !V.phone;
+        if (on) {
+          var s = cards[hov].s,
+            cn = 'pickd on c-' + D[hov].k;
+          pickd.style.width = F(s.w.v) + 'px';
+          pickd.style.height = F(s.h.v) + 'px';
+          pickd.style.transform = 'translate(' + F(s.x.v - s.w.v / 2) + 'px,' + F(s.y.v - s.h.v / 2) + 'px)';
+          if (pickd.i !== hov) {
+            pickd.i = hov;
+            pickd.lastChild.textContent = D[hov].c;
+          }
+          if (pickd.className !== cn) pickd.className = cn;
+        } else if (pickd.i !== -1) {
+          pickd.i = -1;
+          pickd.classList.remove('on');
+        }
+      },
+      grab: function () {
+        this.held = true;
+      },
+      pull: function () {},
+      drop: function () {
+        this.held = false;
       },
     },
 
@@ -3505,6 +3299,7 @@
     clearTimeout(putVoice.t);
     voice.classList.add('off');
     var f = function () {
+      voice.at = '';
       voice.style.cssText = 'left:' + VB.x + 'px;top:' + VB.y + 'px;width:' + VB.w + 'px;text-align:' + VB.a + ';font-size:' + (VB.s || fs0()) + 'px';
       void voice.offsetWidth;
       if (!piled && !LAY[cur].og) voice.classList.remove('off');
@@ -3523,20 +3318,23 @@
     gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
     var ls = 'letterSpacing' in gc;
     if (ls) gc.letterSpacing = '-4px';
-    var px = ls ? gc.measureText(w).width + 34 : gc.measureText(w).width * 0.98 + 16,
-      m = gc.measureText(w),
-      up = m.actualBoundingBoxAscent / 100,
-      dn = m.actualBoundingBoxDescent / 100,
-      s = Math.min(HB.s, ((HB.max || V.W - (V.phone ? 32 : 80)) / px) * 100, HB.s * Math.min(1, 0.8 / up, 0.27 / Math.max(0.01, dn)));
-    HS.s.t = s;
-    HS.y.t = HB.y + (HB.s - s) * 0.78;
-    HS.x.t = HB.x;
-    HS.ax.t = HB.ax;
+    var m = gc.measureText(w);
+    gauge.px = ls ? m.width + 34 : m.width * 0.98 + 16;
+    gauge.fit = Math.min(1, 0.8 / (m.actualBoundingBoxAscent / 100), 0.27 / Math.max(0.01, m.actualBoundingBoxDescent / 100));
+    setHello();
     if (!ready || RM)
       for (var k in HS) {
         HS[k].v = HS[k].t;
         HS[k].u = 0;
       }
+  }
+  function setHello() {
+    // the greeting goes where the layout put it, at a size that fits the language it is in
+    var s = Math.min(HB.s * gauge.fit, ((HB.max || V.W - (V.phone ? 32 : 80)) / gauge.px) * 100);
+    HS.s.t = s;
+    HS.y.t = HB.y + (HB.s - s) * 0.78;
+    HS.x.t = HB.x;
+    HS.ax.t = HB.ax;
   }
   var ty = $('.ty', hello),
     tt = 0;
@@ -3713,10 +3511,15 @@
       if (RM) jump(c, t);
       else {
         apply(c, t, now);
-        if (t.hard && !(c.p > 0) && i !== open)
-          (now > c.at + 900 ? HARD2 : HARD).forEach(function (k) {
-            c.s[k].v = c.s[k].t;
-            c.s[k].u = 0;
+        // the springs bring a card in, then hand over to the layout's own movement without a step
+        var hd = t.hard && !(c.p > 0) && i !== open ? clamp((now - Math.max(c.at, c.back || 0) - 380) / 560, 0, 1) : 0;
+        if (hd)
+          HARD.forEach(function (k) {
+            var q = c.s[k];
+            if (hd === 1) {
+              q.v = q.t;
+              q.u = 0;
+            } else q.v += (q.t - q.v) * hd * hd;
           });
       }
     }
@@ -3761,7 +3564,7 @@
             'px,' +
             F(y + bob) +
             'px)' +
-            (c.rx || ry ? ' perspective(1300px) rotateX(' + F(c.rx) + 'deg) rotateY(' + F(ry) + 'deg)' : '') +
+            (c.rx || ry ? ' perspective(' + F(s.pv.v) + 'px) rotateX(' + F(c.rx) + 'deg) rotateY(' + F(ry) + 'deg)' : '') +
             ' rotate(' +
             F(lean) +
             'deg) translate(' +
@@ -4002,7 +3805,8 @@
   /* ---------- actions ---------- */
   function mood() {
     var dk = root.dataset.theme === 'dark',
-      i = open >= 0 ? open : hov < N ? hov : -1,
+      flood = LAY[cur].flood,
+      i = open >= 0 ? open : flood ? sel : hov < N ? hov : -1,
       st = skyE.style,
       b = dk ? '#000' : '#fff';
     if (i < 0) {
@@ -4023,6 +3827,7 @@
         '--page',
         'color-mix(in srgb,' + (dk && D[i].k === 'capitalone' ? '#0a6cab' : cards[i].col) + ' ' + (dk ? 33 : 23) + '%,' + b + ')',
       );
+    else if (flood) root.style.setProperty('--page', m(dk ? 24 : 17));
     else if ((cur === 'sentence' || cur === 'dock') && sy < V.H * 0.2) root.style.setProperty('--page', m(dk ? 14 : 10));
     else root.style.removeProperty('--page');
   }
@@ -4039,6 +3844,8 @@
     if (i === sel) return;
     sel = i;
     car.g = i;
+    if (LAY[cur].flood) mood();
+    if (LAY[cur].picked) LAY[cur].picked();
   }
   function setHov(i, now) {
     if (i === -1 && hov >= 0 && !now && !RM) {
@@ -4123,7 +3930,8 @@
     open = -1;
     prev = -1;
     c.zl = 430;
-    soften = performance.now() + 900;
+    c.back = performance.now();
+    soften = c.back + 900;
     clearTimeout(openP.t);
     clearTimeout(choose.t);
     focus.classList.remove('on');
@@ -4239,6 +4047,7 @@
     });
     if (api.on) api.on(cur);
     $('h1').hidden = cur === 'original';
+    if (open < 0) mood();
   }
   function setLayout(n, cut) {
     if (n === cur) return;
@@ -4438,7 +4247,7 @@
             down.pt = e.timeStamp;
             down.vx = 0;
           }
-        } else if (LAY[cur].grab && (down.i >= 0 || LAY[cur].free) && (mouse || down.grip || Math.abs(dx) > Math.abs(dy))) {
+        } else if (LAY[cur].grab && (down.i >= 0 || LAY[cur].free) && (mouse || Math.abs(dx) > Math.abs(dy))) {
           down.mode = 'play';
           hov = LAY[cur].free ? -1 : down.i;
           offT = 0;
@@ -4486,10 +4295,6 @@
     kb = false;
     if (e.pointerType === 'touch') lastTouch = performance.now();
     down = { x: e.clientX, y: e.clientY, i: open < 0 ? hit() : -1 };
-    if (e.pointerType === 'touch' && LAY[cur].grip && down.i >= 0) {
-      down.grip = touching = true; // this finger holds a card, so it doesn't scroll the page
-      setHov(down.i);
-    }
   });
   addEventListener('pointerup', function (e) {
     if (!down) return;
@@ -4499,7 +4304,6 @@
     if (d.mode === 'car') {
       sel = car.g = clamp(Math.round(car.t - clamp(d.vx * 1.1, -1, 1) * 0.6), 0, N - 1);
     }
-    touching = false;
     if (d.mode === 'play') {
       LAY[cur].drop();
       stage.classList.remove('grabbing');
@@ -4518,7 +4322,6 @@
   addEventListener('pointercancel', function () {
     if (down && down.mode === 'car') car.g = sel;
     if (down && down.mode === 'play') LAY[cur].drop();
-    touching = false;
     down = null;
     drag = null;
     stage.classList.remove('grabbing');
@@ -4535,7 +4338,7 @@
   stage.addEventListener(
     'touchmove',
     function (e) {
-      if ((open >= 0 || (down && (down.grip || down.mode === 'play'))) && e.cancelable) e.preventDefault();
+      if ((open >= 0 || (down && down.mode === 'play')) && e.cancelable) e.preventDefault();
     },
     { passive: false },
   );
@@ -4578,7 +4381,7 @@
       touch = performance.now() - lastTouch < 900;
     if (i === -2) i = sel;
     if (i < 0) return;
-    if (prog(0) < 0.05 && i < N && i !== sel && ((cur === 'gallery' && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
+    if (prog(0) < 0.05 && i < N && i !== sel && ((LAY[cur].taps && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
       pick(i);
       return;
     }
@@ -4594,8 +4397,7 @@
     if (rowY >= 0 && (prog(i) > 0.5 || (cur === 'sentence' && a.classList.contains('card')))) {
       if (rowY < sy + 20 || rowY + Q.rh > sy + V.vh - 110) scrollTo({ top: rowY - V.vh / 2 });
     }
-    if (LAY[cur].nudge && i < N && !RM) LAY[cur].nudge(i);
-    else if (cur === 'orbit' && i < N) LAY.orbit.nudge(i);
+    if (LAY[cur].nudge && i < N) LAY[cur].nudge(i);
     setHov(i);
   });
   stage.addEventListener('focusout', function () {
@@ -4747,6 +4549,7 @@
       measure();
       putVoice(true);
       hiDock();
+      tab();
     }, 80);
   });
 
