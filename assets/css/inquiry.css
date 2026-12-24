@@ -340,21 +340,9 @@
 @media (prefers-reduced-motion: reduce) { .inq *, .inq *::before { transition: none !important; animation: none !important; } }
 
 /* ---------- Ways in ---------- */
-/* The menu carries it on every page. Phones show the picture alone. */
-.sitenav .sitenav__menu .pill.nav-inq { gap: 8px; background-color: color-mix(in srgb, var(--brand-readme-solid) 34%, transparent) !important; color: var(--neutral-ink) !important; }
-.nav-inq { position: relative; }
-.nav-inq svg { flex: none; width: 20px; height: 20px; }
-.nav-inq__dot { position: absolute; right: 5px; top: 5px; width: 9px; height: 9px; border-radius: 9px; background: var(--q-pink); box-shadow: 0 0 0 2px var(--neutral-paper); scale: 0; transition: scale .6s var(--ease); }
+/* The menu carries it on every page (its look is in site.css). A dot says there is an unsent one. */
+.nav-inq__dot { position: absolute; right: 7px; top: 7px; width: 9px; height: 9px; border-radius: 9px; background: var(--q-pink); box-shadow: 0 0 0 2px var(--neutral-paper); scale: 0; transition: scale .6s var(--ease); }
 .has-draft .nav-inq__dot { scale: 1; }
-@media (hover: hover) { .sitenav .sitenav__menu .pill.nav-inq:hover { background-color: color-mix(in srgb, var(--brand-readme-solid) 58%, transparent) !important; } }
-@media (max-width: 799px) {
-  .sitenav .sitenav__menu .pill.nav-inq { width: 40px; padding: 0; justify-content: center; }
-  .nav-inq span:not(.nav-inq__dot) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .nav-inq__dot { right: 1px; top: 1px; }
-}
-@media (max-width: 459px) { .sitenav .sitenav__menu :is(.pill, .viewall__btn):not(.nav-inq) { padding: 0 9px; } }
-@media (max-width: 379px) { .topnav.sitenav { gap: 4px; left: 8px; right: 8px; } .sitenav .sitenav__menu { gap: 0; } .sitenav .sitenav__menu :is(.pill, .viewall__btn):not(.nav-inq) { padding: 0 8px; font-size: 15px; } }
-@media (max-width: 349px) { .sitenav .sitenav__menu :is(.pill, .viewall__btn):not(.nav-inq) { padding: 0 6px; font-size: 14px; } .sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img { width: 40px; height: 40px; } .sitenav .sitenav__menu .pill.nav-inq { width: 34px; } }
 
 /* Services: the first question takes the form's place */
 .svc-door { display: flex; flex-direction: column; justify-content: center; gap: 24px; min-width: 0; padding: 32px 16px 16px; border: 2px solid var(--neutral-ink-a12); border-radius: 16px; background: var(--svc-card); color: var(--neutral-ink); }
