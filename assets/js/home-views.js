@@ -2760,8 +2760,11 @@
           m.x = P.x;
           m.y = P_y();
         }
-        var cn = 'mate' + (this.mine === 3 ? ' tag' : '') + (quiet && sy < V.H * 0.05 && (this.mine < 3 || (now - this.got < 1500 && P.on)) ? ' on' : '');
-        if (mate.className !== cn) mate.className = cn;
+        var cn = 'mate' + (this.mine === 3 ? ' tag' : '') + (quiet && sy < V.H * 0.05 && (this.mine < 3 || (now - this.got < 1000 && P.on)) ? ' on' : '');
+        if (mate.className !== cn) {
+          mate.className = cn;
+          if (this.mine === 3) dispatchEvent(new Event('point:look')); // said: the arrow may come alive over whatever it rests on
+        }
         if (/ on/.test(cn)) put(mate, 't', mate, 'transform', 'translate(' + F(m.x) + 'px,' + F(m.y) + 'px)');
       },
       // the arrow's other shapes, over an edge and with the box tool

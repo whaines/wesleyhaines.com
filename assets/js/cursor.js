@@ -157,6 +157,7 @@
   addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') return; down = false; if (now && !calm.matches) S.s[1] += 3; aim(); setTimeout(again, 60); }, true);
   addEventListener('scroll', function () { if (mouse) again(); }, { passive: true, capture: true });
   document.addEventListener('pointerout', function (e) { if (!e.relatedTarget && e.pointerType === 'mouse') { mouse = false; if (live) off(); } });
+  addEventListener('point:look', again);
   addEventListener('blur', function () { mouse = false; if (live) off(); });
   addEventListener('pagehide', function () { if (live) off(); });
   new MutationObserver(function () { if (now) { wear(now); again(); } }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
