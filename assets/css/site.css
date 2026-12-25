@@ -2362,3 +2362,16 @@ html:has(> .home), .home { background: #f6f5f9; }
 }
 /* On a phone's side the browser fills the strips next to the camera with the page's plain color: the light fades out before them */
 @media (orientation: landscape) and (max-height: 559px) { body > .sky, .page > .sky { -webkit-mask: linear-gradient(transparent, #000 85%), linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 85%) intersect, linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); } }
+
+/* About: where Wes is from, set large between the work and the people. Its words light up one after another as the page scrolls */
+.me-from { padding: clamp(8px, 4.4vw, 72px) 12px; view-timeline: --me-from block; }
+.me-from__line { max-width: 13.2em; margin: 0 auto; text-align: center; text-wrap: balance; color: var(--neutral-ink); font: italic 400 clamp(38px, 6.6vw, 128px)/1.08 var(--font-serif); letter-spacing: -0.04em; }
+.me-from__w { display: inline-block; white-space: nowrap; }
+.me-from__e { display: inline-block; margin: 0 -.05em 0 .04em; font-size: .74em; font-style: normal; letter-spacing: 0; line-height: 1; vertical-align: .04em; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: --me-from) {
+    .me-from__w { animation: me-from linear both; animation-timeline: --me-from; animation-range: cover calc(14% + var(--i) * 1.3%) cover calc(22% + var(--i) * 1.3%); }
+    @keyframes me-from { from { opacity: .14; } }
+  }
+}
+@media print { .me-from__w { animation: none; } }
