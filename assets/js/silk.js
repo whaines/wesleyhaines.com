@@ -344,10 +344,10 @@ window.homeSilk = function (cv) {
   }
   function programs() {
     program('map', SURF + MAP + 'void main(){vec3 p,a,b,l;surf(p,a,b,l);vec2 q=(onto(p)-uM.xy)/uM.zw*2.-1.;gl_Position=vec4(q,1.-2.*(p.z+20.)/ZM,1);}', '#version 300 es\nprecision mediump float;void main(){}');
-    // the shadow on the page and the work: sharp where the silk touches, soft where it is high
+    // the shadow on the page and the work: sharp where the silk touches, soft where it is high; a thin strand of it, from a hem seen edge on, fades out
     program('floor', QUAD, '#version 300 es\nprecision highp float;precision highp sampler2D;in vec2 vQ;out vec4 o;uniform sampler2D uD;uniform float uA;' + MAP + DISC +
       'void main(){float a=grain(gl_FragCoord.xy)*6.2832,s=0.,c=0.;for(int i=0;i<14;i++){float h=high(uD,vQ+disc(float(i),14.,a)*70.);if(h>3.){s+=h;c+=1.;}}if(c<.5){o=vec4(0);return;}' +
-      'float h=s/c,r=2.+h*.36,k=0.;for(int i=0;i<24;i++)k+=smoothstep(.5,4.,high(uD,vQ+disc(float(i),24.,a)*r));k/=24.;o=vec4(0,0,0,k*uA*mix(1.,.42,smoothstep(20.,420.,h)));}');
+      'float h=s/c,r=2.+h*.36,k=0.;for(int i=0;i<24;i++)k+=smoothstep(.5,4.,high(uD,vQ+disc(float(i),24.,a)*r));k=smoothstep(.36,.98,k/24.);o=vec4(0,0,0,k*uA*mix(1.,.42,smoothstep(20.,420.,h)));}');
     program('put', QUAD, '#version 300 es\nprecision highp float;in vec2 vQ;out vec4 o;uniform sampler2D uD;uniform vec2 uW;void main(){vec2 t=vQ/uW,e=1.2/vec2(textureSize(uD,0));t.y=1.-t.y;' +
       'float a=(texture(uD,t+e*vec2(-1)).a+texture(uD,t+e*vec2(1,-1)).a+texture(uD,t+e*vec2(-1,1)).a+texture(uD,t+e).a)*.25;o=vec4(0,0,0,a);}');
     program('silk', SURF + MAP + 'uniform vec3 uV;out vec3 vP,vU,vV;out vec2 vT;out float vC;void main(){vec3 l;surf(vP,vU,vV,l);vT=aG/(vec2(uN-1)*uS);vec3 n=normalize(cross(vU,vV)+vec3(0,0,1e-6));' +
