@@ -545,7 +545,7 @@
     return Math.max.apply(null, NW.slice(0, N));
   }
   function fs0() {
-    return V.W > 2100 ? 21 : 16;
+    return V.W > 2100 ? 21 : V.low ? 12 : 16;
   }
   function voiceH(w) {
     voice.style.width = w + 'px';
@@ -559,11 +559,11 @@
     var ph = V.phone,
       W = V.W,
       side = W / 2 - V.m - 20 - 191, // the room either side of the menu
-      bar = side >= 281,
+      bar = side >= 281 || (V.low && !ph && side > 150),
       vw = ph ? W - 2 * V.m : W > 2100 ? 400 : bar ? Math.min(300, side) : 300,
       vh = voiceH(vw),
-      hs = ph ? 40 : 48,
-      row = ph ? vh : Math.max(hs, vh),
+      hs = ph ? 40 : V.low ? 34 : 48,
+      row = ph ? (V.low ? 0 : vh) : Math.max(hs, vh),
       y = bar ? V.H - 50 - row / 2 : V.H - V.bot - row - (ph ? 2 : 6);
     // on a phone the greeting has the top corner, across from the shuffle button
     HB = { x: V.m - 2, y: ph ? V.top + 2 : y + row / 2 - hs * 0.53, s: hs, ax: 0, max: ph ? W - 32 - V.sb : bar ? side : W - vw - 60 };
@@ -1037,10 +1037,10 @@
           ph = V.phone,
           up = V.H > W, // an upright screen: the sheets float one above another
           wide = !up && V.wide && W >= 1200,
-          pan = !up && (ph || W < 700), // too narrow for the whole row, which then slides along behind the open sheet
-          low = beside() - (wide ? 8 : ph ? 58 : 74),
+          pan = !up && !V.low && (ph || W < 700), // too narrow for the whole row, which then slides along behind the open sheet
+          low = beside() - (wide || V.low ? 8 : ph ? 58 : 74),
           top = ph ? V.top + 58 : V.top - (wide ? 10 : 4),
-          hc = wide ? clamp((low - top) * 0.24, 112, W > 2100 ? 270 : 190) : clamp(V.H * 0.1, 62, 120),
+          hc = wide ? clamp((low - top) * 0.24, 112, W > 2100 ? 270 : 190) : V.low ? 44 : clamp(V.H * 0.1, 62, 120),
           a = 0.6,
           k = Math.tan(-21 * rad),
           dw = pan ? W * 0.32 : clamp(W * (wide ? 0.17 : 0.2), 130, 420),
@@ -1288,13 +1288,13 @@
         sent.classList.remove('spells');
         // the home: greeting and intro sit either side of the nav, as on the live site, and the sentence gets the rest
         var ph = V.phone,
-          bar = V.W >= 1080,
+          bar = V.W >= 1080 || (V.low && !ph),
           xx = V.W > 2100,
           W = V.W - 2 * V.m - (ph ? 0 : 4),
           vw = ph ? W : xx ? 400 : 300,
           vh = voiceH(vw),
-          hs = ph ? 32 : xx ? 84 : V.W > 1500 ? 64 : bar ? 48 : 56,
-          rowH = ph ? vh : Math.max(hs, vh),
+          hs = ph ? 32 : xx ? 84 : V.W > 1500 ? 64 : V.low ? 34 : bar ? 48 : 56,
+          rowH = ph ? (V.low ? 0 : vh) : Math.max(hs, vh),
           gap = bar ? 0 : ph ? 14 : clamp(V.H * 0.03, 16, 34),
           tp = V.top + (ph ? 54 : 0),
           H = V.H - tp - V.bot - (bar ? clamp(V.H * 0.022, 10, 30) : rowH + gap),
@@ -1964,7 +1964,7 @@
       top: 0,
       tool: 'move',
       geo: function () {
-        var ph = V.phone || !V.wide, // two columns, on anything taller than it is wide
+        var ph = !V.wide, // two columns, on anything taller than it is wide
           slim = V.W < 1240,
           short = V.H < 800,
           // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting, the intro
@@ -2000,7 +2000,7 @@
               ],
           i;
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
-        G.h = V.H - V.bot - (V.phone ? 2 : -6) - G.y;
+        G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
         G.nh = G.n * 1.24;
         // a place left open for whoever is looking, where there is room for one
         G.idea = ph || slim ? null : { l: G.x + 1, t: G.y + (594 / 726) * G.h, w: (286 / 1392) * G.w - 2, h: (132 / 726) * G.h - 1 };
@@ -3401,6 +3401,12 @@
       L = clamp(W * 0.075, 48, 170);
       ns = Math.min(clamp(W * 0.128, 96, 250), H * 0.27, (W * 0.4) / NW[i], Math.max(64, H - V.bot - fh - 70));
       top = clamp((H - V.bot * 0.5) / 2 - (ns + 24 + fh) / 2, 30, H);
+      if (V.low) {
+        // between the logo and the bar
+        var roof = V.phone ? 22 : 60;
+        ns = Math.min(ns, Math.max(40, H - V.bot - fh - 26 - roof));
+        top = Math.max(roof, (H - V.bot + roof) / 2 - (ns + 22 + fh) / 2);
+      }
       t.aw = Math.min(W * 0.48, (H - V.bot - 40) * R);
       t.ax = W * 0.235;
       t.ay = 20 + (H - V.bot) / 2 - H / 2;
@@ -3543,8 +3549,9 @@
     var W = root.clientWidth,
       vh = innerHeight,
       ph = W < 800,
-      wide = W >= 1000 || (W >= 760 && W > vh * 1.12),
-      H = Math.max($('#probe').offsetHeight || vh, ph ? 620 : wide ? 660 : 760);
+      low = vh < 560 && W > vh * 1.2, // a phone on its side: everything has to fit in the little height there is
+      wide = low || W >= 1000 || (W >= 760 && W > vh * 1.12),
+      H = Math.max($('#probe').offsetHeight || vh, low ? 340 : ph ? 620 : wide ? 660 : 760);
     RD = W > 2100 ? 18 : 12;
     DP = (devicePixelRatio || 1) >= 1.75 ? 2 : 1;
     V = {
@@ -3553,11 +3560,12 @@
       vh: vh,
       phone: ph,
       wide: wide,
+      low: low,
       stack: W < 760,
-      top: ph ? 14 : W > 1500 ? 96 : 84,
+      top: ph ? 14 : low ? 68 : W > 1500 ? 96 : 84,
       ctr: clamp(H * 0.07, 46, 92),
       sb: ph && !bare ? 64 : 0,
-      bot: ph ? 84 : 100,
+      bot: low ? 76 : ph ? 84 : 100,
       m: ph ? 16 : wide ? clamp(W * 0.018, 18, 34) : 24,
     };
     root.style.setProperty('--pad', V.m + 'px');
@@ -3565,6 +3573,7 @@
     body.classList.toggle('is-m', ph);
     body.classList.toggle('is-t', !ph && W < 1080);
     body.classList.toggle('is-w', wide);
+    body.classList.toggle('is-low', low);
     body.classList.toggle('is-xl', W >= 1500);
     body.classList.toggle('is-xxl', W > 2100);
     cards.forEach(function (c) {
