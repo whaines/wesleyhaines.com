@@ -1064,12 +1064,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   var menu = document.querySelector('.sitenav__menu');
   if (menu) {
     var work = menu.querySelector('.viewall'), things = [menu.querySelector('.viewall__btn')].concat([].slice.call(menu.querySelectorAll(':scope > .pill')));
-    var here = things.filter(function (t) { return t.hasAttribute('aria-current'); })[0] || null;
-    // Services is a part of About: on that page the highlight goes into it and out again with the page, and both take you there without leaving
-    var whole = here, part = things.filter(function (t) { return t.hash && t.pathname === location.pathname; })[0], tiles = part && document.getElementById(part.hash.slice(1));
-    var mark = function (t) { if (t === here) return; here.removeAttribute('aria-current'); t.setAttribute('aria-current', t === whole ? 'page' : 'location'); if (at === here) put(t); here = t; };
-    if (tiles && location.hash === part.hash) { whole.removeAttribute('aria-current'); part.setAttribute('aria-current', 'location'); here = part; }
-    var at = here;
+    var here = things.filter(function (t) { return t.hasAttribute('aria-current'); })[0] || null, at = here;
     var glider = document.createElement('span'); glider.className = 'sitenav__glider is-still'; glider.setAttribute('aria-hidden', 'true');
     menu.appendChild(glider); menu.classList.add('has-glider');
     var top = function (el) { for (var y = 0; el && el !== menu; el = el.offsetParent) y += el.offsetTop; return y; };   // its place at rest, even while Home's menu is still rising in
@@ -1097,17 +1092,6 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     new MutationObserver(function () { put(at); }).observe(work, { attributes: true, attributeFilter: ['class'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (at === here) put(here, true); });
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
-    if (tiles) {
-      [whole, part].forEach(function (t) {
-        t.addEventListener('click', function (e) {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-          e.preventDefault(); mark(t); put(t);
-          if (t === part) tiles.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); else scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-          try { history.replaceState(history.state, '', t.getAttribute('href')); } catch (err) {}
-        });
-      });
-      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { mark(es[es.length - 1].isIntersecting ? part : whole); }, { rootMargin: '-50% 0px -50% 0px' }).observe(tiles);
-    }
   }
 
   // Home: once the greeting has scrolled away, the mark and the theme button join the menu's row
