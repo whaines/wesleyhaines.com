@@ -1090,7 +1090,7 @@ body:not(.is-open):not(.is-down) .paper {
 #og.on {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.42s ease;
+  transition: opacity 0.24s ease;
 }
 #og.now {
   transition: none;

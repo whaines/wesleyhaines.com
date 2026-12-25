@@ -1531,7 +1531,8 @@
     'nk',
   ];
   var HARD = ['x', 'y', 'w', 'h', 'r', 'rad', 'ax', 'ay', 'aw', 'nx', 'ny', 'ns', 'nr', 'fl', 'pv', 'mdx', 'mdy']; // what a moving layout decides outright, once a card has landed in it
-  var FAST = { o: 1, no: 1, mo: 1, go: 1, qo: 1 };
+  var FAST = { o: 1, no: 1, mo: 1, go: 1, qo: 1 },
+    NAME = { nx: 1, ny: 1, ns: 1, nr: 1, nc: 1, nk: 1 }; // a name fades out, and in again where it is going
   function T0(o) {
     var t = {
       x: 0,
@@ -2033,8 +2034,8 @@
     gallery: {
       sticky: true,
       taps: true,
-      flow: function (i) {
-        return i * 46; // out of the original: one after another, from the left
+      flow: function () {
+        return 0; // out of the original: all together, in one glide
       },
       auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
       enter: function () {
@@ -4571,6 +4572,26 @@
   function ease(p) {
     return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
   }
+  /* One move for every card at once, instead of a spring each: it leaves slowly, covers most of the way early and takes its time to settle.
+     The original arrives this way and turns into the gallery this way. */
+  var glide = null; // since when, for how long, and where each card set out from
+  function glides(at, len) {
+    glide = {
+      at: at,
+      len: len,
+      from: cards.map(function (c) {
+        var f = {};
+        KEYS.forEach(function (k) {
+          f[k] = c.s[k].v;
+        });
+        return f;
+      }),
+    };
+  }
+  function soften1(p) {
+    var w = 1 - Math.pow(1 - p, 1.75);
+    return w * w * (3 - 2 * w);
+  }
   // a card leaves the hand as its own row comes into view, and is home before the row is a third of the way up
   function prog(i) {
     if (LAY[cur].list) return 0;
@@ -4859,9 +4880,18 @@
       cc = soft ? 20.2 : 26.4,
       list = LAY[cur].list,
       up = !piled && open < 0;
+    var gp = glide && soften1(clamp((now - glide.at) / glide.len, 0, 1));
     cards.forEach(function (c) {
       if (!RM)
         KEYS.forEach(function (q) {
+          if (glide && !FAST[q] && !NAME[q]) {
+            var sp = c.s[q],
+              to = glide.from[c.i][q] + (sp.t - glide.from[c.i][q]) * gp;
+            sp.u = (to - sp.v) / dt; // so that a spring can take over at any moment
+            sp.v = to;
+            if (gp === 1) sp.u = 0;
+            return;
+          }
           q === 'fl'
             ? step(c.s.fl, dt, 78, 15.5)
             : q === 'st'
@@ -4878,6 +4908,7 @@
       flag('r' + c.i, rows[c.i], 'on', list ? L1 : (c.p || 0) > 0.62);
       flag('ra' + c.i, rows[c.i], 'a', c.i === hov && (list || (c.p || 0) > 0.9));
     });
+    if (gp === 1) glide = null;
     HS.o.t = HB.o === 0 ? 0 : 1;
     if (hop) {
       HS.o.t = 0;
@@ -5220,7 +5251,7 @@
       sy = 0;
       dir();
     }
-    due = null;
+    due = glide = null;
     if (LAY[was].leave) LAY[was].leave(n);
     cur = n;
     if (LAY[n].enter) LAY[n].enter(was);
@@ -5268,11 +5299,13 @@
         by = function (c) {
           return LAY[n].all || c.i < N;
         };
+      var one = n === 'original' || was === 'original'; // together
       cards.forEach(function (c) {
-        c.at = now + (RM ? 0 : to && by(c) ? LAY[n].flow(c.i) : c.i * 24);
+        c.at = now + (RM || one ? 0 : to && by(c) ? LAY[n].flow(c.i) : c.i * 24);
         c.far = true;
       });
-      wait = ALL * 24;
+      wait = one ? 0 : ALL * 24;
+      if (one && !RM) glides(now, n === 'original' ? 640 : 940);
     }
     if (n === 'original') {
       if (RM) ogShow();
@@ -5329,7 +5362,7 @@
         s = c.s,
         t = c.T;
       if (t.x - t.w / 2 > V.W + 40 || t.y - t.h / 2 > V.vh + 40) continue;
-      if (Math.abs(s.x.v - t.x) + Math.abs(s.y.v - t.y) + Math.abs(s.w.v - t.w) + Math.abs(s.r.v) * 4 + Math.abs(s.fl.v) > 2.4 || s.o.v < 0.97) return false;
+      if (Math.abs(s.x.v - t.x) + Math.abs(s.y.v - t.y) + Math.abs(s.w.v - t.w) + Math.abs(s.r.v) * 4 + Math.abs(s.fl.v) > 5 || s.o.v < 0.97) return false;
     }
     return true;
   }
@@ -5341,11 +5374,11 @@
       function () {
         if (cur === 'original') {
           ogS = 2;
-          ogN = performance.now() + 1500; // long enough to take it in
+          ogN = performance.now() + 420; // long enough to know it
           body.classList.add('og-on');
         }
       },
-      RM ? 0 : 430,
+      RM ? 0 : 240,
     );
   }
   /* The first Home is how Gallery opens: it stands for a moment, and then its cards lean over and become the gallery's sheets. A scroll, a
@@ -5371,7 +5404,7 @@
   function ogLeave() {
     ogAt = ogN = 0;
     ogP = false;
-    if (!RM && ogH.className) hold = performance.now() + 120; // pick the cards up from exactly where the page left them
+    if (!RM && ogH.className) hold = performance.now() + 34; // pick the cards up from exactly where the page left them
     if (ogS === 2) {
       LAY.original.geo();
       cards.forEach(function (c) {
