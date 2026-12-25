@@ -9,7 +9,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/` | `index.html`: Canvas, where cursors draw every project in as you arrive; underneath it, one sentence in which every colored word is a project |
 | | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
-| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
+| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | the projects. Duolingo, Spotify, Instagram and Nike have their full case study on the page, at `#case-study` |
 | `/me` | Read.me |
 | `/cv` | CV |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
@@ -41,6 +41,12 @@ The sentence is also written with the projects' names first: "I design how peopl
 To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Original as a layout of its own and Mosaic were last in `e9c8009`, Orbit and the covers it opened into in `330c713`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 
 The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays its opening, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
+
+## Case studies
+
+On the Duolingo, Spotify, Instagram and Nike pages the full case study sits under the overview, in `<section class="study" id="case-study">`. "View case study" goes to it, and a row of its parts (`.st-nav`) comes up at the top once it is reached. Each part has an `id`, so it can be linked to: `/duolingo#features`.
+
+The styles are in `assets/css/study.css` and the behavior (the row, tabs, before and after, process drawers, flows that can be dragged, full-size pictures, charts) in `assets/js/study.js`. Only those four pages load them. Colors come from the page's own project color. Pictures are in `assets/img/study/<project>/` and load as they are reached. Without JavaScript everything is simply open.
 
 ## Inquiry
 
