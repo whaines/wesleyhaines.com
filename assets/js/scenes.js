@@ -1,5 +1,5 @@
 /* wesleyhaines.com: Reeds, one of Home's layouts, drawn on the graphics chip. One project fills the page, which is made of fine slats; stroke
-   them and they turn over to the next project.
+   them and they turn over to another project, at random.
    home-views.js calls homeScenes(E) and adds what it answers to its layouts (LAY). The wheel, a drag, a swipe, the arrow keys or a press set
    out, and springs carry the slats to rest at a project. At rest they lie flat, and the page is a plain picture of itself. Without WebGL 2
    the projects take turns as plain pictures. */
@@ -44,9 +44,6 @@ window.homeScenes = function (E) {
   function ss(a, b, v) {
     v = clamp((v - a) / (b - a), 0, 1);
     return v * v * (3 - 2 * v);
-  }
-  function mod(a, n) {
-    return ((a % n) + n) % n;
   }
   function dark() {
     return root.dataset.theme === 'dark';
@@ -370,16 +367,65 @@ window.homeScenes = function (E) {
   }
 
 
+  /* Which project stands where: the pages have no order. Each place is dealt a project when it is first looked at, on either side of the one
+     that is on, so a stroke brings a new one whichever way it goes. All of them come up before any comes back. */
+  var deal = {}, // the project at each place
+    seen = [], // the ones that have been on in this round
+    last = []; // the latest three
+  function who(u) {
+    u = Math.round(u);
+    if (deal[u] === undefined) deal[u] = draw1(u);
+    return deal[u];
+  }
+  function draw1(u) {
+    var all = D.slice(0, N).map(function (d, i) {
+        return i;
+      }),
+      near = [deal[u - 1], deal[u + 1], last[0]],
+      held = Object.keys(deal).map(function (k) {
+        return deal[k];
+      }),
+      no = function (l) {
+        return function (i) {
+          return l.indexOf(i) < 0;
+        };
+      },
+      free = all.filter(no(near)),
+      left = free.filter(no(seen)),
+      tries = [left.filter(no(last)).filter(no(held)), left.filter(no(last)), left, free.filter(no(last)), free];
+    for (var k = 0; k < tries.length; k++) if (tries[k].length) return tries[k][Math.floor(Math.random() * tries[k].length)];
+  }
+  // this one is on now
+  function mark(i) {
+    if (seen.indexOf(i) < 0) seen.push(i);
+    if (seen.length >= N) seen = [i];
+    if (last[0] !== i) last = [i].concat(last).slice(0, 3);
+  }
+  // it has come to rest at u: every other place that holds one of the latest gets another. The page it came from may still be needed for
+  // drawing, so that one changes when the picture of the next is here
+  function redeal(u, from) {
+    var one = seen.length === N - 1; // the last of a round is next, whichever way
+    Object.keys(deal).forEach(function (k) {
+      if (+k !== u && +k !== from && (one || seen.indexOf(deal[k]) >= 0 || last.indexOf(deal[k]) >= 0)) delete deal[k];
+    });
+    var old = u === from ? undefined : deal[from];
+    if (old === undefined || (seen.indexOf(old) < 0 && last.indexOf(old) < 0)) return true;
+    if (F.next === undefined) F.next = draw1(from);
+    if (!have(['pg' + F.next])) return false;
+    deal[from] = F.next;
+    return true;
+  }
+
   /* Reeds. Every slat is a row of points down the page that can twist, each on a spring and holding on to the ones above and below it.
      How far they have turned (0 is this page, 1 the next) goes to the graphics chip as it is, on every frame. */
   var F = null;
   var REEDS = {
     needs: function (u) {
-      return ['pg' + mod(u, N), 'pg' + mod(u + 1, N)];
+      return ['pg' + who(u), 'pg' + who(u + 1)];
     },
     // the page before, too: a stroke can go either way
     extra: function (u) {
-      return ['pg' + mod(u - 1, N)];
+      return ['pg' + who(u - 1)];
     },
     begin: function () {
       var cw = g.two ? clamp(g.W / 26, 14, 26) : clamp(g.W / 60, 20, 34),
@@ -476,6 +522,8 @@ window.homeScenes = function (E) {
           }
         }
         s = trip.p - F.b;
+        // at rest, with nothing left to see of the page it came from
+        if (F.deal && ((s === 0 && top < 0.15) || (s === 1 && low > 0.85)) && redeal(trip.p, s ? F.b : F.b + 1)) F.deal = false;
       } else {
         if (st.auto) {
           var u = clamp((t - st.auto) / (g.two ? 900 : 1150), 0, 1),
@@ -539,8 +587,8 @@ window.homeScenes = function (E) {
       return F.live;
     },
     draw: function () {
-      var a = mod(F.b, N),
-        b = mod(F.b + 1, N);
+      var a = who(F.b),
+        b = who(F.b + 1);
       upload('fd', F.x, { data: true, w: F.cols, h: F.rows });
       clear();
       prog('reeds');
@@ -618,6 +666,9 @@ window.homeScenes = function (E) {
       put: function (i) {
         trip.p = trip.to = this.from = i;
         trip.v = 0;
+        deal = {};
+        deal[i] = i;
+        mark(i);
         if (g) REEDS.begin();
       },
       enter: function () {
@@ -702,7 +753,7 @@ window.homeScenes = function (E) {
           fine = calm && trip.to === trip.p ? this.need(u) : this.need(u, true) && this.need(Math.min(u, w), true) && this.need(trip.to > trip.p ? Math.ceil(trip.p) : u, true);
         if (fine && calm) have(d.extra(u));
         if (fine && calm && !this.rolling) have(d.needs(u + 1)) && have(d.needs(u - 1));
-        if (calm) forget(['pg' + mod(u, N), 'pg' + mod(u + 1, N), 'pg' + mod(u - 1, N), 'pg' + mod(u + 2, N)]);
+        if (calm) forget(['pg' + who(u), 'pg' + who(u + 1), 'pg' + who(u - 1), 'pg' + who(u + 2), 'pg' + (F && F.next)]);
         var was = trip.p;
         if (fine || (F && F.st)) {
           var n = Math.max(1, Math.ceil(dt / 0.006)),
@@ -723,7 +774,7 @@ window.homeScenes = function (E) {
           mv = trip.p !== trip.to || trip.v !== 0 || this.held || F.st;
         if (!this.need(Math.floor(trip.p), true) || !have(d.needs(F.b), true)) return;
         // who it is now
-        var i = mod(Math.round(trip.p), N);
+        var i = who(trip.p);
         if (i !== E.sel()) E.sel(i);
         // drawn only when something has changed: all of it at rest, and less of it on the way where a device can't keep up
         var q = mv || live ? Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))) * slow : g.S,
@@ -756,7 +807,10 @@ window.homeScenes = function (E) {
       arrive: function (t) {
         this.t = t;
         this.hush = false;
-        var i = mod(Math.round(trip.p), N);
+        var i = who(trip.p);
+        mark(i);
+        F.deal = true;
+        F.next = undefined;
         E.sel(i);
         if (E.kb()) this.focus(i);
         if (this.told) E.live(D[i].n + ' is in front. Press Return to open it.');
@@ -778,6 +832,8 @@ window.homeScenes = function (E) {
           this.hush = true;
           clearTimeout(this.rm);
           trip.to = trip.p = this.from = to;
+          mark(who(to));
+          redeal(to, to);
           REEDS.begin();
           this.lit = false;
           this.at = t + 190;
@@ -853,7 +909,7 @@ window.homeScenes = function (E) {
       keys: function (d) {
         this.told = true;
         this.go(d);
-        if (this.lit) this.focus(mod(trip.to, N)); // so that Return opens it, also on the way there
+        if (this.lit) this.focus(who(trip.to)); // so that Return opens it, also on the way there
       },
       key: function (e) {
         var k = e.key,
@@ -896,7 +952,9 @@ window.homeScenes = function (E) {
       },
       turn: function (n, t) {
         this.t = t;
-        E.sel(mod(E.sel() + n, N));
+        deal = {};
+        mark(E.sel());
+        E.sel(draw1(n));
         if (E.kb()) E.onto(E.sel());
       },
     };
