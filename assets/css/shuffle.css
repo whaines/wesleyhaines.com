@@ -423,13 +423,20 @@
   }
 }
 
-/* On Canvas the pointer is an arrow, and it stays one over the button and its menu */
+/* On Canvas the pointer is a design tool's arrow, from the first moment and everywhere on the page: over the button and its menu, and
+   over an inquiry opened there. The site's round one waits for another layout. (The same arrow as in home-views.css.) */
 @media (hover: hover) and (pointer: fine) {
-  html.has-tip .shuf,
-  html.has-tip .shuf * {
+  html.on-canvas {
+    --tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'%3E%3Cpath transform='translate(1 1)' fill='black' stroke='white' stroke-width='1.5' d='M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z'/%3E%3C/svg%3E") 2 3, default;
+  }
+  html.on-canvas[data-theme="dark"] {
+    --tip: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='26' viewBox='0 0 24 26'%3E%3Cpath transform='translate(1 1)' fill='white' stroke='black' stroke-width='1.5' d='M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z'/%3E%3C/svg%3E") 2 3, default;
+  }
+  html.on-canvas:not(#a),
+  html.on-canvas:not(#a) *:not(input:not([type="radio"]):not([type="checkbox"]), textarea, [contenteditable="true"]) {
     cursor: var(--tip) !important;
   }
-  html.has-tip:has(.shuf:hover) .cursor {
-    opacity: 0;
+  html.on-canvas .cursor {
+    display: none;
   }
 }
