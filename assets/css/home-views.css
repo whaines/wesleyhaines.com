@@ -2624,3 +2624,23 @@ html[data-theme="dark"] {
 .is-low.is-m:is(.is-gallery, .is-reeds, .is-sentence, .is-word) .voice {
   display: none;
 }
+
+/* where this page stands on its own (the preview), the logo and the sun/moon keep beside the bar on narrow screens, as they do on Home */
+@media (min-width: 390px) and (max-width: 799px) {
+  .badge {
+    left: calc(50% - 173px);
+  }
+  .theme {
+    right: calc(50% - 173px);
+  }
+}
+/* On a phone's side the browser fills the strips next to the camera with the page's plain color: the light and the dots fade out before them */
+@media (orientation: landscape) and (max-height: 559px) {
+  .sky {
+    -webkit-mask: linear-gradient(transparent, #000 85%), linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent);
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(transparent, #000 85%) intersect,
+      linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent);
+  }
+}
