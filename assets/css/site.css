@@ -1000,22 +1000,6 @@ button.cta { cursor: pointer; }
 .vert .gcard:not(.gcard--me) .gcard__btn,
 .cta:focus-visible { border-radius: var(--radius-button); }
 
-/* Phone bars: Services sits beside View All, which gives up width (and, on the smallest phones, its label) to make room */
-@media (max-width: 799px) {
-  .topnav__svc .pill { height: 48px; padding: 0 16px; }
-  .topnav__svc + .viewall .viewall__btn { width: 124px; gap: 8px; }
-  /* View All is no longer in the middle of the bar, so its menu centers on the bar instead of on the button */
-  /* No room for Services beside the open menu on a phone: it steps out while the menu is open */
-  .topnav:has(.viewall.is-open, .viewall.is-sizing) .topnav__svc { display: none; }
-}
-@media (max-width: 374px) {
-  .topnav { gap: 8px; }
-}
-@media (max-width: 359px) {
-  .topnav__svc + .viewall .viewall__btn { width: 56px; }
-  .topnav__svc + .viewall .viewall__btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
-
 /* =====================================================================
    Services card, per layout (Figma qqIGEVfqWgUEhCZxNjbFwX: Lopsided, Mobile, Desktop, Super Desktop).
    Phones and Home: 600px tall, everything stacked at the foot. Vert from tablet up: a banner with the text on the left.
@@ -1934,8 +1918,8 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewall__btn):hover { background: none; }
 @media (prefers-reduced-motion: reduce) { .sitenav__glider { transition: none; } }
 
-/* Every item in the menu carries a small cluster: one thing in the middle, four around it. Work has five clients, Services
-   the tools, About his face and four cities, Inquiry a conversation. Pointing at an item opens its cluster a little. */
+/* Every item in the menu carries a small cluster: one thing in the middle, four around it. Work has five clients, About
+   his face and four cities, Inquiry a conversation. Pointing at an item opens its cluster a little. */
 .navart { position: relative; display: block; flex: none; width: var(--art, 34px); height: var(--art, 34px); }
 .navart i { position: absolute; left: var(--x); top: var(--y); width: var(--d); height: var(--d); border-radius: 50%; background: var(--i) center / cover no-repeat; transition: translate .6s var(--ease), scale .6s var(--ease); }
 .navart i:nth-child(1) { --x: 2%; --y: 6%; --d: 42%; --go: -7% -7%; }
@@ -1948,18 +1932,12 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .navart--work i:nth-child(3) { --i: url(../icons/nike-699ecb.svg); }
 .navart--work i:nth-child(4) { --i: url(../icons/spotify-48fa72.svg); }
 .navart--work i:nth-child(5) { background: #fff url(../img/google-logo-729d6a.webp) center / 64% no-repeat; }
-/* the tools are one picture, two by two; Services has four, so its middle is left to them */
-.navart--services i { background: url(../img/tools-8f5bc8.webp) var(--p) / 212% no-repeat; border-radius: 30%; }
-.navart--services i:nth-child(1) { --p: .5% .5%; --x: 0%; --y: 2%; --d: 52%; }
-.navart--services i:nth-child(2) { --p: 99.5% .5%; --x: 53%; --y: -4%; --d: 45%; --go: 8% -8%; }
-.navart--services i:nth-child(3) { --p: .5% 99.5%; --x: 44%; --y: 42%; --d: 56%; --go: 7% 7%; }
-.navart--services i:nth-child(4) { --p: 99.5% 99.5%; --x: 1%; --y: 55%; --d: 43%; }
 .navart--about i { background: url(../img/nav-places.webp) var(--p, 0) 0 / 400% 100% no-repeat; }
 .navart--about i:nth-child(2) { background: url(../img/wes-memoji-27422f.webp) center / cover; }
 .navart--about i:nth-child(3) { --p: 33.33%; }
 .navart--about i:nth-child(4) { --p: 66.67%; }
 .navart--about i:nth-child(5) { --p: 100%; }
-[data-theme="dark"] :is(.navart--services, .navart--about) i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
+[data-theme="dark"] .navart--about i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 .navart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .navart svg > * { transform-box: fill-box; transition: translate .6s var(--ease); }
 :is(.navart--work, .navart--about) { --l: 1px; --r: .7px; }
@@ -1972,7 +1950,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .navart circle + circle + circle { fill: var(--brand-etsy-solid); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i { translate: var(--go, none); }
-  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i:nth-child(2):not(.navart--services i) { scale: 1.06; }
+  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i:nth-child(2) { scale: 1.06; }
   .nav-inq:is(:hover, :focus-visible) .navart__back { translate: 1.5px -1.5px; }
   .nav-inq:is(:hover, :focus-visible) circle { animation: navart-say .7s var(--ease); }
   .nav-inq:is(:hover, :focus-visible) circle:nth-of-type(2) { animation-delay: .08s; }
@@ -1985,19 +1963,19 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
   html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) { gap: 8px; width: auto; padding: 0 18px; }
   .navart { margin: 0 var(--r, 0px) 0 var(--l, 0px); }
 }
-/* Phones: the cluster stands on its label, and the four share the width evenly */
+/* Phones: the cluster stands on its label, and the three share the width evenly */
 @media (max-width: 799px) {
   .topnav.sitenav { align-items: center; }
   .topnav.sitenav .sitenav__menu { --side: 162px; border-radius: 28px; }
   .sitenav__glider { border-radius: 24px; }
   html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) {
-    --art: 28px; flex-direction: column-reverse; justify-content: center; gap: 4px; width: clamp(46px, (100vw - var(--side)) / 4, 76px); height: 54px; padding: 0; border-radius: 24px;
+    --art: 28px; flex-direction: column-reverse; justify-content: center; gap: 4px; width: clamp(46px, (100vw - var(--side)) / 3, 76px); height: 54px; padding: 0; border-radius: 24px;
     font-size: 11px; line-height: 13px; letter-spacing: -.02em;
   }
 }
 @media (max-width: 799px) { .home .home-main:has(.say) { padding-bottom: 92px; } }   /* Home's sentence ends above the menu */
-@media (min-width: 1080px) and (max-width: 2099px) { .home .home-bio { width: min(300px, 50vw - 303px); } }   /* and its introduction stops short of it */
-@media (min-width: 800px) and (max-width: 1079px) and (max-height: 540px) { .home .home-bio { width: max(116px, 50vw - 303px); font-size: 11px; line-height: 13px; } }
+@media (min-width: 1080px) and (max-width: 2099px) { .home .home-bio { width: min(300px, 50vw - 232px); } }   /* and its introduction stops short of it */
+@media (min-width: 800px) and (max-width: 1079px) and (max-height: 540px) { .home .home-bio { width: max(116px, 50vw - 232px); font-size: 11px; line-height: 13px; } }
 @media (max-width: 379px) { .topnav.sitenav { gap: 4px; left: 8px; right: 8px; } .topnav.sitenav .sitenav__menu { --side: 132px; gap: 0; } }
 @media (max-width: 349px) { .topnav.sitenav .sitenav__menu { --side: 116px; } .sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img, .sitenav__mark--sm, .sitenav__mark--sm img { width: 40px; height: 40px; } }
 

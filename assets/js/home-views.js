@@ -1325,17 +1325,6 @@
   var sent = el('p', 'sent sf'),
     words = [],
     slots = [];
-  var dots = el(
-    'div',
-    'dots',
-    D.slice(0, N)
-      .map(function (d) {
-        return '<i class="c-' + d.k + '"></i>';
-      })
-      .join(''),
-  );
-  dots.setAttribute('aria-hidden', 'true');
-  var dotE = $$('i', dots);
   var lh = el(
     'div',
     'lh',
@@ -1357,23 +1346,14 @@
   );
   var focus = el('section', 'focus');
   focus.setAttribute('aria-label', 'Project');
-  var orb = el('div', 'orb', '<i></i>'), // the sunburst that Orbit turns on
-    orbS = [], // the shadow under each work on it
-    orbN = D.slice(0, N).map(function (d) {
-      var s = el('div', 'orb__s');
-      s.last = {};
-      orbS.push(s);
-      return el('div', 'orb__n sf c-' + d.k, '<span>' + d.n + '</span>'); // and its name, across the page
-    }),
-    grid = $('.paper'), // the dotted paper under every layout
+  var grid = $('.paper'), // the dotted paper under every layout
     ARROW = 'M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z', // the pointer that Canvas has instead of the site's round one
     pickd = el('div', 'pickd', '<i></i><i></i><i></i><i></i><b></b>'), // the outline round what you point at
     ruleV = el('div', 'rule'), // and the lines that show when things line up
     ruleH = el('div', 'rule'),
     mate = el('div', 'mate', '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="' + ARROW + '"/></svg><b>You</b>'),
     ghost = el('a', 'ghost sf', '<span>Inquire within</span>'), // the place on Canvas left open for whoever is looking
-    cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
-    covF = $('.cov__f', cov),
+    cov = el('div', 'cov', '<i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covQ = $('.cov__q', cov),
     covM = $('.cov__m', cov),
     // One word: the line from the sentence with its last word on a reel, and what that word was for
@@ -1432,7 +1412,7 @@
   mate.last = {};
   var hands = []; // the cursors that draw Canvas when it opens, one for each box
   ghost.href = 'inquiry';
-  [orb, ghost, pickd, ruleV, ruleH, mate, cov, wordE].concat(orbS, orbN).forEach(function (e) {
+  [ghost, pickd, ruleV, ruleH, mate, cov, wordE].forEach(function (e) {
     if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1442,7 +1422,7 @@
   cards.forEach(function (c) {
     stage.appendChild(c.el);
   });
-  [dots, lh, foot, focus].forEach(function (e) {
+  [lh, foot, focus].forEach(function (e) {
     stage.appendChild(e);
   });
   // Work opens a panel of every project, over the menu, which itself never changes. Its pictures are the ones in the rest of the site.
@@ -1655,8 +1635,8 @@
   function beside() {
     var ph = V.phone,
       W = V.W,
-      side = W / 2 - V.m - 20 - 262, // the room either side of the menu
-      bar = side >= 210,
+      side = W / 2 - V.m - 20 - 191, // the room either side of the menu
+      bar = side >= 281,
       vw = ph ? W - 2 * V.m : W > 2100 ? 400 : bar ? Math.min(300, side) : 300,
       vh = voiceH(vw),
       hs = ph ? 40 : 48,
@@ -1703,12 +1683,11 @@
     return best;
   }
 
-  /* Two of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; the project at the front of the
-     ring becomes a cover. Choosing a project brings it forward into the second scene, and choosing it again opens it. */
-  var THEN = { sentence: 'word', orbit: 'cover' },
-    BACK = { word: 'sentence', cover: 'orbit' },
+  /* The sentence has a second scene: a word grows out of it until it fills the page. Choosing a project brings its word forward, and
+     choosing it again opens the project. */
+  var THEN = { sentence: 'word' },
+    BACK = { word: 'sentence' },
     due = null, // the scene that comes next, from the next frame on
-    kept = -1, // the name that stays in sight from one scene to the other
     deep = false; // whether the browser's Back button would fold the word away again
   // is anyone doing anything? then the scenes wait
   function busy(now) {
@@ -2598,460 +2577,6 @@
     // These run by their own rules rather than by the springs: place() hands back cards marked "hard", which go exactly where it says once
     // they have landed. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
 
-    /* The works stand on a turntable, the site's own sunburst laid flat, and whichever comes to the front has its name across the page and
-       its color in the light. It lingers there, then glides on to the next, in order, round and round; a hand can take it anywhere, and
-       pointing at any work names it. */
-    orbit: {
-      q: true,
-      free: true,
-      a: 0,
-      v: 0,
-      lead: -1,
-      kbt: 0,
-      geo: function () {
-        var W = V.W,
-          H = V.H,
-          ph = V.phone,
-          tall = !V.wide, // room above, but not beside
-          low = beside(),
-          top = ph ? V.top + 60 : V.top - 2,
-          foot = low - (ph ? 10 : V.wide ? 18 : 12), // where the one in front stands
-          room = foot - top,
-          big = Math.min(room * (tall ? 0.3 : 0.44), W * 0.32); // the tallest a name may be
-        G = { low: low, foot: foot, fs: [], nx: [], nw: [], yb: top + big * 0.77 };
-        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
-        for (var i = 0; i < N; i++) {
-          var b = gc.measureText(D[i].n),
-            l = b.actualBoundingBoxLeft / 100,
-            w = l + b.actualBoundingBoxRight / 100;
-          G.fs[i] = Math.min(big, ((W - 2 * V.m) * (ph ? 0.95 : 0.92)) / w);
-          G.nw[i] = w * G.fs[i];
-          G.nx[i] = W / 2 - G.nw[i] / 2 + l * G.fs[i];
-          orbN[i].style.cssText += ';font-size:' + F(G.fs[i]) + 'px;left:' + F(G.nx[i]) + 'px;top:' + F(G.yb - G.fs[i] * 0.86) + 'px';
-          orbN[i].last = {};
-        }
-        G.h = Math.min((foot - G.yb) * (tall ? 0.74 : 1.02), W * (tall ? 0.66 : 0.34));
-        G.w = G.h * (tall ? 1.2 : 1.34);
-        G.Rx = Math.min(W / 2 - G.w * (tall ? 0.18 : 0.27) - (ph ? 4 : V.m), H * 0.95);
-        var back = tall ? G.yb + (foot - G.yb) * 0.2 : G.yb - big * 0.05; // and the one at the back
-        G.Ry = (foot - back) / 2;
-        G.cy = (foot + back) / 2;
-        var s = G.Rx * (tall ? 2.7 : 2.5);
-        orb.style.cssText = 'width:' + F(s) + 'px;height:' + F(s) + 'px;left:' + F(W / 2 - s / 2) + 'px;top:' + F(G.cy - s / 2) + 'px;--sq:' + F(G.Ry / G.Rx);
-      },
-      SPEED: 0.27, // it never stops: once round in 23 seconds
-      dir: 1,
-      flow: function (i) {
-        return ((i - sel + N) % N) * 55; // out of Work, one after another
-      },
-      enter: function (was) {
-        var on = was === 'cover';
-        this.v = RM ? 0 : on ? this.SPEED * this.dir : 2.9;
-        this.a = (sel / N) * 2 * Math.PI - (RM || on ? 0 : 1.5);
-        this.to = null;
-        this.held = null;
-        this.lead = on ? sel : -1;
-        this.quick = RM || on ? 0 : 1;
-        this.was = open;
-        this.born = performance.now();
-        this.idle = this.born + (on ? 0 : 1600);
-        this.t = 0;
-        this.name = on && !RM ? { i: sel, r: ink(cards[sel].nm.firstChild) } : null;
-        if (on) orb.className = 'orb c-' + D[sel].k;
-        orbN.forEach(function (e, i) {
-          e.o = on && i === sel ? 1 : 0;
-          e.x = null;
-        });
-        if (this.name) cards[sel].s.no.v = 0;
-      },
-      leave: function (n) {
-        var i = this.lead,
-          self = this;
-        this.to = null;
-        if (n !== 'cover') return;
-        // each of them goes on round until it leaves
-        LAY.cover.ring = cards.slice(0, N).map(function (c) {
-          var d = self.off(c.i);
-          return { T: c.T, x: -Math.cos(d) * G.Rx * self.v, y: -Math.sin(d) * G.Ry * self.v };
-        });
-        if (i === sel && orbN[i].o > 0.3) {
-          // the name across the page is the cover's name
-          var b = ink(orbN[i].firstChild),
-            c = cards[i],
-            r = ink(c.nm.firstChild),
-            k = b.height / r.height;
-          c.s.ns.v *= k;
-          c.s.nx.v = b.left;
-          c.s.ny.v = b.top - (r.top - c.s.ny.v) * k;
-          c.s.nr.v = 0;
-          c.s.no.v = orbN[i].o;
-          c.s.nx.u = c.s.ny.u = c.s.ns.u = 0;
-          kept = i;
-        }
-      },
-      // how far project i is from the front, either way
-      off: function (i) {
-        var d = this.a - (i / N) * 2 * Math.PI;
-        return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
-      },
-      place: function (now) {
-        var dt = clamp((now - (this.t || now)) / 1000, 0, 0.034),
-          out = [],
-          step = Math.PI / N,
-          i,
-          d;
-        this.t = now;
-        if (kb) this.kbt = now;
-        else if (this.to != null && open < 0 && now - this.kbt > 1600) this.free(); // and on again once the keys are put down
-        if (this.to != null) {
-          // brought to the front; while the keyboard is on it, it sways there
-          d = this.to + (RM ? 0 : Math.sin(now / 1500) * 0.07) - this.a;
-          d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
-          this.a += d * (RM ? 1 : 1 - Math.exp(-dt * 7));
-          this.v = 0;
-          if (!kb && Math.abs(d) < 0.12) this.free();
-        } else if (!this.held && !piled && open < 0) {
-          if (RM) this.a = Math.round(this.a / (2 * step)) * 2 * step;
-          else {
-            // always turning, a little slower under the pointer; thrown, it comes back to its own pace
-            var pace = this.dir * this.SPEED * (hov >= 0 && !away(now) ? 0.4 : 1);
-            this.v += (pace - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.7 ? 1.7 : 2.6)));
-            this.a += this.v * dt;
-            if (P.on && !P.touch && !kb && !down && !away(now) && now - (this.look || 0) > 90 && sy < 4) {
-              this.look = now;
-              setHov(hit()); // the ring moved, not the pointer
-            }
-          }
-        }
-        if (busy(now)) this.idle = Math.max(this.idle || 0, now);
-        else if (!RM && now - this.idle > 9000 && Math.abs(this.off(this.lead)) < step * 0.3) due = 'cover'; // the one in front comes forward
-        this.quick += ((Math.abs(this.v) > 1.7 && !this.held ? 1 : 0) - this.quick) * (RM ? 1 : 1 - Math.exp(-dt * 9)); // names wait while it spins
-        var lift = RM || V.phone ? 1 : 0.94 + P.ly * 0.12,
-          front = 0;
-        for (i = 0; i < N; i++) {
-          d = this.off(i);
-          if (Math.abs(d) < Math.abs(this.off(front))) front = i;
-          var z = (Math.cos(d) + 1) / 2,
-            k = (0.25 + 0.75 * Math.pow(z, V.wide ? 4 : 6)) * (1 + 0.07 * near(i, dt)),
-            w = G.w * k,
-            h = G.h * k,
-            aw = Math.min(w, h * ratio[i]),
-            ah = aw / ratio[i],
-            y = G.cy + Math.cos(d) * G.Ry * lift + (1 - lift) * G.Ry,
-            t = T0({
-              x: V.W / 2 - Math.sin(d) * G.Rx,
-              y: y - ah / 2,
-              w: aw,
-              h: ah,
-              fa: 0,
-              rad: 12,
-              fl: -Math.sin(d) * 26,
-              o: Math.max(0.36 + 0.64 * clamp(z * 1.7 - 0.35, 0, 1), near(i, 0)),
-              z: z > 0.42 ? 30 + Math.round(z * 20) : 1 + Math.round(z * 10),
-              tilt: 0.5,
-              att: 0,
-              no: 0,
-              nx: G.nx[i],
-              ny: G.yb - G.fs[i],
-              ns: G.fs[i],
-              hard: true,
-              now: true,
-            });
-          artIn(t, i, 0, 0, aw, ah);
-          if (now - this.born < 500 && cards[i].T)
-            ['nx', 'ny', 'ns', 'nr'].forEach(function (q) {
-              t[q] = cards[i].s[q].v; // the names it came with fade where they are
-            });
-          out.push(t);
-          // what it stands on is a little darker for it
-          var s = orbS[i];
-          put(
-            s,
-            't',
-            s,
-            'transform',
-            'translate3d(' + F(t.x - 100) + 'px,' + F(y - 20 - ah * 0.015) + 'px,0) scale(' + F((aw * 1.16) / 200) + ',' + F((aw * 0.2) / 40) + ')',
-          );
-          put(s, 'o', s, 'opacity', F(clamp(z * 1.3 - 0.1, 0.12, 1) * (cards[i].s.o.v > 0.3 ? 1 : 0)));
-          put(s, 'z', s, 'zIndex', z > 0.42 ? 29 : 1);
-        }
-        // whose name it is: the work you point at, or else the one in front
-        var lead = hov >= 0 && hov < N && !this.held ? hov : front,
-          loud = -1;
-        for (i = 0; i < N; i++) if (orbN[i].o > 0.1 && i !== lead) loud = i;
-        for (i = 0; i < N; i++) {
-          var e = orbN[i];
-          d = this.off(i);
-          var own = hov === i && !this.held,
-            far = Math.abs(d) / step,
-            want = i !== lead || open >= 0 || piled ? 0 : own ? 1 : RM ? 1 : clamp((1 - far) * 3.4, 0, 1) * (1 - this.quick),
-            room = (V.W - G.nw[i]) / 2 - V.m * 0.6, // it goes along with its work, as far as the page allows
-            x = own ? 0 : -Math.tanh((Math.sin(d) * G.Rx * (V.wide ? 0.62 : 0.7)) / room) * room;
-          if (want > e.o && loud >= 0) want = e.o; // one goes before the next comes
-          e.o += (want - e.o) * (RM ? 1 : 1 - Math.exp(-dt * 20));
-          if (e.o < 0.03 || e.x == null) e.x = x;
-          else if (i === lead) e.x += (x - e.x) * (RM ? 1 : 1 - Math.exp(-dt * (own ? 10 : 30)));
-          put(e, 'v', e, 'visibility', e.o < 0.01 ? 'hidden' : 'inherit');
-          put(e, 'o', e, 'opacity', F(e.o));
-          put(e, 't', e, 'transform', 'translate3d(' + F(e.x) + 'px,' + F((1 - e.o) * G.fs[i] * 0.05) + 'px,0)');
-        }
-        if (lead !== this.lead && this.quick < 0.5 && open < 0 && !piled) {
-          this.lead = lead;
-          this.own = true;
-          pick(lead);
-          this.own = false;
-          orb.className = 'orb c-' + D[lead].k;
-        }
-        if (orb.last !== this.a) orb.firstChild.style.transform = 'rotate(' + F(-(orb.last = this.a) / rad) + 'deg)';
-        if (this.was !== open) {
-          // the big name and the one beside an open project are never both there
-          i = open >= 0 ? open : this.was;
-          if (i >= 0 && i < N) cards[i].s.no.v = 0;
-          if (open >= 0)
-            orbN.forEach(function (e) {
-              e.o = 0;
-            });
-        }
-        this.was = open;
-        if (this.name) {
-          // the name of the cover goes back over the ring
-          i = this.name.i;
-          d = orbN[i].firstChild;
-          var gl = glide(d, this.name.r, false, 1000);
-          gl.finished.then(
-            function () {
-              gl.cancel();
-            },
-            function () {},
-          );
-          this.name = null;
-        }
-        return out;
-      },
-      tap: function () {
-        var i = hit();
-        if (i < 0 || i >= N) return false;
-        flow('cover', i);
-        return true;
-      },
-      hit: function (x, y) {
-        var i = inside(x, y),
-          l = this.lead;
-        if (i < 0 && l >= 0 && Math.abs(x - V.W / 2) < G.nw[l] / 2 && y < G.yb + G.fs[l] * 0.1 && y > G.yb - G.fs[l] * 0.74) return l;
-        return i;
-      },
-      grab: function () {
-        this.to = null;
-        say(-1);
-        this.held = { a: this.a, x: P.x, px: P.x, pt: performance.now(), v: 0 };
-      },
-      pull: function () {
-        var h = this.held,
-          n = performance.now();
-        this.a = h.a - (P.x - h.x) / G.Rx;
-        if (n > h.pt) h.v = h.v * 0.5 + (-(P.x - h.px) / G.Rx / ((n - h.pt) / 1000)) * 0.5;
-        h.px = P.x;
-        h.pt = n;
-      },
-      drop: function () {
-        this.v = performance.now() - this.held.pt > 90 ? 0 : clamp(this.held.v, -9, 9);
-        if (Math.abs(this.v) > 0.3) this.dir = this.v < 0 ? -1 : 1; // on it goes, the way it was sent
-        this.held = null;
-      },
-      picked: function () {
-        if (this.own) return;
-        this.to = (sel / N) * 2 * Math.PI;
-      },
-      free: function () {
-        this.to = null;
-        this.v = 0;
-      },
-      nudge: function (i) {
-        this.to = (i / N) * 2 * Math.PI;
-      },
-    },
-
-    /* One project at a time, like the front of a magazine: the name across the top, the work in front of it. The project at the front of
-       the ring becomes the first one, and the other seven go into Work, in the menu. Then the covers turn: each leaves for Work as the
-       next comes out of it. */
-    cover: {
-      free: true,
-      taps: true,
-      auto: false, // the covers turn by themselves until someone reaches for one
-      turns: 0, // and once all eight have, they go back to the ring
-      ring: null,
-      last: {},
-      geo: function () {
-        var W = V.W,
-          ph = V.phone,
-          mid = !V.wide, // the question goes under the work
-          m = V.m,
-          low = beside(),
-          top = ph ? V.top + 68 : V.top - 48,
-          bot = low - (ph ? 20 : mid ? 28 : 18);
-        G = { at: [], bot: bot };
-        cov.style.cssText = 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + bot + 'px';
-        cov.classList.toggle('mid', mid);
-        this.dots(low);
-        if (mid) bot -= (ph ? 40 : 46) + 16;
-        var A = bot - top,
-          em = function (t) {
-            gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-            if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
-            return gc.measureText(t).width / 100;
-          };
-        D.slice(0, N).forEach(function (d, i) {
-          lines(d);
-          var qr = m + covQ.offsetWidth + 16,
-            ml = W - m - covM.offsetWidth - 16,
-            qt = bot - covQ.offsetHeight - 6,
-            mt = bot - covM.offsetHeight - 6,
-            // do the letters, or the tail of a p or a y, run into the lines set beside the work?
-            meets = function (ns, y) {
-              var x0 = W / 2 - ((NW[i] - 0.08) * ns) / 2;
-              return (
-                !mid &&
-                d.n.split('').some(function (l, j) {
-                  var a = x0 + em(d.n.slice(0, j)) * ns,
-                    b = x0 + em(d.n.slice(0, j + 1)) * ns,
-                    low = y + (/[gpy]/.test(l) ? 1 : 0.7) * ns;
-                  return (a < qr && low > qt) || (b > ml && low > mt);
-                })
-              );
-            };
-          var ns = Math.min((W - 2 * m - (ph ? 4 : 44)) / (NW[i] - 0.02), A * (mid ? 0.6 : 0.9)),
-            wide = !ph && NW[i] * ns > W - 2 * (m + 250), // clear of the corners
-            y = wide ? Math.max(top, V.top + 4) : top;
-          while (ns > 60 && meets(ns, y)) ns *= 0.98;
-          var ay = y + ns * 0.69 * (mid ? 0.62 : 0.36),
-            ah = Math.min(bot - 16 - ay, A * 0.82),
-            aw = Math.min(ah * ratio[i], W * (mid ? 0.86 : 0.48));
-          ah = aw / ratio[i];
-          G.at[i] = { ns: ns, x: W / 2 - ((NW[i] - 0.08) * ns) / 2, y: y - ns * 0.135, aw: aw, ah: ah, ay: bot - 16 - ah / 2, foot: bot - 16 };
-        });
-        this.picked(true);
-      },
-      flow: function () {
-        return 0;
-      },
-      enter: function (was) {
-        this.auto = !RM;
-        this.turns = 0;
-        this.fell = this.t = performance.now();
-        this.took = {};
-        if (was !== 'orbit') this.ring = null;
-      },
-      picked: function (now) {
-        var a = G.at[sel],
-          d = D[sel],
-          self = this,
-          f = function () {
-            cov.className = 'cov c-' + d.k + (V.wide ? '' : ' mid');
-            covF.style.cssText = 'left:' + (V.W / 2 - V.m) + 'px;top:' + a.foot + 'px;width:' + a.aw * 0.94 + 'px';
-            lines(d);
-          };
-        this.t = performance.now();
-        clearTimeout(this.w);
-        if (now || RM) f();
-        else {
-          cov.classList.add('off');
-          this.w = setTimeout(f, 260);
-        }
-      },
-      keys: function (d) {
-        this.auto = false;
-        pick((sel + d + N) % N);
-        onto(sel);
-      },
-      icon: function (i) {
-        // where a minimized card goes: into Work, out of sight once it is there
-        var r = workR(),
-          s = cards[i].s,
-          at = s && s.w.v > r.w * 1.5,
-          t = T0({ x: r.x, y: r.y + sy, w: r.w, h: r.w, rad: 12, no: 0, z: 9, att: 0, o: at ? 1 : 0 });
-        if (this.fell && !at && this.took[i] === false && !RM && workA.animate) {
-          this.took[i] = true;
-          workA.animate([{ scale: 1 }, { scale: 1.16 }, { scale: 1 }], { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' });
-        } else if (at && this.fell) this.took[i] = false;
-        return artIn(t, i, r.w * 0.1, r.w * 0.1, r.w * 0.8, r.w * 0.8);
-      },
-      took: {},
-      dots: function (low) {
-        dots.style.cssText = 'left:0;width:' + V.W + 'px;top:' + (low - (V.phone ? 8 : 12)) + 'px';
-      },
-      place: function (now) {
-        var out = [],
-          W = V.W,
-          lx = RM ? 0 : P.lx - 0.5,
-          ly = RM ? 0 : P.ly - 0.5,
-          i;
-        if (busy(now)) this.turns = 0;
-        if (down || open >= 0 || kb || panel || sy > 4 || now < this.fell + 900) this.t = now;
-        var turn = this.auto && !piled ? clamp((now - this.t) / 4600, 0, 1) : 0;
-        if (turn === 1) {
-          if (++this.turns < N) pick((sel + 1) % N);
-          else {
-            this.t = now;
-            due = 'orbit';
-          }
-        }
-        put(this, 'p', dots, '--p', this.auto ? (turn * 100).toFixed(1) + '%' : '100%');
-        for (i = 0; i < N; i++) {
-          var a = G.at[i],
-            t;
-          if (i === sel) {
-            var dx = this.held ? P.x - this.held.x : 0;
-            t = T0({
-              x: W / 2 - lx * 30 + dx * 0.24,
-              y: a.ay - ly * 14 + (RM ? 0 : Math.sin(now / 1100) * 4),
-              w: a.aw,
-              h: a.ah,
-              fa: 0,
-              z: 12,
-              tilt: 0.8,
-              rad: 20,
-              att: 0,
-            });
-            artIn(t, i, 0, 0, t.w, t.h);
-            t.nx = a.x + lx * 16 + dx * 0.12;
-          } else {
-            var q = this.ring && this.ring[i],
-              gone = now - this.fell;
-            // one after another, off the ring, which turns until they have all left it
-            t =
-              q && gone < ((i - sel + N) % N) * 60
-                ? Object.assign({}, q.T, { x: q.T.x + (q.x * gone) / 1000, y: q.T.y + (q.y * gone) / 1000, no: 0 })
-                : this.icon(i);
-            t.nx = a.x + ((i - sel + N) % N > N / 2 ? -1 : 1) * W * 0.05;
-          }
-          t.ny = a.y;
-          t.ns = a.ns;
-          t.nr = 0;
-          if (i !== sel && cards[i].T && cards[i].s.no.v > 0.02 && cards[i].s.ns.v < a.ns * 0.6)
-            ['nx', 'ny', 'ns', 'nr'].forEach(function (k) {
-              t[k] = cards[i].T[k];
-            });
-          out.push(t);
-        }
-        return out;
-      },
-      hit: function (x, y) {
-        var a = G.at[sel];
-        return Math.abs(x - V.W / 2) < a.aw / 2 && Math.abs(y - a.ay) < a.ah / 2 ? sel : -1;
-      },
-      grab: function () {
-        this.held = { x: P.x };
-        this.auto = false;
-      },
-      pull: function () {},
-      drop: function () {
-        var dx = P.x - this.held.x;
-        this.held = null;
-        if (Math.abs(dx) > 44) pick((sel + (dx < 0 ? 1 : -1) + N) % N);
-      },
-    },
-
     /* One word of the sentence, grown big enough to take hold of. Pull it and the next word comes up in its place, bringing its work
        with it and turning the page its color. The words go round, so there is no end to pull against. */
     word: {
@@ -3742,7 +3267,7 @@
               ev.stopPropagation();
               self.bin(b.n);
             });
-            stage.insertBefore(e, dots);
+            stage.insertBefore(e, lh);
           }
           var t = e.children[1];
           if (!e.classList.contains('writing') && t.textContent !== (b.txt || '')) t.textContent = b.txt || '';
@@ -5229,8 +4754,7 @@
         c.s.mo.v < 0.05 ? (c.s[k].v = c.s[k].t) : (c.s[k].t = c.s[k].v);
       });
     }
-    if (now > soften) kept = -1;
-    if (!RM && now < soften && c.i < N && c.i !== kept && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22)))
+    if (!RM && now < soften && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22)))
       c.s.no.t = c.s.mo.t = 0;
     if (T.z >= c.z || (T.zn && now > soften - 600)) setZ(c, T.z);
     else if (!c.zt) c.zt = now + (c.zl || 170);
@@ -5551,7 +5075,6 @@
       flag('h' + c.i, c.el, 'hov', c.i === hov || c.i === open);
       flag('r' + c.i, rows[c.i], 'on', list ? L1 : (c.p || 0) > 0.62);
       flag('ra' + c.i, rows[c.i], 'a', c.i === hov && (list || (c.p || 0) > 0.9));
-      flag('d' + c.i, dotE[c.i], 'a', c.i === sel);
     });
     HS.o.t = HB.o === 0 ? 0 : 1;
     if (hop) {
@@ -5604,7 +5127,6 @@
         }
       });
     }
-    flag('do', dots, 'on', up && cur === 'cover' && sy < V.H * 0.2);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
       if (fc.fx !== FY.x) focus.style.left = (fc.fx = FY.x) + 'px';
@@ -5897,7 +5419,6 @@
       dir();
     }
     due = null;
-    kept = -1;
     if (LAY[was].leave) LAY[was].leave(n);
     cur = n;
     if (LAY[n].enter) LAY[n].enter(was);
@@ -6105,18 +5626,15 @@
       }
     }
   });
-  var far = false,
-    took = -1; // what was under the pointer when it went down: on the ring, another may have come by before it is up
+  var far = false;
   stage.addEventListener('pointerdown', function (e) {
     far = false;
-    took = -1;
     if (e.button || e.target.closest(OUT)) return;
     pt(e);
     kb = false;
     if (e.pointerType === 'touch') lastTouch = performance.now();
     var hold = open < 0 && LAY[cur].press && LAY[cur].press(e);
     down = { x: e.clientX, y: e.clientY, i: open < 0 ? hit() : -1, hold: hold };
-    took = down.i;
   });
   addEventListener('pointerup', function (e) {
     if (!down) return;
@@ -6194,7 +5712,6 @@
     var i = hit(),
       touch = performance.now() - lastTouch < 900;
     if (i === -2) i = sel;
-    if (cur === 'orbit' && e.detail && took >= 0) i = took;
     if (sy < V.H * 0.05 && LAY[cur].tap && LAY[cur].tap(touch)) return;
     if (i < 0) {
       if (e.detail && performance.now() > soften - 900 && sy < V.H * 0.05) fold(); // a press on the page itself puts things back

@@ -218,6 +218,12 @@
   line-height: 19px;
   padding: 6px 0 9px;
 }
+.shuf .m-sentence {
+  grid-column: span 2; /* it is Home, so it leads */
+}
+.shuf .m-sentence .mini {
+  aspect-ratio: 184/56;
+}
 .shuf .mini {
   position: relative;
   display: block;
@@ -242,35 +248,11 @@
   font-size: 12px;
   color: var(--ink);
 }
-.shuf .mini em.c {
-  transform: translateX(-50%);
-  font-size: 14px;
-}
 .shuf .mini em.s {
   font-size: 11px;
 }
-.shuf .mini em.x {
-  color: #f36302;
-  font-size: 28px;
-}
-.shuf .mini em.w {
-  font-size: 25px;
-  padding: 0 0.1em;
-  margin-left: -0.1em;
-  color: transparent;
-  background: linear-gradient(90deg, #fc8b2c, #f5017c 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-.shuf .mini em.o {
-  font-size: 24px;
-  color: #1db954;
-}
 .shuf .mini em.h {
   font-size: 9px;
-}
-.shuf .m-orbit .mini i:nth-of-type(n + 3):nth-of-type(-n + 5) {
-  z-index: 1;
 }
 .shuf [data-l="canvas"] .mini b {
   background: none;

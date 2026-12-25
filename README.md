@@ -24,25 +24,18 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-The button beside the sun/moon on Home deals the same projects into five other layouts: Mosaic, Orbit, Gallery, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
+The button beside the sun/moon on Home deals the same projects into four other layouts: Mosaic, Gallery, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the sentence, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
 - `assets/css/home-original.css` belongs to the Original layout alone.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
 
-Two layouts have a second scene, and flow into it and back:
-
-| Layout | Second scene | How it gets there |
-| --- | --- | --- |
-| Sentence | One word, grown until it fills the page | Choosing a word |
-| Orbit | One project as a cover | By itself after a few seconds, or by choosing a project |
-
-`THEN` in `home-views.js` pairs them. In a second scene, choosing the project opens it, and Escape or a press on the empty page goes back. The second scenes have no tile of their own in the menu.
+The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
 
 The sentence is also written with the projects' names first: "I design how people Etsy, Instagram, Duolingo…". After two seconds each name turns into its word where it stands: the letters they share slide into place, the others roll over, and the room a long name gives back goes to its picture. The lines, the commas and the size of the type never change. Pointing at a name turns that one first, choosing it grows its word, and a press on the empty page turns them all. Sentence in the menu plays this from any layout, and from Home as well; a plain visit to Home does not, and nor does anyone who prefers reduced motion see it. It is the `spell` code in `home-views.js`.
 
-To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
+To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Orbit and the covers it opened into were last in `330c713`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 
 The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on the sentence.
 

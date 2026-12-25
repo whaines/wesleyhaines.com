@@ -1,5 +1,5 @@
 /* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into five other layouts, and
+   Home is the sentence, and stays a plain page. This button deals the same projects into four other layouts, and
    there the sentence is written with the projects' names first, which turn into its words where they stand. They live in
    home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
    out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
@@ -8,7 +8,7 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['mosaic', 'Mosaic'], ['orbit', 'Orbit'], ['gallery', 'Gallery'], ['canvas', 'Canvas'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['mosaic', 'Mosaic'], ['gallery', 'Gallery'], ['canvas', 'Canvas'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -93,14 +93,13 @@
   /* ---------- The menu: a small picture of each layout ---------- */
   var MINI=(function(){var a=[0,1,2,3,4,5,6,7],q=[[2,0,2,2],[4,0,2,2],[0,1,1,1],[1,1,1,1],[0,2,1,1],[1,2,1,1],[2,2,1,1],[3,2,1,1]],hang=[42,34,40,46,41,37,43,36,39,34];return{
    mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
-   sentence:{c:[[42,8,10,7],[70,8,9,7],[31,19,10,7],[60,19,10,7],[21,30,10,7],[51,30,10,7],[12,41,10,7],[42,41,10,7]].map(function(p){return p.concat(0,2.6)}),b:[[5,9.5,34,4],[55,9.5,12,4],[5,20.5,23,4],[44,20.5,13,4],[73,20.5,6,4],[5,31.5,13,4],[34,31.5,14,4],[64,31.5,15,4],[5,42.5,4,4],[25,42.5,14,4],[55,42.5,16,4]]},
+   sentence:{w:184,c:[[74,6.5,15,10,0,3],[108,6.5,15,10,0,3],[146,6.5,15,10,0,3],[8,23,15,10,0,3],[47,23,15,10,0,3],[80,23,15,10,0,3],[117,23,15,10,0,3],[8,39.5,15,10,0,3]],b:[[8,9.25,3,4.5,1.6],[15,9.25,17,4.5,1.6],[36,9.25,11,4.5,1.6],[51,9.25,18,4.5,1.6],[92,9.25,11,4.5,1.6],[126,9.25,15,4.5,1.6],[164,9.25,13,4.5,1.6],[26,25.75,16,4.5,1.6],[65,25.75,10,4.5,1.6],[98,25.75,14,4.5,1.6],[135,25.75,15,4.5,1.6],[155,25.75,11,4.5,1.6],[26,42.25,13,4.5,1.6]]},
    gallery:{c:[],s:'<svg viewBox="0 0 84 56"><path class="c-playstation" d="M60.0 23.7Q60.0 21.7 62.0 21.0L75.0 16.2Q77.0 15.5 77.0 17.5V40.5Q77.0 42.5 75.0 43.2L62.0 48.0Q60.0 48.7 60.0 46.7Z" fill="var(--t2)"/><path class="c-google" d="M54.5 23.7Q54.5 21.7 56.5 21.0L69.5 16.2Q71.5 15.5 71.5 17.5V40.5Q71.5 42.5 69.5 43.2L56.5 48.0Q54.5 48.7 54.5 46.7Z" fill="var(--t2)"/><path class="c-capitalone" d="M49.0 23.7Q49.0 21.7 51.0 21.0L64.0 16.2Q66.0 15.5 66.0 17.5V40.5Q66.0 42.5 64.0 43.2L51.0 48.0Q49.0 48.7 49.0 46.7Z" fill="var(--t2)"/><path class="c-nike" d="M43.5 23.7Q43.5 21.7 45.5 21.0L58.5 16.2Q60.5 15.5 60.5 17.5V40.5Q60.5 42.5 58.5 43.2L45.5 48.0Q43.5 48.7 43.5 46.7Z" fill="var(--t2)"/><path class="c-spotify" d="M38.0 23.7Q38.0 21.7 40.0 21.0L53.0 16.2Q55.0 15.5 55.0 17.5V40.5Q55.0 42.5 53.0 43.2L40.0 48.0Q38.0 48.7 38.0 46.7Z" fill="var(--t2)"/><path class="c-duolingo" d="M14.0 23.7Q14.0 21.7 16.0 21.0L29.0 16.2Q31.0 15.5 31.0 17.5V40.5Q31.0 42.5 29.0 43.2L16.0 48.0Q14.0 48.7 14.0 46.7Z" fill="var(--t2)"/><path class="c-instagram" d="M8.5 23.7Q8.5 21.7 10.5 21.0L23.5 16.2Q25.5 15.5 25.5 17.5V40.5Q25.5 42.5 23.5 43.2L10.5 48.0Q8.5 48.7 8.5 46.7Z" fill="var(--t2)"/><path class="c-etsy" d="M3.0 23.7Q3.0 21.7 5.0 21.0L18.0 16.2Q20.0 15.5 20.0 17.5V40.5Q20.0 42.5 18.0 43.2L5.0 48.0Q3.0 48.7 3.0 46.7Z" fill="var(--t2)"/></svg>',t:[[5,4,'']]},
-   orbit:{c:[[60.7,22.5,4.5,5.5,0,1.2],[69,29,6,7,0,1.6],[57.5,32,11,12,0,2.6],[33.5,31,17,19,0,3.6],[15.5,32,11,12,0,2.6],[9,29,6,7,0,1.6],[18.7,22.5,4.5,5.5,0,1.2],[39.7,20.5,4.5,5.5,0,1.2]],t:[[42,1,'c o','Spotify']]},
    canvas:{c:[[5,6.6,15.2,19.1,0,1.6],[21.5,6.6,29.8,24,0,1.6],[52.5,6.6,13.5,19.7,0,1.6],[37,40.8,14.2,10.2,0,1.6],[67.3,6.6,11.7,19.7,0,1.6],[5,28.8,15.2,11.6,0,1.6],[21.5,40.8,14.2,10.2,0,1.6],[52.5,29.4,26.5,21.6,0,1.6]],b:[[5,42.6,15.2,8.4,1.6]],t:[[21.5,31,'h']]},
    original:{c:a.map(function(i){return[4+(i+1)*8.52,4,7.9,hang[i+1]*.8,0,1.4]}),b:[[4,4,7.9,hang[0]*.8,1.4],[39,46.5,18,3,1.5]],t:[[5,39.5,'s']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {
-    var m = MINI[l[0]], W = 84, H = 56, b = document.createElement('button');
+    var m = MINI[l[0]], W = m.w || 84, H = 56, b = document.createElement('button');
     var box = function (p, tag, cls) {
       return '<' + tag + ' class="' + cls + '" style="left:' + F(p[0] / W * 100) + '%;top:' + F(p[1] / H * 100) + '%;width:' + F(p[2] / W * 100) + '%;height:' + F(p[3] / H * 100) + '%;border-radius:' + F(p[5] || p[4] || 1.2) + 'px;' + (tag === 'i' && p[4] ? 'transform:' + (p[4] === 'f' ? 'scaleY(.56) rotate(-45deg);' : 'rotate(' + F(p[4]) + 'deg);') : '') + '"></' + tag + '>';
     };
@@ -162,9 +161,12 @@
     if (k.slice(0, 5) !== 'Arrow') return;
     e.preventDefault(); e.stopPropagation(); keys = true; if (!open) menu(true, true);
     if (i < 0) { tiles.filter(function (b) { return b.dataset.l === cur; })[0].focus(); return; }
-    if (k === 'ArrowUp' && i < 3) { btn.focus(); return; }
-    var j = k === 'ArrowRight' ? i + 1 : k === 'ArrowLeft' ? i - 1 : k === 'ArrowDown' ? (i === last ? last : Math.min(last, i + 3)) : i - 3;
-    tiles[Math.max(0, Math.min(last, j))].focus();
+    if (k === 'ArrowRight' || k === 'ArrowLeft') { tiles[Math.max(0, Math.min(last, i + (k === 'ArrowRight' ? 1 : -1)))].focus(); return; }
+    // up or down: the nearest one in the next row
+    var at = tiles[i], mid = at.offsetLeft + at.offsetWidth / 2, up = k === 'ArrowUp';
+    var j = tiles.filter(function (t) { return up ? t.offsetTop < at.offsetTop : t.offsetTop > at.offsetTop; })
+      .sort(function (a, b) { return Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) - Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); })[0];
+    if (j) j.focus(); else if (up) btn.focus();
   });
   menuEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var q = menuEl.getBoundingClientRect(); menuEl.style.setProperty('--lg-x', Math.round((e.clientX - q.left) / q.width * 100) + '%'); });
 

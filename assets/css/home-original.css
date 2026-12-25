@@ -2387,37 +2387,6 @@ p {
 .navart--work i:nth-child(5) {
   background: #fff url(../img/google-logo-729d6a.webp) center / 64% no-repeat;
 }
-/* the tools are one picture, two by two; Services has four, so its middle is left to them */
-.navart--services i {
-  background: url(../img/tools-8f5bc8.webp) var(--p) / 212% no-repeat;
-  border-radius: 30%;
-}
-.navart--services i:nth-child(1) {
-  --p: 0.5% 0.5%;
-  --x: 0%;
-  --y: 2%;
-  --d: 52%;
-}
-.navart--services i:nth-child(2) {
-  --p: 99.5% 0.5%;
-  --x: 53%;
-  --y: -4%;
-  --d: 45%;
-  --go: 8% -8%;
-}
-.navart--services i:nth-child(3) {
-  --p: 0.5% 99.5%;
-  --x: 44%;
-  --y: 42%;
-  --d: 56%;
-  --go: 7% 7%;
-}
-.navart--services i:nth-child(4) {
-  --p: 99.5% 99.5%;
-  --x: 1%;
-  --y: 55%;
-  --d: 43%;
-}
 .navart--about i {
   background: url(../img/nav-places.webp) var(--p, 0) 0 / 400% 100% no-repeat;
 }
@@ -2433,7 +2402,7 @@ p {
 .navart--about i:nth-child(5) {
   --p: 100%;
 }
-[data-theme='dark'] :is(.navart--services, .navart--about) i {
+[data-theme='dark'] .navart--about i {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .navart svg {
@@ -2476,7 +2445,7 @@ p {
   :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i {
     translate: var(--go, none);
   }
-  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i:nth-child(2):not(.navart--services i) {
+  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i:nth-child(2) {
     scale: 1.06;
   }
   .nav-inq:is(:hover, :focus-visible) .navart__back {
@@ -2511,7 +2480,7 @@ p {
     margin: 0 var(--r, 0px) 0 var(--l, 0px);
   }
 }
-/* Phones: the cluster stands on its label, and the four share the width evenly */
+/* Phones: the cluster stands on its label, and the three share the width evenly */
 @media (max-width: 799px) {
   .topnav.sitenav {
     align-items: center;
@@ -2528,7 +2497,7 @@ p {
     flex-direction: column-reverse;
     justify-content: center;
     gap: 4px;
-    width: clamp(46px, (100vw - var(--side)) / 4, 76px);
+    width: clamp(46px, (100vw - var(--side)) / 3, 76px);
     height: 54px;
     padding: 0;
     border-radius: 24px;

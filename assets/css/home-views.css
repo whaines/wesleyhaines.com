@@ -68,7 +68,6 @@ html {
   --hair: rgba(0, 0, 0, 0.07);
   --dot: rgba(28, 26, 40, 0.09);
   --dot-on: rgba(28, 26, 40, 0.3);
-  --lamp: rgba(255, 255, 255, 0.62);
   --guide: #f5017c;
   --card: #fff;
 }
@@ -95,7 +94,6 @@ html {
   --hair: rgba(255, 255, 255, 0.1);
   --dot: rgba(255, 255, 255, 0.1);
   --dot-on: rgba(255, 255, 255, 0.42);
-  --lamp: rgba(255, 255, 255, 0.1);
   --card: #15131b;
 }
 body {
@@ -520,7 +518,7 @@ body:not(.is-open):not(.is-down) .paper {
 .card.hov .bg::after {
   opacity: 1;
 }
-:is(.is-cover, .is-gallery, .is-word):not(.is-open) .card.hov:not(.lst) .bg::after {
+:is(.is-gallery, .is-word):not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -819,30 +817,6 @@ body:not(.is-open):not(.is-down) .paper {
   font-style: inherit;
 }
 
-.dots {
-  position: absolute;
-  display: flex;
-  gap: 6px;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.5s;
-}
-.dots.on {
-  opacity: 1;
-}
-.dots i {
-  width: 6px;
-  height: 6px;
-  border-radius: 6px;
-  background: var(--line);
-  transition:
-    width 0.5s var(--ease),
-    background 0.4s;
-}
-.dots i.a {
-  width: 22px;
-  background: var(--b);
-}
 .lh {
   position: absolute;
   display: flex;
@@ -1547,37 +1521,6 @@ html:not([data-theme="dark"]) .fd {
 .navart--work i:nth-child(5) {
   background: #fff url(../img/google-logo-729d6a.webp) center / 64% no-repeat;
 }
-/* the tools are one picture, two by two; Services has four, so its middle is left to them */
-.navart--services i {
-  background: url(../img/tools-8f5bc8.webp) var(--p) / 212% no-repeat;
-  border-radius: 30%;
-}
-.navart--services i:nth-child(1) {
-  --p: 0.5% 0.5%;
-  --x: 0%;
-  --y: 2%;
-  --d: 52%;
-}
-.navart--services i:nth-child(2) {
-  --p: 99.5% 0.5%;
-  --x: 53%;
-  --y: -4%;
-  --d: 45%;
-  --go: 8% -8%;
-}
-.navart--services i:nth-child(3) {
-  --p: 0.5% 99.5%;
-  --x: 44%;
-  --y: 42%;
-  --d: 56%;
-  --go: 7% 7%;
-}
-.navart--services i:nth-child(4) {
-  --p: 99.5% 99.5%;
-  --x: 1%;
-  --y: 55%;
-  --d: 43%;
-}
 .navart--about i {
   background: url(../img/nav-places.webp) var(--p, 0) 0 / 400% 100% no-repeat;
 }
@@ -1593,7 +1536,7 @@ html:not([data-theme="dark"]) .fd {
 .navart--about i:nth-child(5) {
   --p: 100%;
 }
-[data-theme="dark"] :is(.navart--services, .navart--about) i {
+[data-theme="dark"] .navart--about i {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
 }
 .navart svg {
@@ -1636,7 +1579,7 @@ html:not([data-theme="dark"]) .fd {
   .t:is(:hover, :focus-visible) > .navart i {
     translate: var(--go, none);
   }
-  .t:is(:hover, :focus-visible) > .navart i:nth-child(2):not(.navart--services i) {
+  .t:is(:hover, :focus-visible) > .navart i:nth-child(2) {
     scale: 1.06;
   }
   .nav-inq:is(:hover, :focus-visible) .navart__back {
@@ -1668,6 +1611,11 @@ html:not([data-theme="dark"]) .fd {
 .dock .t + .t {
   margin-left: 2px;
 }
+@media (min-width: 800px) {
+  .navart {
+    margin: 0 var(--r, 0px) 0 var(--l, 0px);
+  }
+}
 @media (max-width: 799px) {
   .dock {
     height: 62px;
@@ -1689,7 +1637,7 @@ html:not([data-theme="dark"]) .fd {
     flex-direction: column-reverse;
     justify-content: center;
     gap: 4px;
-    width: clamp(46px, (100vw - 162px)/4, 76px);
+    width: clamp(46px, (100vw - 162px)/3, 76px);
     height: 54px;
     padding: 0;
     border-radius: 24px;
@@ -1712,7 +1660,7 @@ html:not([data-theme="dark"]) .fd {
     right: 8px !important;
   }
   .dock .t {
-    width: clamp(46px, (100vw - 132px)/4, 76px);
+    width: clamp(46px, (100vw - 132px)/3, 76px);
   }
   .dock .t + .t {
     margin-left: 0;
@@ -1756,81 +1704,12 @@ html:not([data-theme="dark"]) .fd {
 }
 
 /* ---------- the layouts that move ---------- */
-.is-orbit .stage {
-  cursor: grab;
-}
-.is-word.is-open .stage,
-.is-orbit.is-open .stage,
-.is-cover.is-open .stage {
+.is-word.is-open .stage {
   cursor: auto;
 }
 .stage.grabbing.grabbing {
   cursor: grabbing;
 }
-/* orbit: a turntable, seen from a little above, the works that stand on it, and the name of the one in front */
-.orb {
-  position: absolute;
-  z-index: 0;
-  opacity: 0;
-  color: var(--b, var(--bk1));
-  transform: scale(0.86, calc(var(--sq) * 0.6));
-  transition:
-    opacity 0.5s,
-    color 0.9s var(--ease),
-    transform 1.3s var(--ease);
-  pointer-events: none;
-  -webkit-mask: linear-gradient(transparent 12%, #000 74%);
-  mask: linear-gradient(transparent 12%, #000 74%);
-}
-.is-orbit:not(.is-open) .orb {
-  opacity: 0.2;
-  transform: scale(1, var(--sq));
-}
-/* the ring opens out past the page as its front project becomes a cover */
-.is-cover .orb {
-  transform: scale(1.55, calc(var(--sq) * 1.55));
-}
-.is-orbit.is-down .orb {
-  opacity: 0;
-}
-.orb i {
-  display: block;
-  width: 100%;
-  height: 100%;
-  background: currentColor;
-  -webkit-mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
-  mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
-}
-.orb__s {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 200px;
-  height: 40px;
-  background: radial-gradient(closest-side, rgba(var(--shadow), 0.42), rgba(var(--shadow), 0.13) 52%, transparent);
-  pointer-events: none;
-}
-.orb__n {
-  position: absolute;
-  z-index: 20;
-  line-height: 1;
-  white-space: nowrap;
-  color: var(--nm);
-  pointer-events: none;
-  will-change: transform;
-}
-:is(.orb__s, .orb__n) {
-  visibility: hidden;
-}
-body:not(.is-orbit) :is(.orb__s, .orb__n),
-.is-open :is(.orb__s, .orb__n),
-.is-down :is(.orb__s, .orb__n) {
-  display: none;
-}
-.is-orbit .orb__s {
-  visibility: inherit;
-}
-
 /* The lines set about the chosen project: beside it, or under it where the page is narrow */
 .cov {
   position: absolute;
@@ -1841,10 +1720,7 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
   pointer-events: none;
   opacity: 0;
 }
-:is(.is-cover, .is-orbit) .cov {
-  transition: opacity 0.25s;
-}
-:is(.is-cover, .is-gallery):not(.is-open):not(.is-down) .cov {
+.is-gallery:not(.is-open):not(.is-down) .cov {
   opacity: 1;
   transition: opacity 0.5s 0.42s; /* after what was there before has gone */
 }
@@ -1875,7 +1751,6 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
   transform: translateY(12px);
   transition-duration: 0.18s;
 }
-.cov__f,
 .cov__lead {
   display: none;
 }
@@ -1894,51 +1769,6 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
 }
 .is-xxl .cov {
   font-size: 26px;
-}
-
-/* cover: the name goes behind the work, with a light behind both and the work's own color on the floor */
-.is-cover:not(.is-open) .card:not(.lst) .name {
-  z-index: -1;
-}
-.is-cover .cov::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(1200px, 112%);
-  aspect-ratio: 1.5;
-  max-height: 128%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, var(--lamp), transparent);
-  transition: opacity 0.6s;
-}
-.is-cover .cov__f {
-  display: block;
-  position: absolute;
-  height: clamp(26px, 5vh, 52px);
-  transform: translate(-50%, -46%);
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--i) 52%, transparent), transparent);
-  transition:
-    opacity 0.5s var(--ease) 0.12s,
-    transform 0.7s var(--ease) 0.12s;
-}
-[data-theme="dark"] .is-cover .cov__f {
-  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.6), transparent);
-}
-.is-cover .cov.off::before {
-  opacity: 0;
-}
-.is-cover .cov.off .cov__f {
-  opacity: 0;
-  transform: translate(-50%, -46%) scale(0.5);
-  transition: 0.2s;
-}
-/* and a row of dots under it, where the one for this cover fills up as its turn runs out */
-.is-cover .dots {
-  z-index: 3;
-}
-.is-cover .dots i.a {
-  background: linear-gradient(var(--b), var(--b)) 0 0 / var(--p, 100%) 100% no-repeat color-mix(in srgb, var(--b) 26%, transparent);
 }
 
 /* one word: the sentence's own line, and its last word on a reel that can be pulled */
