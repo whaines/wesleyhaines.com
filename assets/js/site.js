@@ -992,15 +992,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { stale = true; });
   }
 
-  /* When to start: once the opening lifts, or as soon as the type and pictures are here */
-  if (still || !root.classList.contains('m-arrive') || !say.animate) { say.classList.add('is-in'); return; }
+  /* When to start: as soon as the type and pictures are here. Not at all while another layout is on its way over it */
+  if (still || !root.classList.contains('m-arrive') || root.classList.contains('views-wait') || !say.animate) { say.classList.add('is-in'); return; }
   var ready = Promise.race([
     Promise.all([document.fonts && document.fonts.ready].concat(chips.map(function (c) { var i = c.querySelector('img'); return i.decode ? i.decode().catch(function () {}) : null; }))),
     new Promise(function (r) { setTimeout(r, 1200); })
   ]);
-  if (root.classList.contains('first-visit') && root.classList.contains('m-intro') && document.querySelector('.arrive')) {
-    document.addEventListener('home:arrived', function () { ready.then(function () { deal(620); }); }, { once: true });
-  } else ready.then(function () { deal(420); });
+  ready.then(function () { deal(420); });
 })();
 
 /* ---------- The services on About: load one after another, each as a skeleton first ---------- */

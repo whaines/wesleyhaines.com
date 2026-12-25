@@ -20,33 +20,27 @@
     document.documentElement.classList.add('js');
     // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
     // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
-    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
-    ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
+    ['rise', 'chapters', 'bleed', 'snap', 'develop'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
-    try {
-      if (document.documentElement.classList.contains('m-first') && !localStorage.getItem('visited')) document.documentElement.classList.add('first-visit');
-    } catch (e) {}
     // Page-to-page continuity: pair the opened project with the case study's color and first mockup.
     var root = document.documentElement;
     var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
     var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com' || p === 'vert'; };
     var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
-    // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
-    var hp = page(location.href);
-    if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
-    // The opening plays on every refresh of Home and every fresh arrival. Moving around inside the site never replays it.
+    // Home opens on Canvas (assets/js/shuffle.js), which is drawn in front of you on every refresh and every fresh arrival. Moving around
+    // inside the site never replays that: Home is then as it was left, in the layout it was left in.
     var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
-    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);
-    if ((hp === '' || hp === 'wesleyhaines.com') && play && !/[?&]static/.test(location.search)) {
-      // it opens onto the top of the page: undo the browser's jump to where the last look ended, until the opening lifts
-      var top = function () { if (root.classList.contains('arrived')) removeEventListener('scroll', top); else if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
-      addEventListener('scroll', top, { passive: true }); addEventListener('load', top);
-      root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
-    if (root.classList.contains('first-visit')) ss('homeView', null);   // the opening always lifts onto the sentence
-    else if (ss('homeView')) root.classList.add('views-wait');   // Home was left in another layout: shuffle.js brings it back
+    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);   // ?opening replays it, ?static never does
+    if (play) ss('homeView', null); else { root.classList.add('returning'); root.classList.remove('m-arrive'); }
+    if (window.PointerEvent && ss('homeView') !== 'sentence') {
+      root.classList.add('views-wait');
+      if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
+      ['home-views.html', 'assets/js/home-views.js', 'assets/css/home-views.css', 'assets/css/home-original.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
+    }
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
@@ -54,7 +48,7 @@
       var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
       ss('vtTo', null); ss('vtFrom', null);
       if (to && to === here) { root.classList.add('vt-pair'); }
-      else if (from && isGallery(here)) {
+      else if (from && isGallery(here) && !root.classList.contains('views-wait')) {
         var card = document.querySelector('.say__link[href="' + from + '"]');
         if (card) card.classList.add('vt-active');
       }
@@ -88,15 +82,6 @@
 </head>
 <body class="home">
 <a class="sr-only skip" href="#work">Skip to projects</a>
-<div class="arrive" aria-hidden="true"><div class="arrive__field"><span class="aura " aria-hidden="true"><img class="for-light" src="assets/img/aura-light-64e9e3-r270.webp" alt=""><img class="for-dark" src="assets/img/aura-dark-59b4be-r270.webp" alt=""></span></div><div class="arrive__mark"><span class="arrive__fly"><span><img class="arrive__logo for-light" src="assets/img/frame-20d020.webp" alt="" width="136" height="80"><img class="arrive__logo for-dark" src="assets/img/frame-3579ea.webp" alt="" width="136" height="80" aria-hidden="true"></span></span><p class="arrive__name">Wesley Haines</p><p class="arrive__role">Product Designer</p></div></div><script>
-  (function () {
-    var r = document.documentElement, c = r.classList;
-    if (!c.contains('first-visit') || !c.contains('m-intro') || !window.WebGL2RenderingContext || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    c.add('m-gl');
-    var s = document.createElement('script'); s.src = 'assets/js/opening.js'; s.onerror = function () { c.remove('m-gl'); };
-    document.head.appendChild(s);
-  })();
-</script>
 <div class="sky sky--home" aria-hidden="true"><i></i><i></i></div>
 <canvas class="paper" aria-hidden="true"></canvas>
 <main class="home-main">

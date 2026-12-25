@@ -1683,9 +1683,9 @@
     return best;
   }
 
-  /* The sentence has a second scene: a word grows out of it until it fills the page. Choosing a project brings its word forward, and
+  /* Two layouts have a second scene. Gallery opens on the first Home (original), which turns into it: see passOn. The sentence has one too: a word grows out of it until it fills the page. Choosing a project brings its word forward, and
      choosing it again opens the project. */
-  var THEN = { sentence: 'word' },
+  var THEN = { sentence: 'word', original: 'gallery' },
     BACK = { word: 'sentence' },
     due = null, // the scene that comes next, from the next frame on
     deep = false; // whether the browser's Back button would fold the word away again
@@ -2033,6 +2033,9 @@
     gallery: {
       sticky: true,
       taps: true,
+      flow: function (i) {
+        return i * 46; // out of the original: one after another, from the left
+      },
       auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
       enter: function () {
         this.auto = !RM;
@@ -2375,201 +2378,6 @@
           if (Math.abs(x - b.x) < G.pw / 2 + 4 && Math.abs(y - b.y) < G.ph / 2 + 4 && Math.abs(c.x.v - b.x) < G.pw * 0.5) return hov;
         }
         return this.word(x, y);
-      },
-    },
-
-    /* Panes of uneven size that fill the page between them, like a window. Point at one and the leading moves: its column widens, its row
-       deepens, and every other pane gives a little. */
-    mosaic: {
-      q: true,
-      all: true,
-      geo: function () {
-        var W = V.W,
-          H = V.H,
-          ph = V.phone,
-          wide = V.wide,
-          m = ph ? 10 : V.m,
-          g = ph ? 7 : W > 2100 ? 14 : 10,
-          top = V.top - (ph ? 4 : 10),
-          low = H - V.bot + (ph ? 0 : 6),
-          bw = wide ? 0 : ph ? W - 28 : Math.min(560, W - 60),
-          hs,
-          tree;
-        if (wide) {
-          var col = ((W - 2 * m - 3 * g) * 1.06) / 4.5;
-          bw = Math.min(col * 0.9, W > 2100 ? 430 : 320);
-          hs = Math.min(col * 0.235, H * 0.12, 130);
-          HB = { x: m - 2, y: top + 2, s: hs, ax: 0, max: col * 0.92 };
-          VB = { x: m + 3, y: top + hs * 1.12 + 8, w: bw, a: 'left' };
-          tree = [
-            { w: 1.06, rows: [{ px: hs * 1.12 + 8 + voiceH(bw) + 16 }, { i: 2, w: 1.18 }, { i: 6, w: 0.9 }] },
-            {
-              w: 1.3,
-              rows: [
-                { i: 0, w: 1.7 },
-                {
-                  w: 1,
-                  cols: [
-                    { i: 4, w: 1 },
-                    { i: 9, w: 0.86 },
-                  ],
-                },
-              ],
-            },
-            {
-              w: 1.24,
-              rows: [
-                {
-                  w: 0.92,
-                  cols: [
-                    { i: 3, w: 0.86 },
-                    { i: 5, w: 1 },
-                  ],
-                },
-                { i: 1, w: 1.42 },
-              ],
-            },
-            {
-              w: 0.9,
-              rows: [
-                { i: 7, w: 1.12 },
-                { i: 8, w: 1 },
-              ],
-            },
-          ];
-          tree = { cols: tree };
-        } else {
-          hs = ph ? clamp(H * 0.08, 50, 68) : Math.min(120, H * 0.09);
-          HB = { x: m + (ph ? 2 : -2), y: top, s: hs, ax: 0, max: W - 2 * m - (V.sb ? V.sb - m + 8 : 0) - 8 };
-          VB = { x: m + (ph ? 4 : 3), y: top + hs * 1.05 + 8, w: bw, a: 'left' };
-          tree = {
-            rows: [
-              { px: hs * 1.05 + 8 + voiceH(bw) + (ph ? 14 : 20) },
-              {
-                w: 1,
-                cols: ph
-                  ? [
-                      {
-                        w: 1,
-                        rows: [
-                          { i: 0, w: 1.3 },
-                          { i: 3, w: 1 },
-                          { i: 5, w: 0.94 },
-                          { i: 6, w: 1.04 },
-                        ],
-                      },
-                      {
-                        w: 1,
-                        rows: [
-                          { i: 1, w: 1 },
-                          { i: 2, w: 1.28 },
-                          { i: 4, w: 1.12 },
-                          { i: 7, w: 0.88 },
-                        ],
-                      },
-                    ]
-                  : [
-                      {
-                        w: 1.1,
-                        rows: [
-                          { i: 0, w: 1.6 },
-                          { i: 4, w: 1.1 },
-                          { i: 8, w: 0.9 },
-                        ],
-                      },
-                      {
-                        w: 1.15,
-                        rows: [
-                          { i: 3, w: 0.95 },
-                          { i: 1, w: 1.5 },
-                          { i: 6, w: 1.1 },
-                        ],
-                      },
-                      {
-                        w: 1,
-                        rows: [
-                          { i: 2, w: 1.35 },
-                          { i: 5, w: 1 },
-                          { i: 7, w: 1 },
-                          { i: 9, w: 0.8 },
-                        ],
-                      },
-                    ],
-              },
-            ],
-          };
-        }
-        G = { tree: tree, x: m, y: top, w: W - 2 * m, h: low - top, g: g };
-      },
-      split: function (n, x, y, w, h, out) {
-        var kids = n.cols || n.rows,
-          self = this,
-          g = G.g,
-          is = V.phone ? -1 : hov,
-          has = function (k) {
-            return is >= 0 && (k.i === is || (k.cols || k.rows || []).some(has));
-          },
-          room = (n.cols ? w : h) - g * (kids.length - 1),
-          sum = 0,
-          ws;
-        kids.forEach(function (k) {
-          if (k.px) room -= k.px;
-        });
-        ws = kids.map(function (k) {
-          var v = k.px ? 0 : k.w * (has(k) ? (n.cols ? (n.w ? 1.3 : 1.26) : 1.5) : 1);
-          sum += v;
-          return v;
-        });
-        kids.forEach(function (k, j) {
-          var q = k.px || (ws[j] / sum) * room,
-            b = n.cols ? [x, y, q, h] : [x, y, w, q];
-          if (k.i != null) out[k.i] = b;
-          else if (!k.px) self.split(k, b[0], b[1], b[2], b[3], out);
-          if (n.cols) x += q + g;
-          else y += q + g;
-        });
-        return out;
-      },
-      place: function () {
-        var B = this.split(G.tree, G.x, G.y, G.w, G.h, []),
-          ph = V.phone,
-          big = V.W > 2100,
-          out = [];
-        for (var i = 0; i < ALL; i++) {
-          var b = B[i];
-          if (!b) {
-            out.push(tuck(i));
-            continue;
-          }
-          var w = b[2],
-            h = b[3],
-            on = i === hov,
-            pad = ph ? 13 : big ? 28 : clamp(Math.min(w, h) * 0.075, 14, 22),
-            ns = Math.min(ph ? 32 : clamp(Math.min(w * 0.2, h * 0.22), 26, big ? 120 : 84), (w - pad * 2) / NW[i], h * 0.34),
-            head = ph ? pad * 0.6 : pad + (big ? 26 : 22),
-            foot = h - pad - ns * 1.02,
-            t = T0({
-              x: b[0] + w / 2,
-              y: b[1] + h / 2,
-              w: w,
-              h: h,
-              rad: ph ? 14 : big ? 26 : 18,
-              z: on ? 6 : 2,
-              tilt: 0.3,
-              go: on && i < N ? 1 : 0,
-              mo: ph || MW[i] > w - pad * 2 - (on ? 46 : 0) ? 0 : 1,
-              att: 0.4,
-            });
-          if (i < N) {
-            artIn(t, i, w * 0.07, head, w * 0.86, foot - head - (ph ? 0 : 2));
-            t.ar = on ? -2 : 0;
-          }
-          nameAt(t, pad - ns * 0.02, h - pad - ns * 0.99, ns);
-          t.mdx = ns * 0.02;
-          t.mdy = -(h - pad * 2 - ns * 0.99) - 2;
-          out.push(t);
-        }
-        return out;
       },
     },
 
@@ -3656,7 +3464,7 @@
         this.draw = RM
           ? null
           : {
-              t: performance.now(),
+              t: performance.now(), // 0: not yet
               k: this.seen ? 0.8 : 1, // quicker once it has been seen
               list: null,
               from: cards.map(function (c) {
@@ -3806,7 +3614,7 @@
         if (!d) return;
         if (open >= 0 || kb || panel || sy > 4) return this.stop();
         if (!d.list) this.plan(d);
-        var T = (d.T = (now - d.t) / 1000),
+        var T = (d.T = d.t ? (now - d.t) / 1000 : 0),
           to = P.on && !P.touch ? { x: P.x, y: P_y() } : this.spot(now);
         d.list.forEach(function (q, n) {
           var b = self.box(q.i),
@@ -4746,14 +4554,6 @@
           c.s[k].u = 0;
         });
     }
-    if (!RM && cur === 'mosaic' && c.far && c.i < N && Math.abs(c.s.mdy.v - T.mdy) > 8) {
-      // and what the project is for goes away before it moves from under the name to the top
-      c.s.mo.t = 0;
-      ['mdx', 'mdy'].forEach(function (k) {
-        c.s[k].u = 0;
-        c.s.mo.v < 0.05 ? (c.s[k].v = c.s[k].t) : (c.s[k].t = c.s[k].v);
-      });
-    }
     if (!RM && now < soften && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22)))
       c.s.no.t = c.s.mo.t = 0;
     if (T.z >= c.z || (T.zn && now > soften - 600)) setZ(c, T.z);
@@ -4933,6 +4733,7 @@
     if (c.art) {
     }
     put(c, 'bk', c.bk, 'opacity', face ? '0' : '1');
+    if (!face) put(c, 'shn', c.bk, '--shine', (0.15 + (((((fl % 360) + 360) % 360) - 90) / 90) * 0.65).toFixed(3)); // light runs over the back as it turns
     var o = clamp(s.o.v, 0, 1);
     put(c, 'bo', c.bg, 'opacity', F(o));
     put(c, 'v', c.el, 'visibility', o < 0.01 && s.no.v < 0.01 ? 'hidden' : 'visible');
@@ -5047,6 +4848,7 @@
     P.lx += ((P.on ? P.x / V.W : 0.5) - P.lx) * e7;
     P.ly += ((P.on ? P.cy / V.vh : 0.5) - P.ly) * e7;
     if (ogS === 2) {
+      if (ogN && now > ogN) passOn();
       requestAnimationFrame(frame);
       return;
     }
@@ -5389,7 +5191,7 @@
       body.classList.toggle('is-' + l, l === cur);
     });
     if (cur !== 'canvas') stage.style.cursor = '';
-    if (api.on) api.on(BACK[cur] || cur, !!BACK[cur]);
+    if (api.on) api.on(cur === 'original' ? 'gallery' : BACK[cur] || cur, !!BACK[cur], cur === 'original');
     $('h1').hidden = cur === 'original';
     if (open < 0) mood();
   }
@@ -5489,6 +5291,8 @@
     ogT = 0,
     ogF = 0,
     ogAt = 0,
+    ogN = 0, // when it passes on to the gallery
+    ogP = false, // it is being pressed
     hold = 0; // ogS: 0 away, 1 cards on their way, 2 on screen
   function ogMount() {
     if (og) return og;
@@ -5537,14 +5341,36 @@
       function () {
         if (cur === 'original') {
           ogS = 2;
+          ogN = performance.now() + 1500; // long enough to take it in
           body.classList.add('og-on');
         }
       },
       RM ? 0 : 430,
     );
   }
+  /* The first Home is how Gallery opens: it stands for a moment, and then its cards lean over and become the gallery's sheets. A scroll, a
+     swipe or an arrow key does it at once. It waits for as long as someone is pressing on it or is inside it with the keyboard. */
+  function passOn(now) {
+    if (cur !== 'original' || ogS !== 2 || (!now && (ogP || panel || document.activeElement === ogH))) return;
+    flow('gallery', 0);
+  }
+  ogH.addEventListener(
+    'wheel',
+    function (e) {
+      if (e.ctrlKey) return;
+      if (e.cancelable) e.preventDefault();
+      if (Math.abs(e.deltaX) + Math.abs(e.deltaY) > 3) passOn(true);
+    },
+    { passive: false, capture: true },
+  );
+  ogH.addEventListener('pointerdown', function () { ogP = true; }, true);
+  ['pointerup', 'pointercancel'].forEach(function (t) {
+    addEventListener(t, function () { ogP = false; }, true);
+  });
+  ogH.addEventListener('touchmove', function () { passOn(true); }, { passive: true, capture: true });
   function ogLeave() {
-    ogAt = 0;
+    ogAt = ogN = 0;
+    ogP = false;
     if (!RM && ogH.className) hold = performance.now() + 120; // pick the cards up from exactly where the page left them
     if (ogS === 2) {
       LAY.original.geo();
@@ -5701,8 +5527,8 @@
     if (e.detail === 0 && a) {
       kb = true;
       var f = +a.dataset.i;
-      if (THEN[cur] && f < N && sy < V.H * 0.05) {
-        flow(THEN[cur], f, true);
+      if (cur === 'sentence' && f < N && sy < V.H * 0.05) {
+        flow('word', f, true);
         cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
         live.textContent = D[f].n + ' is in front. Press Return again to open it.';
       } else openP(f);
@@ -5806,7 +5632,10 @@
     } else if (k === 'Escape') {
       kb = true;
       open >= 0 ? closeP() : fold();
-    } else if (d && cur !== 'original') {
+    } else if (d && cur === 'original') {
+      e.preventDefault();
+      passOn(true);
+    } else if (d) {
       e.preventDefault();
       if (open >= 0) choose((open + d + N) % N);
       else if (LAY[cur].keys && sy < V.H * 0.05) {
@@ -5900,15 +5729,11 @@
   /* ---------- starting: exactly where Home already is, with nothing playing ---------- */
   function start() {
     var want = (window.frameElement && frameElement.dataset.view) || 'sentence';
-    cur = LAY[want] ? want : 'sentence';
+    cur = LAY[want] && want !== 'original' ? want : 'sentence';
+    var drawn = cur === 'canvas' && !RM && frameElement.hasAttribute('data-intro');
+    body.classList.toggle('is-intro', drawn);
     oW = innerWidth;
     body.classList.add('is-still');
-    if (cur === 'original') {
-      ogMount();
-      ogH.hidden = false;
-      ogH.className = 'on now';
-      ogH.dispatchEvent(new Event('og:show'));
-    }
     piled = false;
     classes();
     measure();
@@ -5923,15 +5748,19 @@
     gauge(word);
     putVoice(true);
     ready = true;
-    if (THEN[cur] && LAY[cur].enter) LAY[cur].enter();
+    if (LAY[cur].enter && !LAY[cur].draws) LAY[cur].enter();
     lastT = performance.now();
-    if (cur === 'original') {
+    if (drawn) {
+      // Home's own opening: an empty page, until begin()
       cards.forEach(function (c) {
-        jump(c, G.out[c.i]);
+        var t = tuck(c.i);
+        t.o = t.no = t.mo = 0;
+        jump(c, t);
       });
-      og.still();
-      ogS = 2;
-      body.classList.add('og-on');
+      LAY.canvas.enter();
+      LAY.canvas.draw.t = 0;
+      LAY.canvas.text();
+      voice.classList.add('off');
       requestAnimationFrame(frame);
     } else {
       requestAnimationFrame(function (t) {
@@ -5950,7 +5779,7 @@
     setTimeout(function () {
       body.classList.remove('is-still');
       sent.classList.add('live');
-      if (!RM) type();
+      if (!RM && !drawn) type();
       api.ready = true;
       if (api.onready) api.onready();
     }, 120);
@@ -5969,6 +5798,10 @@
         // again, from the beginning: its words are names once more
         if (cur === 'sentence' && open < 0) return spellBack();
       }
+      if (n === 'gallery' && !RM) {
+        if (cur === 'original') return;
+        n = 'original'; // which opens into it
+      }
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
     // a word chosen on Home itself; `peek` if its card is open beside it
@@ -5985,6 +5818,17 @@
       }
     },
     setTheme: theme,
+    // Home has opened on Canvas and is on screen now: the cursors may start
+    begin: function () {
+      if (!body.classList.contains('is-intro')) return;
+      requestAnimationFrame(function (now) {
+        if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + 260;
+        body.classList.add('begun');
+        setTimeout(function () {
+          body.classList.remove('is-intro', 'begun');
+        }, 2600);
+      });
+    },
     warm: function () {
       ogWarm();
     },
