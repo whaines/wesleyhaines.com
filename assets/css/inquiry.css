@@ -316,12 +316,11 @@
   .inq__first { gap: 16px; } .inq__sun { width: 56px; height: 56px; } .inq-card { padding-block: 10px 14px; } .inq-card__name { font-size: 30px; }
 }
 
-/* ---------- Phones: one blank at a time ---------- */
+/* ---------- Phones: every blank is there, and Next walks through them ---------- */
 @media (max-width: 799px) {
   .inq__line { --fs: clamp(30px, 9.6vw, 42px); }
   .inq__first .inq-card { height: clamp(86px, 13.2svh, 112px); } .inq__first .inq-card__art { height: min(92px, 11.4svh); } .inq__first .inq-card__art--round img { width: auto; height: 82%; aspect-ratio: 1; }
   .inq__first { gap: min(28px, 3svh); } .inq__hi { font-size: min(48px, 12.4vw, 8svh); line-height: 1.06; }
-  .inq.is-steps .is-later { display: none; }
   .inq__write { align-self: start; }
   .inq.is-writing .inq__stage { align-content: start; padding-top: 14px; }
   /* choices sit at the bottom, under the thumb */
