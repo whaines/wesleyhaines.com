@@ -588,46 +588,55 @@ button.cta { cursor: pointer; }
 /* The page sits on the site's own paper ground, like every other page */
 .svc-gold { color: var(--brand-readme-solid-static); }
 
-/* Header: collab, three set lines with stickers, intro, two CTAs; 24px apart */
-.svc-hero { gap: 24px; }
+/* Header: collab, the set lines with their stickers, intro, two CTAs. The type and its pictures grow with the window, in em, until the widest
+   line fills it (or the buttons would slide under the menu). Five lines on phones and tablets held upright, three on wider screens. */
+.svc-hero { gap: 24px; --gap: .2em; }
 .svc-hero__title { display: flex; flex-direction: column; align-items: center; color: var(--neutral-ink);
-  font: italic 400 min(36px, 8.4vw)/1 var(--font-serif); letter-spacing: -0.04em; }
-.svc-line { display: flex; align-items: center; justify-content: center; gap: .25em; white-space: nowrap; height: 1.5em; }
+  font: italic 400 min((100vw - 28px) / 7.55, 112px)/1 var(--font-serif); letter-spacing: -0.04em; }
+.svc-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--gap); white-space: nowrap; line-height: 1.06; }
+.svc-line > span:not(.svc-sticker) { position: relative; z-index: 1; }   /* a g or a p that reaches into the picture below stays whole */
+.svc-br { flex-basis: 100%; height: 0; }
 .svc-since { display: none; }
-.svc-sticker { display: block; flex: none; width: auto; height: 1.4em; object-fit: contain; }
-.svc-sticker--tools { display: grid; place-items: center; width: 1.33em; height: 1.33em; }
+.svc-sticker { display: block; flex: none; width: 1.36em; height: 1.06em; object-fit: contain; }
+.svc-sticker--tools { display: grid; place-items: center; width: 1.1em; }
 /* Rotating mockup slots: images stack in a fixed box and crossfade (site.js advances them) */
-.svc-rotor { position: relative; width: 1.5em; }
-.svc-rotor img { position: absolute; inset: -12%; width: 124%; height: 124%;   /* drawn ~25% larger than the slot, so the type doesn't move */
+.svc-rotor { position: relative; }
+.svc-rotor img { position: absolute; inset: -.2em -.1em; width: calc(100% + .2em); height: calc(100% + .4em);   /* drawn larger than the slot, so the type doesn't move */
   object-fit: contain; opacity: 0;
   transition: opacity .9s var(--ease), scale 1.1s var(--ease), filter .9s var(--ease); scale: .92; filter: blur(6px); }
 .svc-rotor img.is-on { opacity: 1; scale: 1; filter: none; }
 @media (prefers-reduced-motion: reduce) { .svc-rotor img { transition: none; scale: 1; filter: none; } }
-.svc-sticker--tools img { width: 88%; height: 88%; rotate: -8.41deg; }
-.svc-hero__intro { max-width: 351px; }
+.svc-sticker--tools img { width: 1.1em; height: 1.1em; rotate: -8.41deg; }
+.collab__logo--pair { width: auto; height: 88px; aspect-ratio: 136 / 80; }
+.svc-hero__intro { max-width: 360px; font-size: 18px; line-height: 23px; text-wrap: balance; }
 .svc-hero__ctas { display: flex; gap: 8px; width: 100%; }
-.svc-cta { justify-content: center; gap: 12px; min-height: 64px; padding: 20px 24px; border-radius: 24px; font: 600 16px/19px var(--font-sans); letter-spacing: -0.06em; }
+.svc-cta { justify-content: center; gap: 12px; min-height: 64px; padding: 20px 24px; border-radius: 24px; font: 600 18px/22px var(--font-sans); letter-spacing: -0.06em; }
 .svc-cta--inquiry { flex: 1; --cta-fill: var(--brand-readme-a16); --cta-ink: var(--brand-readme-solid); }
 /* Dark: Read.me's color turns lavender, on its lavender tint, like the buttons on Read.me */
 .svc-cta--cv { flex: none; --cta-fill: var(--brand-spotify-a24); --cta-ink: var(--brand-spotify-solid); }
-.svc-cta__icon { width: 15.43px; height: 18px; flex: none; }
+.svc-cta__icon { width: 1em; height: 1.16em; flex: none; }
 @media (min-width: 800px) {
-  .svc-hero__title { font-size: 64px; line-height: 64px; padding: 8px 0; }   /* 84px rows with 100px stickers, as in the Tablet frame */
-  .svc-line { gap: 24px; height: 84px; }
-  .svc-sticker { height: 100px; margin-block: -8px; }
-  .svc-sticker--duolingo { width: 107px; } .svc-sticker--etsy { width: 108px; } .svc-sticker--spotify { width: 112px; }
-  .svc-sticker--tools { width: 95.39px; height: 95.39px; }
-  .svc-sticker--tools img { width: 84px; height: 84px; }
-  .svc-hero__intro { max-width: 570px; font-size: 20px; line-height: 24px; }
+  .case--me .page { padding-top: min(96px, 8svh); }
+  .svc-hero { gap: 28px; --pair: min(104px, 11.5svh); }
+  .svc-hero__title { line-height: 1.04; }
+  .svc-line { line-height: 1.04; }
+  .collab__logo--pair { height: var(--pair); }
+  .svc-hero__intro { max-width: 660px; width: auto; font-size: 24px; line-height: 30px; }
   .svc-hero__ctas { width: auto; gap: 12px; justify-content: center; }
-  .svc-cta { flex: none; min-height: 80px; padding: 28px 40px; font-size: 20px; line-height: 24px; }
+  .svc-cta { flex: none; min-height: 80px; padding: 26px 40px; font-size: 22px; line-height: 27px; }
 }
-@media (min-width: 1280px) {
-  .svc-hero__title { font-size: 96px; line-height: 96px; padding: 0; }
-  .svc-line { height: 100px; }
-  .svc-sticker { margin-block: 0; }
+@media (min-width: 1000px) {
+  .svc-hero { --wide: 10.7; --rest: 330px; }   /* --wide: the widest line, in em; --rest: everything under the headline, and the menu */
+  .svc-hero__title { font-size: max(min((100vw - 64px) / var(--wide), (100svh - min(96px, 8svh) - var(--pair) - var(--rest)) / 3.12), min(96px, (100vw - 64px) / var(--wide))); }
+  .svc-br { display: none; }
+  .svc-on { margin-left: calc(.17em - var(--gap)); }
 }
-@media (min-width: 1800px) { .svc-since { display: inline; } }
+@media (min-width: 1800px) {
+  .svc-hero { --wide: 12.1; --rest: 340px; --pair: min(128px, 11.5svh); }
+  .svc-since { display: inline; }
+  .svc-hero__intro { max-width: 720px; font-size: 26px; line-height: 33px; }
+}
+@media (min-width: 2200px) { .svc-hero { --rest: 360px; } .svc-hero__intro { max-width: 860px; font-size: 32px; line-height: 40px; } }
 
 /* Figma 23:6324: the card is a shade off the page; in dark it is near-black with a faint purple undertone */
 :root { --svc-card: #FBF9F9; }
@@ -1196,6 +1205,7 @@ html:has(.gcard.vt-active) .gallery .gcard[data-appear] {
   .svc-line:nth-child(2) > .svc-sticker { --d: .7s; }
   .svc-line:nth-child(2) > span:last-child { --d: .45s; }
   .svc-line:nth-child(3) > span:not(.svc-sticker) { --d: .6s; }
+  .svc-line:nth-child(3) > .svc-on { --d: .68s; }
   .svc-line:nth-child(3) > .svc-sticker:first-child { --d: .85s; }
   .svc-line:nth-child(3) > .svc-sticker:last-child { --d: 1s; }
   @keyframes svc-words {
