@@ -3407,9 +3407,10 @@
         ns = Math.min(ns, Math.max(40, H - V.bot - fh - 26 - roof));
         top = Math.max(roof, (H - V.bot + roof) / 2 - (ns + 22 + fh) / 2);
       }
-      t.aw = Math.min(W * 0.48, (H - V.bot - 40) * R);
+      var under = !V.low && W < 1200 ? 22 : 0; // on a narrower page the work starts below the sun/moon, not behind it
+      t.aw = Math.min(W * 0.48, (H - V.bot - 40 - under * 2) * R);
       t.ax = W * 0.235;
-      t.ay = 20 + (H - V.bot) / 2 - H / 2;
+      t.ay = 20 + under + (H - V.bot) / 2 - H / 2;
     } else {
       L = V.phone ? 20 : 48;
       ns = Math.min(V.phone ? W * 0.23 : 150, (W - 2 * L) / NW[i], H * 0.13);
