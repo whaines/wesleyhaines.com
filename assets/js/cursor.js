@@ -14,7 +14,7 @@
   };
   var Q = { orange: 'etsy', pink: 'instagram', purple: 'duolingo', green: 'spotify', brown: 'nike', rose: 'google', blue: 'playstation', capital: 'capitalone', gold: 'nike' };
   var ROUND = ['instagram', 'playstation', 'etsy', 'duolingo', 'spotify'], turn = 0;   // for things that belong to no project: a new color each time
-  var THINGS = 'a[href], button, summary, select, input, textarea, label, [role="button"], [contenteditable]:not([contenteditable="false"]), .case .cs-hero, [data-piece][tabindex], .lb';
+  var THINGS = 'a[href], button, summary, select, input, textarea, label, [role="button"], [contenteditable]:not([contenteditable="false"]), .case .cs-hero, [data-piece][tabindex], .lb, .film-veil';
   var WRITE = 'textarea, [contenteditable]:not([contenteditable="false"]), input:not([type="radio"]):not([type="checkbox"]):not([type="button"]):not([type="submit"])';
   // what the tag says. Only where the thing under the pointer doesn't already say it.
   var SAYS = [
@@ -27,6 +27,7 @@
     ['.inq__un', 'Remove'],
     ['[data-t="move"]', 'Move'],
     ['[data-t="box"]', 'Draw'],
+    ['.film-veil', 'Skip'],
     ['.cs-hero', 'Zoom in'],
     ['a[href*="figma.com"]', 'Figma'],
     ['a[href^="mailto:"]', 'Say hi'],

@@ -26,6 +26,8 @@ The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brin
 
 ## Shuffle
 
+The very first time someone opens Home, an intro film plays (`assets/js/film.js`): the logo, the name and a year on one line, while the light changes through the eight companies' colors from 2014 to 2025 and their marks gather under the year. It takes about eight seconds before the light parts, any click, key, scroll or tap skips it, and it ends in the drawing below. The years, colors and timing are at the top of the file. That it has been seen is kept in `localStorage` (`film`).
+
 Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence, Gallery and Reeds.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
@@ -44,7 +46,7 @@ The sentence is also written with the projects' names first: "I design how peopl
 
 To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Original as a layout of its own and Mosaic were last in `e9c8009`, Orbit and the covers it opened into in `330c713`. Zoom, Inside and Skyline were last in `1c73310`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 
-The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays its opening, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
+The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays the film and the drawing, `/?opening=industry` plays its other version (each company's industry in place of the year), and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
 
 ## Inquiry
 

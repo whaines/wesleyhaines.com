@@ -1680,7 +1680,7 @@ html:not([data-theme="dark"]) .fd {
 .is-intro:not(.begun) :is(.badge, .theme, .dock) {
   opacity: 0;
 }
-.is-intro:not(.begun) .tools.tools {
+.is-intro:not(.begun) .tools.tools.tools {
   opacity: 0;
   translate: -50% -14px;
 }
@@ -1701,6 +1701,19 @@ html:not([data-theme="dark"]) .fd {
 }
 .is-intro.begun .dock > :nth-child(4) {
   animation-delay: 0.44s;
+}
+/* After the intro film the logo flies in, and turns into this one where it lands */
+.flown.flown .badge {
+  animation: none;
+  opacity: 0;
+}
+.landed.landed .badge {
+  animation: come-up-in 0.4s ease backwards;
+}
+@keyframes come-up-in {
+  from {
+    opacity: 0;
+  }
 }
 @keyframes come-in {
   from {

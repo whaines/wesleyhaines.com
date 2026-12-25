@@ -38,15 +38,27 @@
     frame.src = 'home-views.html'; document.body.appendChild(frame);
     slow = setTimeout(function () { if (!api || !api.ready) drop(); }, view ? 5000 : 12000);   // no connection, say: Home is the sentence
   }
-  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); if (back) comeToSay(); }
+  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; shuf.classList.remove('is-busy'); over(false); mark(); if (back) { root.classList.remove('views-wait'); comeToSay(); } else filmed(function () { root.classList.remove('views-wait'); }); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
-    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (!b) root.classList.remove('views-wait'); mark(); if (api.begin) api.begin(); }
+    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); mark(); if (b) api.begin(); else filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); }); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
+  }
+  /* The intro film (film.js) is over Home on the very first visit. The cursors start once its light has parted, and the logo it flies to the
+     corner turns into the one there. */
+  function filmed(f) {
+    var w = window.WHFilm;
+    if (!root.classList.contains('film') || (w && !w.on)) { f(false); return; }
+    if (!w) { setTimeout(function () { filmed(f); }, 60); return; }   // still on its way
+    addEventListener('film:landed', function () { if (api && api.landed) api.landed(); }, { once: true });
+    w.home(function () { f(true); });
   }
   function over(v) {   // v: the frame has the page
     if (v && scrollY) scrollTo({ top: 0, behavior: 'instant' });
-    if (v && !root.classList.contains('has-views')) root.style.setProperty('--bar', innerWidth - root.clientWidth + 'px');
+    if (v && !root.classList.contains('has-views')) {
+      var film = root.classList.contains('film'); root.classList.remove('film');   // which hides the scrollbar
+      root.style.setProperty('--bar', innerWidth - root.clientWidth + 'px'); root.classList.toggle('film', film);
+    }
     root.classList.toggle('has-views', v); under().forEach(function (e) { e.inert = v; });
   }
   function go(n, shuffled) {

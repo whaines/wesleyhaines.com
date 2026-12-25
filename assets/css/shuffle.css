@@ -354,6 +354,33 @@
 .shuf.is-busy .sbtn .st {
   animation: thread 1.1s var(--ease) infinite;
 }
+/* The intro film, over everything but the pointer (film.js) */
+.film {
+  overflow: hidden;
+}
+.film-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+.film-veil canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.film-veil .film-years {
+  bottom: auto;
+}
+@media print {
+  .film-veil {
+    display: none;
+  }
+}
 /* The frame lies over the sentence, above the site's menu and below the inquiry */
 .views {
   position: fixed;
@@ -424,7 +451,7 @@
   margin-right: var(--bar, 0px);
 }
 /* Home opens in a layout from the frame: wait for it on the bare paper rather than show the sentence first */
-.views-wait .home > :not(.shuf, .views, .sky, .paper, .inq) {
+.views-wait .home > :not(.shuf, .views, .sky, .paper, .inq, .film-veil) {
   visibility: hidden !important;
 }
 @media (min-width: 800px) {
