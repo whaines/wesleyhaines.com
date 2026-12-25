@@ -1045,7 +1045,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 /* =====================================================================
    Every translucent button sits on the same 40px background blur.
    ===================================================================== */
-:root { --glass-blur: 40px; --sat: env(safe-area-inset-top, 0px); }   /* --sat: the row a phone keeps for its clock and battery */
+:root { --glass-blur: 40px; --sat: env(safe-area-inset-top, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }   /* what a phone keeps for its clock and battery, and for its camera when it is held sideways */
 .cta, .cta--soon, .gcard__btn, .cases, .svc-cta, .next__card, .icon-btn {
   -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
 }
@@ -2340,8 +2340,8 @@ html:has(> .home), .home { background: #f6f5f9; }
    The menu stays at the bottom, as on every page.
    ===================================================================== */
 .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, var(--sat) + 8px); align-items: center; gap: 8px; height: 48px; }
-.case:not(.case--me, .case--cv) .sitenav__start { left: max(14px, env(safe-area-inset-left)); }
-.case:not(.case--me, .case--cv) .sitenav__end { right: max(14px, env(safe-area-inset-right)); }
+.case:not(.case--me, .case--cv) .sitenav__start { left: max(14px, var(--sal) + 8px); }
+.case:not(.case--me, .case--cv) .sitenav__end { right: max(14px, var(--sar) + 8px); }
 .case:not(.case--me, .case--cv) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
 .case:not(.case--me, .case--cv) .sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
 .case:not(.case--me, .case--cv) .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
@@ -2349,8 +2349,8 @@ html:has(> .home), .home { background: #f6f5f9; }
 .case:not(.case--me, .case--cv) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
 @media (min-width: 800px) {
   .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { top: max(18px, var(--sat) + 8px); }
-  .case:not(.case--me, .case--cv) .sitenav__start { left: max(24px, env(safe-area-inset-left)); }
-  .case:not(.case--me, .case--cv) .sitenav__end { right: max(24px, env(safe-area-inset-right)); }
+  .case:not(.case--me, .case--cv) .sitenav__start { left: max(24px, var(--sal) + 8px); }
+  .case:not(.case--me, .case--cv) .sitenav__end { right: max(24px, var(--sar) + 8px); }
   .case:not(.case--me, .case--cv) .sitenav__menu { grid-column: 2; }
 }
 @media (max-width: 799px) { .case:not(.case--me, .case--cv) .page { padding-top: 78px; } }   /* the project's logos start below the row */
@@ -2363,6 +2363,8 @@ html:has(> .home), .home { background: #f6f5f9; }
 /* On a phone or a tablet the page runs up under the clock and the battery. The top of the window is then the same glass as the bottom: the page's own color
    and a blur, both strongest at the edge and gone below the row */
 .case .page { border-top: var(--sat) solid transparent; }
+@media (orientation: landscape) and (max-height: 540px) { .case:not(:has(.k)) .page { border-inline: solid transparent; border-width: var(--sat) var(--sar) 0 var(--sal); } .case .sitefoot { margin-left: calc(12px + var(--sal)); margin-right: calc(12px + var(--sar)); } }
+
 @media (max-width: 799px), (hover: none) {
   .case .sitenav.sitenav::before, .case .sitenav.sitenav::after { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; pointer-events: none; }
   .case .sitenav.sitenav::before { height: calc(var(--sat) + 44px); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
