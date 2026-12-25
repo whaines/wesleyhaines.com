@@ -2013,6 +2013,98 @@ body:not(.is-word) .word__cap > *,
   cursor: pointer;
 }
 
+/* silk: the line at the top, its last word once the work is uncovered, and the cloth over everything but the menu */
+.silk {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.is-silk:not(.is-open) .silk.on {
+  opacity: 1;
+  transition-duration: 0.45s;
+}
+.silk__line,
+.silk__q {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s;
+}
+.silk__line {
+  left: 0;
+  white-space: nowrap;
+  will-change: transform;
+}
+.is-silk:not(.is-open) .silk__line {
+  opacity: 1;
+  transition:
+    opacity 0.6s 0.1s,
+    transform 0.9s var(--ease);
+}
+.is-still .silk__line {
+  transition: none !important;
+}
+.silk__line .verb {
+  position: static;
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.3em) rotate(2deg);
+  transform-origin: 0 100%;
+  transition:
+    opacity 0.2s,
+    transform 0.3s;
+}
+.silk__line.on .verb {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.5s 0.12s,
+    transform 0.9s var(--ease) 0.12s;
+}
+.silk__q {
+  color: var(--i);
+  font-size: 20px;
+  line-height: 1.24;
+  text-wrap: pretty;
+  transform: translateY(calc(-50% + 14px));
+  transition:
+    opacity 0.2s,
+    transform 0.3s;
+}
+.is-xxl .silk__q {
+  font-size: 26px;
+}
+.is-silk:not(.is-open) .silk__q.on {
+  opacity: 1;
+  transform: translateY(-50%);
+  transition:
+    opacity 0.6s 0.3s,
+    transform 0.9s var(--ease) 0.3s;
+}
+/* the keyboard is on a project that is still covered */
+.silk__ring {
+  position: absolute;
+  z-index: 41;
+  border-radius: 20px;
+  outline: 3px solid var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.is-silk .silk__ring.on {
+  opacity: 1;
+}
+.is-silk .stage.point:not(.on-work, .grabbing) {
+  cursor: grab;
+}
+.is-silk:not(.is-open) .card.hov:not(.lst) .bg::after {
+  opacity: 0;
+}
+
 /* gallery: sheets of the project's color standing in a row, with a thickness to them */
 .is-gallery:not(.is-open) .card:not(.lst) .bg {
   box-shadow:
