@@ -29,12 +29,12 @@ html {
   -webkit-text-size-adjust: 100%;
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
-  --page: #fff;
+  --page: #f6f5f9;
   background: var(--page);
   transition: --page 0.8s var(--ease);
 }
 [data-theme="dark"] {
-  --page: #000;
+  --page: #0c0b10;
 }
 @property --lg-x {
   syntax: "<percentage>";
@@ -383,6 +383,32 @@ img {
   }
 }
 
+/* the dotted paper that every layout is on (paper.js makes its dots swell) */
+.paper {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  color: var(--dot-on);
+  background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#000 82%, transparent);
+  mask: linear-gradient(#000 82%, transparent);
+}
+/* once it is drawn, there is nothing to mask */
+.paper.is-drawn {
+  background: none;
+  -webkit-mask: none;
+  mask: none;
+}
+body:not(.is-open):not(.is-down) .paper {
+  opacity: 1;
+}
+
 .stage {
   position: relative;
   z-index: 1;
@@ -477,9 +503,6 @@ img {
   overflow: hidden;
   box-shadow: calc(var(--sh, 0) * -7px) calc(var(--sh, 0) * 12px) calc(var(--sh, 0) * 36px) rgba(var(--shadow), calc(var(--sh, 0) * 0.17));
 }
-.is-deck:not(.is-m) .bg {
-  box-shadow: calc(var(--sh, 0) * -4px) calc(var(--sh, 0) * 6px) calc(var(--sh, 0) * 26px) rgba(var(--shadow), calc(var(--sh, 0) * 0.11));
-}
 .card:focus-visible .bg {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -497,7 +520,7 @@ img {
 .card.hov .bg::after {
   opacity: 1;
 }
-:is(.is-cover, .is-gallery, .is-word, .is-part):not(.is-open) .card.hov:not(.lst) .bg::after {
+:is(.is-cover, .is-gallery, .is-word):not(.is-open) .card.hov:not(.lst) .bg::after {
   opacity: 0;
 }
 .face {
@@ -506,61 +529,6 @@ img {
   background: var(--t);
   border-radius: inherit;
 }
-.is-deck .face {
-  box-shadow: inset 0 0 0 1px var(--edge);
-}
-/* Deck: a number over its suit in the corner, the same again upside down in the opposite one, and the suit large behind the work */
-.pi,
-.suit {
-  position: absolute;
-  color: var(--nm);
-  opacity: 0;
-  transition: opacity 0.3s;
-  pointer-events: none;
-}
-.is-deck :is(.pi, .suit) {
-  opacity: var(--pi, 1);
-}
-.suit {
-  left: 50%;
-  top: 45%;
-  width: calc(var(--cw, 280px) * 0.72);
-  translate: -50% -50%;
-}
-.is-deck .suit {
-  opacity: calc(var(--pi, 1) * 0.12);
-}
-.pi {
-  left: 0.3em;
-  top: 0.2em;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 0.62em;
-  font-size: calc(var(--cw, 280px) * 0.165);
-}
-.pi--b {
-  left: auto;
-  top: auto;
-  right: 0.3em;
-  bottom: 0.2em;
-  rotate: 180deg;
-}
-.pi b {
-  font-weight: 400;
-  line-height: 0.92;
-}
-.pi svg,
-.suit svg {
-  display: block;
-  width: 100%;
-  fill: currentColor;
-}
-.pi svg {
-  width: 0.5em;
-  margin-top: 0.03em;
-}
-
 .photo {
   position: absolute;
   inset: -6%;
@@ -790,6 +758,38 @@ img {
 .sent.dim .w,
 .sent.dim .nw > * {
   opacity: 0.15;
+}
+/* names, on their way to being words: each letter by itself, in the place of the word underneath */
+.sent .nw {
+  position: relative;
+}
+.sent .spell {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  font-weight: inherit;
+  color: var(--nm);
+}
+.sent .spell span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+}
+.sent .c-instagram .spell span {
+  padding: 0 0.16em 0 0.1em;
+  margin-left: -0.1em;
+  background: linear-gradient(90deg, var(--ig1), var(--ig2)) var(--x) 0 / calc(var(--w) + 0.26em) 100% no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.sent.spells .nw > a {
+  opacity: 0 !important;
+  transition: none !important;
+}
+.sent.spelt .nw > * {
+  transition: none !important;
 }
 .sent.dim .nw.a > * {
   opacity: 1;
@@ -1088,8 +1088,7 @@ img {
   height: 100vh !important;
   pointer-events: none;
 }
-.og-on .stage,
-.og-on .sky {
+.og-on .stage {
   visibility: hidden;
 }
 .og-on .stage * {
@@ -2132,11 +2131,7 @@ body:not(.is-word) .word__cap > *,
 .word__row.bare em {
   display: none;
 }
-.is-pull,
-.is-pull .sky {
-  transition: none;
-}
-:is(.is-word, .is-part) .card.mute:not(.lst) .name {
+.is-word .card.mute:not(.lst) .name {
   opacity: 0 !important;
 }
 .is-word .stage {
@@ -2144,90 +2139,6 @@ body:not(.is-word) .word__cap > *,
 }
 .is-word .stage.point:not(.on-word, .grabbing) {
   cursor: pointer;
-}
-
-/* part: the names, letter by letter. Each stands in for the name on its card once that has landed, exactly where it is */
-.part {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: 3;
-  pointer-events: none;
-  display: none;
-}
-.is-part .part {
-  display: block;
-}
-.part__n {
-  position: absolute;
-  height: 1em;
-  transform-origin: 0 0;
-  color: var(--nm);
-  white-space: nowrap;
-  visibility: hidden;
-  opacity: var(--p, 1);
-}
-.part__n.on {
-  visibility: inherit;
-  transition: opacity 0.5s var(--ease);
-}
-.part__n.dim {
-  opacity: calc(0.16 * var(--p, 1));
-}
-.part__n.yield {
-  opacity: 0;
-  transition-duration: 0.28s;
-}
-.part__n.gone {
-  visibility: inherit;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-/* on their way into the sentence, or back */
-.part.ride {
-  display: block;
-}
-.part.ride .part__n {
-  transition: none;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-.sent.ride {
-  visibility: visible;
-  transition: none;
-}
-.sent.ride a {
-  filter: none !important;
-  transition: none !important;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
-}
-.part__n span {
-  position: absolute;
-  top: 0;
-}
-.part__n.on.on:not(.dim) span {
-  will-change: transform;
-}
-.c-instagram.part__n span {
-  padding: 0.12em 0.16em 0.12em 0.1em;
-  margin: -0.12em 0 0 -0.1em;
-  background: linear-gradient(90deg, var(--ig1), var(--ig2)) calc(var(--x) + 0.1em) 0 / var(--w) 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.is-part:not(.is-open):not(.is-down) .cov {
-  opacity: 1;
-}
-.is-part .cov p {
-  position: static;
-  max-width: none;
-}
-.is-part .cov.rt {
-  text-align: right;
-}
-.is-part .cov__m {
-  display: none;
 }
 
 /* gallery: sheets of the project's color standing in a row, with a thickness to them */
@@ -2277,24 +2188,7 @@ body:not(.is-word) .word__cap > *,
   transition: transform 0.18s ease-in;
 }
 
-/* canvas: dotted paper to work on, and the outline, handles and lines of a design tool */
-.grid {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  top: 0;
-  width: 100%;
-  color: var(--dot-on);
-  background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px);
-  opacity: 0;
-  transition: opacity 0.6s;
-  pointer-events: none;
-  -webkit-mask: linear-gradient(#000 82%, transparent);
-  mask: linear-gradient(#000 82%, transparent);
-}
-.is-canvas:not(.is-open):not(.is-down) .grid {
-  opacity: 1;
-}
+/* canvas: the outline, handles and lines of a design tool */
 .is-canvas:not(.is-open) .card:not(.lst) .bg {
   box-shadow:
     0 0 0 1px rgba(var(--shadow), 0.05),

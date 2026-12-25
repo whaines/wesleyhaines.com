@@ -121,11 +121,9 @@
 .R {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  background: var(--neutral-paper);
 }
 .home {
   margin: 0;
-  background: var(--neutral-paper);
   color: var(--neutral-ink);
   font: 500 16px/19px var(--font-sans);
   letter-spacing: -0.04em;

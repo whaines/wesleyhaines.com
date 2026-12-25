@@ -1248,19 +1248,6 @@
     },
     FX = [0.5, 0.44, 0.42, 0.5, 0.6, 0.62, 0.49, 0.68]; // FX: the part of each artwork worth keeping when a card crops it
 
-  /* ---------- the deck: ace to eight, and a suit for each project ---------- */
-  var RANK = ['A', '2', '3', '4', '5', '6', '7', '8'],
-    SUIT = 'shchsdcd', // spades, hearts, clubs, diamonds: hearts for the two people like things on, diamonds for the bank
-    PIP = {
-      s: 'M12 1.500C9.400 6.200 2.500 9.700 2.500 15.100a4.700 4.700 0 0 0 8.300 3c-.2 2-.9 3.400-2.300 4.400h7c-1.400-1-2.100-2.400-2.300-4.400a4.700 4.700 0 0 0 8.300-3C21.500 9.700 14.600 6.200 12 1.500z',
-      h: 'M12 22.300C7.600 17.200 2 13.700 2 8.400A5.300 5.300 0 0 1 7.300 3c2.100 0 3.800 1.200 4.700 3.100C12.900 4.200 14.600 3 16.700 3A5.300 5.300 0 0 1 22 8.400c0 5.300-5.600 8.800-10 13.900z',
-      c: 'M12 1.500a4.700 4.700 0 0 0-3.800 7.500 4.700 4.700 0 1 0 2.600 8.200c-.2 2.400-.9 4-2.300 5.300h7c-1.400-1.300-2.100-2.900-2.300-5.300A4.700 4.700 0 1 0 15.800 9 4.700 4.700 0 0 0 12 1.500z',
-      d: 'M12 .8c2.200 4.200 4.900 7.900 8.300 11.200-3.400 3.300-6.100 7-8.300 11.200C9.800 19 7.100 15.300 3.700 12 7.100 8.700 9.800 5 12 .8z',
-    },
-    pip = function (i) {
-      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PIP[SUIT[i]] + '"/></svg>';
-    };
-
   /* ---------- elements ---------- */
   var cards = D.map(function (d, i) {
     var a = el('a', 'card c-' + d.k + (d.photo ? ' ph' : ''));
@@ -1290,10 +1277,6 @@
         bg.appendChild(im);
       });
     else {
-      bg.appendChild(el('span', 'suit', pip(i)));
-      ['pi', 'pi pi--b'].forEach(function (k) {
-        bg.appendChild(el('span', k, '<b class="sf">' + RANK[i] + '</b>' + pip(i)));
-      });
       art = el('img', 'art');
       art.src = A[d.k];
       art.alt = '';
@@ -1382,7 +1365,7 @@
       orbS.push(s);
       return el('div', 'orb__n sf c-' + d.k, '<span>' + d.n + '</span>'); // and its name, across the page
     }),
-    grid = el('canvas', 'grid'), // the dotted paper under Canvas
+    grid = $('.paper'), // the dotted paper under every layout
     ARROW = 'M2.4 2.2l16.4 7.1c1.2.5 1.1 2.2-.1 2.6l-6.6 2.1-3.3 6.2c-.6 1.1-2.2.9-2.5-.3L.9 3.6C.7 2.6 1.5 1.8 2.4 2.2z', // the pointer that Canvas has instead of the site's round one
     pickd = el('div', 'pickd', '<i></i><i></i><i></i><i></i><b></b>'), // the outline round what you point at
     ruleV = el('div', 'rule'), // and the lines that show when things line up
@@ -1422,31 +1405,7 @@
     wordV = $$('.verb', wordE),
     wordC = $('.word__cap', wordE),
     wordR = $('.word__row', wordE), // all eight words in a row, each with its project
-    wordT = $$('.word__row > span', wordE),
-    // Part: the names again, letter by letter, so that they can come apart
-    partE = el(
-      'div',
-      'part',
-      D.slice(0, N)
-        .map(function (d) {
-          return (
-            '<div class="part__n sf c-' +
-            d.k +
-            '">' +
-            d.n
-              .split('')
-              .map(function (l) {
-                return '<span>' + (l === ' ' ? '&nbsp;' : l) + '</span>';
-              })
-              .join('') +
-            '</div>'
-          );
-        })
-        .join(''),
-    ),
-    partN = $$('.part__n', partE).map(function (e) {
-      return { last: {}, e: e, l: $$('span', e) };
-    });
+    wordT = $$('.word__row > span', wordE);
   function lines(d) {
     covQ.textContent = d.q;
     covM.innerHTML = '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>';
@@ -1472,7 +1431,7 @@
   stage.parentNode.insertBefore(tools, stage);
   mate.last = {};
   var hands = []; // the cursors that draw Canvas when it opens, one for each box
-  [orb, grid, ghost, pickd, ruleV, ruleH, mate, cov, wordE, partE].concat(orbS, orbN).forEach(function (e) {
+  [orb, ghost, pickd, ruleV, ruleH, mate, cov, wordE].concat(orbS, orbN).forEach(function (e) {
     e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1537,7 +1496,6 @@
     open = -1,
     prev = -1,
     prevT = 0,
-    drag = null,
     down = null,
     sy = 0,
     P = { x: 0, cy: 0, lx: 0.5, ly: 0.5, on: false },
@@ -1744,31 +1702,27 @@
     return best;
   }
 
-  /* Three of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; a hand of cards is dealt out
-     into a mosaic; the project at the front of the ring becomes a cover. Choosing a project brings it forward into the second scene,
-     and choosing it again opens it. The sentence has an opening as well: Part, whose names turn into its words. */
-  var THEN = { sentence: 'word', deck: 'mosaic', orbit: 'cover' },
-    BACK = { word: 'sentence', mosaic: 'deck', cover: 'orbit' },
+  /* Two of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; the project at the front of the
+     ring becomes a cover. Choosing a project brings it forward into the second scene, and choosing it again opens it. */
+  var THEN = { sentence: 'word', orbit: 'cover' },
+    BACK = { word: 'sentence', cover: 'orbit' },
     due = null, // the scene that comes next, from the next frame on
-    chose = -1, // the project chosen in the first scene, if one was
     kept = -1, // the name that stays in sight from one scene to the other
     deep = false; // whether the browser's Back button would fold the word away again
   // is anyone doing anything? then the scenes wait
   function busy(now) {
-    return (hov >= 0 && !away(now)) || down || drag || open >= 0 || kb || panel || sy > 4 || piled;
+    return (hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled;
   }
   function next(a, b) {
-    return THEN[a] === b || BACK[a] === b || (a === 'part' && b === 'sentence') || (a === 'sentence' && b === 'part');
+    return THEN[a] === b || BACK[a] === b;
   }
   function flow(n, i, told) {
     if (n === cur || piled || open >= 0) return;
     if (i >= 0) sel = i;
-    chose = i >= 0 ? i : -1;
     setLayout(n);
     if (told && n === 'word') deep = note('push');
   }
   function fold() {
-    if (cur === 'part') LAY.part.onward(); // the one place that leads on: to the sentence, which is Home
     if (!BACK[cur] || open >= 0) return;
     if (deep) {
       history.back();
@@ -1783,107 +1737,295 @@
     if (BACK[cur]) flow(BACK[cur]);
     if (f) focEl(sel).focus({ preventScroll: true });
   }
-  /* A name turns into its word. The work that stands open in the name leads, and takes its place in the sentence; the letters before it
-     fade, and the ones behind it become the word, never out of step with it. Or the other way round. `q` is how far along one is, from
-     the name at 0 to the word at 1. */
-  var ride = null,
-    RIDE = 940,
-    STEP = 56;
-  function rideAt(i, now) {
-    var q = 1 - Math.pow(1 - ease2(clamp((now - ride.t - ride.at[i].n1 * STEP) / RIDE, 0, 1)), 1.7);
-    return ride.back ? 1 - q : q;
+  /* The sentence written with the projects' names: "I design how people [ ] Etsy, [ ] Instagram…". Each name then turns into its word, where
+     it stands. Letters that the two share slide to their new places and the others roll over between them, and the room that a long name
+     gives up goes to its work, which opens out of it. The lines, the commas and the size of the type stay as they are. */
+  var spell = null, // while there are names in the sentence: what is happening, since when, and for how long names stay to be read
+    TURN = 1000,
+    STEP = 135;
+  function spellOn() {
+    spell = { is: 'names', t: 0, wait: 2100, at: [], q: [], s: [], want: -1 };
   }
-  function rideOn(slots, back) {
-    if (RM) return;
-    var A = LAY.part.apart;
-    sent.classList.add('ride');
-    partE.classList.add('ride');
-    ride = { back: back, t: performance.now(), at: [] };
-    ride.end = ride.t + (N - 1) * STEP + RIDE;
-    partN.forEach(function (n, i) {
-      var w = $('a', words[i]),
-        a = A[i],
-        s = slots[i],
-        q,
-        k;
-      n.e.style.cssText = a.css;
-      n.e.classList.add('on');
-      n.l.forEach(function (l) {
-        l.style.transform = '';
+  // its words turn back into names, are read, and turn again
+  function spellBack() {
+    if (RM || spell || piled) return;
+    setHov(-1, true);
+    spellOn();
+    spell.is = 'back';
+    spell.t = performance.now();
+    spell.wait = 1300;
+    spellSet();
+    if (api.on) api.on(cur, false);
+  }
+  // where every letter starts, in ems, and where the last one ends
+  function starts(t) {
+    gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+    var set = 'letterSpacing' in gc;
+    if (set) gc.letterSpacing = '-4px';
+    return t
+      .split('')
+      .concat('')
+      .map(function (l, j) {
+        return j ? gc.measureText(t.slice(0, j)).width / 100 - (set ? 0 : 0.04 * j) : 0;
       });
-      w.style.transform = 'none';
-      q = w.getBoundingClientRect();
-      w = ink(w);
-      k = ink(n.l[0]);
-      ride.at[i] = {
-        n1: a.one || (i !== 3 && i !== 4) ? i : 7 - i, // side by side, Nike makes room for Spotify
-        a: a,
-        slot: s,
-        n: { y: k.top - a.y, h: k.height, d: (a.y + a.oy * (1 - a.k) + a.k * (k.top - a.y) - a.chip.y) / (k.height * a.k) }, // the line the letters stand on, seen from the work
-        w: { x: q.left, y: q.top, lx: w.left - q.left, ty: w.top - q.top, h: w.height, d: (w.top - s.y) / w.height, gap: (w.left - s.x - s.w / 2) / w.height },
-      };
-    });
-    rideStep(ride.t);
   }
-  // the work, on its way: across a little before it goes down, so that it is clear of the line it is leaving
-  function rideWork(i, q) {
-    var c = ride.at[i].a.chip,
-      s = ride.at[i].slot;
-    return { x: c.x + (s.x - c.x) * q, y: c.y + (s.y - c.y) * Math.pow(q, 1.8), w: c.w * Math.pow(s.w / c.w, q), h: c.h * Math.pow(s.h / c.h, q) };
+  // the letters a name and its word have in common, in order: pairs of places
+  function shared(a, b) {
+    var L = [],
+      out = [],
+      i,
+      j;
+    a = a.toLowerCase();
+    b = b.toLowerCase();
+    for (i = a.length; i >= 0; i--)
+      for (L[i] = [], j = b.length; j >= 0; j--) L[i][j] = i === a.length || j === b.length ? 0 : a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    for (i = j = 0; i < a.length && j < b.length; )
+      if (a[i] === b[j] && L[i][j] === L[i + 1][j + 1] + 1) out.push([i++, j++]);
+      else L[i + 1][j] >= L[i][j + 1] ? i++ : j++;
+    return out;
   }
-  function rideStep(now) {
-    partN.forEach(function (n, i) {
-      var r = ride.at[i],
-        a = r.a,
-        w = r.w,
-        q = rideAt(i, now),
-        c = rideWork(i, q),
-        h0 = r.n.h * a.k,
-        h = h0 * Math.pow(w.h / h0, q),
-        y = c.y + (r.n.d + (w.d - r.n.d) * q) * h,
-        k = h / r.n.h,
-        g = (c.w / k + a.air) / 2,
-        lead = F(1 - ease2(clamp((q - 0.03) / 0.27, 0, 1))),
-        e = $('a', words[i]).style;
-      n.e.style.transform = 'translate(' + F(c.x - a.x - k * a.at) + 'px,' + F(y - a.y - k * r.n.y) + 'px) scale(' + k.toFixed(4) + ')';
-      n.e.style.opacity = F(1 - ease2(clamp((q - 0.24) / 0.3, 0, 1)));
-      n.l.forEach(function (l, j) {
-        l.style.transform = 'translate(' + F(j < a.cut ? -g : g) + 'px,0)';
-        l.style.opacity = j < a.cut ? lead : '';
+  // from one row of places to another, evenly between the ones that match
+  function along(v, from, to) {
+    for (var k = 1; k < from.length - 1 && v > from[k]; k++);
+    return to[k - 1] + ((v - from[k - 1]) / (from[k] - from[k - 1] || 1)) * (to[k] - to[k - 1]);
+  }
+  // measure the sentence as it stands, and work out how it sits with names in it
+  function spellSet() {
+    var fs = parseFloat(sent.style.fontSize),
+      room = V.W - 2 * V.m,
+      off = function (e) {
+        for (var x = 0; e && e !== sent; e = e.offsetParent) x += e.offsetLeft;
+        return x;
+      },
+      U = [],
+      row = [],
+      k = 1; // and how large the names are set, which is less than the words only where a line has no room for them
+    $$('.ln', sent).forEach(function (l) {
+      var line = { u: [], w: [] };
+      $$('.w,.nw', l).forEach(function (e) {
+        var i = words.indexOf(e);
+        if (i < 0) return line.w.push({ e: e, n: line.u.length, last: {} });
+        var s = slots[i],
+          a = $('a', e),
+          dot = $('i', e),
+          name = D[i].n,
+          word = D[i].v,
+          nx = starts(name),
+          wx = starts(word),
+          pad = parseFloat(getComputedStyle(a).paddingLeft) || 0,
+          u = { last: {}, i: i, e: e, a: a, dot: dot, cx: off(s), cw: s.offsetWidth, tx: off(a) + pad, nx: nx, wx: wx, end: off(dot) + dot.offsetWidth };
+        u.nw = nx[name.length] * fs;
+        u.ww = wx[word.length] * fs;
+        U[i] = u;
+        line.u.push(u);
       });
-      k = h / w.h;
-      e.transform = 'translate(' + F(c.x + c.w / 2 + w.gap * h - w.x - k * w.lx) + 'px,' + F(y - w.y - k * w.ty) + 'px) scale(' + k.toFixed(4) + ')';
-      e.opacity = F(ease2(clamp((q - 0.3) / 0.32, 0, 1)));
+      row.push(line);
     });
-    if (now >= ride.end) rideOff();
-  }
-  function rideCard(t, i, now) {
-    var q = rideAt(i, now),
-      c = rideWork(i, q);
-    t.x = c.x;
-    t.y = c.y;
-    t.w = c.w;
-    t.h = c.h;
-    t.rad = Math.min(RD, t.h * 0.2);
-    t.r = t.ar = t.tilt = t.bob = t.no = 0;
-    t.fa = t.o = t.att = 1;
-    t.z = q < 0.94 ? 12 : 2;
-    t.jam = true;
-    return artIn(t, i, t.w * 0.06, t.h * 0.07, t.w * 0.88, t.h * 0.86);
-  }
-  function rideOff() {
-    if (!ride) return;
-    ride = null;
-    partN.forEach(function (n, i) {
-      n.last = {};
-      n.e.style.opacity = $('a', words[i]).style.cssText = '';
-      n.l.forEach(function (l) {
-        l.style.opacity = '';
+    // the pictures give way until their line fits
+    row.forEach(function (l) {
+      if (!l.u.length) return;
+      var c = 0,
+        d = 0,
+        n = 0;
+      l.u.forEach(function (u) {
+        c += u.cw;
+        d += u.nw - u.ww;
+        n += u.nw;
       });
-      LAY.part.sit(i);
+      l.max = Math.max(room, l.u[l.u.length - 1].end); // as far as it may reach
+      l.need = d - l.max + l.u[l.u.length - 1].end;
+      l.keep = clamp(1 - l.need / c, 0.3, 0.6); // how much of its width the work keeps beside a name
+      k = Math.min(k, 1 - (l.need - 0.7 * c) / n);
+      l.u.forEach(function (u) {
+        u.on = u.cw * l.keep;
+      });
     });
-    sent.classList.remove('ride');
-    partE.classList.remove('ride');
+    U.forEach(function (u) {
+      var name = D[u.i].n,
+        word = D[u.i].v,
+        same = shared(name, word),
+        gone = {},
+        come = {},
+        p = [0],
+        q = [0],
+        h = '',
+        b;
+      u.L = [];
+      u.nw *= k;
+      same.forEach(function (m) {
+        gone[m[0]] = come[m[1]] = true;
+        if (m[0] && m[1]) {
+          p.push(u.nx[m[0]] * k);
+          q.push(u.wx[m[1]]);
+        }
+        var was = name[m[0]],
+          is = word[m[1]];
+        // a capital becomes the small letter it stands for
+        u.L.push({ l: was, x: u.nx[m[0]] * k, to: u.wx[m[1]], way: was === is ? 0 : 1, big: was === is ? 1 : 0.7 });
+        if (was !== is) u.L.push({ l: is, x: u.nx[m[0]] * k, to: u.wx[m[1]], way: 2, big: 1 / 0.7 });
+      });
+      p.push(u.nx[name.length] * k);
+      q.push(u.wx[word.length]);
+      name.split('').forEach(function (l, j) {
+        if (!gone[j] && l !== ' ') u.L.push({ l: l, x: u.nx[j] * k, to: along(u.nx[j] * k, p, q), way: -1, big: 1 });
+      });
+      word.split('').forEach(function (l, j) {
+        if (!come[j]) u.L.push({ l: l, x: along(u.wx[j], q, p), to: u.wx[j], way: 3, big: 1 });
+      });
+      u.L.forEach(function (l) {
+        h += '<span>' + l.l + '</span>';
+      });
+      b = $('.spell', u.e) || u.e.appendChild(el('b', 'spell'));
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = h;
+      u.b = b;
+      $$('span', b).forEach(function (e, j) {
+        u.L[j].e = e;
+        e.style.transformOrigin = '0 ' + F(G.lh / 2 + 0.34 * fs) + 'px'; // the line it stands on
+      });
+      u.left = u.tx - off(u.e); // the word, inside its own piece of the line
+      u.grad = D[u.i].k === 'instagram';
+    });
+    spell.k = k;
+    spell.fs = fs;
+    spell.row = row;
+    spell.u = U;
+    sent.classList.add('spells');
+    spellStep(performance.now(), true);
+  }
+  function spellStep(now, set) {
+    var S = spell,
+      back = S.is === 'back',
+      fs = S.fs,
+      i,
+      done = true;
+    if (open >= 0 || sy > V.H * 0.05) return spellEnd();
+    if (S.is === 'names' && S.t && now > S.t + S.wait) spellGo(now);
+    // reach for a name and it goes first
+    if (S.is === 'names' && P.on && !P.touch && now > soften) {
+      i = spellAt(P.x, P_y());
+      if (i >= 0 && !S.at[i]) S.at[i] = now;
+    }
+    for (i = 0; i < N; i++) {
+      var t = back ? S.t + i * STEP * 0.5 : S.at[i],
+        p = t ? clamp((now - t) / (back ? TURN * 0.8 : TURN), 0, 1) : 0;
+      S.q[i] = back ? 1 - p : p;
+      if (p < 1) done = false;
+    }
+    S.row.forEach(function (l) {
+      var by = 0, // how far the line has moved by here
+        end = 0, // how far it reaches, before its pictures open
+        wide = 0;
+      l.u.forEach(function (u) {
+        var e = spellEase(S.q[u.i], 0);
+        u.tw = u.nw + (u.ww - u.nw) * spellEase(S.q[u.i], 0.3); // the comma comes in with the first letters
+        u.w = (u.cw - u.on) * e;
+        wide += u.w;
+        end += u.tw - u.ww + u.on - u.cw;
+        u.e1 = e;
+      });
+      // they open as far as the names have made room
+      if (l.u.length) wide = Math.min(1, Math.max(0, l.max - l.u[l.u.length - 1].end - end) / (wide || 1));
+      for (var j = 0; j <= l.u.length; j++) {
+        l.w.forEach(function (w) {
+          if (w.n === j) put(w, 'x', w.e, 'translate', F(by) + 'px 0');
+        });
+        var u = l.u[j];
+        if (!u) break;
+        var q = S.q[u.i],
+          cw = u.on + u.w * wide,
+          tw = u.tw;
+        put(u, 'x', u.e, 'translate', F(by) + 'px 0');
+        S.s[u.i] = { x: V.m + u.cx + by + cw / 2, w: cw, e: u.e1 };
+        by += cw - u.cw;
+        u.x0 = u.cx + by - (cw - u.cw);
+        put(u, 'b', u.b, 'left', F(u.left + cw - u.cw) + 'px');
+        put(u, 'd', u.dot, 'translate', F(cw - u.cw + tw - u.ww) + 'px 0');
+        by += tw - u.ww;
+        u.x1 = u.end + by;
+        if (set || q !== u.q) spellLetters(u, q, tw, fs, S.k);
+        u.q = q;
+      }
+    });
+    if (!done) return;
+    if (back) {
+      S.is = 'names';
+      S.t = now;
+    } else {
+      i = S.want;
+      spellEnd();
+      if (i >= 0) due = function () { flow('word', i, true); };
+    }
+  }
+  // a name turns from left to right: its end, at 1, a little after its beginning, at 0
+  function spellPart(q, at) {
+    return clamp(q * 1.16 - 0.16 * at, 0, 1);
+  }
+  function spellEase(q, at) {
+    return 1 - Math.pow(1 - ease2(spellPart(q, at)), 1.6);
+  }
+  function spellLetters(u, q, tw, fs, k) {
+    u.L.forEach(function (l) {
+      var at = l.way < 0 ? l.x / (u.nx[u.nx.length - 1] * k) : l.to / u.wx[u.wx.length - 1],
+        p = spellPart(q, at),
+        e = spellEase(q, at),
+        x = (l.x + (l.to - l.x) * e) * fs,
+        w = l.way,
+        z = w === 3 ? 1 : w === 2 ? l.big * k + (1 - l.big * k) * e : k + ((w === 1 ? l.big : 1) - k) * e,
+        o = 1,
+        y = 0,
+        a;
+      if (w === -1) {
+        a = ease2(clamp(p / 0.46, 0, 1));
+        o = 1 - a;
+        y = -0.2 * a;
+      } else if (w === 3) {
+        a = ease2(clamp((p - 0.3) / 0.52, 0, 1));
+        o = a;
+        y = 0.26 * (1 - a);
+      } else if (w) {
+        a = ease2(clamp((p - 0.22) / 0.4, 0, 1));
+        o = w === 1 ? 1 - a : a;
+      }
+      l.e.style.opacity = o.toFixed(3);
+      l.e.style.transform = 'translate(' + F(x) + 'px,' + F(y * fs) + 'px) scale(' + z.toFixed(4) + ')';
+      if (u.grad) {
+        l.e.style.setProperty('--x', F(-x / z) + 'px');
+        l.e.style.setProperty('--w', F(tw / z) + 'px');
+      }
+    });
+  }
+  function spellGo(now) {
+    spell.is = 'turn';
+    var n = 0;
+    for (var i = 0; i < N; i++) if (!spell.at[i]) spell.at[i] = now + n++ * STEP;
+  }
+  // the piece of the sentence under a point, while it is on its way
+  function spellAt(x, y) {
+    for (var i = 0; i < N; i++) {
+      var u = spell.u[i],
+        r = G.words[i];
+      if (y >= r.y && y <= r.y + r.h && x >= V.m + u.x0 - 4 && x <= V.m + u.x1) return i;
+    }
+    return -1;
+  }
+  // the words themselves take over, exactly where the letters have come to
+  function spellEnd() {
+    if (!spell) return;
+    if (spell.u) {
+      sent.classList.add('spelt');
+      sent.classList.remove('spells');
+      spell.row.forEach(function (l) {
+        l.w.concat(l.u).forEach(function (w) {
+          w.e.style.translate = '';
+          if (w.dot) w.dot.style.translate = '';
+          if (w.b) w.b.remove();
+        });
+      });
+      void sent.offsetWidth;
+      sent.classList.remove('spelt');
+    }
+    spell = null;
   }
   // where a word's letters are on the page, whatever they are set in
   function ink(e) {
@@ -1911,7 +2053,6 @@
     gallery: {
       sticky: true,
       taps: true,
-      glow: true,
       auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
       enter: function () {
         this.auto = !RM;
@@ -2060,168 +2201,16 @@
       },
     },
 
-    /* A hand of playing cards: each is as tall as a real one for its width, with its number and suit in opposite corners. On a phone, one
-       is on the table and the rest are in the hand below it. Left alone, the cards are dealt out into the mosaic. */
-    deck: {
-      gather: true,
-      q: true,
-      enter: function () {
-        this.t = performance.now() + 1900; // once they are dealt
-      },
-      geo: function () {
-        var W = V.W,
-          H = V.H,
-          ph = V.phone,
-          wide = V.wide,
-          low = H - V.bot - (ph ? 4 : 2), // where the menu begins
-          y0 = ph ? V.top + (bare ? 0 : 50) : V.ctr,
-          hs = ph ? clamp(H * 0.078, 46, 70) : Math.min(W * (wide ? 0.13 : 0.17), H * (wide ? 0.2 : 0.13), 250),
-          vw = ph ? W - 44 : Math.min(560, W - 80),
-          vy = y0 + hs * (ph ? 1.02 : 1.07) + (ph ? 6 : 10),
-          vb = vy + voiceH(vw),
-          room;
-        HB = { x: W / 2, y: y0, s: hs, ax: 0.5, max: ph ? W - 32 : W - 2 * (V.m + (W < 1080 ? 170 : 272)) };
-        VB = { x: (W - vw) / 2, y: vy, w: vw, a: 'center' };
-        G = {};
-        if (ph) {
-          room = low - vb - 14;
-          G.sw = clamp(Math.min(W * 0.31, (room * 0.34) / 1.4), 64, 190); // a card in the hand
-          G.sh = G.sw * 1.4;
-          G.ch = Math.min(room - G.sh - 34, W * 0.74 * 1.4);
-          G.cw = G.ch / 1.4;
-          G.top = vb + 14 + Math.max(0, room - G.ch - G.sh - 34) * 0.4;
-          G.hy = low - G.sh / 2 - 12;
-          G.sp = (W - 20 - G.sw * 1.12) / (N - 2);
-          G.R = W * 2.1;
-        } else if (wide) {
-          room = low - vb;
-          G.cw = Math.min(W * 0.205, (room - clamp(H * 0.045, 18, 54)) / 1.4);
-          G.R = W * 2.3;
-        } else {
-          room = (low - vb) / 2;
-          G.cw = Math.min(W * 0.3, (room - 26) / 1.4);
-          G.R = W * 2.6;
-        }
-        this.free = ph;
-        this.grab = ph ? this.take : null;
-        this.held = null;
-        if (ph) return;
-        G.ch = G.cw * 1.4;
-        G.n = wide ? N : N / 2;
-        G.sp = Math.min(G.cw * 0.86, (W - G.cw - G.ch * (wide ? 0.17 : 0.12) - 24) / (G.n - 1));
-        G.top = vb + (room - G.ch) * (wide ? 0.72 : 0.6);
-        G.rh = room;
-        G.lift = Math.min(G.ch * 0.1, G.top - vb - 6);
-      },
-      // What is printed on a card. `vs` is how much of it shows: a covered card keeps its picture and name in the part that can be seen.
-      face: function (t, i, vs, on) {
-        var w = t.w,
-          h = t.h,
-          all = vs >= w,
-          ns = all ? Math.min(w * (on ? 0.19 : 0.15), (w * 0.62) / NW[i]) : Math.min(w * 0.13, (vs - w * 0.13) / maxNW()),
-          aw = all ? w * (on ? 0.76 : 0.7) : vs * 0.86;
-        t.rad = w * 0.055;
-        artIn(t, i, all ? (w - aw) * 0.52 : vs * 0.08, h * (all ? 0.215 : 0.27), aw, h * (all ? 0.52 : 0.46));
-        nameAt(t, all ? midX(i, w, ns) : w * 0.062, h * (on ? 0.83 : 0.86) - ns * (all ? 0.62 : 1.1), ns);
-        if (all) midMeta(t, i);
-        t.mdy = ns * 1.12 + 1;
-        t.mo = on && w > 180 ? 1 : 0;
-        t.go = on && V.phone && w > 180 ? 1 : 0;
-        return t;
-      },
-      // One fan. The span never changes: when a card is lifted its neighbours close up, so the end cards stay on screen.
-      fan: function (ids, top, out, z0) {
-        var n = ids.length,
-          cx = V.W / 2,
-          sp = G.sp,
-          cw = G.cw,
-          h = ids.indexOf(hov),
-          lift = h >= 0,
-          cwh = cw * 1.12,
-          rest = sp,
-          shown = sp;
-        if (lift) {
-          if (h < n - 1) {
-            shown = cwh * 0.985;
-            rest = (sp * (n - 1) - shown) / (n - 2);
-          } else rest = (sp * (n - 1) - (cwh - cw)) / (n - 1);
-        }
-        var X = cx - (sp * (n - 1) + cw) / 2,
-          sway = P.on && !RM ? (P.lx - 0.5) * 1.3 : 0,
-          self = this;
-        ids.forEach(function (i, j) {
-          var is = lift && j === h,
-            w = is ? cwh : cw,
-            x = X + w / 2,
-            a = Math.asin(clamp((x - cx) / G.R, -1, 1)),
-            strip = j === n - 1 ? w : is ? shown : rest,
-            t = T0({ x: x, y: top + G.ch / 2 + G.R * (1 - Math.cos(a)), w: w, h: w * 1.4, r: a / rad + sway, z: z0 + j, sh: 1, bob: 3.5, tilt: is ? 1 : 0 });
-          if (is) {
-            t.y = top - G.lift + t.h / 2;
-            t.r *= 0.12;
-            t.z = z0 + (V.wide || z0 > 5 ? 20 : n);
-            t.sh = 1.9;
-            t.bob = 0;
-          }
-          out[i] = self.face(t, i, is || j === n - 1 ? w : strip - G.ch * (sp / G.R) * 0.5, is);
-          X += strip;
-        });
-      },
-      place: function (now) {
-        var W = V.W,
-          out = [];
-        if (busy(now)) this.t = Math.max(this.t || 0, now);
-        else if (!RM && now - this.t > 3400) due = 'mosaic';
-        if (V.phone) {
-          var dx = this.held && !RM ? P.x - this.held.x : 0,
-            j = 0;
-          for (var i = 0; i < N; i++) {
-            var on = i === sel,
-              x = W / 2 + (j - (N - 2) / 2) * G.sp,
-              a = Math.asin(clamp((x - W / 2) / G.R, -1, 1)),
-              t = on
-                ? T0({ x: W / 2 + dx * 0.6, y: G.top + G.ch / 2, w: G.cw, h: G.ch, r: dx * 0.03, z: 30, sh: 1.2, bob: 2 })
-                : T0({ x: x, y: G.hy + G.R * (1 - Math.cos(a)), w: G.sw, h: G.sh, r: a / rad, z: 1 + i, sh: 0.7 });
-            if (on) this.face(t, i, G.cw, true);
-            else {
-              this.face(t, i, j === N - 2 ? G.sw : G.sp, false);
-              t.no = 0;
-              if (j < N - 2) artIn(t, i, G.sp * 0.1, G.sh * 0.46, G.sp * 0.84, G.sh * 0.4);
-              else artIn(t, i, G.sw * 0.14, G.sh * 0.26, G.sw * 0.72, G.sh * 0.5);
-              j++;
-            }
-            out.push(t);
-          }
-          return out;
-        }
-        if (V.wide) this.fan([0, 1, 2, 3, 4, 5, 6, 7], G.top, out, 1);
-        else {
-          this.fan([0, 1, 2, 3], G.top, out, 1);
-          this.fan([4, 5, 6, 7], G.top + G.rh, out, 10);
-        }
-        return out;
-      },
-      tap: function () {
-        var i = V.phone ? -1 : hit();
-        if (i < 0 || i >= N) return false;
-        flow('mosaic', i);
-        return true;
-      },
-      // on a phone, the card on the table can be flicked away for the next one
-      take: function () {
-        this.held = { x: P.x };
-      },
-      pull: function () {},
-      drop: function () {
-        var d = P.x - this.held.x;
-        this.held = null;
-        if (Math.abs(d) > 36) pick((sel + (d < 0 ? 1 : -1) + N) % N);
-      },
-    },
-
     sentence: {
       q: true,
+      enter: function (was) {
+        if (was && was !== 'word' && !RM) spellOn(); // from another layout, it is written in names first
+      },
+      leave: function () {
+        spell = null;
+      },
       geo: function () {
+        sent.classList.remove('spells');
         // the home: greeting and intro sit either side of the nav, as on the live site, and the sentence gets the rest
         var ph = V.phone,
           bar = V.W >= 1080,
@@ -2290,6 +2279,7 @@
         G.spot = {};
         G.pw = Math.min(clamp(V.W * 0.21, 220, 400), V.H * 0.31);
         G.ph = G.pw * 1.24;
+        if (spell) spellSet();
       },
       spot: function (i) {
         if (G.spot[i]) return G.spot[i];
@@ -2323,14 +2313,17 @@
         });
         return (G.spot[i] = best);
       },
-      place: function () {
+      place: function (now) {
         var W = V.W,
           H = V.H,
           out = [];
+        if (spell && now) spellStep(now);
         for (var i = 0; i < N; i++) {
           var s = G.slots[i],
             on = i === hov,
-            t = T0({ x: s.x, y: s.y, w: s.w, h: s.h, rad: Math.min(RD, s.h * 0.2), z: on ? 40 : 2, no: 0 });
+            t;
+          if (spell) s = { x: spell.s[i].x, y: s.y, w: spell.s[i].w, h: s.h, e: spell.s[i].e };
+          t = T0({ x: s.x, y: s.y, w: s.w, h: s.h, rad: Math.min(RD, s.h * 0.2), z: on ? 40 : 2, no: 0 });
           if (on && !V.phone) {
             var pw = G.pw,
               ph = G.ph,
@@ -2352,6 +2345,7 @@
             midMeta(t, i);
           } else {
             artIn(t, i, s.w * 0.06, s.h * 0.07, s.w * 0.88, s.h * 0.86);
+            if (i === 3 && spell) t.aw *= 0.88 + 0.12 * s.e;
             if (hov >= 0)
               t.o =
                 !V.phone &&
@@ -2362,17 +2356,10 @@
                   : 0.22;
             nameAt(t, 4, t.h * 0.2, s.h * 0.5);
           }
-          if (ride) rideCard(t, i, performance.now());
+          t.jam = !!spell && (spell.is !== 'names' || spell.at.length > 0); // the work opens in step with the letters
           out.push(t);
         }
         return out;
-      },
-      leave: function () {
-        this.were = G.slots;
-      },
-      // back into the names it came from
-      left: function (n, cut) {
-        if (n === 'part' && !cut) LAY.part.from(this.were);
       },
       word: function (x, y) {
         for (var i = 0; i < N; i++) {
@@ -2383,7 +2370,17 @@
       },
       // the word itself grows; the card beside it opens the project
       tap: function () {
-        var i = this.word(P.x, P_y());
+        var i;
+        if (spell) {
+          // a name turns into its word, and then the word grows; anywhere else, they all turn now
+          i = spellAt(P.x, P_y());
+          if (i >= 0) {
+            spell.want = i;
+            if (!spell.at[i]) spell.at[i] = performance.now();
+          } else if (spell.is === 'names') spellGo(performance.now());
+          return true;
+        }
+        i = this.word(P.x, P_y());
         if (i >= 0) flow('word', i, true);
         return i >= 0;
       },
@@ -2391,6 +2388,7 @@
         return i === sel ? 0 : 380; // the pictures come back once the word is nearly home
       },
       hit: function (x, y) {
+        if (spell) return -1;
         if (hov >= 0 && !V.phone && G.spot[hov]) {
           var b = G.spot[hov],
             c = cards[hov].s;
@@ -2401,27 +2399,10 @@
     },
 
     /* Panes of uneven size that fill the page between them, like a window. Point at one and the leading moves: its column widens, its row
-       deepens, and every other pane gives a little. The hand is dealt into it from the top card down, and a card chosen there has the
-       wide pane here. */
+       deepens, and every other pane gives a little. */
     mosaic: {
       q: true,
       all: true,
-      on: -1, // the pane that is wide while nobody points at one
-      enter: function (was) {
-        this.on = was === 'deck' ? chose : -1;
-        this.px = P.x;
-        this.py = P.cy;
-        say(-1);
-      },
-      leave: function () {
-        this.on = -1;
-        say(-1);
-      },
-      // from the top of the hand down, but the chosen card first, and on a phone the one on the table
-      flow: function (i) {
-        var top = this.on >= 0 ? this.on : V.phone ? sel : N - 1;
-        return i === top ? 0 : i < N ? (N - 1 - i + (i < top ? 0 : 1)) * DEAL : N * DEAL + 60 + (i - N) * 70;
-      },
       geo: function () {
         var W = V.W,
           H = V.H,
@@ -2540,16 +2521,11 @@
         }
         G = { tree: tree, x: m, y: top, w: W - 2 * m, h: low - top, g: g };
       },
-      // the pane being pointed at, or the chosen one until the pointer goes somewhere
-      wide: function () {
-        if (this.on >= 0 && hov >= 0 && (kb || Math.hypot(P.x - this.px, P.cy - this.py) > 24)) this.on = -1;
-        return this.on >= 0 ? this.on : hov;
-      },
       split: function (n, x, y, w, h, out) {
         var kids = n.cols || n.rows,
           self = this,
           g = G.g,
-          is = V.phone ? -1 : this.wide(),
+          is = V.phone ? -1 : hov,
           has = function (k) {
             return is >= 0 && (k.i === is || (k.cols || k.rows || []).some(has));
           },
@@ -2587,7 +2563,7 @@
           }
           var w = b[2],
             h = b[3],
-            on = i === this.wide(),
+            on = i === hov,
             pad = ph ? 13 : big ? 28 : clamp(Math.min(w, h) * 0.075, 14, 22),
             ns = Math.min(ph ? 32 : clamp(Math.min(w * 0.2, h * 0.22), 26, big ? 120 : 84), (w - pad * 2) / NW[i], h * 0.34),
             head = ph ? pad * 0.6 : pad + (big ? 26 : 22),
@@ -2627,7 +2603,6 @@
     orbit: {
       q: true,
       free: true,
-      flood: true,
       a: 0,
       v: 0,
       lead: -1,
@@ -2902,7 +2877,6 @@
     cover: {
       free: true,
       taps: true,
-      flood: true,
       auto: false, // the covers turn by themselves until someone reaches for one
       turns: 0, // and once all eight have, they go back to the ring
       ring: null,
@@ -3083,7 +3057,6 @@
       free: true,
       sticky: true,
       swipe: true,
-      flood: true,
       q: true,
       on: -1,
       auto: false, // the words change by themselves, one after another and round again, and wait while someone has hold of one
@@ -3200,7 +3173,6 @@
           if (c.i < N && (c.i !== sel || n === 'sentence')) c.s.no.v = 0;
         });
         wordL.classList.remove('h');
-        root.classList.remove('is-pull');
         this.on = -1;
         say(-1);
       },
@@ -3389,12 +3361,6 @@
         this.was = open;
         return out;
       },
-      // two colors at once, while the page is between them
-      mix: function () {
-        var a = Math.floor(this.p),
-          f = this.p - a;
-        return this.spun || f < 0.002 || f > 0.998 ? null : [this.mod(a), this.mod(a + 1), (1 - f * f * (3 - 2 * f)) * 100];
-      },
       after: function () {
         var now = this.n,
           self = this,
@@ -3406,8 +3372,6 @@
         });
         flag('ow', stage, 'on-word', this.over(P.x, P_y()) && hov >= 0);
         if (this.at === this.p) return;
-        // the page turns by hand, not in its own time, once the layout has settled in
-        flag('pl', root, 'is-pull', this.at != null && now - this.born > 900 && (!!this.held || this.p !== this.to));
         this.at = this.p;
         wordV.forEach(function (e, i) {
           e.last = e.last || {};
@@ -3525,548 +3489,12 @@
       },
     },
 
-    /* Eight names and nothing else, until one is opened. Point anywhere along it and its letters part there, and the work steps into the
-       gap. The gap goes where you point next, letter by letter, and the work can be carried along the name by hand. Where the page is
-       narrow the lines part instead. Left alone, one name shows how it is done; then every name comes apart round its work, and they
-       turn into the sentence. */
-    part: {
-      on: -1, // the name that is open
-      get glow() {
-        return this.on >= 0;
-      },
-      get q() {
-        return !G.side; // the question takes the place of the intro, unless there is room for it beside the name
-      },
-      ask: true,
-      auto: false, // a name opens by itself, unless someone reaches for one first
-      au: 2, // which: Duolingo, then another each time
-      all: 0, // since when every name has been wanted open, and since when they have been opening
-      full: 0,
-      home: 0, // since when they are back from the sentence, and may close again
-      shut: 0,
-      u: 0, // how far they have stepped back to make room
-      apart: [], // where everything is when they are all open
-      nice: [2, 5, 3, 4, 2, 7, 3, 4], // where each name comes apart when nobody has pointed at a letter: Duo, lingo
-      cut: [2, 5, 3, 4, 2, 7, 3, 4],
-      off: [],
-      mine: [], // whose letters are standing in for the name on the card, once that has landed
-      enter: function () {
-        var self = this;
-        this.auto = !RM;
-        this.on = this.lh = -1;
-        this.all = this.full = this.home = this.shut = this.u = 0;
-        this.t = this.idle = performance.now() + 1400;
-        this.wt = 0;
-        this.held = null;
-        this.fresh = false;
-        this.tidy = 0;
-        partN.forEach(function (n, i) {
-          self.mine[i] = false;
-          self.off[i] = n.l.map(function () {
-            return { v: 0, u: 0 };
-          });
-        });
-        cov.className = 'cov off';
-      },
-      geo: function () {
-        var W = V.W,
-          ph = V.phone,
-          m = V.m,
-          one = !V.wide,
-          low = beside(),
-          top = ph ? V.top + 58 : V.top + (one ? 6 : 8),
-          bot = low - (ph ? 6 : one ? 20 : 4),
-          hh = bot - top,
-          self = this;
-        if (!this.off.length) this.enter();
-        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
-        if (!this.em)
-          this.em = D.slice(0, N).map(function (d) {
-            // where every letter starts, in ems, and where the ink ends
-            var a = d.n.split('').map(function (l, j) {
-              return j ? gc.measureText(d.n.slice(0, j)).width / 100 : 0;
-            });
-            a.push(gc.measureText(d.n).actualBoundingBoxRight / 100);
-            return a;
-          });
-        G = { one: one, top: top, bot: bot, low: low, at: [], side: !one && W >= 1200, qw: W > 2100 ? 350 : 264 };
-        var x = m - (ph ? 3 : 4);
-        if (one) {
-          G.fs = Math.min((W - 2 * x) / 3.84, hh / 6.7);
-          G.p = (hh - 0.97 * G.fs) / 7;
-          G.fo = Math.min((W - 2 * x) / 3.84, G.fs * 1.08);
-          G.fl = G.fs * 0.56;
-          G.pl = G.fl * 0.84;
-          G.ah = hh - 7 * G.pl - 0.97 * G.fo;
-        } else {
-          G.fs = Math.min(hh / 3.65, (W - 2 * x - 50) / 5.9);
-          G.p = (hh - 0.97 * G.fs) / 3;
-        }
-        G.qg = 24 + G.fs * 0.06; // the space between a name and its question
-        for (var i = 0; i < N; i++) {
-          var nw = this.em[i][this.em[i].length - 1] * G.fs,
-            a = { nw: nw };
-          G.at[i] = a;
-          if (one) {
-            a.x = x;
-            a.aw = Math.min((G.ah + (ph ? 14 : 0)) * ratio[i], W * 0.86);
-            a.ah = a.aw / ratio[i];
-            a.left = true;
-            a.base = G.top + i * G.p + 0.75 * G.fs;
-            this.set1(i);
-            continue;
-          }
-          a.left = i === 3 || (i % 2 === 0 && i !== 2); // two on a line, each on the side its word will be: Spotify left, Duolingo right
-          a.x = a.left ? x : W - x - nw;
-          a.base = top + 0.75 * G.fs + (i >> 1) * G.p;
-          a.mid = a.base - 0.27 * G.fs;
-          var most = Math.min(W * 0.37, hh * 0.8 * ratio[i]);
-          a.gw = Math.min(most * 0.96, W - 2 * x - nw - (G.side ? G.qw + G.qg + 2 : 10)); // how far the letters part
-          a.aw = Math.min(most, a.gw * 1.1);
-          a.ah = a.aw / ratio[i];
-          a.cy = clamp(a.mid, 22 + a.ah / 2, low + 2 - a.ah / 2);
-          this.set1(i);
-        }
-        // every name open at once: the work is as high as the letters, and they are set smaller where that takes more room than there is
-        var k = one ? 0.9 : 1;
-        for (i = 0; i < N; i++) {
-          a = G.at[i];
-          a.cw = clamp((ratio[i] || 1) * 0.66 + 0.24, 0.86, 1.2) * G.fs; // as wide as its place in the sentence
-          a.g = a.cw + 0.1 * G.fs;
-          if (one) k = Math.min(k, (W - 2 * x) / (a.nw + a.g));
-          else if (i % 2) k = Math.min(k, (W - 2 * x - 0.3 * G.fs) / (a.nw + a.g + G.at[i - 1].nw + G.at[i - 1].g));
-        }
-        G.k = k;
-        this.lines(true);
-      },
-      // the letters of a name, where the name is
-      set1: function (i) {
-        var a = G.at[i],
-          e = this.em[i];
-        a.css = 'left:' + px(a.x) + 'px;top:' + px(a.base - 0.84 * G.fs) + 'px;font-size:' + G.fs + 'px;--w:' + a.nw + 'px';
-        partN[i].last = {};
-        partN[i].e.style.cssText = a.css;
-        partN[i].l.forEach(function (l, j) {
-          l.style.left = e[j] * G.fs + 'px';
-          l.style.setProperty('--x', -e[j] * G.fs + 'px');
-        });
-      },
-      // a name that is open among others that are, and the work in it
-      wide: function (i) {
-        var a = G.at[i],
-          k = G.k,
-          c = G.one ? this.nice[i] : this.cut[i],
-          o = a.left ? 0 : a.nw,
-          at = (this.em[i][c] + (D[i].n[c] === ' ' ? 0.1 : 0.02)) * G.fs, // where the letters part, and the middle of the work
-          y = a.base - 0.84 * G.fs;
-        return {
-          css: a.css,
-          one: G.one,
-          x: a.x,
-          y: y,
-          oy: 0.84 * G.fs,
-          nw: a.nw,
-          k: k,
-          g: a.g,
-          left: a.left,
-          cut: c,
-          at: at,
-          air: a.g - a.cw,
-          chip: {
-            x: a.x + o + k * (at - o + (a.left ? a.g : -a.g) / 2),
-            y: a.base - k * 0.3 * G.fs,
-            w: a.cw * k,
-            h: 0.76 * G.fs * k,
-          },
-        };
-      },
-      // every name opens, and then they are a sentence
-      onward: function () {
-        if (this.all || open >= 0 || piled) return;
-        this.auto = false;
-        this.held = null;
-        setHov(-1, true);
-        this.set(-1);
-        if (RM) return flow('sentence');
-        this.all = performance.now();
-        this.full = this.home = 0;
-      },
-      left: function (n) {
-        if (n === 'sentence' && this.full && this.apart.length) rideOn(G.slots);
-        this.all = this.full = 0;
-      },
-      // the sentence turns back into names, open to begin with
-      from: function (slots) {
-        var self = this;
-        if (RM) return;
-        this.all = this.full = this.home = performance.now();
-        this.u = 1;
-        partN.forEach(function (n, i) {
-          var a = (self.apart[i] = self.wide(i));
-          self.mine[i] = true;
-          self.off[i].forEach(function (q, j) {
-            q.v = a.left ? (j < a.cut ? 0 : a.g) : j < a.cut ? -a.g : 0;
-            q.u = 0;
-          });
-        });
-        rideOn(slots, true);
-        this.home = ride.end;
-      },
-      // the middle of the gap, for a name that has come apart at letter c
-      gap: function (i, c) {
-        var a = G.at[i];
-        return a.x + this.em[i][c] * G.fs + (a.left ? 0.5 : -0.5) * a.gw + G.fs * 0.03;
-      },
-      // the edge between two letters that is nearest to x: in the whole name, or in one that has already come apart
-      edge: function (i, x) {
-        var a = G.at[i],
-          n = D[i].n.length,
-          best = 1;
-        if (G.one) return this.nice[i];
-        for (var c = 1; c < n; c++) if (Math.abs(a.x + this.em[i][c] * G.fs - x) < Math.abs(a.x + this.em[i][best] * G.fs - x)) best = c;
-        return best;
-      },
-      follow: function (i, x) {
-        var a = G.at[i],
-          e = this.em[i],
-          n = D[i].n.length,
-          c = this.cut[i],
-          l = a.x + e[c] * G.fs - (a.left ? 0 : a.gw),
-          j;
-        if (x < l) {
-          for (j = c - 1; j > 1 && x < l - (e[c] - e[j]) * G.fs; j--);
-          return Math.max(1, j);
-        }
-        if (x > l + a.gw) {
-          for (j = c + 1; j < n - 1 && x > l + a.gw + (e[j] - e[c]) * G.fs; j++);
-          return Math.min(n - 1, j);
-        }
-        return c;
-      },
-      set: function (i, c) {
-        if (i === this.on) return;
-        this.on = i;
-        this.t = this.n || performance.now();
-        if (i >= 0) {
-          this.cut[i] = c || this.nice[i];
-          sel = i;
-          var s = cards[i].s;
-          if (s && s.o.v < 0.06 && !G.one) {
-            // it comes in where the name has been opened, not from where it was last
-            var t = this.pose(i, false);
-            ['x', 'y', 'w', 'h', 'ax', 'ay', 'aw', 'ar'].forEach(function (k) {
-              s[k].v = t[k];
-              s[k].u = 0;
-            });
-          }
-        }
-        mood();
-        say(hov);
-        this.lines();
-      },
-      // the question beside the name, on the side it leaves free
-      lines: function (now) {
-        var i = this.on,
-          f = function () {
-            if (!G.side || i < 0 || cur !== 'part') return;
-            var a = G.at[i];
-            covQ.textContent = D[i].q;
-            cov.className = 'cov c-' + D[i].k + (a.left ? '' : ' rt');
-            cov.style.cssText = 'width:' + G.qw + 'px;left:' + (a.left ? a.x + a.nw + a.gw + G.qg : a.x - a.gw - G.qg - G.qw) + 'px;top:0';
-            cov.style.top = a.mid - cov.offsetHeight / 2 + 'px';
-          };
-        cov.classList.add('off');
-        this.next = null;
-        if (i < 0) return;
-        if (now || RM) f();
-        else {
-          // once the name beside it has stepped back
-          this.next = f;
-          this.askAt = performance.now() + 240;
-        }
-      },
-      pose: function (i, on) {
-        var a = G.at[i],
-          z = on ? 1 : 0.8,
-          t = T0({
-            x: this.gap(i, this.cut[i]),
-            y: a.cy + (on ? 0 : a.ah * 0.09),
-            w: a.aw * z,
-            h: a.ah * z,
-            rad: 20,
-            fa: 0,
-            o: on ? 1 : 0,
-            z: on ? 12 : 4,
-            ar: on ? 0 : a.left ? 6 : -6,
-            att: 0.3,
-            bob: on ? 3 : 0,
-            tilt: on ? 0.7 : 0,
-          });
-        artIn(t, i, 0, 0, t.w, t.h);
-        t.nx = a.x;
-        t.ny = a.base - 0.84 * G.fs;
-        t.ns = G.fs;
-        return t;
-      },
-      // narrow pages: one name to a line, and the lines make room under the one that is open
-      col: function () {
-        var y = G.top;
-        G.y = [];
-        for (var i = 0; i < N; i++) {
-          var on = i === this.on,
-            f = this.on < 0 ? G.fs : on ? G.fo : G.fl,
-            h = this.on < 0 ? G.p : on ? 0.97 * G.fo + G.ah : G.pl;
-          G.y.push({ y: y, h: h, f: f, b: y + 0.75 * f });
-          y += h;
-        }
-      },
-      place: function (now) {
-        var out = [],
-          i,
-          t,
-          free = open < 0 && sy < 3 && !piled && now > soften - 700;
-        this.dt = clamp((now - (this.n || now)) / 1000, 0, 0.034);
-        this.n = now;
-        if (this.all && open >= 0) this.all = this.full = 0;
-        if (this.all && !ride) {
-          free = false;
-          if (this.home) {
-            // back from the sentence: they close, and are names to play with
-            if (now > this.home + 260) {
-              this.all = this.full = this.home = 0;
-              this.shut = now;
-              this.t = this.idle = now + 900;
-            }
-          } else if (this.full ? now > this.full + N * 34 + 900 && !panel : now > this.all + 2600) {
-            for (i = 0; i < N; i++) this.apart[i] = this.wide(i);
-            due = 'sentence';
-          }
-        }
-        // a name opens once the pointer has settled on it, not for one that is only passing
-        if (hov !== this.lh) {
-          this.lh = hov;
-          this.wt = now;
-          this.fresh = kb || !P.touch;
-        }
-        if (this.fresh && free && !this.held && now - this.wt > (this.on < 0 ? 70 : 50)) {
-          this.fresh = false;
-          if (hov >= 0) this.auto = false;
-          this.set(hov, hov >= 0 && !kb ? this.edge(hov, P.x) : 0);
-        }
-        if (open < 0 && sy >= 3 && this.on >= 0) this.set(-1);
-        if (!free || panel || down || hov >= 0) this.t = Math.max(this.t, now + (this.on < 0 ? 900 : 0));
-        if (busy(now)) this.idle = Math.max(this.idle, now);
-        if (this.auto && now > this.t && this.on < 0) {
-          this.set(this.au);
-          this.au = (this.au + 3) % N;
-          this.idle = now - 1900;
-        }
-        if (!RM && free && now - this.idle > 4800) this.onward();
-        if (free && this.on >= 0 && hov === this.on && !kb && !this.held && !G.one && P.on && Math.abs(P_y() - G.at[hov].mid) < G.p / 2)
-          this.cut[hov] = this.follow(hov, P.x);
-        if (G.one) this.col();
-        for (i = 0; i < N; i++) {
-          var on = i === this.on,
-            a = G.at[i];
-          if (G.one) {
-            var y = G.y[i];
-            t = T0({
-              x: V.W / 2,
-              y: y.y + 0.9 * y.f + G.ah / 2 + (on ? 0 : 30),
-              w: a.aw * (on ? 1 : 0.8),
-              h: a.ah * (on ? 1 : 0.8),
-              rad: 20,
-              fa: 0,
-              o: on ? 1 : 0,
-              z: on ? 12 : 4,
-              ar: on ? 0 : 6,
-              att: 0,
-              bob: on ? 2 : 0,
-            });
-            artIn(t, i, 0, 0, t.w, t.h);
-            t.nx = a.x;
-            t.ny = y.b - 0.84 * y.f;
-            t.ns = y.f;
-            t.no = this.on < 0 || on ? 1 : 0.2;
-            if (this.all || now < this.shut + 420) this.chip(t, i, now);
-          } else {
-            t = this.pose(i, on);
-            if (on && this.held) {
-              t.x = this.held.to;
-              t.bob = 0;
-              t.lock = !RM;
-            }
-            if (!on && (this.all || now < this.shut + 420)) this.chip(t, i, now);
-          }
-          if (ride) rideCard(t, i, now);
-          out.push(t);
-        }
-        // the name on the card leaves for the open project from nothing, as its letters go
-        if (open >= 0 && this.was !== open && open < N && !G.one) cards[open].s.no.v = 0;
-        this.was = open;
-        return out;
-      },
-      // the work, small, among the letters; or going away again
-      chip: function (t, i, now) {
-        var c = this.wide(i).chip,
-          is = this.full && now > this.full + i * 34,
-          z = is ? 1 : 0.5;
-        t.x = c.x;
-        t.y = c.y;
-        t.w = c.w * z;
-        t.h = c.h * z;
-        t.rad = Math.min(RD, t.h * 0.2);
-        t.fa = t.att = 1;
-        t.ar = t.tilt = t.bob = 0;
-        t.o = is ? 1 : 0;
-        t.z = 12;
-        t.jam = !this.full && this.all && cards[i].s.o.v < 0.04; // it starts out where it will be
-        return artIn(t, i, t.w * 0.06, t.h * 0.07, t.w * 0.88, t.h * 0.86);
-      },
-      after: function () {
-        var self = this,
-          now = this.n,
-          fr = this.dt / 2,
-          one = G.one,
-          still = this.off.every(function (l) {
-            return l.every(function (q) {
-              return !q.v && !q.u;
-            });
-          });
-        if (ride) return;
-        if (this.all && !this.full && this.mine.every(Boolean)) this.full = now;
-        // they are set a little smaller while they are all open
-        var to = this.full ? 1 : 0;
-        if (this.u !== to) {
-          this.u += (to - this.u) * (1 - Math.exp(-this.dt * 9));
-          if (Math.abs(to - this.u) < 0.001) this.u = to;
-        }
-        if (this.next && now > this.askAt) {
-          this.next();
-          this.next = null;
-        }
-        partN.forEach(function (n, i) {
-          var c = cards[i],
-            s = c.s,
-            a = G.at[i],
-            on = i === self.on;
-          if (piled || i === open || (one && !self.all && !self.u && still)) self.mine[i] = false;
-          else if (!self.mine[i])
-            self.mine[i] =
-              now > c.at &&
-              (RM || (Math.abs(s.nx.v - s.nx.t) + Math.abs(s.ny.v - s.ny.t) < 0.3 && Math.abs(s.ns.v - s.ns.t) < 0.05 && s.no.v > 0.985 && s.no.t === 1));
-          flag('mu' + i, c.el, 'mute', self.mine[i]);
-          flag('pm' + i, n.e, 'on', self.mine[i]);
-          flag('pg' + i, n.e, 'gone', i === open);
-          flag('pd' + i, n.e, 'dim', self.on >= 0 && !on);
-          flag('pr' + i, n.e, 'yield', self.on >= 0 && !on && i >> 1 === self.on >> 1);
-          if (one && !self.mine[i]) return;
-          put(n, 'k', n.e, 'transform', self.u ? self.back1(i) : '');
-          put(n, 'o', n.e, '--p', F(clamp(1 - (c.p || 0) * 3.2, 0, 1)));
-          var cut = one ? self.nice[i] : self.cut[i],
-            go = self.full ? (now > self.full + i * 34 ? a.g : 0) : on && self.mine[i] && !one ? a.gw : 0;
-          self.off[i].forEach(function (q, j) {
-            var to = a.left ? (j < cut ? 0 : go) : j < cut ? -go : 0;
-            if (q.v === to && !q.u) return;
-            if (RM) q.v = to;
-            else {
-              // the letters nearest the gap go first
-              var k = 170 / (1 + 0.09 * Math.abs(j - cut + 0.5)),
-                d = 1.72 * Math.sqrt(k);
-              for (var r = 0; r < 2; r++) {
-                q.u += (k * (to - q.v) - d * q.u) * fr;
-                q.v += q.u * fr;
-              }
-              if (Math.abs(to - q.v) < 0.05 && Math.abs(q.u) < 0.5) {
-                q.v = to;
-                q.u = 0;
-              }
-            }
-            n.l[j].style.transform = q.v ? 'translate3d(' + F(q.v) + 'px,0,0)' : '';
-          });
-        });
-      },
-      // its letters, as far apart as they should be
-      sit: function (i) {
-        this.off[i].forEach(function (q, j) {
-          partN[i].l[j].style.transform = q.v ? 'translate3d(' + F(q.v) + 'px,0,0)' : '';
-        });
-      },
-      back1: function (i) {
-        var a = G.at[i],
-          k = 1 + (G.k - 1) * this.u;
-        return 'translate(' + F(a.left ? 0 : a.nw * (1 - k)) + 'px,' + F(0.84 * G.fs * (1 - k)) + 'px) scale(' + k.toFixed(4) + ')';
-      },
-      hit: function (x, y) {
-        var i = this.on,
-          a;
-        if (this.all) return -1;
-        if (G.one) {
-          for (i = 0; i < N; i++) if (G.y && y >= G.y[i].y && y < G.y[i].y + G.y[i].h) return x < V.W - 6 ? i : -1;
-          return -1;
-        }
-        if (i >= 0) {
-          a = G.at[i];
-          var c = cards[i].s;
-          if (Math.abs(x - c.x.v) < a.aw * 0.45 && Math.abs(y - c.y.v) < a.ah * 0.45) return i;
-          if (Math.abs(y - a.mid) < G.p / 2 && x > a.x - (a.left ? 8 : a.gw) && x < a.x + a.nw + (a.left ? a.gw : 8)) return i;
-        }
-        for (i = 0; i < N; i++) {
-          a = G.at[i];
-          if (Math.abs(y - a.mid) < G.p / 2 && x > a.x - 8 && x < a.x + a.nw + 8) return i;
-        }
-        return -1;
-      },
-      tap: function (touch) {
-        // no pointer to point with: the first tap opens a name, the second its project
-        if (!touch && !V.phone) return false;
-        var i = this.hit(P.x, P_y());
-        this.auto = false;
-        if ((i >= 0 && i === this.on) || (i < 0 && this.on < 0)) return false;
-        this.set(i, i >= 0 ? this.edge(i, P.x) : 0);
-        return true;
-      },
-      // carry the work along the name, and the letters step over it
-      grab: function (i) {
-        this.auto = false;
-        if (G.one || this.all) return;
-        if (i !== this.on) this.set(i, this.edge(i, P.x));
-        this.held = { x: P.x, gx: cards[i].s.x.v, to: cards[i].s.x.v };
-      },
-      pull: function () {
-        var h = this.held,
-          i = this.on;
-        if (!h || i < 0) return;
-        var n = D[i].n.length,
-          x = h.gx + P.x - h.x,
-          a = this.gap(i, 1),
-          b = this.gap(i, n - 1),
-          best = 1;
-        h.to = x < a ? a - (a - x) * 0.25 : x > b ? b + (x - b) * 0.25 : x; // it gives a little at either end
-        for (var c = 1; c < n; c++) if (Math.abs(this.gap(i, c) - x) < Math.abs(this.gap(i, best) - x)) best = c;
-        this.cut[i] = best;
-      },
-      drop: function () {
-        this.held = null;
-      },
-      picked: function (now) {
-        // back from a project: a touch screen keeps the name open, a pointer opens what it is on
-        if (!now) return;
-        this.lh = hov;
-        this.on = -2;
-        this.set(V.phone || P.touch ? sel : -1);
-        this.lines(true);
-      },
-    },
-
     /* A design file to work in. Everything on the paper can be picked up, moved and resized, the greeting and the intro too, and a drag on
        bare paper draws a new box to write in. Things line up with each other as they pass, stay on the page, and are kept for the visit. */
     canvas: {
       q: true,
       free: true,
       keep: true,
-      paper: true,
       top: 0,
       tool: 'move',
       geo: function () {
@@ -5104,8 +4532,7 @@
       after: function () {
         var now = performance.now(),
           self = this,
-          live2 = open < 0 && !piled && sy < V.H * 0.05,
-          i = live2 ? this.on : -1,
+          i = open < 0 && !piled && sy < V.H * 0.05 ? this.on : -1,
           // the boxes
           k = RM ? 1 : 0.3;
         this.set.box.forEach(function (b, j) {
@@ -5158,63 +4585,6 @@
           if (pickd.tx !== tx) pickd.lastChild.textContent = pickd.tx = tx;
           if (pickd.className !== cn) pickd.className = cn;
         } else if (/ on/.test(pickd.className)) pickd.classList.remove('on');
-        this.dots(now, live2);
-      },
-      dots: function (now, on) {
-        // the paper: its dots swell under the pointer, and run outward from whatever is put down
-        var s = this.ink || (this.ink = { x: 0, y: 0, o: 0 }),
-          want = on && P.on && !RM ? 1 : 0,
-          gap = V.phone ? 20 : 24,
-          R = 120,
-          ring = this.ring && now - this.ring.t < 900 && !RM ? this.ring : null;
-        if (s.o < 0.02 && want) {
-          s.x = P.x;
-          s.y = P_y();
-        }
-        s.x += (P.x - s.x) * 0.24;
-        s.y += (P_y() - s.y) * 0.24;
-        s.o += (want - s.o) * 0.12;
-        var id = [Math.round(s.x), Math.round(s.y), s.o.toFixed(2), root.dataset.theme, V.W, V.H, G.y].join();
-        if (grid.at === id && !ring && !grid.busy) return;
-        grid.at = id;
-        grid.busy = !!ring;
-        if (grid.sz !== V.W + 'x' + V.H + DP + root.dataset.theme) {
-          grid.sz = V.W + 'x' + V.H + DP + root.dataset.theme;
-          grid.style.height = V.H + 'px';
-          grid.style.backgroundSize = gap + 'px ' + gap + 'px';
-          grid.style.backgroundPosition = (G.x % gap) - gap / 2 + 'px ' + ((G.y % gap) - gap / 2) + 'px';
-          grid.width = Math.round(V.W * DP);
-          grid.height = Math.round(V.H * DP);
-          grid.ink = getComputedStyle(grid).color;
-        }
-        var x = grid.getContext('2d'),
-          dot = function (cx, cy, r) {
-            x.beginPath();
-            x.arc(cx, cy, r, 0, 7);
-            x.fill();
-          },
-          i,
-          j,
-          d,
-          a;
-        x.setTransform(DP, 0, 0, DP, 0, 0);
-        x.clearRect(0, 0, V.W, V.H);
-        x.fillStyle = grid.ink;
-        if (s.o > 0.02)
-          for (i = Math.ceil((s.x - R - G.x) / gap); i * gap + G.x < s.x + R; i++)
-            for (j = Math.ceil((s.y - R - G.y) / gap); j * gap + G.y < s.y + R; j++) {
-              d = Math.hypot(i * gap + G.x - s.x, j * gap + G.y - s.y) / R;
-              if (d < 1) dot(i * gap + G.x, j * gap + G.y, 1 + 1.7 * s.o * (1 - d * d) * (1 - d * d));
-            }
-        if (ring) {
-          a = (now - ring.t) / 900;
-          var far = ring.r + 260 * (1 - Math.pow(1 - a, 3));
-          for (i = Math.ceil((ring.x - far - 60 - G.x) / gap); i * gap + G.x < ring.x + far + 60; i++)
-            for (j = Math.ceil((ring.y - far - 60 - G.y) / gap); j * gap + G.y < ring.y + far + 60; j++) {
-              d = Math.abs(Math.hypot(i * gap + G.x - ring.x, j * gap + G.y - ring.y) - far) / 46;
-              if (d < 1) dot(i * gap + G.x, j * gap + G.y, 1 + 1.9 * (1 - d) * (1 - a));
-            }
-        }
       },
     },
 
@@ -5271,7 +4641,7 @@
       if (!t || t.o < 0.05) continue;
       var dx = x - t.x,
         top = t.y - t.h / 2 + Math.tan(t.r * rad) * dx;
-      if (Math.abs(dx) <= t.w / 2 && y >= top - 2 && y <= t.y + t.h / 2 + (cur === 'deck' ? 40 : 0) && t.z > z) {
+      if (Math.abs(dx) <= t.w / 2 && y >= top - 2 && y <= t.y + t.h / 2 && t.z > z) {
         b = i;
         z = t.z;
       }
@@ -5556,8 +4926,7 @@
     return t;
   }
   var CUT = 330,
-    RIF = 36,
-    DEAL = 62;
+    RIF = 36;
   // where Work's pictures are, in the menu
   function workR() {
     var r = workR.r;
@@ -5638,7 +5007,6 @@
 
   /* ---------- measuring ---------- */
   function measure() {
-    rideOff();
     var W = root.clientWidth,
       vh = innerHeight,
       ph = W < 800,
@@ -5674,8 +5042,10 @@
     });
     workR.r = null;
     root.style.setProperty('--dw', dock.offsetWidth + 'px');
+    paper.size();
     lay();
   }
+  var paper = homePaper(grid);
   function lay() {
     // everything that depends on the layout
     var ph = V.phone,
@@ -5905,17 +5275,7 @@
       else if (now < c.at && c.T) t = c.T;
       else {
         t = H[i] || tuck(i);
-        if (drag && drag.card === i) {
-          var ox = t.nx - t.x,
-            oy = t.ny - t.y;
-          t.x = P.x - drag.ox;
-          t.y = P_y() - drag.oy;
-          t.nx = t.x + ox;
-          t.ny = t.y + oy;
-          t.z = 40;
-          t.sh = 2.4;
-          t.st = 0;
-        } else if (i < N) {
+        if (i < N) {
           var p = prog(i);
           if (p > 0) {
             var e = ease(p),
@@ -5996,7 +5356,7 @@
       bob = RM ? 0 : Math.sin((now / 1000) * 1.1 + c.i * 0.8) * s.bob.v,
       tx = 0,
       ty2 = 0;
-    if (c.T.tilt && P.on && open < 0 && !drag && Math.abs(P.x - x) < w * 0.6 && c.i === hov) {
+    if (c.T.tilt && P.on && open < 0 && Math.abs(P.x - x) < w * 0.6 && c.i === hov) {
       ty2 = clamp((P.x - x) / w, -0.5, 0.5) * 12 * c.T.tilt;
       tx = -clamp((P_y() - y) / h, -0.5, 0.5) * 9 * c.T.tilt;
     }
@@ -6058,9 +5418,6 @@
     );
     put(c, 'sh', c.bg, '--sh', F(Math.max(0, s.sh.v)));
     if (c.art) {
-      if (cur === 'deck') put(c, 'cw', c.bg, '--cw', F(w) + 'px');
-      // the number and suit: not on a card that has opened or is in the list, nor on one being gathered up until it has turned over
-      put(c, 'ps', c.bg, '--pi', cur !== 'deck' || c.i === open || c.i === prev || c.p > 0.02 || (piled && face) ? '0' : '1');
     }
     put(c, 'bk', c.bk, 'opacity', face ? '0' : '1');
     var o = clamp(s.o.v, 0, 1);
@@ -6171,7 +5528,8 @@
     if (due) {
       var d = due;
       due = null;
-      if (next(cur, d)) flow(d);
+      if (typeof d === 'function') d();
+      else if (next(cur, d)) flow(d);
     }
     P.lx += ((P.on ? P.x / V.W : 0.5) - P.lx) * e7;
     P.ly += ((P.on ? P.cy / V.vh : 0.5) - P.ly) * e7;
@@ -6180,7 +5538,6 @@
       return;
     }
     targets(now);
-    if (ride) rideStep(now);
     if (ogS === 1 && ogAt && now > ogAt && ogLanded()) ogShow();
     var soft = now < soften,
       k = soft ? 112 : 185,
@@ -6188,7 +5545,6 @@
       list = LAY[cur].list,
       up = !piled && open < 0;
     cards.forEach(function (c) {
-      var d = drag && drag.card === c.i;
       if (!RM)
         KEYS.forEach(function (q) {
           q === 'fl'
@@ -6197,7 +5553,7 @@
               ? step(c.s.st, dt, 260, 17)
               : q === 'no' && c.s.no.t < 0.5
                 ? step(c.s.no, dt, 640, 50)
-                : step(c.s[q], dt, d ? 420 : FAST[q] ? 190 : k, d ? 34 : FAST[q] ? 30 : cc);
+                : step(c.s[q], dt, FAST[q] ? 190 : k, FAST[q] ? 30 : cc);
         });
       render(c, now);
       if (c.i >= N) return;
@@ -6237,7 +5593,8 @@
     if (fc.ht !== ht) hello.style.transform = fc.ht = ht;
     var ho = F(clamp(HS.o.v, 0, 1));
     if (fc.ho !== ho) hello.style.opacity = fc.ho = ho;
-    var so = cur === 'sentence' && !piled && !(ride && now < ride.t + 430);
+    var so = cur === 'sentence' && !piled;
+    if (so && spell && !spell.t) spell.t = now;
     flag('so', sent, 'on', so);
     flag('sd', sent, 'dim', so && hov >= 0);
     if (cur === 'sentence')
@@ -6265,41 +5622,29 @@
       if (fc.fy !== FY.y) focus.style.top = (fc.fy = FY.y) + 'px';
     }
     if (LAY[cur].after) LAY[cur].after();
+    if (up) paper.draw(now, P.x, P_y(), P.on && !RM, cur === 'canvas' && !RM ? LAY.canvas.ring : null);
     requestAnimationFrame(frame);
   }
   /* ---------- actions ---------- */
   function mood() {
+    // the light along the foot of the page takes the color of what is pointed at; the paper is the same everywhere, until a project opens
     var dk = root.dataset.theme === 'dark',
-      flood = LAY[cur].flood,
-      paper = LAY[cur].paper && open < 0 ? (dk ? '#0c0b10' : '#f6f5f9') : '',
-      i = open >= 0 ? open : flood || LAY[cur].glow ? sel : hov < N ? hov : -1,
+      i = open >= 0 ? open : hov < N ? hov : -1,
       st = skyE.style,
-      b = dk ? '#000' : '#fff',
-      two = open < 0 && LAY[cur].mix && LAY[cur].mix();
+      m = function (p, c) {
+        return 'color-mix(in srgb,' + (c || cards[i].col) + ' ' + p + '%,' + (dk ? '#000' : '#fff') + ')';
+      };
+    if (open < 0) root.style.removeProperty('--page');
     if (i < 0) {
       ['--s1', '--s2', '--s3'].forEach(function (p) {
         st.removeProperty(p);
       });
-      paper ? root.style.setProperty('--page', paper) : root.style.removeProperty('--page');
       return;
     }
-    var one = function (i, p) {
-        return 'color-mix(in srgb,' + cards[i].col + ' ' + p + '%,' + b + ')';
-      },
-      m = function (p) {
-        return two ? 'color-mix(in srgb,' + one(two[0], p) + ' ' + F(two[2]) + '%,' + one(two[1], p) + ')' : one(i, p);
-      };
     st.setProperty('--s1', m(dk ? 40 : 34));
     st.setProperty('--s2', m(dk ? 24 : 20));
     st.setProperty('--s3', m(dk ? 46 : 42));
-    if (open >= 0)
-      root.style.setProperty(
-        '--page',
-        'color-mix(in srgb,' + (dk && D[i].k === 'capitalone' ? '#0a6cab' : cards[i].col) + ' ' + (dk ? 33 : 23) + '%,' + b + ')',
-      );
-    else if (flood) root.style.setProperty('--page', m(dk ? 24 : 17));
-    else if (cur === 'sentence' && sy < V.H * 0.2) root.style.setProperty('--page', m(dk ? 14 : 10));
-    else paper ? root.style.setProperty('--page', paper) : root.style.removeProperty('--page');
+    if (open >= 0) root.style.setProperty('--page', m(dk ? 33 : 23, dk && D[i].k === 'capitalone' && '#0a6cab'));
   }
   function say(i) {
     // the line under the greeting speaks for the project you are pointing at
@@ -6314,7 +5659,6 @@
   function pick(i) {
     if (i === sel) return;
     sel = i;
-    if (LAY[cur].flood) mood();
     if (LAY[cur].picked) LAY[cur].picked();
   }
   function setHov(i, now) {
@@ -6332,7 +5676,7 @@
     mood();
   }
   function hit() {
-    if (piled || ride || cur === 'original' || performance.now() < soften - 900) return -1;
+    if (piled || cur === 'original' || performance.now() < soften - 900) return -1;
     var x = P.x,
       y = P_y(),
       p = sy / V.H,
@@ -6513,7 +5857,7 @@
       LAY[cur].again();
       return;
     }
-    if ((BACK[cur] || cur === 'part') && !first) {
+    if (BACK[cur] && !first) {
       fold();
       return;
     }
@@ -6534,7 +5878,7 @@
       body.classList.toggle('is-' + l, l === cur);
     });
     if (cur !== 'canvas') stage.style.cursor = '';
-    if (api.on) api.on(cur === 'part' ? 'sentence' : BACK[cur] || cur, !!BACK[cur]);
+    if (api.on) api.on(BACK[cur] || cur, !!BACK[cur]);
     $('h1').hidden = cur === 'original';
     if (open < 0) mood();
   }
@@ -6543,12 +5887,10 @@
     if (open >= 0) closeNow();
     pushed = false;
     setHov(-1, true);
-    drag = null;
     down = null;
     clearTimeout(deal.t);
     clearTimeout(ogT);
     show(false);
-    rideOff();
     var now = performance.now(),
       was = cur;
     if (was === 'original') ogLeave();
@@ -6615,7 +5957,7 @@
           return LAY[n].all || c.i < N;
         };
       cards.forEach(function (c) {
-        c.at = now + (RM || (ride && c.i < N) ? 0 : to && by(c) ? LAY[n].flow(c.i) : c.i * 24);
+        c.at = now + (RM ? 0 : to && by(c) ? LAY[n].flow(c.i) : c.i * 24);
         c.far = true;
       });
       wait = ALL * 24;
@@ -6754,12 +6096,6 @@
           offT = 0;
           LAY[cur].grab(down.i);
           stage.classList.add('grabbing');
-        } else if (mouse && cur === 'deck' && !V.phone && down.i >= 0 && down.i < N) {
-          down.mode = 'card';
-          var c = cards[down.i];
-          drag = { card: down.i, ox: P.x - c.s.x.v, oy: P_y() - c.s.y.v };
-          hov = down.i;
-          stage.classList.add('grabbing');
         }
         if (down.mode)
           try {
@@ -6803,20 +6139,11 @@
       stage.classList.remove('grabbing');
       if (e.pointerType === 'touch') setHov(-1, true);
     }
-    if (d.mode === 'card') {
-      drag = null;
-      stage.classList.remove('grabbing');
-      pt(e);
-      hov = -1;
-      offT = 0;
-      setHov(hit());
-    }
     if (d.mode) upT = performance.now();
   });
   addEventListener('pointercancel', function () {
     if (down && down.mode === 'play') LAY[cur].drop();
     down = null;
-    drag = null;
     stage.classList.remove('grabbing');
   });
   // swipes, for the open project
@@ -6884,7 +6211,7 @@
       if (e.detail && performance.now() > soften - 900 && sy < V.H * 0.05) fold(); // a press on the page itself puts things back
       return;
     }
-    if (prog(0) < 0.05 && i < N && i !== sel && ((LAY[cur].taps && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
+    if (prog(0) < 0.05 && i < N && i !== sel && LAY[cur].taps && (touch || V.phone)) {
       pick(i);
       return;
     }
@@ -6893,6 +6220,7 @@
   stage.addEventListener('focusin', function (e) {
     var a = e.target.closest('[data-i]');
     if (!a || !a.matches(':focus-visible') || open >= 0) return;
+    spellEnd();
     kb = true;
     var i = +a.dataset.i;
     if (i < N && (V.phone || LAY[cur].sticky)) pick(i);
@@ -6919,7 +6247,7 @@
       sy = Math.max(0, scrollY);
       dir();
       if (open >= 0) return;
-      if (P.on && !drag) setHov(hit());
+      if (P.on) setHov(hit());
       else if (!kb && hov >= 0 && !P.on) setHov(-1);
       say(hov);
     },
@@ -7132,9 +6460,8 @@
     show: function (n, shuffled) {
       kb = false; // the keyboard, if it was in here, is on the menu now
       if (n === 'sentence' && cur !== 'word') {
-        // its names first, and from the names on to the sentence
-        if (cur === 'part' && open < 0) return LAY.part.onward();
-        if (cur === 'sentence' || !(RM || cur === 'part')) n = 'part';
+        // again, from the beginning: its words are names once more
+        if (cur === 'sentence' && open < 0) return spellBack();
       }
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
@@ -7156,7 +6483,7 @@
       ogWarm();
     },
     calm: function () {
-      return cur === 'sentence' && !ride && open < 0 && hov < 0 && sy < 1 && !drag && !down && performance.now() > soften;
+      return cur === 'sentence' && !spell && open < 0 && hov < 0 && sy < 1 && !down && performance.now() > soften;
     },
   };
   document.addEventListener(

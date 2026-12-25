@@ -18,6 +18,7 @@
 <div class="probe" id="probe"></div>
 <h1 class="sr">Wesley Haines, Product Designer</h1>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas class="paper" aria-hidden="true"></canvas>
 <main class="stage" id="stage"></main>
 <div id="og" hidden></div>
 <nav class="dock glass" aria-label="Main" id="dock"><span class="hl"></span><button class="t work" type="button" aria-current="page" aria-expanded="false" aria-controls="apps">Work<span class="navart navart--work" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><a class="t" href="services">Services<span class="navart navart--services" aria-hidden="true"><i></i><i></i><i></i><i></i></span></a><a class="t" href="me">About<span class="navart navart--about" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a><a class="t inqt" href="inquiry">Inquiry<span class="navart navart--inquiry" aria-hidden="true"><svg viewBox="0 0 34 34" width="34" height="34"><path class="navart__back" d="M23.5 1.5c5 0 9 3.4 9 7.7 0 2.2-1 4.1-2.700 5.500l.6 3.300-3.500-1.500c-1 .3-2.200.5-3.400.5-5 0-9-3.500-9-7.800s4-7.700 9-7.700Z"/><path class="navart__front" d="M14 9.500c7 0 12.500 4.700 12.500 10.700S21 31 14 31c-1.500 0-3-.2-4.300-.6L4.300 32.700l.9-5C2.900 25.800 1.500 23.200 1.500 20.200 1.500 14.200 7 9.500 14 9.500Z"/><circle cx="8.300" cy="20.300" r="2.200"/><circle cx="14" cy="20.300" r="2.200"/><circle cx="19.700" cy="20.300" r="2.200"/></svg></span></a></nav>
@@ -27,7 +28,6 @@
 <button class="theme" id="theme" aria-label="Switch between light and dark mode"><svg class="su" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 3v1.6M12 19.4V21M3 12h1.6M19.4 12H21M5.6 5.6l1.2 1.2M17.2 17.2l1.2 1.2M18.4 5.6l-1.2 1.2M6.8 17.2l-1.2 1.2"/></svg><svg class="mo" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4 8.2 8.2 0 1 0 20 14.2z"/></svg></button>
 <div class="sr" aria-live="polite" id="live"></div>
 <template id="original">
-<div class="sky sky--home" aria-hidden="true"><i></i><i></i></div>
 <main class="home-main">
 <h1 class="sr-only">Wesley Haines, Product Designer</h1>
 <section class="intro"><a class="intro__me" href="me" aria-label="Read.me"><img class=" for-light" src="assets/img/frame-20d020.webp" alt="" width="136" height="80"><img class=" for-dark" src="assets/img/frame-3579ea.webp" alt="" width="136" height="80" aria-hidden="true"></a><p class="hello hello--stacked" data-two-lines data-typewriter><span class="sr-only">Hello world</span><span aria-hidden="true"><span data-typewriter-text>Hello<br>world</span><span class="hello__caret">|</span></span></p><p class="intro__bio">I am a designer from the Bay Area 🌉, went to school in DC 🏛️, started out in LA 🌴, currently based in NYC 🗽</p></section>
@@ -60,6 +60,7 @@
 <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
 </footer>
 </template>
+<script src="assets/js/paper.js"></script>
 <script src="assets/js/home-views.js"></script>
 </body>
 </html>
