@@ -36,6 +36,12 @@
     var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
     var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);   // ?opening replays it, ?static never does
     if (play) ss('homeView', null); else { root.classList.add('returning'); root.classList.remove('m-arrive'); }
+    // The very first time, the intro film plays before that (assets/js/film.js), over the same bare paper, while Canvas loads underneath.
+    var seen = null; try { seen = localStorage.getItem('film'); } catch (e) { seen = '1'; }
+    if (play && window.PointerEvent && (!seen && !location.hash || /[?&]opening/.test(location.search)) && !/[?&]static/.test(location.search)) {
+      root.classList.add('film');
+      var reel = document.createElement('link'); reel.rel = 'preload'; reel.as = 'script'; reel.href = 'assets/js/film.js'; document.head.appendChild(reel);
+    }
     if (window.PointerEvent && ss('homeView') !== 'sentence') {
       root.classList.add('views-wait');
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
@@ -139,6 +145,11 @@
 </footer>
 <script defer src="assets/js/inquiry.js"></script>
 <script defer src="assets/js/paper.js"></script>
+<script>
+  if (document.documentElement.classList.contains('film')) (function (s) {   // the intro film; without it, Home opens as on any other visit
+    s.src = 'assets/js/film.js'; s.onerror = function () { document.documentElement.classList.remove('film'); }; document.body.appendChild(s);
+  })(document.createElement('script'));
+</script>
 <script defer src="assets/js/shuffle.js"></script>
 <i id="home-ends" hidden></i>
 <script defer src="assets/js/cursor.js"></script>

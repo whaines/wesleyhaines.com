@@ -4969,8 +4969,10 @@
       return k(cards[i].el, D[i].k, sy > V.H * 0.08 ? '' : cur === 'sentence' ? D[i].n : 'Open');
     },
     // Home has opened on Canvas and is on screen now: the cursors may start
-    begin: function () {
+    // flown: the intro film is flying the logo to its corner, so the one that belongs there waits for it (landed)
+    begin: function (flown) {
       if (!body.classList.contains('is-intro')) return;
+      body.classList.toggle('flown', !!flown);
       requestAnimationFrame(function (now) {
         if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + 260;
         body.classList.add('begun');
@@ -4978,6 +4980,9 @@
           body.classList.remove('is-intro', 'begun');
         }, 2600);
       });
+    },
+    landed: function () {
+      if (body.classList.contains('flown')) body.classList.replace('flown', 'landed');
     },
     calm: function () {
       return cur === 'sentence' && !spell && open < 0 && hov < 0 && sy < 1 && !down && performance.now() > soften;
