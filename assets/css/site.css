@@ -2149,14 +2149,16 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 .grad-instagram, .gcard__title[class*="grad"] { padding-bottom: .16em; margin-bottom: -.16em; }
 @media (min-width: 1280px) { .case--nike .cs-group .plate, :is(.case--instagram, .case--playstation) .cs-group--flip .plate { left: auto; right: 20px; } }
 @media (max-width: 799px) { .case .cs-group .cs-hero .plate { justify-content: flex-start; } }
-/* The bottom edge of the window is glass: 120px, clear at its top, bending (site.js, Chromium) and softening more and more toward the bottom */
+/* The bottom edge of the window is glass, clear at its top, bending (site.js, Chromium) and softening more and more toward the bottom.
+   Each layer starts where it begins to show, so none of them reaches up the page where a browser leaves out its fade */
 .edge { position: fixed; z-index: 18; inset: auto 0 0; height: 120px; pointer-events: none; }
 .edge i { position: absolute; inset: 0; }
-.edge i:nth-child(2) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(transparent 20%, #000 55%); mask-image: linear-gradient(transparent 20%, #000 55%); }
-.edge i:nth-child(3) { -webkit-backdrop-filter: blur(3px) saturate(1.2); backdrop-filter: blur(3px) saturate(1.2); -webkit-mask-image: linear-gradient(transparent 50%, #000 82%); mask-image: linear-gradient(transparent 50%, #000 82%); }
-.edge i:nth-child(4) { -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(transparent 74%, #000); mask-image: linear-gradient(transparent 74%, #000);
-  background: linear-gradient(transparent 74%, rgb(255 255 255 / .14)); }
-[data-theme="dark"] .edge i:nth-child(4) { background: linear-gradient(transparent 74%, rgb(255 255 255 / .05)); }
+.edge i:nth-child(2) { top: 20%; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); -webkit-mask-image: linear-gradient(transparent, #000 44%); mask-image: linear-gradient(transparent, #000 44%); }
+.edge i:nth-child(3) { top: 50%; -webkit-backdrop-filter: blur(3px) saturate(1.2); backdrop-filter: blur(3px) saturate(1.2); -webkit-mask-image: linear-gradient(transparent, #000 64%); mask-image: linear-gradient(transparent, #000 64%); }
+.edge i:nth-child(4) { top: 74%; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000);
+  background: linear-gradient(transparent, rgb(255 255 255 / .14)); }
+[data-theme="dark"] .edge i:nth-child(4) { background: linear-gradient(transparent, rgb(255 255 255 / .05)); }
+@media (max-width: 799px) { .edge { height: 88px; } }   /* on phones it stays behind the menu */
 @media (prefers-reduced-transparency: reduce), print { .edge { display: none; } }
 
 /* =====================================================================

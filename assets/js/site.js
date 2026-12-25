@@ -510,13 +510,13 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     for (var y = 0; y < EDGE; y++) { var t = (y + .5) / EDGE; ctx.fillStyle = 'rgb(128,' + Math.round(128 - 127 * t * t * t) + ',128)'; ctx.fillRect(0, y, 4, 1); }
     var map = c.toDataURL(), old = null;
     var bend = function () {
-      var w = document.documentElement.clientWidth, id = 'lg-edge-' + w;
+      var w = document.documentElement.clientWidth, h = edge.offsetHeight || EDGE, id = 'lg-edge-' + w + '-' + h;   // shorter on phones
       if (old && old.id === id) return;
       var f = document.createElementNS(NS, 'filter');
-      f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', w); f.setAttribute('height', EDGE);
+      f.setAttribute('id', id); f.setAttribute('x', '0'); f.setAttribute('y', '0'); f.setAttribute('width', w); f.setAttribute('height', h);
       f.setAttribute('filterUnits', 'userSpaceOnUse'); f.setAttribute('color-interpolation-filters', 'sRGB');
-      f.innerHTML = '<feImage href="' + map + '" x="0" y="0" width="' + w + '" height="' + EDGE + '" preserveAspectRatio="none" result="map"/>'
-        + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + BEND + '" xChannelSelector="R" yChannelSelector="G"/>';
+      f.innerHTML = '<feImage href="' + map + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="map"/>'
+        + '<feDisplacementMap in="SourceGraphic" in2="map" scale="' + BEND * h / EDGE + '" xChannelSelector="R" yChannelSelector="G"/>';
       holder.appendChild(f); edge.style.backdropFilter = 'url(#' + id + ')';
       if (old) old.remove();
       old = f;
