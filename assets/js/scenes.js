@@ -276,7 +276,7 @@ window.homeScenes = function (E) {
       H = V.H,
       ph = V.phone,
       low = E.beside(),
-      two = W < 800 || H > W * 1.04,
+      two = !V.low && (W < 800 || H > W * 1.04),
       s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
       ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
       q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H))),
@@ -297,10 +297,12 @@ window.homeScenes = function (E) {
     } else {
       var b = Math.min(W * 0.1486, H * 0.236);
       g.lead = { t: ['I design', 'how people'], on: false, s: b, x: W * 0.0264, y: H * 0.5 - b * 0.87 };
+      if (V.low) g.lead.y = V.top + (ph ? 54 : 0) + b * 0.76;
       cx = W * 0.778;
       cy = H * 0.485;
       rw = W * 0.4;
       room = Math.min(H * 0.66, low - 100);
+      if (V.low) cy = (V.top + low) / 2;
     }
     D.slice(0, N).forEach(function (d, i) {
       var o = WORK[d.k],

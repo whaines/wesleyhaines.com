@@ -120,10 +120,10 @@
     var save = function () {
       var r = img.getBoundingClientRect(), W = innerWidth, H = innerHeight, on = img.naturalWidth;
       if (!on) return;
-      var seen = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)) / (r.width * r.height || 1);
+      var seen = r.bottom > H * -.05 && r.top < H * 1.1;   // any of it, or just past the edge: it leaves from right there
       try {
         sessionStorage.setItem('homeFrom', JSON.stringify({ k: slug, t: Date.now(), s: img.currentSrc || img.src, a: r.width / r.height,
-          r: seen > .3 && +getComputedStyle(img.closest('.cs-hero')).opacity > .5 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null }));
+          r: seen && +getComputedStyle(img.closest('.cs-hero')).opacity > .5 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null }));
       } catch (e) {}
     };
     addEventListener('pageswap', save); addEventListener('pagehide', save);
