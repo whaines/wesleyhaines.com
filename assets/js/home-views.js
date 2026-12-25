@@ -1264,7 +1264,7 @@
         ls = Math.min(ls, (W - 2 * m - 8) / (base + Math.max.apply(null, vw)));
         // at rest the silk stays clear of the line above it and the ones below, wherever a fold has let go and it lies wider
         var y0 = top + ls * 1.18,
-          fh = Math.min((low - y0) * 0.86, ph ? W * 1.22 : W * (W < 1100 ? 0.78 : 0.66)),
+          fh = Math.min((low - y0) * 0.86 - (ph ? Math.max(0, W - 390) * 0.2 : 0), ph ? W * 1.22 : W * (W < 1100 ? 0.78 : 0.66)), // a wide sheet lands with more of a tilt
           fw = ph ? W * 1.1 : Math.min(W * (W < 1100 ? 0.88 : 0.74), fh * 1.86),
           same = G.silk && G.W === W && G.H === H,
           at = [],
