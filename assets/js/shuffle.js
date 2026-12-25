@@ -8,10 +8,12 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['gallery', 'Gallery']];
+  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['gallery', 'Gallery'], ['silk', 'Silk']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
+  // the cloth of Silk is drawn by the graphics card, so the layout is only offered where there is one
+  if (!window.WebGL2RenderingContext) { LAYOUTS.pop(); if (keep() === 'silk') keep(''); }
 
   /* ---------- The frame ---------- */
   var cur = 'sentence', deep = false, own = false, frame = null, api = null, next = null, landing = 0, slow = 0;
@@ -58,7 +60,7 @@
     root.classList.toggle('has-views', v); under().forEach(function (e) { e.inert = v; });
   }
   function go(n, shuffled) {
-    if (n === cur && !next && !deep && n === 'canvas') return;   // the other two open again from the beginning
+    if (n === cur && !next && !deep && n === 'canvas') return;   // the others open again from the beginning
     if (!api || !api.ready) { next = [n, shuffled]; shuf.classList.add('is-busy'); load(); return; }
     clearInterval(landing); frame.classList.remove('is-leaving');
     if (!root.classList.contains('has-views')) over(true);
@@ -96,6 +98,7 @@
   var MINI=(function(){return{
    sentence:{c:[[25,8.6,10.5,7.4,0,2.2],[50.5,8.6,10.5,7.4,0,2.2],[6,19,10.5,7.4,0,2.2],[33.5,19,10.5,7.4,0,2.2],[6,29.4,10.5,7.4,0,2.2],[31.5,29.4,10.5,7.4,0,2.2],[6,39.8,10.5,7.4,0,2.2],[32.5,39.8,10.5,7.4,0,2.2]],b:[[6,10.8,3,3.4,1.4],[12,10.8,10,3.4,1.4],[37.5,10.8,9,3.4,1.4],[63.0,10.8,10,3.4,1.4],[18.5,21.2,11,3.4,1.4],[46.0,21.2,10,3.4,1.4],[60.0,21.2,9,3.4,1.4],[18.5,31.6,9,3.4,1.4],[44.0,31.6,12,3.4,1.4],[18.5,42.0,10,3.4,1.4],[45.0,42.0,11,3.4,1.4]]},
    gallery:{c:[],s:'<svg viewBox="0 0 84 56"><path class="c-playstation" d="M60.0 23.7Q60.0 21.7 62.0 21.0L75.0 16.2Q77.0 15.5 77.0 17.5V40.5Q77.0 42.5 75.0 43.2L62.0 48.0Q60.0 48.7 60.0 46.7Z" fill="var(--t2)"/><path class="c-google" d="M54.5 23.7Q54.5 21.7 56.5 21.0L69.5 16.2Q71.5 15.5 71.5 17.5V40.5Q71.5 42.5 69.5 43.2L56.5 48.0Q54.5 48.7 54.5 46.7Z" fill="var(--t2)"/><path class="c-capitalone" d="M49.0 23.7Q49.0 21.7 51.0 21.0L64.0 16.2Q66.0 15.5 66.0 17.5V40.5Q66.0 42.5 64.0 43.2L51.0 48.0Q49.0 48.7 49.0 46.7Z" fill="var(--t2)"/><path class="c-nike" d="M43.5 23.7Q43.5 21.7 45.5 21.0L58.5 16.2Q60.5 15.5 60.5 17.5V40.5Q60.5 42.5 58.5 43.2L45.5 48.0Q43.5 48.7 43.5 46.7Z" fill="var(--t2)"/><path class="c-spotify" d="M38.0 23.7Q38.0 21.7 40.0 21.0L53.0 16.2Q55.0 15.5 55.0 17.5V40.5Q55.0 42.5 53.0 43.2L40.0 48.0Q38.0 48.7 38.0 46.7Z" fill="var(--t2)"/><path class="c-duolingo" d="M14.0 23.7Q14.0 21.7 16.0 21.0L29.0 16.2Q31.0 15.5 31.0 17.5V40.5Q31.0 42.5 29.0 43.2L16.0 48.0Q14.0 48.7 14.0 46.7Z" fill="var(--t2)"/><path class="c-instagram" d="M8.5 23.7Q8.5 21.7 10.5 21.0L23.5 16.2Q25.5 15.5 25.5 17.5V40.5Q25.5 42.5 23.5 43.2L10.5 48.0Q8.5 48.7 8.5 46.7Z" fill="var(--t2)"/><path class="c-etsy" d="M3.0 23.7Q3.0 21.7 5.0 21.0L18.0 16.2Q20.0 15.5 20.0 17.5V40.5Q20.0 42.5 18.0 43.2L5.0 48.0Q3.0 48.7 3.0 46.7Z" fill="var(--t2)"/></svg>',t:[[5,4,'']]},
+   silk:{c:[],s:'<svg viewBox="0 0 84 56"><linearGradient id="silkfold" gradientUnits="userSpaceOnUse" x1="8" y1="20" x2="76" y2="34"><stop offset="0.02" stop-color="#000" stop-opacity="0.0"/><stop offset="0.14" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.25" stop-color="#fff" stop-opacity="0"/><stop offset="0.33" stop-color="#000" stop-opacity="0.13"/><stop offset="0.4" stop-color="#000" stop-opacity="0"/><stop offset="0.5" stop-color="#fff" stop-opacity="0.6"/><stop offset="0.6" stop-color="#fff" stop-opacity="0"/><stop offset="0.68" stop-color="#000" stop-opacity="0.15"/><stop offset="0.75" stop-color="#000" stop-opacity="0"/><stop offset="0.85" stop-color="#fff" stop-opacity="0.5"/><stop offset="0.97" stop-color="#000" stop-opacity="0.06"/></linearGradient><rect class="c-duolingo" x="24" y="13" width="36" height="30" rx="3.4" fill="var(--t2)"/><g class="c-instagram"><path d="M31 9.5C40 8 53 10.6 71.5 8.2C73.8 7.9 74.7 9 74.3 11C72.6 19 76 27 73.8 35.5C72.9 39 75 42.5 73.6 45.4C72.6 47.4 69 46.2 65 47C55 49 47 45.4 37 47.4C29 49 21 46.6 12.6 47.8C10.2 48.1 9.3 47 9.8 45C10.8 41 9.4 37.4 10.4 33.4Z" fill="var(--t2)"/><path d="M31 9.5C40 8 53 10.6 71.5 8.2C73.8 7.9 74.7 9 74.3 11C72.6 19 76 27 73.8 35.5C72.9 39 75 42.5 73.6 45.4C72.6 47.4 69 46.2 65 47C55 49 47 45.4 37 47.4C29 49 21 46.6 12.6 47.8C10.2 48.1 9.3 47 9.8 45C10.8 41 9.4 37.4 10.4 33.4Z" fill="url(#silkfold)"/><path d="M31 9.5C33.6 16.6 32.4 21 35.4 27.4C36.4 29.7 35 31.2 32.8 30.8C25 29.4 19 33.4 10.4 33.4C15 26 24 17 31 9.5Z" fill="var(--fold)"/></g></svg>'},
    canvas:{c:[[5,6.6,15.2,19.1,0,1.6],[21.5,6.6,29.8,24,0,1.6],[52.5,6.6,13.5,19.7,0,1.6],[37,40.8,14.2,10.2,0,1.6],[67.3,6.6,11.7,19.7,0,1.6],[5,28.8,15.2,11.6,0,1.6],[21.5,40.8,14.2,10.2,0,1.6],[52.5,29.4,26.5,21.6,0,1.6]],b:[[5,42.6,15.2,8.4,1.6]],t:[[21.5,31,'h']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {

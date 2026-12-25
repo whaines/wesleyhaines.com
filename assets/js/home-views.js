@@ -165,6 +165,17 @@
       services: '#8C78A4',
       me: '#8C78A4',
     },
+    // the silk that lies over each project in the Silk layout, light and dark: the cloth, its hem, the word on it, and its shine
+    SILKS = {
+      etsy: [['#ffcba6', '#f5a771', ['#f36302'], '#ffe9d6'], ['#8f3400', '#c05a12', ['#ff9447', '#ff7a1f'], '#ffb47e']],
+      instagram: [['#ffc4e0', '#f7a6cc', ['#ff7a2f', '#ff2f63', '#f5017c'], '#ffe3ef'], ['#7d1450', '#a82a70', ['#ff8a3c', '#ff3f6f', '#ff2a94'], '#ff9ccb']],
+      duolingo: [['#d9c8f5', '#b99be6', ['#8a5fd0', '#9069cd'], '#efe6ff'], ['#432671', '#6c49ad', ['#bd9bf7', '#a67fe6'], '#cbb2ff']],
+      spotify: [['#bfeccd', '#8ed3a5', ['#129344', '#1db954'], '#e6fbec'], ['#0b5229', '#187f42', ['#3fe57c', '#1ed760'], '#93f0b6']],
+      nike: [['#f0dbbf', '#d8ba90', ['#a96f38', '#be854d'], '#fdf3e3'], ['#5f3e1b', '#8b602f', ['#f2bd80', '#dba263'], '#ffdcae']],
+      capitalone: [['#bdd8ec', '#8db7d4', ['#004977', '#0a5c92'], '#e6f3fc'], ['#063c62', '#116599', ['#ffffff', '#cfe9fb'], '#a3d6ff']],
+      google: [['#eccadb', '#d3a0ba', ['#a8487a', '#b65885'], '#fbeaf2'], ['#5f2343', '#8d4067', ['#f093bd', '#dd77a6'], '#ffb9d6']],
+      playstation: [['#bce8f7', '#86cce6', ['#0a9ccb', '#0fbdf0'], '#e6f9ff'], ['#064c68', '#0f759d', ['#5fd8ff', '#1cc2f3'], '#a6eaff']],
+    },
     FX = [0.5, 0.44, 0.42, 0.5, 0.6, 0.62, 0.49, 0.68]; // FX: the part of each artwork worth keeping when a card crops it
 
   /* ---------- elements ---------- */
@@ -304,7 +315,13 @@
     wordV = $$('.verb', wordE),
     wordC = $('.word__cap', wordE),
     wordR = $('.word__row', wordE), // all eight words in a row, each with its project
-    wordT = $$('.word__row > span', wordE);
+    wordT = $$('.word__row > span', wordE),
+    // Silk: the line at the top, the project's question, the cloth itself, and what shows round it that the keyboard is on it
+    silkL = el('p', 'silk__line sf', '<span>I design how people</span> <span class="verb"><span></span></span>'),
+    silkV = $('.verb', silkL),
+    silkQ = el('p', 'silk__q'),
+    silkC = el('canvas', 'silk'),
+    silkR = el('i', 'silk__ring');
   function lines(d) {
     covQ.textContent = d.q;
     covM.innerHTML = '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>';
@@ -331,7 +348,7 @@
   mate.last = {};
   var hands = []; // the cursors that draw Canvas when it opens, one for each box
   ghost.href = 'inquiry';
-  [ghost, pickd, ruleV, ruleH, mate, cov, wordE].forEach(function (e) {
+  [ghost, pickd, ruleV, ruleH, mate, cov, wordE, silkL, silkQ, silkC, silkR].forEach(function (e) {
     if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -1188,6 +1205,437 @@
       keys: function (d) {
         pick((sel + d + N) % N);
         cards[sel].el.focus({ preventScroll: true });
+      },
+    },
+
+    /* Each project waits under silk in its own color, with its word printed on it. It is real cloth (assets/js/silk.js): take hold of it
+       anywhere and pull it off, or press it and it goes by itself. What it covered is then there to be opened, its word has joined the
+       line at the top, and the next silk floats down over the next project. */
+    silk: {
+      free: true,
+      gather: true, // the cards come together in a pile first, and the first silk falls over them
+      on: -1,
+      is: 'hang', // hang: the next silk is above the page, out of sight; fall; on; off: on its way out; bare: the work is there to see
+      lag: 0, // how far behind the cloth has fallen; its frames, on average, in ms; and how many too slow ones there were
+      ms: 16,
+      slow: 0,
+      fine: 1, // how finely the cloth is woven: less so where that is too much to work out in time
+      art: -1, // whose work is on the page. The silk's own work takes its place once it is covered
+      then: 0, // how many projects further, when this silk has gone
+      enter: function (was) {
+        if (this.S === undefined) this.S = window.homeSilk ? homeSilk(silkC) : null;
+        clearTimeout(this.gone);
+        this.auto = !RM;
+        this.pile = !RM;
+        this.art = -1;
+        this.knows = false; // once someone has pulled one off, no corner needs to lift to show how
+        this.hinted = 0;
+        this.made = -1;
+        this.up = this.told = false;
+        if (this.S && G.silk) this.S.size(G.W, G.H, devicePixelRatio || 1);
+        this.hang(sel, performance.now() + 260);
+      },
+      leave: function () {
+        var S = this.S;
+        this.bareAll();
+        this.is = 'hang';
+        this.made = -1;
+        this.wash('next');
+        this.pile = false;
+        silkC.classList.remove('on');
+        this.gone = setTimeout(function () {
+          if (S) S.hide();
+        }, 260);
+      },
+      geo: function () {
+        var W = V.W,
+          H = V.H,
+          m = V.m,
+          ph = V.phone,
+          low = beside(),
+          top = ph ? V.top + 74 : V.top - 22,
+          ls = ph ? Math.min(46, H * 0.056) : clamp(H * 0.0845, 40, W * (W < 1100 ? 0.072 : 0.0528));
+        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
+        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
+        var base = gc.measureText('I design how people ').width / 100,
+          vw = D.slice(0, N).map(function (d) {
+            return gc.measureText(d.v + '.').width / 100;
+          });
+        ls = Math.min(ls, (W - 2 * m - 8) / (base + Math.max.apply(null, vw)));
+        // at rest the silk stays clear of the line above it and the ones below, wherever a fold has let go and it lies wider
+        var y0 = top + ls * 1.18,
+          fh = Math.min((low - y0) * 0.86, ph ? W * 1.22 : W * (W < 1100 ? 0.78 : 0.66)),
+          fw = ph ? W * 1.1 : Math.min(W * (W < 1100 ? 0.88 : 0.74), fh * 1.86),
+          same = G.silk && G.W === W && G.H === H,
+          at = [],
+          room = 1e4;
+        fh = Math.min(fh, fw * 1.12);
+        D.slice(0, N).forEach(function (d, i) {
+          var w = Math.min(ph ? W * 0.9 : fw * 0.68, fh * 0.8 * ratio[i]);
+          at[i] = { w: w, h: w / ratio[i] };
+          room = Math.min(room, (W - w * 1.04) / 2);
+        });
+        G = { silk: true, W: W, H: H, low: low, top: top, ls: ls, base: base * ls, vw: vw, at: at, fw: fw, fh: fh, cx: W / 2, cy: y0 + (low - y0) / 2 };
+        // the question stands beside the work where there is room for it. Where there isn't, it takes the place of the lines at the foot
+        G.side = room > 250;
+        this.q = this.ask = !G.side;
+        silkQ.style.cssText = 'left:' + clamp(W * 0.042, m, 110) + 'px;top:' + G.cy + 'px;width:' + Math.min(room - clamp(W * 0.042, m, 110) - 24, W > 2100 ? 360 : 270) + 'px';
+        var rw = Math.min(W - 16, fw * 1.17),
+          rh = fh * 1.15;
+        silkR.style.cssText = 'left:' + F(G.cx - rw / 2) + 'px;top:' + F(G.cy - rh / 2) + 'px;width:' + F(rw) + 'px;height:' + F(rh) + 'px';
+        silkL.style.cssText = 'top:' + top + 'px;font-size:' + F(ls) + 'px';
+        this.line();
+        if (this.S && !same) {
+          this.S.size(W, H, devicePixelRatio || 1);
+          this.made = -1;
+          if (this.is !== 'bare') {
+            // another size, another silk: it comes down once more
+            this.S.hide();
+            this.art = -1;
+            this.hang(sel, performance.now() + 200);
+          }
+        }
+      },
+      // the line at the top, and its last word once that is known
+      line: function () {
+        var i = this.on,
+          w = G.base + (i >= 0 ? G.vw[i] * G.ls : -G.ls * 0.2);
+        silkL.style.transform = 'translateX(' + F((G.W - w) / 2) + 'px)';
+      },
+      dye: function (i) {
+        var dk = root.dataset.theme === 'dark',
+          c = SILKS[D[i].k][dk ? 1 : 0],
+          t = this.S.tight;
+        return this.S.dye({ w: G.fw / t, h: G.fh / t, word: D[i].v + '.', fill: V.phone ? 0.7 : 0.68, base: c[0], hem: c[1], ink: c[2], sheen: c[3], dark: dk });
+      },
+      wash: function (k) {
+        if (this[k]) this.S.wash(this[k]);
+        this[k] = null;
+      },
+      // the silk for a project, ready to come down
+      make: function (i) {
+        if (this.made === i || !this.S) return;
+        var S = this.S,
+          a = G.at[i],
+          t = S.tight;
+        this.wash('next');
+        this.next = this.dye(i);
+        S.lay(cards[i].art, G.cx, G.cy, a.w);
+        S.hang(G.fw / t, G.fh / t, G.cx, G.cy, (V.phone ? 2600 : 5400) * Math.min(this.fine, [1, 0.72, 0.5][S.level]), RM ? 40 : clamp(G.H * 0.47, 300, 460));
+        this.made = i;
+        this.hung = 0;
+        this.cost = 99;
+      },
+      hang: function (i, at) {
+        if (i !== sel) sel = i;
+        this.is = 'hang';
+        this.at = at;
+        this.bareAll();
+      },
+      // the line and the question go back to how they were before the work was uncovered
+      bareAll: function () {
+        this.on = -1;
+        silkL.classList.remove('on');
+        silkQ.classList.remove('on');
+        if (G.silk) this.line();
+        say(-1);
+      },
+      // the word goes from the silk into the line
+      show: function () {
+        var i = this.art;
+        if (this.on === i || i < 0) return;
+        this.on = i;
+        silkV.className = 'verb c-' + D[i].k;
+        silkV.firstChild.textContent = D[i].v + '.';
+        silkQ.className = 'silk__q c-' + D[i].k;
+        silkQ.textContent = D[i].q;
+        void silkQ.offsetWidth;
+        silkL.classList.add('on');
+        if (G.side) silkQ.classList.add('on');
+        this.line();
+        say(hov);
+      },
+      place: function (now) {
+        var out = [],
+          bare = this.is === 'bare' || this.is === 'off',
+          up = bare && !RM ? ease2(clamp((now - this.since) / 1400, 0, 1)) : 0;
+        this.n = now;
+        for (var i = 0; i < N; i++) {
+          var a = G.at[i],
+            on = i === this.art,
+            k = on && bare && open < 0 ? Math.min(1.1, (G.W - 2 * V.m) / a.w) : 1, // it comes up to meet you
+            t = this.pile
+              ? pile(i)
+              : T0({
+                  x: G.cx,
+                  y: G.cy + (on ? up * (Math.sin((now - this.since) / 1000) * 4) : 0),
+                  w: a.w * k,
+                  h: a.h * k,
+                  fa: 0,
+                  o: on ? 1 : i === sel ? 0.012 : 0, // not seen, but there for the keyboard
+                  no: 0,
+                  att: 0,
+                  rad: 20,
+                  z: on ? 9 : 1,
+                  tilt: bare ? 0.6 : 0,
+                  jam: this.jam,
+                });
+          if (!this.pile) artIn(t, i, 0, 0, t.w, t.h);
+          out.push(t);
+        }
+        this.jam = false;
+        return out;
+      },
+      // the first project's work, or the next one's, now that nobody can see it change
+      swap: function () {
+        this.pile = false;
+        this.art = sel;
+        this.jam = true;
+      },
+      after: function () {
+        var now = this.n,
+          S = this.S,
+          real = (now - (this.l || now)) / 1000,
+          dt = clamp(real, 0, 0.05),
+          was = this.is;
+        this.l = now;
+        flag('ring', silkR, 'on', kb && open < 0 && this.covered() && document.activeElement === cards[sel].el);
+        if (open >= 0 || (piled && this.is !== 'hang')) return;
+        if (busy(now) || (this.is === 'on' && P.on && !away(now))) this.t = now;
+        if (S && (S.lost || this.lag > 40)) {
+          S.hide();
+          this.S = S = null;
+          silkC.classList.remove('on');
+          if (this.is !== 'bare') this.hang(sel, now);
+        }
+        if (!S) return this.plain(now);
+        if (this.is === 'hang') {
+          if (now < this.at - 200) return;
+          this.make(sel);
+          // with reduced motion nothing falls: the silk is laid out of sight, and is then simply there
+          if (RM) {
+            if (this.hung++ < 50) return S.settle(3);
+          } else {
+            var t0 = performance.now(),
+              done = S.air();
+            this.cost = Math.min(this.cost, performance.now() - t0);
+            if (++this.hung === 6 && this.cost > 9 && this.fine === 1) {
+              this.fine = clamp(9 / this.cost, 0.5, 0.9);
+              this.made = -1;
+              return;
+            }
+            if (!done || now < this.at || piled) return;
+          }
+          this.wash('worn');
+          S.wear((this.worn = this.next));
+          this.next = null;
+          this.made = -1;
+          S.fall();
+          S.draw();
+          silkC.classList.add('on');
+          this.is = RM ? 'on' : 'fall';
+          if (RM) this.swap();
+          this.t = this.since = now;
+          return;
+        }
+        if (P.on && !down && !P.touch && !RM && this.px != null && dt > 0) S.brush(P.x, P_y(), (P.x - this.px) / dt, (P_y() - this.py) / dt);
+        this.px = P.x;
+        this.py = P_y();
+        if (S.tick(dt)) {
+          S.draw();
+          this.pace(real);
+        }
+        if (this.is === 'fall' && S.landed()) {
+          this.is = 'on';
+          this.t = this.since = now;
+          this.swap();
+        }
+        if (this.is === 'on' && !down && !RM) {
+          // left alone, a corner lifts to show what this is; and later the silk goes by itself
+          if (!this.knows && this.hinted < 3 && now - this.since > 2300 && now - (P.mt || 0) > 700 && !this.up) {
+            this.up = true;
+            this.hinted++;
+            S.hint();
+          }
+          if (this.auto && now - this.t > (P.on ? 3600 : 7600)) this.off(G.cx - G.fw * 0.27, G.cy - G.fh * 0.04, 1);
+        }
+        if (this.is === 'off') {
+          if (!this.then && S.bare() > 0.45) this.show();
+          if (!S.on) {
+            silkC.classList.remove('on');
+            S.wear(null);
+            this.wash('worn');
+            this.is = 'bare';
+            this.t = now;
+            if (this.then) this.step();
+            else this.show();
+          }
+        }
+        if (this.is === 'bare') {
+          if (now - this.t > 700 || this.made >= 0) {
+            var n = (sel + 1) % N;
+            if (this.made !== n) this.make(n);
+            else if (!RM) S.air();
+          }
+          if (this.auto && now - this.t > 5000) this.then = 1, this.step();
+        }
+        if (was !== this.is && P.on && !P.touch && !down && !kb) setHov(hit()); // the page moved, not the pointer
+        if (this.told && this.is === 'bare') {
+          live.textContent = D[sel].n + ' is uncovered. Press Return to open it.';
+          this.told = false;
+        }
+      },
+      // too slow for this device: drawn more simply, and in the end not at all. It takes a moment to be sure
+      pace: function (dt) {
+        this.lag = Math.max(0, this.lag + (dt > 0.045 ? Math.min(dt, 0.4) * 22 : -0.5));
+        this.ms += (Math.min(dt, 0.045) * 1000 - this.ms) * 0.04;
+        if (this.lag < 14 && (this.ms < 25 || ++this.slow < 50)) return;
+        this.ms = 16;
+        this.slow = 0;
+        if (this.S.simpler()) this.lag = 0;
+        this.made = -1;
+      },
+      // where the cloth can't be drawn, the projects take turns with their word in the line
+      plain: function (now) {
+        if (this.is !== 'bare') {
+          if (now < this.at) return;
+          this.pile = false;
+          this.art = sel;
+          this.is = 'bare';
+          this.t = this.since = now;
+          this.show();
+        } else if (this.auto && now - this.t > 5000) {
+          this.then = 1;
+          this.step();
+        }
+      },
+      covered: function () {
+        return this.is === 'fall' || this.is === 'on';
+      },
+      // off it goes, from this point to that side
+      off: function (x, y, side, fast) {
+        if (!this.covered()) return;
+        this.up = false;
+        if (this.is === 'fall') this.swap();
+        this.is = 'off';
+        this.since = this.n;
+        if (RM) this.going();
+        else if (!this.S.whisk(x, y, side, fast)) this.S.hide();
+      },
+      // it is on its way
+      going: function () {
+        var S = this.S;
+        this.is = 'off';
+        this.up = false;
+        this.since = this.n;
+        if (!RM) return;
+        silkC.classList.remove('on');
+        clearTimeout(this.gone);
+        this.gone = setTimeout(function () {
+          S.hide();
+        }, 200);
+      },
+      // on to the next project, or to as many further as were asked for
+      step: function () {
+        var i = (((sel + this.then) % N) + N) % N;
+        this.then = 0;
+        this.hang(i, this.n + (this.S ? 120 : 260));
+        if (kb) onto(i);
+      },
+      go: function (d) {
+        this.then += d;
+        if (this.covered()) this.off(G.cx - d * G.fw * 0.24, G.cy, d, true);
+        else if (this.is === 'bare') this.step();
+        else if (this.is === 'hang') {
+          var i = (((sel + this.then) % N) + N) % N;
+          this.then = 0;
+          this.hang(i, this.at);
+          if (kb) onto(i);
+        }
+      },
+      hit: function (x, y) {
+        var c = this.art >= 0 && this.is === 'bare' ? cards[this.art].s : null,
+          work = c && Math.abs(x - c.x.v) < c.w.v * 0.48 && Math.abs(y - c.y.v) < c.h.v * 0.48;
+        flagE(stage, 'on-work', !!work);
+        return work ? sel : this.S && this.covered() && this.S.over(x, y) ? -2 : -1;
+      },
+      grab: function () {
+        var l = stage.getBoundingClientRect(),
+          S = this.S;
+        this.held = this.covered() && S.grab(down.x - l.left, down.y - l.top);
+        if (this.held) {
+          if (this.is === 'fall') {
+            this.is = 'on'; // caught in the air
+            this.since = this.n;
+            this.swap();
+          }
+          this.pull();
+        } else if (this.is === 'bare') this.go(P.x < down.x ? 1 : -1);
+      },
+      pull: function () {
+        if (this.held) this.S.pull(P.x, P_y());
+      },
+      drop: function () {
+        if (!this.held) return;
+        this.held = false;
+        this.t = this.n;
+        if (!this.S.release()) return;
+        this.knows = true;
+        this.going();
+      },
+      tap: function () {
+        var x = P.x,
+          y = P_y();
+        this.t = this.n;
+        if (this.covered() && this.S.over(x, y)) {
+          this.knows = true;
+          this.off(x, y, x < G.cx + G.fw * 0.12 ? 1 : -1);
+          return true;
+        }
+        if (this.is === 'bare' && this.hit(x, y) !== sel) {
+          this.go(1);
+          return true;
+        }
+        return this.is !== 'bare';
+      },
+      // Return takes the silk off, and then opens the project
+      keyed: function () {
+        if (this.is === 'bare') return false;
+        this.told = true;
+        this.off(G.cx - G.fw * 0.27, G.cy - G.fh * 0.04, 1);
+        return true;
+      },
+      keys: function (d) {
+        this.go(d);
+      },
+      again: function () {
+        this.go(1);
+      },
+      dyed: function () {
+        if (!this.S || !G.silk) return;
+        var S = this.S;
+        if (this.next) {
+          S.wash(this.next);
+          this.next = this.dye(this.made);
+        }
+        if (S.on && this.worn) {
+          var old = this.worn;
+          S.wear((this.worn = this.dye(sel)));
+          S.wash(old);
+          S.draw();
+        }
+      },
+      // a project was open, or was chosen from somewhere else: its work is on the page, uncovered
+      picked: function () {
+        if (this.S) this.S.hide();
+        silkC.classList.remove('on');
+        this.pile = false;
+        this.art = sel;
+        this.is = 'bare';
+        this.then = 0;
+        this.since = this.t = this.n || performance.now();
+        this.on = -1;
+        this.show();
       },
     },
 
@@ -4369,6 +4817,7 @@
     if (e.detail === 0 && a) {
       kb = true;
       var f = +a.dataset.i;
+      if (f < N && sy < V.H * 0.05 && LAY[cur].keyed && LAY[cur].keyed(f)) return;
       if (cur === 'sentence' && f < N && sy < V.H * 0.05) {
         flow('word', f, true);
         cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
@@ -4516,6 +4965,7 @@
   });
   function theme(n) {
     root.dataset.theme = n;
+    if (LAY[cur].dyed) LAY[cur].dyed();
     if (cur === 'canvas' && P.on && !piled) setHov(hit()); // its other shapes follow the theme as well
     mood();
   }
