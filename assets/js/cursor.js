@@ -115,6 +115,7 @@
       if (!live) {   // the same arrow, on the same spot, before anything moves
         live = true; S.s[0] = 1; S.s[1] = S.r[0] = S.r[1] = S.t[0] = S.t[1] = S.w[0] = S.w[1] = 0;
         if (me.showPopover) { try { me.hidePopover(); } catch (e) {} try { me.showPopover(); } catch (e) {} }
+        px = x; vx = 0; put();   // also when it is the page that moved, and the pointer has not
         root.classList.add('cur-live'); me.classList.add('on');
       }
       wear(o); now = o; me.classList.add('hot'); spark(false);
@@ -151,8 +152,7 @@
     if (e.pointerType !== 'mouse') { mouse = false; if (live) off(); return; }
     x = e.clientX; y = e.clientY; mouse = true; down = e.buttons > 0;
     if (live) put();
-    var was = live; set(look(e.target.nodeType === 1 ? e.target : null));
-    if (live && !was) { px = x; vx = 0; put(); }
+    set(look(e.target.nodeType === 1 ? e.target : null));
   }, { passive: true });
   addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') return; down = true; if (now) { if (!now.write) spark(true); if (!calm.matches) S.s[1] -= 5; aim(); } }, true);
   addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') return; down = false; if (now && !calm.matches) S.s[1] += 3; aim(); setTimeout(again, 60); }, true);
