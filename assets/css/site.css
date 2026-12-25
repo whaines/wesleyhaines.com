@@ -2258,7 +2258,7 @@ html:has(> .home), .home { background: #f6f5f9; }
 @media (min-width: 2100px) { .home-bio { width: 380px; margin-bottom: 8px; font-size: 20px; line-height: 24px; } }
 
 /* At the top of Home the mark and the theme button are on the page itself, in its top corners. Once the greeting has scrolled away
-   they turn up in the menu's row, where every other page has them. */
+   they turn up in the menu's row, where About has them. */
 @media (min-width: 800px) {
   .home .sitenav :is(.sitenav__start, .sitenav__end) { visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity .35s ease, translate .6s var(--ease), visibility 0s .35s; }
   .home .sitenav.is-past :is(.sitenav__start, .sitenav__end) { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
@@ -2412,3 +2412,30 @@ html:has(> .home), .home { background: #f6f5f9; }
   .js .point.is-in { transition: opacity .8s ease, translate 1.1s var(--ease); }
 }
 @media (prefers-reduced-motion: reduce) { .point, .point *, .point__piece.is-on img, .point__piece.was img { transition: none !important; } }
+
+/* =====================================================================
+   A project's top row: the way back on the left and light or dark on the right, where Home has its name and its theme button.
+   The menu stays at the bottom, as on every page.
+   ===================================================================== */
+.case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, env(safe-area-inset-top)); align-items: center; gap: 8px; height: 48px; }
+.case:not(.case--me, .case--cv) .sitenav__start { left: max(14px, env(safe-area-inset-left)); }
+.case:not(.case--me, .case--cv) .sitenav__end { right: max(14px, env(safe-area-inset-right)); }
+.case:not(.case--me, .case--cv) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
+.case:not(.case--me, .case--cv) .sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
+.case:not(.case--me, .case--cv) .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
+.case:not(.case--me, .case--cv) .topnav__chip img { width: 32px; height: 32px; }
+.case:not(.case--me, .case--cv) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
+@media (min-width: 800px) {
+  .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { top: max(18px, env(safe-area-inset-top)); }
+  .case:not(.case--me, .case--cv) .sitenav__start { left: max(24px, env(safe-area-inset-left)); }
+  .case:not(.case--me, .case--cv) .sitenav__end { right: max(24px, env(safe-area-inset-right)); }
+  .case:not(.case--me, .case--cv) .sitenav__menu { grid-column: 2; }
+}
+@media (max-width: 799px) { .case:not(.case--me, .case--cv) .page { padding-top: 78px; } }   /* the project's logos start below the row */
+/* What scrolls under the row goes soft first, as it does at the bottom of the window */
+.case:not(.case--me, .case--cv) .sitenav::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: 88px; pointer-events: none;
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent); mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent);
+}
+@media (prefers-reduced-transparency: reduce), print { .case:not(.case--me, .case--cv) .sitenav::before { display: none; } }
