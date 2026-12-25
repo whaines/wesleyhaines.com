@@ -6170,7 +6170,7 @@
     setHov(-1);
   });
   stage.addEventListener('click', function (e) {
-    if (e.target.closest(OUT)) return;
+    if (e.target.closest(OUT) || e.target.closest('.ghost')) return;
     if (e.detail && far) {
       far = false;
       e.preventDefault();
