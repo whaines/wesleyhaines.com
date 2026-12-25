@@ -73,6 +73,8 @@
 <link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/inquiry.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="expect" href="#ready" blocking="render">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -82,12 +84,11 @@
   gtag('config', 'G-SE8W22F70B');
 </script>
 <script src="assets/js/arrive.js"></script>
+<script src="assets/js/onward.js"></script>
 <script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
-<body class="case case--spotify" style="--brand: var(--brand-spotify-solid); --brand-ink: var(--ink-spotify); --tint: var(--brand-spotify-a12); --tint-strong: var(--brand-spotify-a24, var(--brand-spotify-a24)); --brand-a50: var(--brand-spotify-a50, var(--brand-spotify-solid)); --vt-card: card-spotify; --vt-mock: mock-spotify; --vt-title: title-spotify" data-slug="spotify">
+<body class="case case--spotify k p-spotify" style="--brand: var(--brand-spotify-solid); --brand-ink: var(--ink-spotify); --tint: var(--brand-spotify-a12); --tint-strong: var(--brand-spotify-a24, var(--brand-spotify-a24)); --brand-a50: var(--brand-spotify-a50, var(--brand-spotify-solid)); --vt-card: card-spotify; --vt-mock: mock-spotify; --vt-title: title-spotify" data-slug="spotify">
 <div class="vt-wash" aria-hidden="true"></div>
-<div class="sky" aria-hidden="true"><i></i><i></i></div>
-<div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <nav class="topnav sitenav" aria-label="Site">
   <div class="sitenav__start">
     <a class="sitenav__back" href="./" aria-label="Back to Home"><svg class="sitenav__ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.75" pathLength="1"/></svg><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
@@ -96,44 +97,159 @@
   <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" aria-current="true" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><span class="navart navart--work" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy</span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram</span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo</span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify</span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike</span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="me"><span>About</span><span class="navart navart--about" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a><a class="pill nav-inq" href="inquiry" data-inquiry aria-label="Start an inquiry"><span>Inquiry</span><span class="navart navart--inquiry" aria-hidden="true"><svg viewBox="0 0 34 34" width="34" height="34"><path class="navart__back" d="M23.5 1.5c5 0 9 3.4 9 7.7 0 2.2-1 4.1-2.700 5.500l.6 3.300-3.500-1.500c-1 .3-2.200.5-3.400.5-5 0-9-3.500-9-7.800s4-7.700 9-7.700Z"/><path class="navart__front" d="M14 9.500c7 0 12.500 4.700 12.500 10.700S21 31 14 31c-1.500 0-3-.2-4.300-.6L4.300 32.700l.9-5C2.900 25.800 1.500 23.200 1.500 20.200 1.500 14.200 7 9.500 14 9.500Z"/><circle cx="8.300" cy="20.300" r="2.200"/><circle cx="14" cy="20.300" r="2.200"/><circle cx="19.700" cy="20.300" r="2.200"/></svg></span><i class="nav-inq__dot" aria-hidden="true"></i></a></div>
   <div class="sitenav__end"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
 </nav>
-<main class="page">
-  <div class="stack">
-    <header class="cs-header">
-      <div class="collab" data-appear style="--appear-scale:.9"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></div>
-      <h1 class="cs-header__title" data-appear style="--appear-scale:.9;--appear-delay:.1s">Spotify<br>Home</h1>
-      <p class="cs-header__question" data-appear style="--appear-scale:.9;--appear-delay:.2s">How might we leverage machine learning and personalization to discover new listening habits?</p>
-      <a class="cta" href="https://www.figma.com/proto/clmcOxZFpdiL2QTlswvXhD/%E2%9C%A8-Wes-Case-Studies?page-id=1077%3A13888&amp;node-id=1317-15512&amp;p=f&amp;viewport=718%2C564%2C0.04&amp;t=SWkrCyLRcYuVa8uS-1&amp;scaling=contain&amp;content-scaling=fixed&amp;starting-point-node-id=1317%3A15512&amp;show-proto-sidebar=1" target="_blank" rel="noopener" style="--cta-fill:var(--brand-spotify-a24);--cta-ink:var(--ink-spotify);--appear-delay:.3s" data-appear>View case study<img class="cta__icon" src="assets/icons/union-64fc31.svg" alt="" style="-webkit-mask:url(assets/icons/union-64fc31.svg) center / contain no-repeat;mask:url(assets/icons/union-64fc31.svg) center / contain no-repeat"></a>
-    </header>
-    <section class="cs-body" aria-label="Case study">
-      <div class="caption" style="--caption:var(--brand-spotify-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Lead Designer</span><span>Music</span><span>New York, NY</span></p></div>
-      <div class="cs-grid">
-        <div class="cs-group">
-          <figure class="cs-hero" data-vt-first data-appear><img class="" src="assets/img/spotify-card-c0eeb6.webp" srcset="assets/img/spotify-card-c0eeb6-sm.webp 800w, assets/img/spotify-card-c0eeb6.webp 1600w" sizes="1250px" alt="spotify_hero 1" style="--w-xl:1250.0px;--w-lg:1100.0px;--w-md:900.0px;--w-sm:400.0px"><figcaption class="plate"><span class="plate__name">Home Config, Home Pilot</span><span>2020 – 2021</span><span class="plate__status" data-status="shipped">Shipped</span></figcaption></figure>
-          <div class="cs-cards"><article class="cs-card" data-appear style="--appear-delay:0.0s"><div class="cs-card__inner"><p class="cs-card__label">Version Control</p><div class="cs-card__text"><h2 class="cs-card__title">Home <br class="at-lg at-xl">Config</h2><p class="cs-card__body">Engineers are able to do deeper, safer configuration work with a new code editor and git-like merge workflows.</p></div></div></article><article class="cs-card" data-appear style="--appear-delay:0.1s"><div class="cs-card__inner"><p class="cs-card__label">Experiment setup</p><div class="cs-card__text"><h2 class="cs-card__title">Home <br class="at-lg at-xl">Pilot</h2><p class="cs-card__body">Home Pilot features a WYSIWYG workflow editing experience where users can add, remove, edit the make up of Home.</p></div></div></article></div>
-        </div>
-        <section class="cs-say" aria-label="Result" data-appear style="--appear-scale:1"><p class="cs-say__line">Led design for one platform that brings together the personalization tools behind Spotify Home.</p><p class="cs-say__when">Spotify, Mar 2020 – Dec 2021</p></section>
-        <div class="cs-group cs-group--flip">
-          <figure class="cs-hero" data-appear><img class="" src="assets/img/spotify-hero-2-3bd961.webp" srcset="assets/img/spotify-hero-2-3bd961-sm.webp 800w, assets/img/spotify-hero-2-3bd961.webp 1600w" sizes="1164px" alt="spotify_hero_2 1" loading="lazy" decoding="async" style="--w-xl:1164.0px;--w-lg:892.0px;--w-md:800.0px;--w-sm:334.6px"><figcaption class="plate"><span class="plate__name">Home QA, Home Dashboard</span><span>2020 – 2021</span><span class="plate__status" data-status="shipped">Shipped</span></figcaption></figure>
-          <div class="cs-cards"><article class="cs-card" data-appear style="--appear-delay:0.0s"><div class="cs-card__inner"><p class="cs-card__label">Quality Assurance</p><div class="cs-card__text"><h2 class="cs-card__title">Home QA</h2><p class="cs-card__body">Experiments can be viewed in a test environment without having to push to production.</p></div></div></article><article class="cs-card" data-appear style="--appear-delay:0.1s"><div class="cs-card__inner"><p class="cs-card__label">Governance</p><div class="cs-card__text"><h2 class="cs-card__title">Home <br class="at-lg at-xl">Dashboard</h2><p class="cs-card__body">Admins can provide approvals for merging new successful experiments back into Home.</p></div></div></article></div>
-        </div>
-      </div>
-    </section>
-    <section class="like" aria-labelledby="like-title" data-appear style="--appear-scale:1">
-      <h2 class="like__line" id="like-title">Working on something <span class="like__chip"><img src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" width="800" height="930" loading="lazy" decoding="async"></span> like&nbsp;this?</h2>
+<div class="bg" aria-hidden="true"><canvas></canvas></div>
+<main class="km">
+
+  <header class="cover" data-s="cover"><div class="art art--spotify" aria-hidden="true">
+    <img src="assets/img/study/spotify-art.webp" width="1900" height="2074" alt="" class=ly decoding="sync" data-d=.18><div class="ly lands" data-d=".18" data-vt-first style="--l:0.03%;--t:-25.84%;--w:141.06%"><img src="assets/img/spotify-card-c0eeb6.webp" srcset="assets/img/spotify-card-c0eeb6-sm.webp 800w, assets/img/spotify-card-c0eeb6.webp 1600w" sizes="(min-width: 768px) 66vw, 110vw" width="1872" height="2176" alt="" decoding="sync"></div></div>
+    <div class="cover__in"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span>
+    <h1 class="t1">Spotify<br>Home</h1><p class="cover__line">The internal platform that lets anyone at Spotify safely run experiments on Home.</p><a class="scroll" href="#s0">Scroll <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.500 9"/></svg></a></div>
+    <dl class="facts"><div><dt>Role</dt><dd>Product Design Lead</dd></div><div><dt>Team</dt><dd>6 engineers, 2 data scientists, 1 product</dd></div><div><dt>Timeline</dt><dd>2 years, 2019 to 2021</dd></div></dl></header>
+  <i id="ready" hidden></i>
+
+  <section class="stmt" id="s0" data-s="say">
+    <div class="pin"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span><span class="lab__t">Problem</span></div>
+    <h2 class="t2 tint"><span class="w">Listeners</span> <span class="w">need</span> <span class="w">clearer,</span> <span class="w">more</span> <span class="w">engaging</span> <span class="w">ways</span> <span class="w">to</span> <span class="w">discover</span> <span class="w">new</span> <span class="w">content</span> <span class="w">on</span> <span class="w">Home.</span></h2></div></section>
+
+  <section class="ask" id="s1" data-s="ask">
+    <h2 class="t2 rv">How might we develop a new <em>personalization engine</em> to power discovery on Home?</h2>
+    <div class="ask__c">
+    <article class="gc rv" style="--i:0"><h3>Company strategy</h3><p>Shift listening from Library and Search to recommendations on Home.</p></article>
+    <article class="gc rv" style="--i:1"><h3>Team strategy</h3><p>Give every listener a better chance of starting a session from Home.</p></article></div></section>
+
+  <section class="stage stage--win ins v-l" id="s2" data-s="insights" data-v="l" data-n="3">
+    <div class="pin">
+    <div class="stage__t"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span><span class="lab__t">Insights</span></div>
+    <h2 class="t2">Teams kept breaking each other’s experiments</h2>
+    <ol class="nums">
+    <li class=on>
+    <button type="button" data-go="0"><b>1</b><span><strong>Safety</strong><em>One wrong move could overwrite or erase someone else’s experiment.</em></span></button></li>
+    <li>
+    <button type="button" data-go="1"><b>2</b><span><strong>Tooling</strong><em>Only engineers could use it. Everyone else needed a visual editor.</em></span></button></li>
+    <li>
+    <button type="button" data-go="2"><b>3</b><span><strong>Alignment</strong><em>Teams tested similar ideas on the same listeners, without knowing.</em></span></button></li></ol></div>
+    <div class="devs">
+    <div class="dev dev--win"><div class="scr">
+    <img src="assets/img/study/hc-2.webp" width="1556" height="1106" alt="Early concept, safety" class="la on" loading=lazy decoding="async" data-cam="1.42,62,30">
+    <img src="assets/img/study/hp-1.webp" width="1440" height="1024" alt="Early concept, tooling" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/hd-1.webp" width="1521" height="1082" alt="Early concept, alignment" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="reframe" id="s3" data-s="reframe">
+    <div class="pin"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span><span class="lab__t">Opportunity</span></div><p class="t2 was"><span>A better terminal for engineers</span></p>
+    <h2 class="t1 tint now">A platform for everyone</h2><p class="lead rv">The brief was a faster terminal. That still left the whole burden on engineers, so I reframed it: when anyone can run a test, there are more ideas, and more people to catch mistakes.</p></div></section>
+
+  <section class="cinema cinema--devices" id="s4" data-s="cinema">
+    <div class="cinema__t">
+    <h2 class="t2 rv">One Home, on every screen</h2><p class="lead rv">Each variant has to hold up everywhere, from laptops and phones to tablets, watches and audio.</p></div>
+    <div class="cinema__f">
+    <img src="assets/img/study/devices.webp" width="1604" height="773" alt="Spotify Home on a laptop, a tablet, a phone and a watch, beside a pair of earbuds" loading=lazy decoding="async"></div></section>
+
+  <section class="stage stage--win v-l" id="s5" data-s="stage" data-v="l" data-n="3" aria-label="Home Config">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Home Config</span></h2><p class="lead">A workspace where each team sees exactly what will change before it merges.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Home Config: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>See the change, see its history, then save.</p><p aria-hidden=true>The new version beside the old, every change marked.</p><p aria-hidden=true>Nothing merges until each change is approved.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--win"><div class="scr">
+    <img src="assets/img/study/hc-1.webp" width="1440" height="1024" alt="Home Config, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/hc-2.webp" width="1556" height="1106" alt="Home Config, iteration" class="la" loading=lazy decoding="async" data-cam="1.42,62,30">
+    <img src="assets/img/study/hc-3.webp" width="1440" height="1024" alt="Home Config, final" class="la" loading=lazy decoding="async" data-cam="1.62,84,58"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--win v-r" id="s6" data-s="stage" data-v="r" data-n="3" aria-label="Home Pilot">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Home Pilot</span></h2><p class="lead">The same experiments, without the code.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Home Pilot: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>A guided flow, with shelves in a simple table.</p><p aria-hidden=true>Every row is a shelf on Home.</p><p aria-hidden=true>Move one shelf and see what it does to the rest.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--win"><div class="scr">
+    <img src="assets/img/study/hp-1.webp" width="1440" height="1024" alt="Home Pilot, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/hp-2.webp" width="1556" height="1106" alt="Home Pilot, iteration" class="la" loading=lazy decoding="async" data-cam="1.4,50,46">
+    <img src="assets/img/study/hp-3.webp" width="1440" height="1024" alt="Home Pilot, final" class="la" loading=lazy decoding="async" data-cam="1.5,46,62"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--win v-l" id="s7" data-s="stage" data-v="l" data-n="3" aria-label="Home QA">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Home QA</span></h2><p class="lead">See Home as any listener, on any device, before it ships.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Home QA: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>Settings on the left, Home on the right.</p><p aria-hidden=true>Choose who is listening, where and when.</p><p aria-hidden=true>The same listener’s Home, now on a phone.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--win"><div class="scr">
+    <img src="assets/img/study/qa-1.webp" width="1440" height="1024" alt="Home QA, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/qa-2.webp" width="1556" height="1106" alt="Home QA, iteration" class="la" loading=lazy decoding="async" data-cam="1.4,92,60">
+    <img src="assets/img/study/qa-3.webp" width="1440" height="1024" alt="Home QA, final" class="la" loading=lazy decoding="async" data-cam="1.5,74,40"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--win v-r" id="s8" data-s="stage" data-v="r" data-n="2" aria-label="Home Dashboard">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Home Dashboard</span></h2><p class="lead">Every experiment in one place, with what needs a decision on top.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Home Dashboard: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>Urgent work first, everything else below.</p><p aria-hidden=true>Ready to merge, then in progress.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--win"><div class="scr">
+    <img src="assets/img/study/hd-1.webp" width="1521" height="1082" alt="Home Dashboard, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/hd-3.webp" width="1520" height="1081" alt="Home Dashboard, final" class="la" loading=lazy decoding="async" data-cam="1.5,12,24"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--phone v-c" id="s9" data-s="stage" data-v="c" data-n="2" aria-label="What it unlocked">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">What it unlocked</span></h2><p class="lead">Two tests that teams ran on the platform: Shortcuts for habits, podcast promos for discovery.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="What it unlocked: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Before</span><i></i></button>
+    <button type="button" data-go="1"><span>Test</span><i></i></button></div>
+    <div class="caps"><p class=on>Favorites scattered, podcasts buried.</p><p aria-hidden=true>Shortcuts on top, and a podcast promo right below.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/sp-shortcuts-control.webp" width="465" height="1027" alt="What it unlocked, before" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/sp-shortcuts-test.webp" width="466" height="1027" alt="What it unlocked, test" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div>
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/sp-promos-control.webp" width="416" height="926" alt="What it unlocked, before" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/sp-promos-test.webp" width="416" height="926" alt="What it unlocked, test" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="results vivid has-art" id="s10" data-s="results"><i class="vivid__bg" aria-hidden="true"></i><div class="art art--mac" aria-hidden="true">
+    <img src="assets/img/study/spotify-mac.webp" width="1800" height="2113" alt="" class=ly loading=lazy decoding="async" data-d=.12></div>
+    <div class="results__h"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span><span class="lab__t">Results</span></div>
+    <h2 class="t2 rv">Home became the majority of listening.</h2></div>
+    <div class="results__b">
+    <div class="big rv"><strong class="t0" data-count>52%</strong><p>of all listening came from Home</p><div class="goal" style="--g:0.963"><i></i><u></u><small>Goal 50.1%</small></div></div>
+    <div class="big rv"><strong class="t0" data-count>−42%</strong><p>fewer merge conflicts and errors</p><div class="goal" style="--g:0.476"><i></i><u></u><small>Goal −20%</small></div></div></div>
+    <div class="results__s"><div class="rv"><strong data-count>+12%</strong><p>new podcast discoveries</p></div><div class="rv"><strong data-count>+8%</strong><p>new experiments</p></div></div></section>
+
+  <section class="credits" id="s11" data-s="credits"><p class="t3"><span class="w">I</span> <span class="w">led</span> <span class="w">product</span> <span class="w">design</span> <span class="w">and</span> <span class="w">research</span> <span class="w">end</span> <span class="w">to</span> <span class="w">end,</span> <span class="w">working</span> <span class="w">with</span> <span class="w">six</span> <span class="w">engineers,</span> <span class="w">two</span> <span class="w">data</span> <span class="w">scientists</span> <span class="w">and</span> <span class="w">one</span> <span class="w">product</span> <span class="w">partner</span> <span class="w">inside</span> <span class="w">a</span> <span class="w">Home</span> <span class="w">organization</span> <span class="w">of</span> <span class="w">more</span> <span class="w">than</span> <span class="w">80</span> <span class="w">people.</span></p></section>
+
+  <div class="said" data-quote></div>
+  <section class="like" aria-labelledby="like-title" data-s="like">
+
+    <h2 class="like__line" id="like-title">Working on something <span class="like__chip"><img src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" width="800" height="930" loading="lazy" decoding="async"></span> like&nbsp;this?</h2>
       <a class="like__go" href="inquiry?project&amp;from=spotify" data-inquiry="project" data-from="spotify">Tell me about it</a>
     </section>
-    <footer class="cs-footer">
-      <div class="caption" style="--caption:var(--brand-duolingo-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Staff Designer</span><span>Learning</span><span>New York, NY</span></p></div>
-      <nav class="next" aria-label="More case studies"><a class="next__card next__card--prev" href="duolingo" style="--card-tint:var(--brand-duolingo-a12);--card-ink:var(--brand-duolingo-solid)" data-appear><span class="next__label"><img class="next__arrow next__arrow--prev" src="assets/icons/line-76bf50.svg" alt=""><span>Duolingo</span></span><img class="next__art" src="assets/img/duolingo-card-1a8abf.webp" srcset="assets/img/duolingo-card-1a8abf-sm.webp 800w, assets/img/duolingo-card-1a8abf.webp 1600w" sizes="149px" alt="" loading="lazy" decoding="async" style="--ax:-50px;--ay:-10px;--aw:149px"></a><a class="next__card next__card--next" href="nike" style="--card-tint:var(--brand-nike-a12);--card-ink:var(--brand-nike-solid)" data-appear><span class="next__label"><span>Nike</span><img class="next__arrow next__arrow--next" src="assets/icons/line-a3be6e.svg" alt=""></span><img class="next__art" src="assets/img/nike-card-ea07a4.webp" srcset="assets/img/nike-card-ea07a4-sm.webp 800w, assets/img/nike-card-ea07a4.webp 1600w" sizes="133px" alt="" loading="lazy" decoding="async" style="--ax:220px;--ay:-20px;--aw:133px"></a></nav>
-      <div class="caption" style="--caption:var(--brand-nike-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Lead Designer</span><span>Sports</span><span>New York, NY</span></p></div>
-    </footer>
-  </div>
+
+  <a class="next p-nike" href="nike" data-s="next"><span class="next__bg" aria-hidden="true"></span><div class="art art--nike" aria-hidden="true"><img class="swoosh for-dark" src="assets/icons/gsx-5b020b.svg" alt="" width="100" height="33"><img class="swoosh for-light" src="assets/icons/gsx-448d1d.svg" alt="" width="100" height="33">
+    <img src="assets/img/study/nike-art.webp" width="1800" height="2179" alt="" class=ly loading=lazy decoding="async" data-d=.18></div><span class="next__t"><small>Next case study</small><strong class="t1">Nike<br>Training</strong></span></a>
 </main>
 <footer class="sitefoot">
   <div class="sitefoot__head"><h2>Selected work</h2><a class="sitefoot__go" href="inquiry" data-inquiry>Start an inquiry <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
   <nav class="index" aria-label="Projects" data-index><ul role="list"><li><a href="etsy" data-index-row style="--c:var(--brand-etsy-solid)"><span class="index__name">Etsy</span><span class="index__field">Productivity</span><span class="index__role">Sr. Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="instagram" data-index-row style="--c:var(--brand-instagram-solid)"><span class="index__name">Instagram</span><span class="index__field">Extended Reality</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="duolingo" data-index-row style="--c:var(--brand-duolingo-solid)"><span class="index__name">Duolingo</span><span class="index__field">Learning</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="spotify" data-index-row style="--c:var(--brand-spotify-solid)"><span class="index__name">Spotify</span><span class="index__field">Music</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="nike" data-index-row style="--c:var(--brand-nike-solid)"><span class="index__name">Nike</span><span class="index__field">Sports</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="capitalone" data-index-row style="--c:var(--brand-capital-one-solid)"><span class="index__name">Capital One</span><span class="index__field">Banking</span><span class="index__role">Senior Designer</span><span class="index__city">McLean, VA</span></a></li><li><a href="google" data-index-row style="--c:var(--brand-google-solid)"><span class="index__name">Google</span><span class="index__field">Shopping</span><span class="index__role">Designer</span><span class="index__city">Mountain View, CA</span></a></li><li><a href="playstation" data-index-row style="--c:var(--brand-playstation-solid)"><span class="index__name">PlayStation</span><span class="index__field">Gaming</span><span class="index__role">Designer</span><span class="index__city">San Francisco, CA</span></a></li></ul><div class="index__art" aria-hidden="true"><span class="index__plate" style="--tint:var(--brand-etsy-a24)"><img data-src="assets/img/etsy-card-ec46f3-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-instagram-a24)"><img data-src="assets/img/instagram-card-593650-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-duolingo-a24)"><img data-src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-spotify-a24);--zoom:1.35"><img data-src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-nike-a24)"><img data-src="assets/img/nike-card-ea07a4-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-capital-one-a24)"><img data-src="assets/img/capitalone-card-fe28b8-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-google-a24)"><img data-src="assets/img/google-card-2b71ca-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-playstation-a24)"><img data-src="assets/img/playstation-card-10b65d-card-sm.webp" alt="" decoding="async"></span></div></nav>
   <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
 </footer>
+<script defer src="assets/js/study.js"></script>
 <script defer src="assets/js/quotes.js"></script>
 <script defer src="assets/js/inquiry.js"></script>
 <script defer src="assets/js/cursor.js"></script>

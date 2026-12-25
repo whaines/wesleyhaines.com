@@ -130,7 +130,7 @@
       var seen = r.bottom > H * -.05 && r.top < H * 1.1;   // any of it, or just past the edge: it leaves from right there
       try {
         sessionStorage.setItem('homeFrom', JSON.stringify({ k: slug, t: Date.now(), s: img.currentSrc || img.src, a: r.width / r.height,
-          r: seen && +getComputedStyle(img.closest('.cs-hero')).opacity > .5 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null }));
+          r: seen && !img.closest('[data-soft]') && +getComputedStyle(img.closest('[data-vt-first]')).opacity > .5 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null }));
       } catch (e) {}
     };
     addEventListener('pageswap', save); addEventListener('pagehide', save);

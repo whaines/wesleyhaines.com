@@ -416,6 +416,14 @@
 .carry--in {
   animation: carry-in 0.6s var(--ease) both;
 }
+.carry--late:not(.carry--in) {
+  animation: carry-late 0.18s ease both;
+}
+@keyframes carry-late {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes carry-in {
   from {
     opacity: 0;

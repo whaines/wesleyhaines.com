@@ -9,7 +9,8 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/` | `index.html`: Canvas, where cursors draw every project in as you arrive; underneath it, one sentence in which every colored word is a project |
 | | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
-| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
+| `/instagram`, `/duolingo`, `/spotify`, `/nike` | full case studies, told in scenes |
+| `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages |
 | `/me` | Read.me |
 | `/cv` | CV |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
@@ -49,6 +50,17 @@ To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one
 
 The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays the film and the drawing, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
 
+## Case studies
+
+Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scroll. They share `assets/css/study.css`, `assets/js/study.js` and `assets/js/onward.js`; their pictures are in `assets/img/study`. The other project pages use none of these.
+
+- **A page** is one `<section data-s>` per scene inside `<main class="km">`: the cover, the problem, the question, the work, the results, the credits, the invitation and the next study. Words, figures and pictures are plain HTML, so change them there. A figure that counts up is also written out in full in the page.
+- **Color** comes from the `--brand` values on the page's `<body>`. The same values light the background, the headline and the results.
+- **A scene with steps** (Sketch, Iteration, Final) holds its place while the scroll moves through them. The steps are buttons too.
+- **Arriving from Home:** the project's picture on Home flies to the cover and lands exactly on the same picture there. `.lands` in the cover is where it lands: `--l`, `--t` and `--w` are its place in the cover's art, in percent. Duolingo's cover is a different picture, so its `.lands` has `data-soft` and the one dissolves into the other.
+- **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is Instagram, Duolingo, Spotify, Nike and round again. To change it, change the `a.next` at the end of each page.
+- With reduced motion, or without JavaScript, the scenes stand still, one under another.
+
 ## Inquiry
 
 Anything with `data-inquiry` opens the inquiry over the page it is on: the menu, the services, the footer, and the invitation at the end of a page: "Working on something like this?" on each project, "Hiring someone like me?" on the CV and "How about you?" on Read.me. The visitor finishes one sentence, and it goes to the inbox through FormSubmit, since the site has no server. It lives in `assets/js/inquiry.js` and `assets/css/inquiry.css`.
@@ -64,7 +76,7 @@ Unsent answers are kept in the visitor's own browser (`localStorage`) and cleare
 
 ## Quotes
 
-Each project page has a place for a quote from someone who was there. Pointing at a phrase, tapping it or tabbing to it brings up the piece of work it names. A project without a quote shows nothing, and all eight are empty for now.
+Each project page has a place for a quote from someone who was there. Pointing at a phrase, tapping it or tabbing to it brings up the piece of work it names. A project without a quote shows nothing, and all eight are empty for now. On the case studies it goes in the element with `data-quote`, before the invitation.
 
 To add one, fill in the project's line in `QUOTES` at the top of `assets/js/quotes.js`:
 

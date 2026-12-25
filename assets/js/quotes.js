@@ -55,7 +55,7 @@
     }
   };
 
-  var slug = document.body.dataset.slug, said = QUOTES[slug], pieces = PIECES[slug] || {}, grid = document.querySelector('.cs-grid');
+  var slug = document.body.dataset.slug, said = QUOTES[slug], pieces = PIECES[slug] || {}, grid = document.querySelector('[data-quote], .cs-grid');
   if (!said || !said.quote.trim() || !grid) return;
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static\b/.test(location.search);
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
