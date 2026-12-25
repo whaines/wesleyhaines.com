@@ -4118,7 +4118,9 @@
       closeNow();
     }
   }
+  var quiet = false; // the next step back only tidies the history
   addEventListener('popstate', function () {
+    if (quiet) return void (quiet = false);
     pushed = false;
     if (open >= 0) closeNow();
     else if (deep) unfold();
@@ -4746,6 +4748,60 @@
         onto(i);
         live.textContent = D[i].n + ' is in front. Press Return again to open it.';
       }
+    },
+    // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
+    back: function (i, r, fresh) {
+      if (fresh && !RM) type([HELLOS[0]]); // the greeting is already written, as on Home
+      if (open >= 0) {
+        var had = pushed;
+        closeNow();
+        pushed = false;
+        if (had) {
+          quiet = true;
+          history.back();
+        }
+      }
+      setHov(-1, true);
+      P.on = kb = false;
+      sel = i;
+      if (LAY[cur].picked) LAY[cur].picked(true);
+      cards.forEach(function (c) {
+        c.at = c.back = 0;
+      });
+      prev = -1;
+      var now = performance.now();
+      soften = now;
+      targets(now);
+      cards.forEach(function (c) {
+        var t = c.T;
+        if (c.i === i) {
+          t = T0({ x: r.x, y: r.y + sy, w: r.w, h: r.h, rad: 20, fa: 0, no: 0, z: 60 });
+          t.aw = r.w;
+          t.nx = c.T.nx;
+          t.ny = c.T.ny;
+          t.ns = c.T.ns;
+        } else {
+          t = Object.assign({}, t, { o: 0, no: 0, mo: 0 });
+          t.y += 18;
+          t.ny += 18;
+        }
+        if (!c.s) c.s = mk(t);
+        jump(c, t);
+        c.at = Infinity;
+        render(c, now);
+      });
+    },
+    // and off it goes, with the rest coming in around where it lands, nearest first
+    home: function () {
+      var now = performance.now(),
+        me = cards[sel],
+        to = LAY[cur].place(now)[sel];
+      soften = now + 1300;
+      cards.forEach(function (c) {
+        c.far = true;
+        c.at = c === me ? now : now + 170 + Math.hypot(c.T.x - to.x, c.T.y - to.y) * 0.26;
+      });
+      me.zl = 760;
     },
     setTheme: theme,
     // what is under the pointer in the stage, for the pointer itself (assets/js/cursor.js): undefined where the page's own elements answer

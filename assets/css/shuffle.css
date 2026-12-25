@@ -377,6 +377,42 @@
     opacity 0.35s ease,
     visibility 0s 0.35s;
 }
+/* Back from a project: its picture stays solid while that page fades into the paper, then goes home (shuffle.js) */
+.carry {
+  position: fixed;
+  z-index: 9; /* the menu stays in front of it, as it was on the project's page */
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.carry--in {
+  animation: carry-in 0.6s var(--ease) both;
+}
+@keyframes carry-in {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.94);
+  }
+}
+.comes-back::view-transition-group(root) {
+  animation-duration: 0.42s;
+}
+.comes-back::view-transition-old(root) {
+  animation: none;
+}
+.comes-back::view-transition-new(root) {
+  animation: page-in 0.42s ease both;
+}
+.comes-back.views-wait .home > .sitenav {
+  visibility: visible !important; /* the menu is on both pages, in the same place */
+}
+.say-away .say :is(.say__w, .say__unit) {
+  opacity: 0;
+}
+.views.is-coming {
+  animation: page-in 0.2s ease both;
+}
 /* A scrollbar that takes up room moves into the frame: --bar is its width, so nothing shifts */
 .has-views {
   overflow: hidden;

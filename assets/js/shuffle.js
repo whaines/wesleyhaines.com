@@ -38,10 +38,10 @@
     frame.src = 'home-views.html'; document.body.appendChild(frame);
     slow = setTimeout(function () { if (!api || !api.ready) drop(); }, view ? 5000 : 12000);   // no connection, say: Home is the sentence
   }
-  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
+  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); if (back) comeToSay(); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
-    if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); if (api.begin) api.begin(); }
+    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (!b) root.classList.remove('views-wait'); mark(); if (api.begin) api.begin(); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
   }
   function over(v) {   // v: the frame has the page
@@ -92,6 +92,46 @@
   }
   new MutationObserver(function () { if (api && api.ready) api.setTheme(root.dataset.theme); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   addEventListener('scroll', function () { if (!root.classList.contains('has-views')) shuf.classList.toggle('is-away', scrollY > 60); }, { passive: true });
+
+  /* ---------- Back from a project ----------
+     Its picture is already here, over the bare paper, where it was on the project's page (index.html). Once the layout is ready its own
+     card stands under the picture and takes over, and flies home while the rest of the work comes in around it. */
+  var back = window.homeBack || null;
+  // Spotify's picture on its page has empty space around it that the one on Home doesn't
+  function trim(b) { var r = b.r; return b.k === 'spotify' ? { x: r.x + r.w * -.028, y: r.y + r.h * -.0025, w: r.w * .7554, h: r.h * .7326 } : r; }
+  function comeBack() {
+    var b = back, i = NAMES.indexOf(b.k), had = root.classList.contains('has-views') && !root.classList.contains('views-wait');
+    if (i < 0) { arrive(b); return; }
+    api.back(i, trim(b), !had);
+    if (!had) frame.classList.add('is-coming');
+    settled(b, had ? 60 : 220, function () { api.home(); arrive(b); frame.classList.remove('is-coming'); root.classList.remove('views-wait'); });
+  }
+  function settled(b, least, f) {   // once the project's page has faded away, and not sooner than `least`
+    setTimeout(function () { var vt = b.vt; if (vt) vt.finished.then(f, f); else f(); }, Math.max(least, 440 - (performance.now() - b.t0)));
+  }
+  function arrive(b) { b.el.remove(); if (back === b) back = null; root.classList.remove('say-away'); setTimeout(function () { root.classList.remove('comes-back'); }, 700); }
+  function comeToSay() {   // the same, into the sentence
+    var b = back, a = links.filter(function (l) { return l.getAttribute('href') === b.k; })[0], img = a && a.querySelector('.say__chip img');
+    if (!img) { arrive(b); return; }
+    Promise.race([Promise.all([document.fonts && document.fonts.ready, img.decode ? img.decode().catch(function () {}) : 0]), new Promise(function (r) { setTimeout(r, 900); })]).then(function () {
+      settled(b, 0, function () {
+        var r = b.r, t = trim({ k: b.k, r: { x: 0, y: 0, w: 1, h: 1 } }), q = img.getBoundingClientRect(), words = [].slice.call(say.querySelectorAll('.say__w, .say__unit')), s, x, y;
+        if (b.k === 'spotify') t = { x: 0, y: 0, w: 1, h: 1 };   // here it is the same picture as on its page
+        s = q.width / (r.w * t.w); x = q.left + q.width / 2 - r.x; y = q.top + q.height / 2 - r.y;
+        root.classList.remove('say-away');
+        words.forEach(function (w) {
+          var c = w.getBoundingClientRect(), d = Math.hypot(c.left + c.width / 2 - q.left, c.top + c.height / 2 - q.top) / Math.hypot(innerWidth, innerHeight);
+          w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: 260 + d * 420, easing: 'ease', fill: 'backwards' });
+        });
+        img.style.visibility = 'hidden';
+        b.el.classList.remove('carry--in');
+        var f = b.el.animate([{ transform: 'none' }, { transform: 'translate(' + F(x) + 'px,' + F(y) + 'px) scale(' + s.toFixed(4) + ')' }], { duration: 980, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'forwards' });
+        var end = function () { img.style.visibility = ''; arrive(b); };
+        f.finished.then(end, end);
+      });
+    });
+  }
+  addEventListener('home:back', function () { back = window.homeBack; if (root.classList.contains('has-views') && api && api.ready) comeBack(); else comeToSay(); });
 
   /* ---------- The menu: a small picture of each layout ---------- */
   var MINI=(function(){return{
@@ -173,5 +213,6 @@
 
   shuf.hidden = false; mark();
   // Home opens on Canvas; back on it within the same visit, in the layout it was left in (the head of index.html has worked out which)
+  if (back && !root.classList.contains('views-wait')) comeToSay();
   if (root.classList.contains('views-wait')) { cur = MINI[keep()] ? keep() : HOME; load(cur, cur === HOME && root.classList.contains('draws-in')); mark(); }
 })();
