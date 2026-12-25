@@ -60,10 +60,19 @@
      this page, so the word leaves from its own place. */
   var say = document.querySelector('.say'), links = [].slice.call(document.querySelectorAll('.say__link'));
   function grow(i, a, keys) {
-    var peek = document.querySelector('.say-peek.is-on'), late = 0;
+    var late = 0;
     var now = function () {
+      var peek = document.querySelector('.say-peek.is-on'), hi = document.querySelector('.home-hello'), at = null;
+      if (peek && peek.getAttribute('href') === a.getAttribute('href')) {   // the card may still be on its way out of the line
+        var m = new DOMMatrix(getComputedStyle(peek).transform), q = peek.offsetParent.getBoundingClientRect();
+        var c = (getComputedStyle(peek.querySelector('.say-peek__card')).clipPath.match(/-?[\d.]+(?=px)/g) || []).map(Number), t = c[0] || 0;
+        // inset() is written with as few values as it can be
+        var r = c.length > 2 ? c[1] : 0, b = c.length > 3 ? c[2] : t, l = c.length > 4 ? c[3] : r, w = peek.offsetWidth - l - r, h = peek.offsetHeight - t - b;
+        at = { x: q.left + m.e + (l + w / 2) * m.a, y: q.top + m.f + (t + h / 2) * m.a, w: w * m.a, h: h * m.a };
+      }
       clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
-      over(true); api.grow(i, !!peek && peek.getAttribute('href') === a.getAttribute('href'), keys);
+      over(true); frame.contentWindow.focus();   // so that Escape puts the word back
+      api.grow(i, at, keys, hi && [(hi.querySelector('[data-typewriter-text]') || hi).textContent.trim()]);
     };
     if (api && api.ready) { now(); return; }
     next = now; shuf.classList.add('is-busy'); load();

@@ -22,6 +22,8 @@ The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are 
 
 A single set of pages supports both themes. The site follows the visitor's system setting, and the sun/moon button switches it. The choice is remembered in `localStorage`. Colors are CSS custom properties defined at the top of `assets/css/site.css`, with one value for light and one for dark. Artwork that changes with the theme ships as two images, classed `.for-light` and `.for-dark`.
 
+The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brings it to life over anything that can be clicked, dragged or written in: it lifts, takes the project's color and, where the thing doesn't already say so, carries a small tag with what will happen. It works out what it is over by itself; inside the layouts, `under()` in `home-views.js` tells it. With reduced motion only the color and the tag change, and touch screens never load it into view.
+
 ## Shuffle
 
 Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other two layouts, Sentence and Gallery.
