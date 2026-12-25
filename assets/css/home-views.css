@@ -2011,7 +2011,7 @@ body:not(.is-word) .word__cap > *,
   opacity: 0 !important;
 }
 
-/* zoom, inside, skyline and reeds: one drawing the size of the page (assets/js/scenes.js). The greeting and the menu stay in front of it */
+/* reeds: one drawing the size of the page (assets/js/scenes.js). The greeting and the menu stay in front of it */
 .scene {
   position: absolute;
   z-index: 40;
