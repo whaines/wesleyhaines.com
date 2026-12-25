@@ -1407,6 +1407,28 @@ html:has(.gcard.vt-active) .gallery .gcard[data-appear] {
 }
 @media (min-width: 800px) and (max-width: 1279px) { .svc-tile__foot > .svc-tile__work { min-height: 136px; } }   /* narrower tiles: room for three rows */
 
+/* The laptop and the two cards beside it carry on the same grid: the tiles' gradient, hairline and corner glow, 12px apart all round.
+   The laptop is sized to its own tile, so it stays inside the hairline while it drifts. */
+.me-tiles, .me-tiles .cs-group, .me-tiles .cs-cards { gap: 12px; }
+.me-tiles { display: flex; flex-direction: column; }
+.me-tiles :is(.cs-hero, .cs-card) {
+  position: relative; isolation: isolate; overflow: hidden; border: 2px solid var(--neutral-ink-a12);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--neutral-paper) 55%, var(--svc-card)) 0%, var(--svc-card) 60%);
+}
+.me-tiles :is(.cs-hero, .cs-card)::before {
+  content: ""; position: absolute; z-index: -1; right: -18%; top: -30%; width: 70%; aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--brand-readme-solid) 22%, transparent), transparent);
+  opacity: .55; transition: opacity 1s var(--ease), scale 1.2s var(--ease);
+}
+.me-tiles .cs-hero { container-type: size; }
+.me-tiles .cs-hero img { width: min(100cqw - var(--side, 48px), (100cqh - var(--room, 60px)) / .838); translate: -42.7% -44.1%; }
+@media (min-width: 800px) { .me-tiles .cs-hero { --room: 130px; } }
+@media (min-width: 1280px) { .me-tiles .cs-hero { --side: 104px; --room: 200px; } }   /* the drift is widest here */
+@media (hover: hover) {
+  .me-tiles :is(.cs-hero, .cs-card):hover { box-shadow: none; }
+  .me-tiles :is(.cs-hero, .cs-card):hover::before { opacity: 1; scale: 1.15; }
+}
+
 /* "Related work" sits 12px above its chips (no reserved empty rows); the chips and button still share the bottom row */
 .svc-tile__foot > .svc-tile__work, .svc-tile__work { min-height: 0 !important; }
 .svc-tile__foot { row-gap: 12px; }
