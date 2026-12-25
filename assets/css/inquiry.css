@@ -30,7 +30,7 @@
   --pad: 16px; position: fixed; z-index: 60; inset: 0; overflow: clip; background: var(--neutral-paper); color: var(--neutral-ink);
   font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em;
   --wait: color-mix(in srgb, var(--neutral-ink) 50%, transparent); --wait-small: color-mix(in srgb, var(--neutral-ink) 62%, transparent); --hair: color-mix(in srgb, var(--neutral-ink) 16%, transparent);
-}
+ padding-top: var(--sat); }
 /* The page underneath holds still while the sheet moves over it, and isn't drawn at all once covered */
 .has-inquiry .is-behind, .has-inquiry .is-behind *, .has-inquiry .is-behind *::before, .has-inquiry .is-behind *::after { animation-play-state: paused !important; }
 .is-covered .is-behind { visibility: hidden !important; }

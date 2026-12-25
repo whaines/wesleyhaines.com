@@ -374,7 +374,7 @@ html[data-theme="light"] .lab__logos .for-dark {
 /* the way back and the switch sit at the top, the menu keeps its place at the bottom */
 .k :is(.sitenav__start, .sitenav__end) {
   position: fixed;
-  top: max(14px, env(safe-area-inset-top));
+  top: max(14px, var(--sat) + 8px);
   align-items: center;
   gap: 8px;
   height: 48px;
@@ -387,7 +387,7 @@ html[data-theme="light"] .lab__logos .for-dark {
 }
 @media (min-width: 800px) {
   .k :is(.sitenav__start, .sitenav__end) {
-    top: max(18px, env(safe-area-inset-top));
+    top: max(18px, var(--sat) + 8px);
   }
   .k .sitenav__start {
     left: max(24px, env(safe-area-inset-left));
@@ -425,7 +425,7 @@ html[data-theme="light"] .lab__logos .for-dark {
   height: 100svh;
   min-height: 560px;
   box-sizing: border-box;
-  padding: 100px var(--pad) 128px;
+  padding: calc(100px + var(--sat)) var(--pad) 128px;
 }
 .stmt {
   height: 230svh;
@@ -1385,7 +1385,7 @@ html[data-theme="light"] .swoosh.for-dark {
   min-height: 100svh;
   box-sizing: border-box;
   align-content: center;
-  padding-block: 110px 140px;
+  padding-block: calc(110px + var(--sat)) 140px;
 }
 .ask .t2 {
   font-size: clamp(42px, min(6.5vw, 12svh), 160px);
@@ -1519,7 +1519,7 @@ html[data-theme="light"] .dev--phone {
 /* three ways to stand the words and the phones, so no two scenes in a row match */
 @media (min-width: 1024px) and (min-aspect-ratio: 11/10) {
   .stage .pin {
-    padding-block: 88px 116px;
+    padding-block: calc(88px + var(--sat)) 116px;
   }
   .stage--win .pin {
     padding-right: clamp(20px, 2.8vw, 60px);
@@ -1697,7 +1697,7 @@ html[data-theme="light"] .dev--phone {
   font-size: clamp(24px, 2.1vw, 44px);
 }
 .journey .pin {
-  padding-top: 104px;
+  padding-top: calc(104px + var(--sat));
 }
 .trk .t2 {
   font-size: clamp(44px, 6.4vw, 146px);
@@ -1893,7 +1893,7 @@ html[data-theme="light"] .dev--win .scr::before {
     flex-direction: column;
     gap: 18px;
     align-items: stretch;
-    padding-top: 92px;
+    padding-top: calc(92px + var(--sat));
     padding-bottom: 112px;
   }
   .stage__t .lead {
@@ -2160,7 +2160,7 @@ html[data-theme="light"] .dev--win .scr::before {
   }
   .path .pin {
     justify-content: flex-start;
-    padding-top: 104px;
+    padding-top: calc(104px + var(--sat));
   }
   .next {
     border-radius: 28px 28px 0 0;
@@ -2822,7 +2822,7 @@ html[data-theme="light"] .lv img {
   display: grid;
   grid-template: auto minmax(0, 1fr) / minmax(0, 1.32fr) minmax(0, 1fr);
   gap: clamp(18px, 3svh, 40px) 5vw;
-  padding-block: 104px 118px;
+  padding-block: calc(104px + var(--sat)) 118px;
   overflow: clip;
 }
 .float__t {
@@ -2978,7 +2978,7 @@ html[data-theme="light"] .fp:not(.fp--pile)::before {
   .float .pin {
     grid-template: auto minmax(0, 832fr) minmax(0, 1102fr) / minmax(0, 1fr);
     gap: 22px;
-    padding-block: 88px 108px;
+    padding-block: calc(88px + var(--sat)) 108px;
   }
   .fg--b {
     grid-area: 3/1;
@@ -3133,8 +3133,20 @@ html:not(.js) .km .cut {
   --st: 1;
 }
 /* the scenes run to the edge, sharp, so the soft blur behind the top row stays out */
-.k.k.k.k .sitenav::before {
-  display: none;
+@media (min-width: 800px) and (hover: hover) {
+  .k.k.k.k .sitenav::before {
+    display: none;
+  }
+}
+/* on a phone the top row's glass takes the study's own color, and stays clear over the scenes that are all color */
+.k {
+  --top-tint: var(--base);
+}
+.k .sitenav.sitenav::after {
+  transition: opacity 0.5s ease;
+}
+.on-vivid .k .sitenav.sitenav::after {
+  opacity: 0;
 }
 /* the invitation stands in the page's own light, without a panel, and the footer keeps the study's margins */
 .km .like {
@@ -3191,5 +3203,36 @@ html:not(.js) .km .cut {
     min-height: 0;
     padding-block: 72px 104px;
     gap: 20px;
+  }
+}
+/* figures stand on the margin by eye: a sign sits in from its own edge, and an italic numeral leans out of it */
+.km strong.t0.sg {
+  margin-left: -0.08em;
+}
+.km strong.t0.dg {
+  margin-left: 0.02em;
+}
+.results__s .sg {
+  margin-left: -0.05em;
+}
+/* the Quest picture runs to the edges of the page, so it casts no shadow on the scene below */
+.cinema--full .cinema__f {
+  box-shadow: none;
+}
+@media (max-width: 767px) {
+  .credits {
+    padding-block: 21svh 23svh;
+  }
+  /* titles stay at one height from scene to scene, whether their words take one line or two */
+  .stage--win .lead,
+  .stage--win .caps p,
+  .trk .lead {
+    min-height: 2lh;
+  }
+  .route span {
+    font-size: 12.5px;
+    letter-spacing: -0.02em;
+    padding-right: 0;
+    white-space: nowrap;
   }
 }
