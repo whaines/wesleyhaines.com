@@ -380,20 +380,20 @@ html[data-theme="light"] .lab__logos .for-dark {
   height: 48px;
 }
 .k .sitenav__start {
-  left: max(14px, env(safe-area-inset-left));
+  left: max(14px, var(--sal) + 8px);
 }
 .k .sitenav__end {
-  right: max(14px, env(safe-area-inset-right));
+  right: max(14px, var(--sar) + 8px);
 }
 @media (min-width: 800px) {
   .k :is(.sitenav__start, .sitenav__end) {
     top: max(18px, var(--sat) + 8px);
   }
   .k .sitenav__start {
-    left: max(24px, env(safe-area-inset-left));
+    left: max(24px, var(--sal) + 8px);
   }
   .k .sitenav__end {
-    right: max(24px, env(safe-area-inset-right));
+    right: max(24px, var(--sar) + 8px);
   }
 }
 @media (min-width: 800px) {
@@ -2473,7 +2473,7 @@ html:not(.js) .stage .pin {
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .k {
-    --pad: max(84px, env(safe-area-inset-left));
+    --pad: max(84px, var(--sal) + 24px);
   }
   .journey .pin {
     padding-top: 44px;
@@ -3234,5 +3234,65 @@ html:not(.js) .km .cut {
     letter-spacing: -0.02em;
     padding-right: 0;
     white-space: nowrap;
+  }
+}
+/* wider than tall, but not wide: the words keep the left, and the picture is as large as the room beside them */
+@media (min-width: 768px) and (max-width: 1250px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art:is(.art--duolingo, .art--spotify, .art--nike) {
+    height: min(86svh, 56vw);
+    -webkit-mask: linear-gradient(#000 82%, transparent);
+    mask: linear-gradient(#000 82%, transparent);
+  }
+  .k .cover .cover__line {
+    max-width: 38vw;
+  }
+  .k .facts {
+    width: 48vw;
+  }
+}
+@media (max-width: 767px) {
+  .k .cover .art--instagram {
+    width: min(104vw, 56svh);
+  }
+}
+/* a phone on its side */
+@media (max-height: 540px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art:is(.art--duolingo, .art--spotify, .art--nike) {
+    height: 96svh;
+    top: 0;
+    -webkit-mask: linear-gradient(#000 78%, transparent);
+    mask: linear-gradient(#000 78%, transparent);
+  }
+  .k :is(.cover, .next) .art--instagram {
+    width: 48vw;
+    height: auto;
+    top: 16svh;
+    right: 3vw;
+  }
+  .k .cover__in {
+    bottom: 152px;
+  }
+  .k .facts {
+    bottom: 86px;
+  }
+}
+@media (max-height: 540px) and (max-width: 767px) and (orientation: landscape) {
+  .k .cover__in {
+    bottom: 172px;
+  }
+  .k .facts {
+    right: auto;
+    width: 46vw;
+  }
+}
+/* Nike's swoosh is wider than its picture, so there the picture itself fades and not the frame around both */
+@media (max-width: 1250px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art.art--nike.art {
+    -webkit-mask: none;
+    mask: none;
+  }
+  .k .art--nike .ly:not(.swoosh) {
+    -webkit-mask: linear-gradient(#000 80%, transparent);
+    mask: linear-gradient(#000 80%, transparent);
   }
 }
