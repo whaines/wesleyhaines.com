@@ -7130,6 +7130,7 @@
     theme: null,
     inquiry: null,
     show: function (n, shuffled) {
+      kb = false; // the keyboard, if it was in here, is on the menu now
       if (n === 'sentence' && cur !== 'word') {
         // its names first, and from the names on to the sentence
         if (cur === 'part' && open < 0) return LAY.part.onward();
