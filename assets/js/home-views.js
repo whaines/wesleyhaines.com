@@ -1131,7 +1131,7 @@
       k: 'duolingo',
       v: 'learn',
       n: 'Duolingo',
-      c: 'AI & Learning',
+      c: 'Learning',
       r: 'Staff Designer',
       l: NY,
       q: 'How can we evolve Duolingo’s premium product offering through AI and personalization?',
