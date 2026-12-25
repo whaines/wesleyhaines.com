@@ -9,7 +9,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/` | `index.html`: Canvas, where cursors draw every project in as you arrive; underneath it, one sentence in which every colored word is a project |
 | | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
-| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
+| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | the projects. Duolingo, Spotify, Instagram and Nike have their full case study on the page, at `#case-study` |
 | `/me` | Read.me |
 | `/cv` | CV |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
@@ -24,14 +24,13 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts, Sentence, Gallery and Silk.
+Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other two layouts, Sentence and Gallery.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
 - **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). Pressing the shuffle button there deals it again.
-- **Silk** lays a sheet of silk over one project at a time, in the project's color with its word printed on it (`LAY.silk`). Take hold of it anywhere and pull it off, or press it and it goes by itself; let go early and it falls back. The word then joins the line at the top, the work can be opened, and the next silk comes down. Left alone, it goes through all eight. The cloth is `assets/js/silk.js`: points and threads worked out in JavaScript, drawn with WebGL, with no libraries. It weaves itself more coarsely on a slower device, and where WebGL is missing the layout is not in the menu. The colors of each silk are in `SILKS` in `home-views.js`. With reduced motion nothing falls or moves on by itself.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
 
 The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
@@ -41,6 +40,12 @@ The sentence is also written with the projects' names first: "I design how peopl
 To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Original as a layout of its own and Mosaic were last in `e9c8009`, Orbit and the covers it opened into in `330c713`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 
 The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays its opening, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
+
+## Case studies
+
+On the Duolingo, Spotify, Instagram and Nike pages the full case study sits under the overview, in `<section class="study" id="case-study">`. "View case study" goes to it, and a row of its parts (`.st-nav`) comes up at the top once it is reached. Each part has an `id`, so it can be linked to: `/duolingo#features`.
+
+The styles are in `assets/css/study.css` and the behavior (the row, tabs, before and after, process drawers, flows that can be dragged, full-size pictures, charts) in `assets/js/study.js`. Only those four pages load them. Colors come from the page's own project color. Pictures are in `assets/img/study/<project>/` and load as they are reached. Without JavaScript everything is simply open.
 
 ## Inquiry
 
