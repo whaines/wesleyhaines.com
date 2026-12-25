@@ -1113,7 +1113,7 @@
           a = (this.a = G.a - lx * 0.05),
           k = Math.tan(sk * rad);
         if (busy(now) || hov >= 0) this.t = now;
-        if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
+        if (this.auto && now - this.t > 1800) pick((sel + 1) % N);
         if (G.up) return this.lie(now, lx, ly);
         for (var i = 0; i < N; i++) {
           var on = i === sel,
