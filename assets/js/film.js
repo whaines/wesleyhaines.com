@@ -1,8 +1,8 @@
 /* wesleyhaines.com: the intro film, played once, the first time someone opens Home.
-   The opening's own light and sunburst (opening.js), with the logo, the name and a year in one line across the page. Only the year's digits
-   turn, from 2014 to 2025; the light changes from the middle into each company's color as its year comes up, and the company's mark joins the
-   line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
-   The light, the logo and the name are drawn by the graphics chip; the year and the marks are drawn on a strip over it, and only when they move.
+   The opening's own light and sunburst (opening.js), with the logo, the name and an industry in one line across the page. Only the
+   industry changes, company by company from 2014 to today; the light changes from the middle into each company's color with it, and the
+   company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
+   The light, the logo and the name are drawn by the graphics chip; the industry and the marks are drawn on a strip over it, and only when they move.
    A click, a key, a scroll or a tap skips it. With reduced motion it is one still picture. Without WebGL 2 there is no film, and Home opens as
    it does on every other visit. index.html decides whether it plays (the class `film`), and ?opening plays it again. */
 (function () {
@@ -11,9 +11,9 @@
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- What it says ---------- */
-  var YEARS = ['2014', '2015', '2016', '2018', '2020', '2021', '2023', '2025'];
-  var AT = [0, 2.05, 2.7, 3.32, 3.92, 4.52, 5.12, 5.75];       // when each year comes up, in seconds
-  var GO = 6.8;                                                  // when the light may part: the last year has been still for a moment
+  var WORDS = ['Gaming', 'Shopping', 'Banking', 'Sports', 'Music', 'Learning', 'Extended Reality', 'Productivity'];   // each company's industry, as the site names it
+  var AT = [0, 2.2, 2.95, 3.7, 4.45, 5.2, 5.95, 6.7];           // when each comes up, in seconds
+  var GO = 7.8;                                                  // when the light may part: the last one has been still for a moment
   var OUT = 1500, HANDS = 950;                                   // how long the parting takes, and how far into it the cursors start, in ms
   // the light for each company: base, top left, top right, bottom right, bottom left
   var LIGHT = [
@@ -37,9 +37,6 @@
     { h: 32, box: [0, 0, 40.01, 39.96], rule: ['nonzero', 'nonzero', 'nonzero'], d: ['M20.0085 39.9488C18.1863 39.9488 16.3641 39.971 14.5418 39.9377C12.9085 39.9155 11.2752 39.8933 9.65298 39.6377C7.6641 39.3266 5.80855 38.6488 4.20856 37.371C2.27523 35.8155 1.09746 33.7933 0.541905 31.3933C0.297461 30.3599 0.186351 29.3044 0.130795 28.2488C-0.0692039 24.1599 0.0196847 20.071 0.0196847 15.9822C0.0196847 14.4599 0.07524 12.9488 0.141906 11.4155C0.230795 9.59327 0.564127 7.81549 1.36412 6.17104C2.61967 3.58215 4.61967 1.8266 7.34188 0.882154C8.55298 0.459932 9.78631 0.226599 11.0641 0.171043C12.8752 0.0932653 14.6752 0.0265986 16.4752 0.0154875C19.2863 -0.0067347 22.0863 -0.0067347 24.9085 0.0265986C26.4418 0.0377097 27.9751 0.104376 29.5084 0.226599C31.464 0.382154 33.3195 0.915488 34.9751 2.00438C37.2195 3.47104 38.6529 5.5266 39.3529 8.10438C39.664 9.27104 39.8195 10.4599 39.8751 11.6599C40.0862 16.1044 39.9862 20.5377 39.9751 24.9822C39.9751 26.4822 39.9084 27.9933 39.7751 29.4933C39.5973 31.6155 38.9862 33.6266 37.7195 35.371C36.1084 37.5933 33.9084 38.9155 31.2418 39.5044C29.9196 39.7933 28.5973 39.8822 27.2529 39.9044C24.8418 39.9377 20.0085 39.9488 20.0085 39.9488ZM20.0085 36.3488C22.2529 36.3155 24.4862 36.3266 26.7307 36.2822C27.8973 36.2599 29.064 36.2266 30.2084 35.9933C31.264 35.7822 32.2751 35.4488 33.164 34.8155C34.7751 33.6822 35.6529 32.0933 36.0195 30.1933C36.264 28.9266 36.2862 27.6377 36.3195 26.3488C36.364 25.1599 36.3751 23.9599 36.364 22.771C36.3529 19.6044 36.3306 16.4377 36.2973 13.271C36.2862 12.1044 36.2418 10.9377 36.0084 9.78215C35.7862 8.64882 35.4084 7.57104 34.6973 6.63771C33.5307 5.05993 31.8973 4.27104 30.0084 3.93771C28.8196 3.7266 27.6085 3.71549 26.3974 3.67104C25.1196 3.6266 23.8307 3.61549 22.5529 3.61549C19.0196 3.61549 15.4863 3.55993 11.9419 3.7266C10.9863 3.77104 10.0308 3.88215 9.09742 4.1266C7.28632 4.6266 5.85299 5.6266 4.89744 7.25993C4.17522 8.48215 3.88633 9.83771 3.79745 11.2377C3.70856 12.6933 3.653 14.1599 3.64189 15.6155C3.61967 18.6599 3.64189 21.7044 3.653 24.7377C3.653 25.7155 3.69745 26.6933 3.71967 27.6822C3.753 28.671 3.83078 29.6488 4.06411 30.6155C4.51967 32.571 5.55299 34.1155 7.30854 35.1266C8.51965 35.8155 9.84187 36.1155 11.2196 36.1933C12.6974 36.2822 14.1752 36.3266 15.653 36.3488C17.1085 36.371 20.0085 36.3488 20.0085 36.3488Z', 'M20.0142 9.73335C25.6698 9.68891 30.392 14.4111 30.2808 20.2C30.1697 25.6889 25.6809 30.1778 20.1587 30.2667C14.3809 30.3556 9.59204 25.5889 9.72537 19.7556C9.85871 14.2111 14.4365 9.6778 20.0142 9.73335ZM26.6475 19.9778C26.6475 16.3222 23.6698 13.3445 20.0031 13.3445C16.3365 13.3445 13.3587 16.3222 13.3587 19.9889C13.3587 23.6556 16.3253 26.6334 19.992 26.6334C23.6698 26.6334 26.6475 23.6556 26.6475 19.9778Z', 'M33.0683 9.33329C33.0683 10.6666 32.0016 11.7444 30.6683 11.7444C29.3461 11.7444 28.2461 10.6444 28.2461 9.32218C28.2461 7.98885 29.3239 6.92218 30.6794 6.92218C32.0239 6.93329 33.0683 7.98885 33.0683 9.33329Z'] },   // Instagram
     { h: 29, box: [0, 0, 75, 35.58], rule: ['nonzero'], d: ['M8.04045 2.72828V12.8154C8.04045 12.8154 11.5948 12.8154 13.497 12.671C14.9929 12.4091 15.2683 12.2647 15.5436 10.7687L16.0943 8.57771H17.7212L17.4459 13.3661L17.5903 18.2719H15.9499L15.5436 16.3562C15.1373 14.9929 14.5866 14.7159 13.497 14.585C12.1337 14.4406 8.04045 14.4406 8.04045 14.4406V22.9008C8.04045 24.5277 8.86649 25.2227 10.7687 25.2227H16.5006C18.2719 25.2227 20.0415 25.0784 21.1446 22.4945L22.6271 19.2155H24.0038C23.8594 19.8971 23.1778 25.9044 23.0468 27.2559C23.0468 27.2559 17.8656 27.125 15.688 27.125H5.86286L0 27.2559V25.7734L1.90224 25.3537C3.27897 25.0784 3.68528 24.672 3.68528 23.5824C3.68528 23.5824 3.82967 19.8971 3.82967 13.7572C3.82967 7.63247 3.68528 3.94551 3.68528 3.94551C3.68528 2.72492 3.27897 2.44958 1.90224 2.17423L0 1.77128V0.275346L5.73191 0.392872H16.645C18.8226 0.392872 22.4945 0 22.4945 0C22.4945 0 22.3635 2.30854 22.2191 7.7651H20.7232L20.1725 5.84943C19.6352 3.3965 18.8209 2.17591 17.3132 2.17591H8.73553C8.04045 2.17759 8.04045 2.30854 8.04045 2.72828ZM30.1286 3.80448H31.7689V9.53639L37.3699 9.26104L37.0945 11.8584L31.638 11.4386V21.5391C31.638 24.3984 32.595 25.4998 34.2353 25.4998C35.7178 25.4998 36.8192 24.6737 37.2255 23.9921L38.0381 24.9491C37.2255 26.8513 34.9169 27.8083 32.7259 27.8083C30.0111 27.8083 27.8066 26.1814 27.8066 23.0468V11.5813H24.5528V10.218C27.2828 9.94269 29.316 8.30237 30.1286 3.80448ZM41.8678 21.3931L42.9557 23.9904C43.362 25.0784 44.319 26.1814 46.4966 26.1814C48.8186 26.1814 49.7756 24.9491 49.7756 23.4531C49.7756 18.8092 40.6337 20.1742 40.6337 13.9033C40.6337 10.3624 43.493 8.70867 47.1783 8.70867C48.8186 8.70867 51.2715 8.98402 52.5039 9.53471C52.2285 10.898 52.0841 12.6693 52.0841 14.0343L50.7326 14.1652L49.7756 11.437C49.5002 10.7687 48.3988 10.2164 47.0473 10.2164C45.407 10.2164 43.7683 10.898 43.7683 12.6693C43.7683 16.8935 53.1855 15.9483 53.1855 22.2191C53.1855 25.7734 50.0509 27.6757 46.2213 27.6757C43.362 27.6757 40.4894 26.5743 40.4894 26.5743C40.7647 24.9474 40.6337 23.1778 40.4894 21.3931H41.8678ZM52.5055 34.4838C52.9118 32.9878 53.1872 31.0873 53.4625 29.3026L54.9585 29.1716L55.5092 32.0308C55.6401 32.7125 56.0464 33.2632 57.1361 33.2632C58.9073 33.2632 61.2293 32.1752 63.4187 28.3573C62.4482 26.0353 59.589 18.5456 56.9917 12.8137C56.31 11.306 56.1791 11.1734 55.2338 10.898L54.5387 10.6361V9.25936L58.6437 9.40375L63.6806 9.12841V10.4934L62.4482 10.7687C61.4912 10.8997 61.0967 11.4369 61.0967 11.9893C61.0967 12.1337 61.0967 12.2647 61.2276 12.54C61.4896 13.3661 63.6806 19.4925 65.3209 23.5841C66.6724 20.7249 69.2698 14.3113 69.6761 13.2217C69.8205 12.671 69.9514 12.54 69.9514 12.1337C69.9514 11.4386 69.5451 11.0323 68.5999 10.7704L67.6294 10.4934V9.13008L71.4591 9.26104L75 9.13008V10.4934L74.3183 11.0306C72.955 11.5813 72.8107 11.7123 72.2717 12.8137L66.2779 26.848C62.7236 34.9018 59.0383 35.5835 56.4527 35.5835C54.8141 35.5852 53.5817 35.1654 52.5055 34.4838Z'] }   // Etsy
   ];
-  // ?opening=industry: the other version. Each company's industry, as the site names it, in place of the year. Words take a little longer to read
-  var WORDS = /[?&]opening=industry/.test(location.search) && ['Gaming', 'Shopping', 'Banking', 'Sports', 'Music', 'Learning', 'Extended Reality', 'Productivity'];
-  if (WORDS) { AT = [0, 2.2, 2.95, 3.7, 4.45, 5.2, 5.95, 6.7]; GO = 7.8; }
   var LOGO = 'M31.8643 59.7236L35.3652 49.6846H38.001L42.2471 64H39.4697L36.5127 53.5996L32.9707 64H30.8184L27.1152 53.7803L24.5801 64H21.7637L25.5059 49.6846H28.1621L31.8643 59.7236ZM16.9258 41.8047L12.4492 51.4072L21.9971 46.8301L23.8535 48.6699L16.7412 61.6416L14.7861 59.7041L20.042 50.3682L10.2109 55.1699L8.69531 53.667L13.2988 43.9385L4.30273 49.3154L2.31934 47.3496L15.0557 39.9512L16.9258 41.8047ZM61.6807 47.3496L59.6973 49.3154L50.7012 43.9385L55.3047 53.667L53.7891 55.1699L43.958 50.3682L49.2139 59.7041L47.2588 61.6416L40.1465 48.6699L42.0029 46.8301L51.5508 51.4072L47.0742 41.8047L48.9443 39.9512L61.6807 47.3496ZM14.5088 25.6631V28.2637L4.33398 31.7188L14.5088 35.3711V37.9922L0 41.6846V38.9053L10.3584 36.4033L0 32.751V30.626L10.541 27.1318L0 24.2139V21.4736L14.5088 25.6631ZM64 24.2139L53.459 27.1318L64 30.626V32.751L53.6416 36.4033L64 38.9053V41.6846L49.4912 37.9922V35.3711L59.666 31.7188L49.4912 28.2637V25.6631L64 21.4736V24.2139ZM23.8535 15.126L21.9971 16.9658L12.4492 12.3887L16.9258 21.9912L15.0557 23.8447L2.31934 16.4463L4.30273 14.4805L13.2988 19.8574L8.69531 10.1289L10.2109 8.62598L20.042 13.4277L14.7861 4.0918L16.7412 2.1543L23.8535 15.126ZM49.2139 4.0918L43.958 13.4277L53.7891 8.62598L55.3047 10.1289L50.7012 19.8574L59.6973 14.4805L61.6807 16.4463L48.9443 23.8447L47.0742 21.9912L51.5508 12.3887L42.0029 16.9658L40.1465 15.126L47.2588 2.1543L49.2139 4.0918ZM27.1152 10.2197L30.8184 0H32.9707L36.5127 10.4004L39.4697 0H42.2471L38.001 14.3154H35.3652L31.8643 4.27637L28.1621 14.3154H25.5059L21.7637 0H24.5801L27.1152 10.2197Z';   // the sunburst, 64 x 64
 
   /* ---------- The light, the logo and the name ---------- */
@@ -137,7 +134,7 @@ void main(){
   /* ---------- The stage ---------- */
   var host = document.createElement('div'); host.className = 'film-veil'; host.setAttribute('aria-hidden', 'true');
   var cv = document.createElement('canvas'), strip = document.createElement('canvas'), X = strip.getContext('2d');
-  strip.className = 'film-years'; host.appendChild(cv); host.appendChild(strip); document.body.appendChild(host);
+  strip.className = 'film-words'; host.appendChild(cv); host.appendChild(strip); document.body.appendChild(host);
   var film = window.WHFilm = { on: true, home: home, hold: hold };   // shuffle.js asks `on`, and calls home() once Home is there to be shown
   var gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }), U = {}, live = true;
   function compile(p, type, src) {
@@ -176,31 +173,26 @@ void main(){
     gl.texParameteri(T, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(T, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.generateMipmap(T);
   }
 
-  /* Where things sit, in CSS px. One line across the page, all of it in proportion to the page's width; on a phone the logo, the two names and
-     the year stand under one another at the bottom left. */
+  /* Where things sit, in CSS px. One line across the page, all of it in proportion to the page's width; on a phone the logo, the name and
+     the industry stand under one another at the bottom left. */
   var W, H, S, L = {}, cap = 9e6, LBOX = 2;   // LBOX: the logo fills half of its texture, leaving room for its haze
   function size() {
     W = host.clientWidth || innerWidth; H = host.clientHeight || innerHeight;
     S = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(cap / (W * H)));          // the screen's own resolution
     cv.width = Math.round(W * S); cv.height = Math.round(H * S); S = cv.width / W;
-    var tall = W < 700 && H > W, k, f, base, names, s, c, x = sheet(1, 1).getContext('2d'), one, two = 0;   // one, two: how wide the name and the longest industry are, at 1px
-    type(x, 100); one = x.measureText('Wesley Haines').width / 100; if (WORDS) two = Math.max.apply(null, WORDS.map(function (g) { return x.measureText(g).width / 100; }));
+    var tall = W < 700 && H > W, k, f, base, s, c, x = sheet(1, 1).getContext('2d'), one, two;   // one, two: how wide the name and the longest industry are, at 1px
+    type(x, 100); one = x.measureText('Wesley Haines').width / 100; two = Math.max.apply(null, WORDS.map(function (g) { return x.measureText(g).width / 100; }));
     if (tall) {
-      k = Math.min(W / 390, H / 620, 1.5); f = 112 * k; base = H - 100 * k;
-      L = { cx: 60 * k, cy: base - f * .86 * 2 - 147 * k, logo: 72 * k, font: f, left: 22 * k, base: base, names: base - f * .86 * 2, year: 22 * k, marks: H - 54 * k, mk: .92 * k, mx: 28 * k, gap: 40 * k };
-      names = ['Wesley', 'Haines'];
-      if (WORDS) {   // the longest industry spans the page, so everything is set at its size and the name fits on one line
-        L.font = f = Math.min(f, (W - 44 * k) / two); L.names = base - f; L.cy = L.names - f * .78 - 56 * k; names = ['Wesley Haines'];
-      }
+      k = Math.min(W / 390, H / 620, 1.5); f = Math.min(112 * k, (W - 44 * k) / two); base = H - 100 * k;   // the longest industry spans the page
+      L = { cx: 60 * k, cy: base - f * 1.78 - 56 * k, logo: 72 * k, font: f, left: 22 * k, base: base, names: base - f, word: 22 * k, marks: H - 54 * k, mk: .92 * k, mx: 28 * k, gap: 40 * k };
     } else {
-      k = Math.min(W / 1440, H / 480); f = 158 * k;
-      if (WORDS) f = Math.min(f, (W - 134 * k) / (144 / 158 + one + two));   // the name and the longest industry meet with a space between them
+      k = Math.min(W / 1440, H / 480);
+      f = Math.min(158 * k, (W - 134 * k) / (144 / 158 + one + two));   // the name and the longest industry meet with a space between them
       s = f / 158; base = H / 2 - 44 * k + f * .27;
-      L = { cx: 40 * k + 59 * s, cy: H / 2 - 44 * k, logo: 118 * s, font: f, left: 40 * k + 144 * s, base: base, names: base, year: W - 44 * k, marks: base + 92 * k, mk: 1.18 * k, mx: W - 52 * k, gap: 0 };
-      names = ['Wesley Haines'];
+      L = { cx: 40 * k + 59 * s, cy: H / 2 - 44 * k, logo: 118 * s, font: f, left: 40 * k + 144 * s, base: base, names: base, word: W - 44 * k, marks: base + 92 * k, mk: 1.18 * k, mx: W - 52 * k, gap: 0 };
     }
     L.tall = tall; L.k = k;
-    // what stands under the year: its widths, and the place of each in the line. Never so small that it can't be read
+    // the marks: their widths, and the place of each in the line. Never so small that it can't be read
     var room = W - 104 * k, sum = function () { return L.w.reduce(function (a, b) { return a + b; }, 0); };
     if (!tall) L.mk = Math.max(L.mk, .86);
     L.w = MARKS.map(function (m) { return m.box[2] / m.box[3] * m.h * L.mk; });
@@ -216,36 +208,22 @@ void main(){
     x.translate(n, n); x.scale(n / 32, n / 32); x.fill(new Path2D(LOGO)); texture(0, half(half(c))); L.tex = n / S;   // drawn at 4x and halved twice: the browser's own edges are stepped
     var F = f * S, by = Math.round(F * 1.2), pad = Math.round(F * .2);
     x = sheet(1, 1).getContext('2d'); type(x, F);
-    var wide = Math.max.apply(null, names.map(function (s) { return x.measureText(s).width; }));
-    c = sheet(Math.ceil(wide + pad * 2), Math.round(F * (1.8 + (names.length - 1) * .86))); x = c.getContext('2d'); type(x, F);
-    names.forEach(function (s, i) { x.fillText(s, pad, by + Math.round(i * F * .86)); });
+    c = sheet(Math.ceil(x.measureText('Wesley Haines').width + pad * 2), Math.round(F * 1.8)); x = c.getContext('2d'); type(x, F);
+    x.fillText('Wesley Haines', pad, by);
     texture(1, c); L.name = [Math.round(L.left * S) - pad + c.width / 2, Math.round(L.names * S) - by + c.height / 2, c.width, c.height];
-    // the strip holds the year and the marks, with room for the digits to turn
+    // the strip holds the industry and the marks, with room for the letters to turn
     L.top = Math.max(0, Math.floor(base - f * 1.35)); L.high = Math.min(H, Math.ceil(L.marks + 40 * Math.max(k, L.mk))) - L.top;
     strip.width = cv.width; strip.height = Math.round(L.high * S); strip.style.top = L.top + 'px'; strip.style.height = L.high + 'px'; drawn = '';
   }
   function type(x, f) { x.font = FACE(f); if ('letterSpacing' in x) x.letterSpacing = TRACK * f + 'px'; x.fillStyle = '#fff'; }
 
-  /* ---------- The year and the marks ---------- */
+  /* ---------- The industry and the marks ---------- */
   var drawn = '';
-  function year(t, y, al) {   // each digit gives way upward as the next one comes up into its place; a digit that stays, stays
-    var f = L.font, i = 0; while (i < 7 && t >= AT[i + 1] - .05) i++;
-    var a = YEARS[Math.max(0, i - 1)], b = YEARS[i], dt = i ? t - AT[i] + .05 : 9, wide = function (c) { return X.measureText(c).width; };
-    X.font = FACE(f); X.fillStyle = '#fff'; if ('letterSpacing' in X) X.letterSpacing = '0px';
-    var e = [0, 1, 2, 3].map(function (j) { return a[j] === b[j] ? 1 : out4((dt - (j - 2) * .04) / .62); });
-    var w = e.map(function (v, j) { return mix(wide(a[j]), wide(b[j]), v) + TRACK * f; });
-    var x = L.tall ? L.year : L.year - w.reduce(function (p, q) { return p + q; }, 0) + TRACK * f;
-    var put = function (c, j, o, dy) { if (o > .003) { X.globalAlpha = al * o; X.fillText(c, x + (w[j] - TRACK * f - wide(c)) / 2, y + dy); } };
-    e.forEach(function (v, j) {
-      if (v >= 1) put(b[j], j, 1, 0); else { put(a[j], j, 1 - ss(0, .55, v), -f * .42 * v); put(b[j], j, ss(.25, .95, v), f * .42 * (1 - v)); }
-      x += w[j];
-    });
-  }
-  function industry(t, y, al) {   // the same turn, a word at a time: it gives way as one, and the next comes up into its place letter by letter
+  function industry(t, y, al) {   // a word gives way upward as one, and the next comes up into its place letter by letter
     var f = L.font, i = 0; while (i < 7 && t >= AT[i + 1] - .05) i++;
     var dt = i ? t - AT[i] + .05 : 9, word = WORDS[i], x, v;
     type(X, f);
-    var left = function (s) { return L.tall ? L.year : L.year - X.measureText(s).width - TRACK * f; };
+    var left = function (s) { return L.tall ? L.word : L.word - X.measureText(s).width - TRACK * f; };
     if ((v = out4(dt / .5)) < 1 && i) { X.globalAlpha = al * (1 - ss(0, .55, v)); X.fillText(WORDS[i - 1], left(WORDS[i - 1]), y - f * .34 * v); }
     x = left(word); if (dt > 1.2) { X.globalAlpha = al; X.fillText(word, x, y); return; }
     for (var j = 0; j < word.length; j++) {
@@ -253,7 +231,7 @@ void main(){
       X.globalAlpha = al * ss(.2, .9, v); X.fillText(word[j], x + X.measureText(word.slice(0, j + 1)).width - X.measureText(word[j]).width, y + f * .42 * (1 - v));
     }
   }
-  function marks(P, y, al) {   // they stand in one line and the line glides, so the company of the year is always under the year
+  function marks(P, y, al) {   // they stand in one line and the line glides, so the company is always under its industry
     var i = Math.min(6, Math.floor(P)), end = function (n) { return L.tall ? L.at[n] : L.at[n] + L.w[n]; }, A = mix(end(i), end(i + 1), P - i), k = L.k;
     MARKS.forEach(function (m, n) {
       var d = n - P, q = Math.abs(d), near = 1 - ss(0, 1, q), w = L.w[n], x = L.mx + L.at[n] - A, h = m.h * L.mk, o;
@@ -268,7 +246,7 @@ void main(){
     for (i = 1; i < 8; i++) { P += io((t - AT[i] + .24) / .66); if (t > AT[i] - .06 && t < AT[i] + 1.25) turn = t; }
     var now = [a.toFixed(3), y.toFixed(2), P.toFixed(4), turn].join(); if (now === drawn) return; drawn = now;   // nothing has moved
     X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, strip.width, strip.height); if (a < .004) return;
-    X.setTransform(S, 0, 0, S, 0, -L.top * S); (WORDS ? industry : year)(t, L.base + y, a); marks(P, L.marks + y, a);
+    X.setTransform(S, 0, 0, S, 0, -L.top * S); industry(t, L.base + y, a); marks(P, L.marks + y, a);
   }
 
   /* ---------- Where the logo lands ---------- */
@@ -302,7 +280,7 @@ void main(){
     if (held) { draw(held[0], held[1]); words(held[0], held[1]); requestAnimationFrame(frame); return; }
     if (dt > 30 && dt < 400 && ++slow === 8 && cap > 1e6) { cap *= .5; slow = 0; size(); }      // a struggling machine draws fewer pixels
     t += Math.min(dt, 250) / 1000;
-    if (!leave && (there ? want || t > GO : t > GO + 6)) go();   // the last year waits for Home, though not forever
+    if (!leave && (there ? want || t > GO : t > GO + 6)) go();   // the last one waits for Home, though not forever
     if (leave) {
       leave.ms += Math.min(dt, 250);
       var out = Math.min(1, leave.ms / leave.of), at = from < 2.5 ? Math.max(t, from + (2.5 - from) * Math.min(1, out * 3.2)) : t;   // skipped early: the logo hurries to its end
@@ -359,5 +337,5 @@ void main(){
     size(); addEventListener('resize', resized);
     if (still) { picture(); setTimeout(fade, 2600); } else requestAnimationFrame(frame);
   }
-  (document.fonts && document.fonts.load ? document.fonts.load(FACE(100), 'Wesley Haines 0123456789') : Promise.resolve()).then(begin, begin); setTimeout(begin, 1200);
+  (document.fonts && document.fonts.load ? document.fonts.load(FACE(100), 'Wesley Haines') : Promise.resolve()).then(begin, begin); setTimeout(begin, 1200);
 })();
