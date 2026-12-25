@@ -407,8 +407,7 @@
     FY = { x: 0, y: 0, h: 0 },
     soften = 0,
     frames = 0,
-    bare = false,
-    aside = 1;
+    bare = false;
   var MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var KEYS = [
     'x',
@@ -3026,7 +3025,7 @@
     },
 
   };
-  // Zoom, Inside, Skyline and Reeds are drawn on the graphics chip (assets/js/scenes.js), and work with what is in here
+  // Reeds is drawn on the graphics chip (assets/js/scenes.js), and works with what is in here
   if (window.homeScenes) {
     var scenes = homeScenes({
       D: D,
@@ -3068,12 +3067,6 @@
       },
       live: function (t) {
         live.textContent = t;
-      },
-      // how much of the greeting and the lines about Wesley can be seen: they step aside on the way
-      words: function (v) {
-        if (aside === v) return;
-        aside = v;
-        voice.style.opacity = v < 1 ? v : '';
       },
     });
     for (var sn in scenes) LAY[sn] = scenes[sn];
@@ -4107,7 +4100,7 @@
     }
     var ht = 'translate(' + F(HS.x.v) + 'px,' + F(HS.y.v) + 'px) scale(' + (HS.s.v / 100).toFixed(4) + ') translate(' + F(-HS.ax.v * 100) + '%,0)';
     if (fc.ht !== ht) hello.style.transform = fc.ht = ht;
-    var ho = F(clamp(HS.o.v, 0, 1) * aside);
+    var ho = F(clamp(HS.o.v, 0, 1));
     if (fc.ho !== ho) hello.style.opacity = fc.ho = ho;
     lit(now);
     flag('lh', lh, 'on', sy > V.H * 0.18);
@@ -4972,7 +4965,7 @@
       i = hit();
       if (i === -2) i = sel;
       if (!(i >= 0)) return null;
-      if (L.says) return k(L.scene + (L.work() ? '' : '-word') + i, D[i].k, L.says());
+      if (L.says) return k(L.scene + i, D[i].k, L.says());
       return k(cards[i].el, D[i].k, sy > V.H * 0.08 ? '' : cur === 'sentence' ? D[i].n : 'Open');
     },
     // Home has opened on Canvas and is on screen now: the cursors may start
