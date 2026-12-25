@@ -24,13 +24,13 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-The button beside the sun/moon on Home deals the same projects into six other layouts: Deck, Orbit, Gallery, Part, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
+The button beside the sun/moon on Home deals the same projects into five other layouts: Deck, Orbit, Gallery, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the sentence, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
 - `assets/css/home-original.css` belongs to the Original layout alone.
 
-Three of them have a second scene, and flow into it and back:
+Three layouts have a second scene, and flow into it and back:
 
 | Layout | Second scene | How it gets there |
 | --- | --- | --- |
@@ -39,6 +39,8 @@ Three of them have a second scene, and flow into it and back:
 | Orbit | One project as a cover | By itself after a few seconds, or by choosing a project |
 
 `THEN` in `home-views.js` pairs them. In a second scene, choosing the project opens it, and Escape or a press on the empty page goes back. The second scenes have no tile of their own in the menu.
+
+The sentence also has an opening, `part` in `LAY`: the eight projects' names. Point at one and its letters part around its work. Left alone, or after a press on the empty page, every name opens at once and turns into its word, and Home is itself again. Sentence in the menu plays it from any layout, and from Home as well; a plain visit to Home does not.
 
 To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 

@@ -2160,6 +2160,7 @@ body:not(.is-word) .word__cap > *,
 .part__n {
   position: absolute;
   height: 1em;
+  transform-origin: 0 0;
   color: var(--nm);
   white-space: nowrap;
   visibility: hidden;
@@ -2180,6 +2181,25 @@ body:not(.is-word) .word__cap > *,
   visibility: inherit;
   opacity: 0;
   transition: opacity 0.2s;
+}
+/* on their way into the sentence, or back */
+.part.ride {
+  display: block;
+}
+.part.ride .part__n {
+  transition: none;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+.sent.ride {
+  visibility: visible;
+  transition: none;
+}
+.sent.ride a {
+  filter: none !important;
+  transition: none !important;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
 }
 .part__n span {
   position: absolute;
