@@ -3,7 +3,7 @@
    the browser has no mask to work out on every frame, and lets them swell under the pointer and run outward from whatever is put down on
    Canvas. Home draws its own; its other layouts (home-views.js) draw theirs. */
 window.homePaper = function (grid) {
-  var root = document.documentElement, W = 0, H = 0, D = 1, gap = 24, ox = 0, oy = 0, was = '', busy = false, ink = '', worn = '', last = 0, dots = null;
+  var root = document.documentElement, W = 0, H = 0, D = 1, gap = 32, ox = 0, oy = 0, was = '', busy = false, ink = '', worn = '', last = 0, dots = null;
   var s = { x: 0, y: 0, o: 0 }, R = 120, g = grid.getContext('2d');
   function dot(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
   // one dot of the paper, to be repeated
@@ -22,7 +22,7 @@ window.homePaper = function (grid) {
       W = root.clientWidth; phone = W < 800; wide = W >= 1000 || (W >= 760 && W > vh * 1.12);
       H = Math.max(vh, phone ? 620 : wide ? 660 : 760); D = (devicePixelRatio || 1) >= 1.75 ? 2 : 1;
       // the first dot is at the corner of Canvas's paper, so that its boxes start on one
-      gap = phone ? 20 : 24; ox = phone ? 16 : wide ? Math.round(Math.max(18, Math.min(34, W * .018))) : 24; oy = phone ? 76 : W > 1500 ? 94 : 82;
+      gap = phone ? 28 : 32; ox = phone ? 16 : wide ? Math.round(Math.max(18, Math.min(34, W * .018))) : 24; oy = phone ? 76 : W > 1500 ? 94 : 82;
       grid.style.height = H + 'px'; grid.style.backgroundSize = gap + 'px ' + gap + 'px';
       grid.style.backgroundPosition = (ox % gap) - gap / 2 + 'px ' + ((oy % gap) - gap / 2) + 'px';
       grid.width = Math.round(W * D); grid.height = Math.round(H * D); was = worn = '';

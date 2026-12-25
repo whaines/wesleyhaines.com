@@ -344,41 +344,6 @@
 .nav-inq__dot { position: absolute; right: 7px; top: 7px; width: 9px; height: 9px; border-radius: 9px; background: var(--q-pink); box-shadow: 0 0 0 2px var(--neutral-paper); scale: 0; transition: scale .6s var(--ease); }
 .has-draft .nav-inq__dot { scale: 1; }
 
-/* Services: the first question takes the form's place */
-.svc-door { display: flex; flex-direction: column; justify-content: center; gap: 24px; min-width: 0; padding: 32px 16px 16px; border: 2px solid var(--neutral-ink-a12); border-radius: 16px; background: var(--svc-card); color: var(--neutral-ink); }
-.svc-door__title { margin: 0; font: italic 400 44px/46px var(--font-serif); letter-spacing: -0.04em; text-wrap: balance; }
-.svc-door__intro { max-width: 46ch; margin: 10px 0 0; font: 500 16px/21px var(--font-sans); letter-spacing: -0.03em; color: #737373; }
-[data-theme="dark"] .svc-door__intro { color: #8e8e8e; }
-.svc-door__mail { margin: 0; font: 500 16px/19px var(--font-sans); letter-spacing: -0.04em; color: #737373; }
-[data-theme="dark"] .svc-door__mail { color: #8e8e8e; }
-.svc-door__mail .inq__link { color: var(--neutral-ink); }
-.svc-door__back { display: none; }
-html:not(.js) .svc-door :is(.svc-door__intro, .inq-cards) { display: none; }
-.has-draft .svc-door__back { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; width: 100%; padding: 18px 18px 18px 20px; border-radius: 16px; text-align: left; color: var(--neutral-ink); background: color-mix(in srgb, var(--brand-readme-solid) 24%, transparent); }
-.svc-door__back b { display: block; font: 600 16px/20px var(--font-sans); letter-spacing: -0.04em; }
-.svc-door__back q { display: block; margin-top: 4px; font: italic 400 22px/26px var(--font-serif); letter-spacing: -0.03em; quotes: none; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; padding-bottom: 2px; }
-.svc-door__back > span:last-child { font: 600 16px/20px var(--font-sans); letter-spacing: -0.04em; white-space: nowrap; }
-@media (min-width: 800px) {
-  .svc-door { padding: 48px 24px 24px; }
-  .svc-door__title { font-size: 72px; line-height: 70px; }
-  .svc-door .inq-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .svc-door .inq-card { height: 280px; }
-  .svc-door .inq-card__name { font-size: 40px; }
-}
-@media (min-width: 1280px) {
-  .svc-split.svc-split--door { min-height: 0; align-items: stretch; }
-  .svc-door { flex: 1 1 0; padding: 40px; }
-  .svc-door { justify-content: center; }
-  .svc-door > [data-inquiry-cards] { margin-top: 8px; }
-  .svc-door .inq-cards { gap: 10px; }
-  .svc-door li { display: grid; }
-  .svc-door .inq-card { padding-inline: 8px; height: clamp(290px, 22vw, 380px); }
-  .svc-door .inq-card__art img { max-width: 72%; }
-  .svc-door .inq-card__art--round img { height: auto; width: min(76%, 136px); max-width: none; }
-  .svc-door .inq-card__name { font-size: 34px; }
-  .svc-door .inq-card__sub { font-size: 14px; line-height: 17px; }
-}
-
 /* The end of a project: the moment someone is most likely to think of their own */
 .like { position: relative; display: grid; justify-items: center; gap: 28px; padding: 64px 16px 56px; border-radius: 16px; text-align: center; color: var(--brand); background: linear-gradient(color-mix(in srgb, var(--brand) 9%, transparent), color-mix(in srgb, var(--brand) 20%, transparent)); }
 /* It closes the project's tiles, so it sits as far from them as they do from each other */
@@ -417,6 +382,6 @@ html:not(.js) .svc-door :is(.svc-door__intro, .inq-cards) { display: none; }
 .inq-plain .cta { --cta-fill: var(--neutral-ink); --cta-ink: var(--neutral-paper); }
 
 @media (forced-colors: active) {
-  .blank::before { border: 1px solid CanvasText; } .inq-card, .inq-next, .inq__send, .inq__chip, .inq__menu, .svc-door__back, .like__go { border: 1px solid ButtonText; }
+  .blank::before { border: 1px solid CanvasText; } .inq-card, .inq-next, .inq__send, .inq__chip, .inq__menu, .like__go { border: 1px solid ButtonText; }
   .inq__opt:has(input:checked), .inq__kind input:checked + span { outline: 2px solid Highlight; }
 }

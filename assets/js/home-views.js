@@ -1080,7 +1080,7 @@
       R: R,
       cards: function () {
         return [].map.call(R.querySelectorAll('.gallery > .gcard'), function (c) {
-          return { k: c.getAttribute('href').split('/').pop(), el: c, img: c.querySelector('.gcard__img'), h: c.querySelector('.gcard__title') };
+          return { k: c.getAttribute('href').split(/[\/#]/).pop(), el: c, img: c.querySelector('.gcard__img'), h: c.querySelector('.gcard__title') };
         });
       },
       hello: function () {
@@ -1181,7 +1181,7 @@
       l: 'San Francisco, CA',
       q: 'How might we make streaming a video game just as simple as streaming a movie?',
     },
-    { k: 'services', n: 'Services', c: 'Start an inquiry', photo: 1 },
+    { k: 'services', to: 'me#services', n: 'Services', c: 'Start an inquiry', photo: 1 },
     { k: 'me', n: 'Read.me', c: 'About', photo: 1 },
   ];
   var N = 8,
@@ -1251,7 +1251,7 @@
   /* ---------- elements ---------- */
   var cards = D.map(function (d, i) {
     var a = el('a', 'card c-' + d.k + (d.photo ? ' ph' : ''));
-    a.href = U + d.k;
+    a.href = U + (d.to || d.k);
     a.dataset.i = i;
     a.draggable = false;
     a.setAttribute('aria-label', d.photo ? d.n + ', ' + d.c : [d.n, d.c, d.r, d.l].join(', '));
@@ -1371,7 +1371,7 @@
     ruleV = el('div', 'rule'), // and the lines that show when things line up
     ruleH = el('div', 'rule'),
     mate = el('div', 'mate', '<svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="' + ARROW + '"/></svg><b>You</b>'),
-    ghost = el('div', 'ghost sf', '<span>Your idea here</span>'), // the place on Canvas left open for someone else's box
+    ghost = el('a', 'ghost sf', '<span>Inquire within</span>'), // the place on Canvas left open for whoever is looking
     cov = el('div', 'cov', '<i class="cov__f"></i><i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covF = $('.cov__f', cov),
     covQ = $('.cov__q', cov),
@@ -1431,8 +1431,9 @@
   stage.parentNode.insertBefore(tools, stage);
   mate.last = {};
   var hands = []; // the cursors that draw Canvas when it opens, one for each box
+  ghost.href = 'inquiry';
   [orb, ghost, pickd, ruleV, ruleH, mate, cov, wordE].concat(orbS, orbN).forEach(function (e) {
-    e.setAttribute('aria-hidden', 'true');
+    if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
   [sent, hello, voice].concat(rows).forEach(function (e) {
@@ -1741,10 +1742,10 @@
      it stands. Letters that the two share slide to their new places and the others roll over between them, and the room that a long name
      gives up goes to its work, which opens out of it. The lines, the commas and the size of the type stay as they are. */
   var spell = null, // while there are names in the sentence: what is happening, since when, and for how long names stay to be read
-    TURN = 1000,
-    STEP = 135;
+    TURN = 620,
+    STEP = 60;
   function spellOn() {
-    spell = { is: 'names', t: 0, wait: 2100, at: [], q: [], s: [], want: -1 };
+    spell = { is: 'names', t: 0, wait: 1300, at: [], q: [], s: [], want: -1 };
   }
   // its words turn back into names, are read, and turn again
   function spellBack() {
@@ -1753,7 +1754,7 @@
     spellOn();
     spell.is = 'back';
     spell.t = performance.now();
-    spell.wait = 1300;
+    spell.wait = 900;
     spellSet();
     if (api.on) api.on(cur, false);
   }
@@ -3847,7 +3848,7 @@
         var i = this.on;
         stage.style.cursor = e
           ? this.tip({ nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' }[e])
-          : i > 11 || (i < 0 && this.idea(x, y))
+          : i > 11
             ? 'text'
             : this.tip('arrow');
         return i < ALL ? i : -1;
@@ -4040,19 +4041,8 @@
         this.ready = null;
         if (this.cut) return !(this.cut = false);
         if ((!r || r.type === 'draw') && this.tool !== 'box' && this.idea(P.x, P_y())) {
-          // the open place becomes a box of their own, ready to write in
-          var g = G.idea,
-            n = 1;
-          this.snap();
-          this.used = true;
-          tools.classList.add('used');
-          this.set.box.push({ n: n, k: 'spotify', c: [0, 0, 0, 0], txt: '' });
-          this.put(12, { l: g.l - 1, t: g.t, w: g.w + 2, h: g.h + 1 });
-          this.front(12);
-          this.store(true);
-          this.fit(n);
-          live.textContent = 'Box ' + n + ' drawn';
-          this.write(n);
+          this.pick(-1);
+          ghost.click();
           return true;
         }
         if (!r || r.type === 'draw') {
@@ -4265,7 +4255,7 @@
       },
       // where the one cursor waits: beside the place left open, or else beside the greeting
       spot: function (now) {
-        var g = !this.set.box.length && G.idea,
+        var g = G.idea,
           b = this.box(10),
           fx = RM ? 0 : Math.sin(now / 1700) * 5,
           fy = RM ? 0 : Math.cos(now / 1300) * 4;
@@ -4348,19 +4338,18 @@
       // is this on the open place?
       idea: function (x, y) {
         var g = G.idea;
-        return !!g && !this.set.box.length && !this.op && !this.draw && x > g.l && x < g.l + g.w && y > g.t && y < g.t + g.h;
+        return !!g && !this.op && !this.draw && x > g.l && x < g.l + g.w && y > g.t && y < g.t + g.h;
       },
       // the one cursor waits by the open place, goes to the visitor's pointer as soon as there is one, and from then on it is theirs
       rest: function (now) {
         var g = G.idea,
           quiet = open < 0 && !piled && !this.draw,
-          free = quiet && !this.set.box.length,
           m,
           s,
           p,
           f;
-        flag('gh', ghost, 'on', !!g && free && !(this.op && this.op.type === 'draw'));
-        flag('gp', ghost, 'at', free && !this.used && P.on && this.on < 0 && this.idea(P.x, P_y()));
+        flag('gh', ghost, 'on', !!g && quiet && !(this.op && this.op.type === 'draw'));
+        flag('gp', ghost, 'at', quiet && P.on && this.on < 0 && this.idea(P.x, P_y()));
         if (!this.mine) return;
         s = this.spot(now);
         m = this.at0 || (this.at0 = s);
@@ -5709,7 +5698,7 @@
   function openP(i, quiet) {
     if (i < 0 || open >= 0 || piled) return;
     if (i >= N) {
-      top.location.href = U + D[i].k;
+      top.location.href = U + (D[i].to || D[i].k);
       return;
     }
     setHov(-1, true);

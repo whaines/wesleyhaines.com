@@ -2,7 +2,7 @@
    Opens over any page from anything with [data-inquiry]:
      data-inquiry             asks what it is about first
      data-inquiry="project"   goes straight to that sentence (project, role or hello)
-     data-service="…"         with "help to…" already answered (Services)
+     data-service="…"         with "help to…" already answered (the services on About)
      data-from="spotify"      "Your Spotify work brought me here." (the end of each project)
    It is also a page of its own, to link to from anywhere: /inquiry asks first; /inquiry?project, ?role and ?hello go straight to
    that sentence, and &from=spotify can be added.
@@ -60,7 +60,7 @@
       gist: 'Anything else', link: 'A link to share', start: function () { return ['I loved your…', 'I’m curious about…', 'Could we talk about…']; } }
   };
   var ORDER = ['project', 'role', 'hello'];
-  var SERVICE = { 'Define your opportunity': 0, 'Design your future': 1, 'Build your system': 2, 'Forge new ground with AI': 3 };   // "Start with this" on Services
+  var SERVICE = { 'Define your opportunity': 0, 'Design your future': 1, 'Build your system': 2, 'Forge new ground with AI': 3 };   // "Start with this" on About
   /* Projects, for "Your Spotify work brought me here" and for what to see next */
   var WORK = {
     etsy: ['Etsy', 'orange'], instagram: ['Instagram', 'pink'], duolingo: ['Duolingo', 'purple'], spotify: ['Spotify', 'green'], nike: ['Nike', 'brown'],
@@ -80,8 +80,7 @@
   }
   function forget() { S = { kind: null, from: null, v: {}, step: 0 }; try { localStorage.removeItem(KEY); } catch (e) {} mark(); }
   function mark() {
-    var on = typed(); root.classList.toggle('has-draft', on);
-    Array.prototype.forEach.call(document.querySelectorAll('[data-draft-text]'), function (el) { el.textContent = on ? message().text : ''; });
+    root.classList.toggle('has-draft', typed());
   }
   var ids = function () { return KINDS[S.kind].says.map(function (s) { return s[0]; }); };
   var need = function () { return ids().filter(function (id) { return !F[id].opt; }); };
@@ -708,12 +707,11 @@
   }
 
   /* ---------- Ways in ---------- */
-  var IN = '[data-inquiry], .svc-door .inq-card';
-  Array.prototype.forEach.call(document.querySelectorAll(IN), function (n) { n.setAttribute('aria-haspopup', 'dialog'); if (n.tagName === 'A') n.setAttribute('role', 'button'); });   // plain links to Services until this runs
+  var IN = '[data-inquiry]';
+  Array.prototype.forEach.call(document.querySelectorAll(IN), function (n) { n.setAttribute('aria-haspopup', 'dialog'); if (n.tagName === 'A') n.setAttribute('role', 'button'); });   // plain links to /inquiry until this runs
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest(IN); if (!b || el.contains(b) || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); e.stopPropagation();
-    if (b.classList.contains('inq-card')) { open({ kind: b.dataset.kind, source: b }); return; }
     var s = b.dataset.service, h = s in SERVICE ? F.help.of[SERVICE[s]][0] : null;
     open({ source: b, kind: b.dataset.inquiry || (h ? 'project' : null), from: b.dataset.from || null, help: h });
   }, true);
