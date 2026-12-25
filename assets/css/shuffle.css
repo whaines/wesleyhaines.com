@@ -269,27 +269,12 @@
 .shuf .mini em.h {
   font-size: 9px;
 }
-.shuf .m-orbit .mini {
-  background: color-mix(in srgb, #1db954 9%, var(--paper));
-}
 .shuf .m-orbit .mini i:nth-of-type(n + 3):nth-of-type(-n + 5) {
   z-index: 1;
-}
-.shuf .m-word .mini b:nth-of-type(3) {
-  background: #f5017c;
 }
 .shuf [data-l="canvas"] .mini b {
   background: none;
   border: 1px dashed var(--grey);
-}
-.shuf .m-word .mini {
-  background: color-mix(in srgb, #f5017c 9%, var(--paper));
-}
-.shuf .m-cover .mini i {
-  z-index: 1;
-}
-.shuf [data-l="deck"] .mini i {
-  box-shadow: 0 0 0 0.75px var(--paper);
 }
 .shuf [data-l="canvas"] .mini i:nth-of-type(2) {
   outline: 1px solid var(--ink);
@@ -300,9 +285,6 @@
   inset: 0;
   width: 100%;
   height: 100%;
-}
-.shuf [data-l="canvas"] .mini {
-  background: radial-gradient(circle, var(--hair) 0.8px, transparent 1px) 3px 3px/7px 7px var(--paper);
 }
 .shuf .ring {
   position: absolute;
@@ -434,7 +416,7 @@
   margin-right: var(--bar, 0px);
 }
 /* Home opened again in the layout it was left in: wait for it rather than show the sentence first */
-.views-wait .home > :not(.shuf, .views, .sky, .inq) {
+.views-wait .home > :not(.shuf, .views, .sky, .paper, .inq) {
   visibility: hidden !important;
 }
 @media (min-width: 800px) {
