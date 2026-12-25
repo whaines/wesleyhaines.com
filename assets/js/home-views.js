@@ -3437,11 +3437,106 @@
       '</dd></div></dl><div class="act" style="--d:2"><a class="btn" href="' +
       U +
       d.k +
-      '" target="_blank" rel="noopener">View project' +
+'">View project' +
       ARR +
       '</a></div>';
     FY.h = focus.offsetHeight;
+    prep(i);
   }
+  /* ---------- Into a project's own page ----------
+     The words leave, and the picture, the color and the bottom bar stay exactly where they are: the next page starts out with them
+     (assets/js/arrive.js). So that it can do that at once, the page and its picture are fetched while the project is open here. */
+  var big = {}; // the picture that each project's page has, ready to be shown
+  function prep(i) {
+    var k = D[i].k;
+    if (big[k] || RM || !window.fetch) return;
+    big[k] = { src: '' };
+    fetch(U + k)
+      .then(function (r) {
+        return r.ok ? r.text() : '';
+      })
+      .then(function (t) {
+        var a = t && new DOMParser().parseFromString(t, 'text/html').querySelector('[data-vt-first] img'),
+          p = new Image();
+        if (!a) return (big[k] = 0);
+        p.onload = function () {
+          (p.decode ? p.decode() : Promise.resolve()).catch(function () {}).then(function () {
+            big[k].src = p.currentSrc || p.src;
+          });
+        };
+        p.onerror = function () {
+          big[k] = 0;
+        };
+        p.sizes = a.sizes;
+        p.srcset = a.srcset;
+        p.src = a.getAttribute('src');
+        big[k].p = p;
+      })
+      .catch(function () {
+        big[k] = 0;
+      });
+  }
+  var going = 0;
+  function leave(href) {
+    if (going) return;
+    var i = open,
+      k = D[i].k,
+      t0 = performance.now();
+    going = i + 1;
+    body.classList.add('is-going');
+    if (api.going) api.going(true);
+    if (pushed || deep) {
+      // first the steps that opening it made (a word of the sentence, then its project) are taken back, so that from its page Back is one step, to Home
+      quiet = true;
+      history.go(-(+!!pushed + +!!deep));
+      deep = false;
+    }
+    (function wait() {
+      var t = performance.now() - t0,
+        B = big[k];
+      if (!going) return;
+      if (t < 190 || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
+      if (B && B.src) {
+        var r = cards[i].art.getBoundingClientRect(),
+          d = dock.getBoundingClientRect(),
+          x = r.left,
+          y = r.top,
+          w = r.width,
+          h = r.height;
+        if (k === 'spotify') {
+          // its picture here is cut closer than the one on its page (trim() in shuffle.js)
+          w = r.width / 0.7554;
+          h = r.height / 0.7326;
+          x = r.left + r.width / 2 + w * 0.028 - w / 2;
+          y = r.top + r.height / 2 + h * 0.0025 - h / 2;
+        }
+        try {
+          sessionStorage.setItem(
+            'homeTo',
+            JSON.stringify({ k: k, t: Date.now(), s: B.src, c: getComputedStyle(root).getPropertyValue('--page'), r: { x: x, y: y, w: w, h: h }, m: { x: d.left + d.width / 2, y: d.top + d.height / 2 } }),
+          );
+        } catch (e) {}
+      }
+      top.location.assign(href);
+      setTimeout(stay, 6000);
+    })();
+  }
+  // still here, or here again
+  function stay() {
+    going = 0;
+    quiet = false;
+    body.classList.remove('is-going');
+    if (api.going) api.going(false);
+  }
+  addEventListener('pageshow', function (e) {
+    if (e.persisted) stay();
+  });
+  focus.addEventListener('click', function (e) {
+    var a = e.target.closest('.btn');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || open < 0 || RM) return;
+    e.preventDefault();
+    leave(a.href);
+  });
 
   /* ---------- measuring ---------- */
   function measure() {
@@ -4257,8 +4352,8 @@
   }
   var quiet = false; // the next step back only tidies the history
   addEventListener('popstate', function () {
-    if (quiet) return void (quiet = false);
     pushed = false;
+    if (quiet) return void (quiet = false);
     if (open >= 0) closeNow();
     else if (deep) unfold();
   });
@@ -4889,6 +4984,7 @@
     },
     // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
     back: function (i, r, fresh) {
+      stay();
       if (fresh && !RM) type([HELLOS[0]]); // the greeting is already written, as on Home
       if (open >= 0) {
         var had = pushed;

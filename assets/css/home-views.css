@@ -2606,3 +2606,15 @@ html[data-theme="dark"] {
 .is-m.is-canvas:not(.is-open):not(.is-down) .tools {
   translate: none;
 }
+
+/* Into a project's own page: the words leave; the picture, the color and the bar stay for the next page to begin with (leave() in home-views.js) */
+.focus .btn svg {
+  rotate: 45deg; /* it goes on, in the same window */
+}
+.is-going :is(.focus, .badge, .theme, .homeb, .voice, .hello, .sky, .paper, .card .name, .card .meta) {
+  opacity: 0 !important;
+  transition: opacity 0.18s ease !important;
+}
+.is-going :is(.card, .scene) {
+  pointer-events: none;
+}

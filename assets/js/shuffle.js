@@ -27,6 +27,7 @@
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
       };
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
+      api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointerdown', function () { menu(false, true); }, true);

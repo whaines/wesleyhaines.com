@@ -1,0 +1,58 @@
+/* wesleyhaines.com: opening a project from Home. The picture, the color of the page and the bottom bar are on this page from its first moment,
+   exactly as they were on that one (home-views.js notes where, in leave()). Then the color clears, and the picture settles into its own place
+   further down while the words arrive. Loaded in the head of the project pages, before anything is drawn. Without a note, or with reduced
+   motion, it does nothing. The way back is in index.html and shuffle.js. */
+(function () {
+  var root = document.documentElement, b = null;
+  try { b = JSON.parse(sessionStorage.getItem('homeTo')); sessionStorage.removeItem('homeTo'); } catch (e) {}
+  if (!b || !b.s || Date.now() - b.t > 8000 || location.hash || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (location.pathname.replace(/\/$/, '').replace(/\.html$/, '').split('/').pop() !== b.k) return;
+  var EASE = 'cubic-bezier(.45,0,.1,1)', r = b.r, hold = document.createElement('div'), pic = document.createElement('img');
+  root.classList.add('goes-in');
+  root.style.setProperty('--goes', b.c); hold.className = 'goes'; hold.setAttribute('aria-hidden', 'true');
+  pic.className = 'goes-pic'; pic.alt = ''; pic.decoding = 'sync'; pic.src = b.s;
+  pic.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
+  hold.appendChild(pic); root.appendChild(hold);
+  // the first look at this page waits until the picture's place is known, where the browser can
+  var wait = document.createElement('link'); wait.rel = 'expect'; wait.href = '#like-title'; wait.setAttribute('blocking', 'render'); document.head.appendChild(wait);
+  // and the bar's little pictures (.navart in site.css) come first, so that the bar doesn't blink
+  ['icons/ig-c9ac03.svg', 'icons/duo-c0628c.svg', 'icons/nike-699ecb.svg', 'icons/spotify-48fa72.svg', 'img/google-logo-729d6a.webp', 'img/nav-places.webp', 'img/wes-memoji-27422f.webp'].forEach(function (u) { new Image().src = 'assets/' + u; });
+  // both pages look the same right now, so there is nothing to fade between them
+  addEventListener('pagereveal', function (e) { if (e.viewTransition) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); } });
+
+  var img = null, over = false;
+  function done() {
+    if (over) return; over = true;
+    root.classList.remove('goes-in'); root.classList.add('went-in');   // that one stays: it keeps the picture from arriving a second time
+    hold.remove();
+  }
+  function start() {
+    img = document.querySelector('.case [data-vt-first] img');
+    if (!img) return done();
+    var menu = document.querySelector('.sitenav__menu'), m = menu.getBoundingClientRect(), q;
+    if (b.m) {   // the bar, where it isn't in the same place on both
+      var dx = b.m.x - (m.left + m.width / 2), dy = b.m.y - (m.top + m.height / 2);
+      if (Math.abs(dx) + Math.abs(dy) > 1) menu.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE });
+    }
+    root.style.removeProperty('--goes');   // the page's own color, which the one it came with clears into
+    [root, document.body].forEach(function (e) { e.animate([{ backgroundColor: b.c }, { backgroundColor: getComputedStyle(e).backgroundColor }], { duration: 820, easing: 'ease' }); });
+    // it lies on the page, not on the window, so scrolling on the way takes it along
+    q = img.getBoundingClientRect();
+    var land = function (from, ms) {
+      q = img.getBoundingClientRect();
+      var x = q.left + scrollX + q.width / 2 - (r.x + r.w / 2), y = q.top + scrollY + q.height / 2 - (r.y + r.h / 2);
+      var to = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) scale(' + (q.width / r.w).toFixed(5) + ')';
+      var a = pic.animate([{ transform: from }, { transform: to }], { duration: ms, easing: ms > 400 ? EASE : 'ease-out', fill: 'forwards' });
+      a.finished.then(function () {
+        var p = pic.getBoundingClientRect(), n = img.getBoundingClientRect();
+        // the page may have changed under it (a font, the window's size)
+        if (ms > 400 && Math.abs(p.left - n.left) + Math.abs(p.top - n.top) + Math.abs(p.width - n.width) > 1.5) land(to, 240); else done();
+      }, done);
+    };
+    land('none', 960);
+  }
+  function go() { requestAnimationFrame(function () { requestAnimationFrame(start); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  addEventListener('pagehide', done);
+  setTimeout(done, 5000);
+})();
