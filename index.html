@@ -68,7 +68,7 @@
       window.homeBack = carry(); if (window.homeBack) dispatchEvent(new Event('home:back'));
     });
     addEventListener('pagereveal', function (e) {
-      if (window.homeBack) { window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--in'); }
+      if (window.homeBack) { window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--late'); }
       if (!e.viewTransition) return;
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }

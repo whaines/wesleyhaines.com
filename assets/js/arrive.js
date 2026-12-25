@@ -10,7 +10,7 @@
   var EASE = 'cubic-bezier(.45,0,.1,1)', r = b.r, hold = document.createElement('div'), pic = document.createElement('img');
   root.classList.add('goes-in');
   root.style.setProperty('--goes', b.c); hold.className = 'goes'; hold.setAttribute('aria-hidden', 'true');
-  pic.className = 'goes-pic'; pic.alt = ''; pic.decoding = 'sync'; pic.src = b.s;
+  pic.className = 'goes-pic'; pic.alt = ''; pic.decoding = 'sync'; pic.fetchPriority = 'high'; pic.src = b.s;
   pic.style.cssText = 'left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
   hold.appendChild(pic); root.appendChild(hold);
   // the first look at this page waits until the picture's place is known, where the browser can
@@ -18,13 +18,30 @@
   // and the bar's little pictures (.navart in site.css) come first, so that the bar doesn't blink
   ['icons/ig-c9ac03.svg', 'icons/duo-c0628c.svg', 'icons/nike-699ecb.svg', 'icons/spotify-48fa72.svg', 'img/google-logo-729d6a.webp', 'img/nav-places.webp', 'img/wes-memoji-27422f.webp'].forEach(function (u) { new Image().src = 'assets/' + u; });
   // both pages look the same right now, so there is nothing to fade between them
-  addEventListener('pagereveal', function (e) { if (e.viewTransition) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); } });
+  // (unless the picture is a moment late: then the page before stays up under this one until it is there)
+  addEventListener('pagereveal', function (e) {
+    var v = e.viewTransition;
+    if (!v) return;
+    v.ready.catch(function () {});
+    if (pic.complete) v.skipTransition();
+    else { var on = function () { root.classList.remove('goes-late', 'goes-on'); }; root.classList.add('goes-late'); there(function () { root.classList.add('goes-on'); }); v.finished.then(on, on); }
+  });
 
+  function there(f) {   // once the picture can be drawn, or after a while in any case
+    var n = 0, once = function () { if (!n++) f(); };
+    if (pic.complete) once(); else { pic.decode().then(once, once); setTimeout(once, 700); }
+  }
   var img = null, over = false;
   function done() {
     if (over) return; over = true;
     root.classList.remove('goes-in'); root.classList.add('went-in');   // that one stays: it keeps the picture from arriving a second time
-    hold.remove();
+    if (!img || !img.closest('.lands')) { hold.remove(); return; }
+    // a case study: once the cover's own picture, exactly under this one, is ready to be drawn, this one fades off it
+    var off = function () { hold.remove(); }, own = [].slice.call(document.querySelectorAll('.cover .art > .ly:not(.lands)'));
+    var fade = function () { requestAnimationFrame(function () { requestAnimationFrame(function () {
+      pic.animate([{ opacity: 1 }, { opacity: 0 }], { duration: img.closest('[data-soft]') ? 620 : 240, easing: 'ease', fill: 'forwards' }).finished.then(off, off);
+    }); }); };
+    Promise.race([Promise.all(own.map(function (i) { return i.decode().catch(function () {}); })), new Promise(function (r) { setTimeout(r, 1200); })]).then(fade);
   }
   function start() {
     img = document.querySelector('.case [data-vt-first] img');
@@ -51,7 +68,7 @@
     };
     land('none', 960);
   }
-  function go() { requestAnimationFrame(function () { requestAnimationFrame(start); }); }
+  function go() { requestAnimationFrame(function () { there(start); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   addEventListener('pagehide', done);
   setTimeout(done, 5000);

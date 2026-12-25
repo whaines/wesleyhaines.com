@@ -856,6 +856,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
    so there is never a moment where both are see-through and the empty backdrop flashes through. */
 ::view-transition-old(root) { animation: page-settle .55s var(--ease) both; }
 ::view-transition-new(root) { animation: page-in .5s ease both; mix-blend-mode: normal; }
+.comes-back::view-transition-old(root) { animation: none; }   /* back to Home: the picture is on both pages, so nothing under it moves */
 @keyframes page-settle { to { translate: 0 8px; } }
 @keyframes page-in { from { opacity: 0; } }
 /* Opening a project from Home: its picture and its color are carried over and settle into the page (assets/js/arrive.js) */
@@ -865,6 +866,9 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .js.goes-in .case [data-vt-first] { opacity: 1; transform: none; transition: none; animation: page-in .7s ease .3s both; }
 .goes-in .case [data-vt-first] img { visibility: hidden; }
 :is(.goes-in, .went-in) .case [data-vt-first] img { animation: none !important; }
+.goes-late::view-transition-old(root) { animation: none; }
+.goes-late::view-transition-new(root) { animation: page-in .16s ease both paused; }
+.goes-on::view-transition-new(root) { animation-play-state: running; }
 .goes-in .case .cs-header { animation: page-in .55s ease .3s both; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
 .goes-in .case .sitenav :is(.sitenav__start, .sitenav__end) { animation: page-in .5s ease .18s both; }
