@@ -25,21 +25,13 @@
       api.on = function (n, two) {   // two: the layout has gone on into its second scene
         cur = n; deep = two; own = n === 'canvas'; keep(n); mark();
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
-        if (own && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave'));
       };
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointerdown', function () { menu(false, true); }, true);
-      // the site's own pointer keeps following inside the frame, unless the layout has one
-      var round = root.classList.contains('has-cursor') && document.querySelector('.cursor'); if (round) w.document.documentElement.classList.add('round');
-      w.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
-        if (own) root.dispatchEvent(new MouseEvent('mouseleave'));
-        else {
-          frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
-          if (round) round.classList.toggle('is-hover', !!e.target.closest('a, button, .stage.point'));
-        }
+      w.addEventListener('pointermove', function (e) {   // the glass and the colors behind the page keep leaning toward the pointer
+        if (e.pointerType === 'mouse' && !own) frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
       }, { passive: true });
       if (api.ready) ready(); else api.onready = ready;
     });
@@ -119,7 +111,6 @@
     go(bag.shift(), true);
   }
   function mark(now) {
-    root.classList.toggle('on-canvas', cur === 'canvas');   // which has a pointer of its own (shuffle.css)
     tiles.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.l === cur); });
     var t = tiles.filter(function (b) { return b.dataset.l === cur; })[0]; if (!t.offsetWidth) return;
     if (now) ring.style.transition = 'none';

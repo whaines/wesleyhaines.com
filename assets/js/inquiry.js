@@ -486,7 +486,7 @@
     if (o.kind) S.kind = o.kind; if (o.from) S.from = o.from; if (o.help) S.v.help = o.help;
     var bar = innerWidth - root.clientWidth; root.style.overflow = 'hidden'; if (bar > 0) document.body.style.paddingRight = bar + 'px';
     el.classList.remove('is-sent', 'is-sending', 'is-writing'); sent.hidden = true; el.hidden = false; relayout();
-    Array.prototype.forEach.call(document.body.children, function (n) { if (n !== el && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) && !n.hasAttribute('data-over-inquiry') && !n.classList.contains('cursor')) { n.dataset.wasInert = n.inert ? '1' : ''; n.inert = true; n.classList.add('is-behind'); } });
+    Array.prototype.forEach.call(document.body.children, function (n) { if (n !== el && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) && !n.hasAttribute('data-over-inquiry')) { n.dataset.wasInert = n.inert ? '1' : ''; n.inert = true; n.classList.add('is-behind'); } });
     root.classList.add('has-inquiry'); var opening;
     if (source) tint(source);
     if (source && !reduce()) {   // only a flat shape grows; the sheet itself just fades in over it
