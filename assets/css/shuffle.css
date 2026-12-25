@@ -218,12 +218,6 @@
   line-height: 19px;
   padding: 6px 0 9px;
 }
-.shuf .m-sentence {
-  grid-column: span 2; /* it is Home, so it leads */
-}
-.shuf .m-sentence .mini {
-  aspect-ratio: 184/56;
-}
 .shuf .mini {
   position: relative;
   display: block;
@@ -247,9 +241,6 @@
   position: absolute;
   font-size: 12px;
   color: var(--ink);
-}
-.shuf .mini em.s {
-  font-size: 11px;
 }
 .shuf .mini em.h {
   font-size: 9px;
@@ -349,9 +340,9 @@
   --t2: color-mix(in srgb, #8c78a4 62%, #000);
 }
 
-/* On its way out while you read down the page, or while the opening plays */
+/* On its way out while you read down the page, or not here yet: it comes in with the rest of Home */
 .shuf.is-away:not(.open),
-.js.m-intro.first-visit:not(.arrived) .shuf {
+.draws-in.views-wait .shuf {
   transform: translateY(-90px);
   opacity: 0;
   visibility: hidden;
@@ -397,7 +388,7 @@
 .has-views .shuf {
   margin-right: var(--bar, 0px);
 }
-/* Home opened again in the layout it was left in: wait for it rather than show the sentence first */
+/* Home opens in a layout from the frame: wait for it on the bare paper rather than show the sentence first */
 .views-wait .home > :not(.shuf, .views, .sky, .paper, .inq) {
   visibility: hidden !important;
 }

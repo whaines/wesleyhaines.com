@@ -1,64 +1,65 @@
-/* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into four other layouts, and
-   there the sentence is written with the projects' names first, which turn into its words where they stand. They live in
-   home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
-   out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
+/* wesleyhaines.com: Home's layouts, and the shuffle button that changes between them.
+   Home opens on Canvas, which its cursors draw while you watch. Canvas lives in home-views.html with the other layouts, in a frame over the
+   page. The page itself is the sentence: it is what stays when the frame can't load, and with no frame at all it is a plain page of links.
+   The button deals the same projects into the next layout. Sentence there is written with the projects' names first, which turn into its
+   words where they stand, and then the frame hands the page back. */
 (function () {
   var root = document.documentElement, shuf = document.getElementById('shuf');
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['mosaic', 'Mosaic'], ['gallery', 'Gallery'], ['canvas', 'Canvas'], ['original', 'Original']];
+  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['gallery', 'Gallery']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
 
   /* ---------- The frame ---------- */
-  var cur = 'sentence', deep = false, frame = null, api = null, next = null, landing = 0, slow = 0;
+  var cur = 'sentence', deep = false, own = false, frame = null, api = null, next = null, landing = 0, slow = 0;
   var under = function () { return [].filter.call(document.querySelectorAll('.home-main, .sitenav, .sitefoot, .skip'), Boolean); };
 
-  function load(view) {
+  function load(view, intro) {
     if (frame) return;
-    frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence';
+    frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence'; if (intro) frame.dataset.intro = '';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
-      api.on = function (n, two) {   // two: the layout has gone on into its second scene
-        cur = n; deep = two; keep(n === 'sentence' ? null : n); mark();
+      api.on = function (n, two, alone) {   // two: the layout has gone on into its second scene. alone: it has a pointer of its own
+        cur = n; deep = two; own = alone || n === 'canvas'; keep(n); mark();
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
-        if (n === 'canvas' && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave'));
+        if (own && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave'));
       };
       api.tip = function (v) { root.classList.toggle('has-tip', !!v); shuf.style.setProperty('--tip', v || 'none'); };   // on Canvas the pointer is an arrow, here too
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointerdown', function () { menu(false, true); }, true);
-      // the site's own pointer keeps following inside the frame; the first Home and Canvas each have one of their own
+      // the site's own pointer keeps following inside the frame, unless the layout has one
       w.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
-        if (cur === 'original' || cur === 'canvas') root.dispatchEvent(new MouseEvent('mouseleave'));
+        if (own) root.dispatchEvent(new MouseEvent('mouseleave'));
         else frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
       }, { passive: true });
       if (api.ready) ready(); else api.onready = ready;
     });
     frame.src = 'home-views.html'; document.body.appendChild(frame);
-    slow = setTimeout(function () { if (!api || !api.ready) drop(); }, 12000);   // no connection, say: the sentence simply stays
+    slow = setTimeout(function () { if (!api || !api.ready) drop(); }, view ? 5000 : 12000);   // no connection, say: Home is the sentence
   }
-  function drop() { clearTimeout(slow); root.classList.remove('has-tip'); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; keep(null); root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
+  function drop() { clearTimeout(slow); root.classList.remove('has-tip'); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
-    if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); }
+    if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); if (api.begin) api.begin(); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
     else if (open) api.warm();
   }
   function over(v) {   // v: the frame has the page
+    if (v && scrollY) scrollTo({ top: 0, behavior: 'instant' });
     if (v && !root.classList.contains('has-views')) root.style.setProperty('--bar', innerWidth - root.clientWidth + 'px');
     root.classList.toggle('has-views', v); under().forEach(function (e) { e.inert = v; });
   }
   function go(n, shuffled) {
-    if (n === cur && !next && !deep && n !== 'sentence') return;
+    if (n === cur && !next && !deep && n === 'canvas') return;   // the other two open again from the beginning
     if (!api || !api.ready) { next = [n, shuffled]; shuf.classList.add('is-busy'); load(); return; }
     clearInterval(landing); frame.classList.remove('is-leaving');
-    if (!root.classList.contains('has-views')) { scrollTo({ top: 0, behavior: 'instant' }); over(true); }
+    if (!root.classList.contains('has-views')) over(true);
     api.show(n, shuffled);
   }
   /* A word chosen in the sentence grows out of it until it fills the page, with its work beside it. The frame starts out exactly like
@@ -70,7 +71,6 @@
       clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
       over(true); api.grow(i, !!peek && peek.getAttribute('href') === a.getAttribute('href'), keys);
     };
-    if (scrollY) scrollTo({ top: 0, behavior: 'instant' });
     if (api && api.ready) { now(); return; }
     next = now; shuf.classList.add('is-busy'); load();
     late = setTimeout(function () { next = null; location.href = a.href; }, 4000);   // a slow connection: straight to the project
@@ -91,12 +91,10 @@
   addEventListener('scroll', function () { if (!root.classList.contains('has-views')) shuf.classList.toggle('is-away', scrollY > 60); }, { passive: true });
 
   /* ---------- The menu: a small picture of each layout ---------- */
-  var MINI=(function(){var a=[0,1,2,3,4,5,6,7],q=[[2,0,2,2],[4,0,2,2],[0,1,1,1],[1,1,1,1],[0,2,1,1],[1,2,1,1],[2,2,1,1],[3,2,1,1]],hang=[42,34,40,46,41,37,43,36,39,34];return{
-   mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
-   sentence:{w:184,c:[[74,6.5,15,10,0,3],[108,6.5,15,10,0,3],[146,6.5,15,10,0,3],[8,23,15,10,0,3],[47,23,15,10,0,3],[80,23,15,10,0,3],[117,23,15,10,0,3],[8,39.5,15,10,0,3]],b:[[8,9.25,3,4.5,1.6],[15,9.25,17,4.5,1.6],[36,9.25,11,4.5,1.6],[51,9.25,18,4.5,1.6],[92,9.25,11,4.5,1.6],[126,9.25,15,4.5,1.6],[164,9.25,13,4.5,1.6],[26,25.75,16,4.5,1.6],[65,25.75,10,4.5,1.6],[98,25.75,14,4.5,1.6],[135,25.75,15,4.5,1.6],[155,25.75,11,4.5,1.6],[26,42.25,13,4.5,1.6]]},
+  var MINI=(function(){return{
+   sentence:{c:[[25,8.6,10.5,7.4,0,2.2],[50.5,8.6,10.5,7.4,0,2.2],[6,19,10.5,7.4,0,2.2],[33.5,19,10.5,7.4,0,2.2],[6,29.4,10.5,7.4,0,2.2],[31.5,29.4,10.5,7.4,0,2.2],[6,39.8,10.5,7.4,0,2.2],[32.5,39.8,10.5,7.4,0,2.2]],b:[[6,10.8,3,3.4,1.4],[12,10.8,10,3.4,1.4],[37.5,10.8,9,3.4,1.4],[63.0,10.8,10,3.4,1.4],[18.5,21.2,11,3.4,1.4],[46.0,21.2,10,3.4,1.4],[60.0,21.2,9,3.4,1.4],[18.5,31.6,9,3.4,1.4],[44.0,31.6,12,3.4,1.4],[18.5,42.0,10,3.4,1.4],[45.0,42.0,11,3.4,1.4]]},
    gallery:{c:[],s:'<svg viewBox="0 0 84 56"><path class="c-playstation" d="M60.0 23.7Q60.0 21.7 62.0 21.0L75.0 16.2Q77.0 15.5 77.0 17.5V40.5Q77.0 42.5 75.0 43.2L62.0 48.0Q60.0 48.7 60.0 46.7Z" fill="var(--t2)"/><path class="c-google" d="M54.5 23.7Q54.5 21.7 56.5 21.0L69.5 16.2Q71.5 15.5 71.5 17.5V40.5Q71.5 42.5 69.5 43.2L56.5 48.0Q54.5 48.7 54.5 46.7Z" fill="var(--t2)"/><path class="c-capitalone" d="M49.0 23.7Q49.0 21.7 51.0 21.0L64.0 16.2Q66.0 15.5 66.0 17.5V40.5Q66.0 42.5 64.0 43.2L51.0 48.0Q49.0 48.7 49.0 46.7Z" fill="var(--t2)"/><path class="c-nike" d="M43.5 23.7Q43.5 21.7 45.5 21.0L58.5 16.2Q60.5 15.5 60.5 17.5V40.5Q60.5 42.5 58.5 43.2L45.5 48.0Q43.5 48.7 43.5 46.7Z" fill="var(--t2)"/><path class="c-spotify" d="M38.0 23.7Q38.0 21.7 40.0 21.0L53.0 16.2Q55.0 15.5 55.0 17.5V40.5Q55.0 42.5 53.0 43.2L40.0 48.0Q38.0 48.7 38.0 46.7Z" fill="var(--t2)"/><path class="c-duolingo" d="M14.0 23.7Q14.0 21.7 16.0 21.0L29.0 16.2Q31.0 15.5 31.0 17.5V40.5Q31.0 42.5 29.0 43.2L16.0 48.0Q14.0 48.7 14.0 46.7Z" fill="var(--t2)"/><path class="c-instagram" d="M8.5 23.7Q8.5 21.7 10.5 21.0L23.5 16.2Q25.5 15.5 25.5 17.5V40.5Q25.5 42.5 23.5 43.2L10.5 48.0Q8.5 48.7 8.5 46.7Z" fill="var(--t2)"/><path class="c-etsy" d="M3.0 23.7Q3.0 21.7 5.0 21.0L18.0 16.2Q20.0 15.5 20.0 17.5V40.5Q20.0 42.5 18.0 43.2L5.0 48.0Q3.0 48.7 3.0 46.7Z" fill="var(--t2)"/></svg>',t:[[5,4,'']]},
-   canvas:{c:[[5,6.6,15.2,19.1,0,1.6],[21.5,6.6,29.8,24,0,1.6],[52.5,6.6,13.5,19.7,0,1.6],[37,40.8,14.2,10.2,0,1.6],[67.3,6.6,11.7,19.7,0,1.6],[5,28.8,15.2,11.6,0,1.6],[21.5,40.8,14.2,10.2,0,1.6],[52.5,29.4,26.5,21.6,0,1.6]],b:[[5,42.6,15.2,8.4,1.6]],t:[[21.5,31,'h']]},
-   original:{c:a.map(function(i){return[4+(i+1)*8.52,4,7.9,hang[i+1]*.8,0,1.4]}),b:[[4,4,7.9,hang[0]*.8,1.4],[39,46.5,18,3,1.5]],t:[[5,39.5,'s']]}}})();
+   canvas:{c:[[5,6.6,15.2,19.1,0,1.6],[21.5,6.6,29.8,24,0,1.6],[52.5,6.6,13.5,19.7,0,1.6],[37,40.8,14.2,10.2,0,1.6],[67.3,6.6,11.7,19.7,0,1.6],[5,28.8,15.2,11.6,0,1.6],[21.5,40.8,14.2,10.2,0,1.6],[52.5,29.4,26.5,21.6,0,1.6]],b:[[5,42.6,15.2,8.4,1.6]],t:[[21.5,31,'h']]}}})();
   var ring = document.createElement('span'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); menuEl.appendChild(ring);
   var tiles = LAYOUTS.map(function (l) {
     var m = MINI[l[0]], W = m.w || 84, H = 56, b = document.createElement('button');
@@ -171,7 +169,6 @@
   menuEl.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; var q = menuEl.getBoundingClientRect(); menuEl.style.setProperty('--lg-x', Math.round((e.clientX - q.left) / q.width * 100) + '%'); });
 
   shuf.hidden = false; mark();
-  // Back on Home within the same visit: it opens in the layout it was left in
-  var left = keep(); if (left && !MINI[left]) { keep(null); root.classList.remove('views-wait'); left = null; }   // a layout that is no longer here
-  if (left && root.classList.contains('views-wait')) { cur = left; load(left); }
+  // Home opens on Canvas; back on it within the same visit, in the layout it was left in (the head of index.html has worked out which)
+  if (root.classList.contains('views-wait')) { cur = MINI[keep()] ? keep() : HOME; load(cur, cur === HOME && root.classList.contains('draws-in')); mark(); }
 })();
