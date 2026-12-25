@@ -22,33 +22,35 @@
     frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence'; if (intro) frame.dataset.intro = '';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
-      api.on = function (n, two, alone) {   // two: the layout has gone on into its second scene. alone: it has a pointer of its own
-        cur = n; deep = two; own = alone || n === 'canvas'; keep(n); mark();
+      api.on = function (n, two) {   // two: the layout has gone on into its second scene
+        cur = n; deep = two; own = n === 'canvas'; keep(n); mark();
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
         if (own && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave'));
       };
-      api.tip = function (v) { root.classList.toggle('has-tip', !!v); shuf.style.setProperty('--tip', v || 'none'); };   // on Canvas the pointer is an arrow, here too
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointerdown', function () { menu(false, true); }, true);
       // the site's own pointer keeps following inside the frame, unless the layout has one
+      var round = root.classList.contains('has-cursor') && document.querySelector('.cursor'); if (round) w.document.documentElement.classList.add('round');
       w.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse') return;
         if (own) root.dispatchEvent(new MouseEvent('mouseleave'));
-        else frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
+        else {
+          frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
+          if (round) round.classList.toggle('is-hover', !!e.target.closest('a, button, .stage.point'));
+        }
       }, { passive: true });
       if (api.ready) ready(); else api.onready = ready;
     });
     frame.src = 'home-views.html'; document.body.appendChild(frame);
     slow = setTimeout(function () { if (!api || !api.ready) drop(); }, view ? 5000 : 12000);   // no connection, say: Home is the sentence
   }
-  function drop() { clearTimeout(slow); root.classList.remove('has-tip'); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
+  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; root.classList.remove('views-wait'); shuf.classList.remove('is-busy'); over(false); mark(); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
     if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); if (api.begin) api.begin(); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
-    else if (open) api.warm();
   }
   function over(v) {   // v: the frame has the page
     if (v && scrollY) scrollTo({ top: 0, behavior: 'instant' });
@@ -117,6 +119,7 @@
     go(bag.shift(), true);
   }
   function mark(now) {
+    root.classList.toggle('on-canvas', cur === 'canvas');   // which has a pointer of its own (shuffle.css)
     tiles.forEach(function (t) { t.setAttribute('aria-pressed', t.dataset.l === cur); });
     var t = tiles.filter(function (b) { return b.dataset.l === cur; })[0]; if (!t.offsetWidth) return;
     if (now) ring.style.transition = 'none';
@@ -138,7 +141,7 @@
       open = v; shuf.classList.toggle('open', v); btn.setAttribute('aria-expanded', v);
       if (!v) return;
       load(); hint.textContent = touch ? 'Tap the button to shuffle' : 'Click the button to shuffle'; mark(true);
-      tiles.forEach(function (t, i) { deal(t, 60 + i * 34); }); if (api && api.ready) setTimeout(api.warm, 520);
+      tiles.forEach(function (t, i) { deal(t, 60 + i * 34); });
     }, now ? 0 : v ? 60 : 260);
   }
   shuf.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { touch = keys = false; menu(true); } });

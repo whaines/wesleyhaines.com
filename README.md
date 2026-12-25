@@ -30,7 +30,7 @@ Home opens on Canvas. On every refresh and every new visit its boxes are drawn i
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
-- `assets/css/home-original.css` belongs to the first Home alone (`original` in `home-views.js`). It is no longer a layout of its own: Gallery opens on it, and after a moment its cards lean over and become the gallery's sheets (`passOn`). A scroll, a swipe or an arrow key turns it at once.
+- **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). Pressing the shuffle button there deals it again.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
 
 The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
