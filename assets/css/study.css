@@ -259,8 +259,9 @@ html:not(.js) .st-stage figure + figure { margin-top: 32px; }
 .st-stage--screen figure > .st-shot img { border-radius: 10px; }
 .st-stage--devices figure img { max-width: none; }
 @media (min-width: 800px) { .st-stage { padding: 64px 48px 40px; } .st-stage figure { gap: 28px; } .st-stage--screen { padding: 32px 32px 36px; } .st-stage--screen figure > .st-shot img { border-radius: 14px; } .st-names { font-size: 16px; margin-bottom: -14px; } }
-.st-shot { display: block; width: 100%; cursor: zoom-in; border-radius: 14px; }
+.st-shot { display: block; width: 100%; border-radius: 14px; }
 .st-shot img { width: 100%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .st-shot img { transition: scale .6s var(--ease); } .st-shot:hover img { scale: 1.012; } }   /* the pointer no longer changes, so the picture answers it */
 .st-shot:focus-visible, .st-sheet button:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 14px; }
 
 .st-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 340px)); justify-content: center; gap: 16px; padding: 28px 16px 24px; border-radius: 16px; background: var(--tint); }
@@ -298,8 +299,8 @@ html:not(.js) .st-stage figure + figure { margin-top: 32px; }
 .st-flow, .st-sheet.st-ground { background: var(--st-ground); }
 .st-plate.st-ground img { background: #0a0a0b; }
 .st-flow { position: relative; border-radius: 16px; overflow: hidden; }
-.st-flow__scroller { overflow-x: auto; overscroll-behavior-x: contain; padding: 24px; cursor: grab; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; }
-.st-flow__scroller.is-dragging { cursor: grabbing; user-select: none; }
+.st-flow__scroller { overflow-x: auto; overscroll-behavior-x: contain; padding: 24px; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .3) transparent; }
+.st-flow__scroller.is-dragging { user-select: none; }
 .st-flow__scroller:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 16px; }
 .st-flow__scroller img { max-width: none !important; width: var(--st-flow-w, 1680px); }
 @media (max-width: 799px) { .st-flow--tall .st-flow__scroller img { width: calc(var(--st-flow-w, 1680px) * .64); } }
@@ -309,7 +310,7 @@ html:not(.js) .st-stage figure + figure { margin-top: 32px; }
 .st-btn svg { width: 14px; height: 14px; }
 @media (hover: hover) { .st-btn:hover { background: var(--st-strong); } }
 .st-sheet { padding: 10px; border-radius: 16px; background: var(--tint); }
-.st-sheet button { display: block; width: 100%; cursor: zoom-in; }
+.st-sheet button { display: block; width: 100%; }
 .st-sheet img { width: 100%; border-radius: 10px; }
 .st-sheet figcaption { padding: 14px 6px 6px; }
 .st-sheet.st-ground figcaption { color: rgb(255 255 255 / .72); }
@@ -413,7 +414,7 @@ html:not(.js) .st-stage figure + figure { margin-top: 32px; }
 .st-tooltip strong { display: block; margin-bottom: 4px; color: var(--brand-ink); font-weight: 600; } .st-tooltip div { display: flex; justify-content: space-between; gap: 12px; } .st-tooltip span { display: inline-flex; align-items: center; gap: 8px; } .st-tooltip i { width: 12px; height: 2px; } .st-tooltip b { color: var(--brand-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-tooltip .st-tooltip__sum { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--st-hair); }
 .st-chart__foot { display: grid; gap: 12px; margin-top: 18px; font: 500 14px/19px var(--font-sans); color: var(--st-text); }
-.st-chart summary { width: max-content; min-height: 24px; cursor: pointer; font-weight: 600; color: var(--brand-ink); }
+.st-chart summary { width: max-content; min-height: 24px; font-weight: 600; color: var(--brand-ink); }
 .st-chart table { width: 100%; margin-top: 12px; border-collapse: collapse; font: 500 15px/20px var(--font-sans); font-variant-numeric: tabular-nums; }
 .st-chart :is(th, td) { padding: 9px 8px; text-align: right; border-bottom: 1px solid var(--st-hair); font-weight: 500; color: var(--brand-ink); } .st-chart :is(th, td):first-child { text-align: left; }
 @media (min-width: 800px) { .st-chart { padding: 40px; } .st-chart__head { margin-bottom: 32px; } .st-chart__title { font-size: 22px; line-height: 28px; } .st-chart__sub, .st-legend, .st-chart__foot { font-size: 16px; line-height: 21px; } }
@@ -449,7 +450,7 @@ html:not(.js) .st-stage figure + figure { margin-top: 32px; }
 .st-box.is-ground { background: #0a0a0c; color: #fff; }
 .st-box__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: max(14px, env(safe-area-inset-top)) 14px 10px 20px; font: 500 16px/21px var(--font-sans); letter-spacing: -0.035em; }
 .st-box__close { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 99px; background: color-mix(in srgb, currentColor 12%, transparent); } .st-box__close svg { width: 18px; height: 18px; }
-.st-box__body { overflow: auto; display: grid; padding: 8px 20px 32px; cursor: grab; overscroll-behavior: contain; } .st-box__body.is-dragging { cursor: grabbing; user-select: none; }
+.st-box__body { overflow: auto; display: grid; padding: 8px 20px 32px; overscroll-behavior: contain; } .st-box__body.is-dragging { user-select: none; }
 .st-box__body img { margin: auto; max-width: none; height: auto; border-radius: 10px; }
 html.st-lock { overflow: hidden; }
 @media (min-width: 800px) { .st-box__bar { padding: 18px 24px 14px 32px; font-size: 18px; } .st-box__body { padding: 8px 32px 48px; } }

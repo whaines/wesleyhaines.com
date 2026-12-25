@@ -2188,9 +2188,7 @@
         var i = this.on;
         stage.style.cursor = e
           ? this.tip({ nw: 'nwse', se: 'nwse', ne: 'nesw', sw: 'nesw', n: 'ns', s: 'ns', e: 'ew', w: 'ew' }[e])
-          : i > 11
-            ? 'text'
-            : ''; // the arrow: Canvas's own (--tip), which every part of the page has
+          : ''; // the arrow, which the whole site has
         return i < ALL ? i : -1;
       },
       press: function (e) {
