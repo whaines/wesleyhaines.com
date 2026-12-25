@@ -796,7 +796,8 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
    - Once per visit, and whenever the mark is clicked, its pictures are dealt into it from a small deck while its words come into focus.
    - With a mouse, pointing at a project's word opens its picture into a card in the clearest space nearby, tints the page with the
      project's color and asks the project's question. The card can be pointed at and clicked too. Escape puts it away.
-   - Touch screens have neither: a tap goes straight to the project, and its small picture grows into the page. */
+   - Choosing a word, by mouse, touch or keyboard, grows it until it fills the page: that part is in shuffle.js. Without it, or if it
+     can't load, the word is a plain link and its small picture grows into the project's page. */
 (function () {
   var say = document.querySelector('.say');
   if (!say) return;

@@ -1,5 +1,5 @@
 /* wesleyhaines.com: the shuffle button on Home.
-   Home is the sentence, and stays a plain page. This button deals the same projects into nine other layouts. They live in
+   Home is the sentence, and stays a plain page. This button deals the same projects into six other layouts. They live in
    home-views.html, which opens in a frame over the sentence: it is fetched the first time someone reaches for the button, starts
    out looking exactly like the sentence, and hands the page back when the sentence comes round again. */
 (function () {
@@ -7,13 +7,13 @@
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), menuEl = document.getElementById('smenu');
   var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LAYOUTS = [['sentence', 'Sentence'], ['gallery', 'Gallery'], ['deck', 'Deck'], ['mosaic', 'Mosaic'], ['orbit', 'Orbit'], ['cover', 'Cover'], ['word', 'One word'], ['part', 'Part'], ['canvas', 'Canvas'], ['original', 'Original']];
+  var LAYOUTS = [['sentence', 'Sentence'], ['deck', 'Deck'], ['orbit', 'Orbit'], ['mosaic', 'Mosaic'], ['part', 'Part'], ['canvas', 'Canvas'], ['original', 'Original']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
 
   /* ---------- The frame ---------- */
-  var cur = 'sentence', frame = null, api = null, next = null, landing = 0, slow = 0;
+  var cur = 'sentence', deep = false, frame = null, api = null, next = null, landing = 0, slow = 0;
   var under = function () { return [].filter.call(document.querySelectorAll('.home-main, .sitenav, .sitefoot, .skip'), Boolean); };
 
   function load(view) {
@@ -21,7 +21,11 @@
     frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
-      api.on = function (n) { cur = n; keep(n === 'sentence' ? null : n); mark(); if (n === 'canvas' && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave')); };
+      api.on = function (n, two) {   // two: the layout has gone on into its second scene
+        cur = n; deep = two; keep(n === 'sentence' ? null : n); mark();
+        clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
+        if (n === 'canvas' && !shuf.matches(':hover')) root.dispatchEvent(new MouseEvent('mouseleave'));
+      };
       api.tip = function (v) { root.classList.toggle('has-tip', !!v); shuf.style.setProperty('--tip', v || 'none'); };   // on Canvas the pointer is an arrow, here too
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
@@ -42,7 +46,7 @@
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
     if (frame.dataset.view !== 'sentence') { over(true); root.classList.remove('views-wait'); mark(); }
-    if (next) { var n = next; next = null; go(n[0], n[1]); }
+    if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
     else if (open) api.warm();
   }
   function over(v) {   // v: the frame has the page
@@ -50,15 +54,36 @@
     root.classList.toggle('has-views', v); under().forEach(function (e) { e.inert = v; });
   }
   function go(n, shuffled) {
-    if (n === cur && !next) return;
+    if (n === cur && !next && !deep) return;
     if (!api || !api.ready) { next = [n, shuffled]; shuf.classList.add('is-busy'); load(); return; }
     clearInterval(landing); frame.classList.remove('is-leaving');
     if (!root.classList.contains('has-views')) { scrollTo({ top: 0, behavior: 'instant' }); over(true); }
     api.show(n, shuffled);
-    if (n === 'sentence') landing = setInterval(land, 250);
+  }
+  /* A word chosen in the sentence grows out of it until it fills the page, with its work beside it. The frame starts out exactly like
+     this page, so the word leaves from its own place. */
+  var say = document.querySelector('.say'), links = [].slice.call(document.querySelectorAll('.say__link'));
+  function grow(i, a, keys) {
+    var peek = document.querySelector('.say-peek.is-on'), late = 0;
+    var now = function () {
+      clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
+      over(true); api.grow(i, !!peek && peek.getAttribute('href') === a.getAttribute('href'), keys);
+    };
+    if (scrollY) scrollTo({ top: 0, behavior: 'instant' });
+    if (api && api.ready) { now(); return; }
+    next = now; shuf.classList.add('is-busy'); load();
+    late = setTimeout(function () { next = null; location.href = a.href; }, 4000);   // a slow connection: straight to the project
+  }
+  if (say) {
+    ['pointerover', 'pointerdown', 'focusin'].forEach(function (t) { say.addEventListener(t, function (e) { if (e.target.closest('.say__link')) load(); }, { passive: true }); });
+    say.addEventListener('click', function (e) {
+      var a = e.target.closest('.say__link');
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); e.stopPropagation(); grow(links.indexOf(a), a, e.detail === 0);
+    });
   }
   function land() {   // the sentence is back in its place and nobody is pointing at it: give the page back
-    if (open || !api.calm() || root.classList.contains('has-inquiry')) return;
+    if (open || !api || !api.calm() || root.classList.contains('has-inquiry')) return;
     clearInterval(landing); frame.classList.add('is-leaving'); over(false); shuf.classList.remove('is-away');
   }
   new MutationObserver(function () { if (api && api.ready) api.setTheme(root.dataset.theme); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -66,13 +91,10 @@
 
   /* ---------- The menu: a small picture of each layout ---------- */
   var MINI=(function(){var a=[0,1,2,3,4,5,6,7],q=[[2,0,2,2],[4,0,2,2],[0,1,1,1],[1,1,1,1],[0,2,1,1],[1,2,1,1],[2,2,1,1],[3,2,1,1]],hang=[42,34,40,46,41,37,43,36,39,34];return{
-   gallery:{c:[],s:'<svg viewBox="0 0 84 56"><path class="c-playstation" d="M60.0 23.7Q60.0 21.7 62.0 21.0L75.0 16.2Q77.0 15.5 77.0 17.5V40.5Q77.0 42.5 75.0 43.2L62.0 48.0Q60.0 48.7 60.0 46.7Z" fill="var(--t2)"/><path class="c-google" d="M54.5 23.7Q54.5 21.7 56.5 21.0L69.5 16.2Q71.5 15.5 71.5 17.5V40.5Q71.5 42.5 69.5 43.2L56.5 48.0Q54.5 48.7 54.5 46.7Z" fill="var(--t2)"/><path class="c-capitalone" d="M49.0 23.7Q49.0 21.7 51.0 21.0L64.0 16.2Q66.0 15.5 66.0 17.5V40.5Q66.0 42.5 64.0 43.2L51.0 48.0Q49.0 48.7 49.0 46.7Z" fill="var(--t2)"/><path class="c-nike" d="M43.5 23.7Q43.5 21.7 45.5 21.0L58.5 16.2Q60.5 15.5 60.5 17.5V40.5Q60.5 42.5 58.5 43.2L45.5 48.0Q43.5 48.7 43.5 46.7Z" fill="var(--t2)"/><path class="c-spotify" d="M38.0 23.7Q38.0 21.7 40.0 21.0L53.0 16.2Q55.0 15.5 55.0 17.5V40.5Q55.0 42.5 53.0 43.2L40.0 48.0Q38.0 48.7 38.0 46.7Z" fill="var(--t2)"/><path class="c-duolingo" d="M14.0 23.7Q14.0 21.7 16.0 21.0L29.0 16.2Q31.0 15.5 31.0 17.5V40.5Q31.0 42.5 29.0 43.2L16.0 48.0Q14.0 48.7 14.0 46.7Z" fill="var(--t2)"/><path class="c-instagram" d="M8.5 23.7Q8.5 21.7 10.5 21.0L23.5 16.2Q25.5 15.5 25.5 17.5V40.5Q25.5 42.5 23.5 43.2L10.5 48.0Q8.5 48.7 8.5 46.7Z" fill="var(--t2)"/><path class="c-etsy" d="M3.0 23.7Q3.0 21.7 5.0 21.0L18.0 16.2Q20.0 15.5 20.0 17.5V40.5Q20.0 42.5 18.0 43.2L5.0 48.0Q3.0 48.7 3.0 46.7Z" fill="var(--t2)"/></svg>',t:[[5,4,'']]},
-   deck:{c:a.map(function(i){var d=i-3.5;return[33.5+d*8.3,27+d*d*.62,17,38,d*4,3.5]}),t:[[42,6,'c']]},
+   deck:{c:a.map(function(i){var d=i-3.5;return[33+d*7.9,22+d*d*.5,18,25.2,d*3.6,2]}),t:[[42,4,'c']]},
    sentence:{c:[[42,8,10,7],[70,8,9,7],[31,19,10,7],[60,19,10,7],[21,30,10,7],[51,30,10,7],[12,41,10,7],[42,41,10,7]].map(function(p){return p.concat(0,2.6)}),b:[[5,9.5,34,4],[55,9.5,12,4],[5,20.5,23,4],[44,20.5,13,4],[73,20.5,6,4],[5,31.5,13,4],[34,31.5,14,4],[64,31.5,15,4],[5,42.5,4,4],[25,42.5,14,4],[55,42.5,16,4]]},
    mosaic:{c:[[23.4,5,20.6,28.5],[45.6,25.5,20.4,25.5],[5,17.5,16.8,19],[45.6,5,9.2,18.9],[23.4,35.1,11,15.9],[56.4,5,9.6,18.9],[5,38.1,16.8,12.9],[67.6,5,11.4,24.6]].map(function(p){return p.concat(0,2.8)}),t:[[5,3.6,'s']],b:[[67.6,31.2,11.4,19.8,2.8],[36,35.1,8,15.9,2.8]]},
    orbit:{c:[[60.7,22.5,4.5,5.5,0,1.2],[69,29,6,7,0,1.6],[57.5,32,11,12,0,2.6],[33.5,31,17,19,0,3.6],[15.5,32,11,12,0,2.6],[9,29,6,7,0,1.6],[18.7,22.5,4.5,5.5,0,1.2],[39.7,20.5,4.5,5.5,0,1.2]],t:[[42,1,'c o','Spotify']]},
-   cover:{c:[[27.5,14,29,26,0,3]].concat(a.slice(1).map(function(i){return[23.4+i*4.6+(i>0?3.2:0),47.4,2,2,0,1]})),b:[[23.4,47.4,6.4,2,1]],t:[[42,2.2,'c x','Etsy']]},
-   word:{c:[],s:'<i class="c-instagram" style="left:67%;top:24%;width:26%;height:46%;border-radius:3.4px;transform:rotate(8deg)"></i>',t:[[4,9,'w','share.']],b:[[5,6,24,3]].concat(a.map(function(i){return[5+i*9.4,46.5,8.2,1.8]}))},
    part:{c:[],s:'<i class="c-duolingo" style="left:33%;top:20%;width:27%;height:60%;border-radius:3.4px;transform:rotate(8deg)"></i>',t:[[4,3,'p','Etsy'],[80,3,'p r','Instagram'],[4,20,'d','Duo'],[80,20,'d r','lingo'],[4,41,'p','Nike'],[80,41,'p r','Capital One']]},
    canvas:{c:[[5,6.6,15.2,19.1,0,1.6],[21.5,6.6,29.8,24,0,1.6],[52.5,6.6,13.5,19.7,0,1.6],[37,40.8,14.2,10.2,0,1.6],[67.3,6.6,11.7,19.7,0,1.6],[5,28.8,15.2,11.6,0,1.6],[21.5,40.8,14.2,10.2,0,1.6],[52.5,29.4,26.5,21.6,0,1.6]],b:[[5,42.6,15.2,8.4,1.6]],t:[[21.5,31,'h']]},
    original:{w:284,h:56,c:a.map(function(i){return[4+(i+1)*30.84,4,29.3,hang[i+1]*.92,0,2.4]}),b:[[4,4,29.3,hang[0]*.92,2.4],[124,48,36,5,2.5]],t:[[7,41.5,'s']]}}})();

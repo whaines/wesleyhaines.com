@@ -1248,6 +1248,19 @@
     },
     FX = [0.5, 0.44, 0.42, 0.5, 0.6, 0.62, 0.49, 0.68]; // FX: the part of each artwork worth keeping when a card crops it
 
+  /* ---------- the deck: ace to eight, and a suit for each project ---------- */
+  var RANK = ['A', '2', '3', '4', '5', '6', '7', '8'],
+    SUIT = 'shchsdcd', // spades, hearts, clubs, diamonds: hearts for the two people like things on, diamonds for the bank
+    PIP = {
+      s: 'M12 1.500C9.400 6.200 2.500 9.700 2.500 15.100a4.700 4.700 0 0 0 8.300 3c-.2 2-.9 3.400-2.300 4.400h7c-1.400-1-2.100-2.400-2.300-4.400a4.700 4.700 0 0 0 8.300-3C21.500 9.700 14.600 6.200 12 1.500z',
+      h: 'M12 22.300C7.600 17.200 2 13.700 2 8.400A5.300 5.300 0 0 1 7.300 3c2.100 0 3.800 1.200 4.700 3.100C12.900 4.200 14.600 3 16.700 3A5.300 5.300 0 0 1 22 8.400c0 5.300-5.600 8.800-10 13.900z',
+      c: 'M12 1.500a4.700 4.700 0 0 0-3.800 7.500 4.700 4.700 0 1 0 2.600 8.200c-.2 2.400-.9 4-2.300 5.300h7c-1.400-1.300-2.100-2.900-2.300-5.300A4.700 4.700 0 1 0 15.800 9 4.700 4.700 0 0 0 12 1.500z',
+      d: 'M12 .8c2.200 4.200 4.900 7.900 8.300 11.200-3.400 3.300-6.100 7-8.300 11.200C9.800 19 7.100 15.300 3.700 12 7.100 8.700 9.800 5 12 .8z',
+    },
+    pip = function (i) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + PIP[SUIT[i]] + '"/></svg>';
+    };
+
   /* ---------- elements ---------- */
   var cards = D.map(function (d, i) {
     var a = el('a', 'card c-' + d.k + (d.photo ? ' ph' : ''));
@@ -1277,6 +1290,10 @@
         bg.appendChild(im);
       });
     else {
+      bg.appendChild(el('span', 'suit', pip(i)));
+      ['pi', 'pi pi--b'].forEach(function (k) {
+        bg.appendChild(el('span', k, '<b class="sf">' + RANK[i] + '</b>' + pip(i)));
+      });
       art = el('img', 'art');
       art.src = A[d.k];
       art.alt = '';
@@ -1727,6 +1744,59 @@
     return best;
   }
 
+  /* Three of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; a hand of cards stands up and
+     becomes a gallery; the project at the front of the ring becomes a cover. Choosing a project brings it forward into the second scene,
+     and choosing it again opens it. */
+  var THEN = { sentence: 'word', deck: 'gallery', orbit: 'cover' },
+    BACK = { word: 'sentence', gallery: 'deck', cover: 'orbit' },
+    due = null, // the scene that comes next, from the next frame on
+    kept = -1, // the name that stays in sight from one scene to the other
+    deep = false; // whether the browser's Back button would fold the word away again
+  // is anyone doing anything? then the scenes wait
+  function busy(now) {
+    return (hov >= 0 && !away(now)) || down || drag || open >= 0 || kb || panel || sy > 4 || piled;
+  }
+  function flow(n, i, told) {
+    if (n === cur || piled || open >= 0) return;
+    if (i >= 0) sel = i;
+    setLayout(n);
+    if (told && n === 'word') deep = note('push');
+  }
+  function fold() {
+    if (!BACK[cur] || open >= 0) return;
+    if (deep) {
+      history.back();
+      setTimeout(function () {
+        if (deep) unfold();
+      }, 120);
+    } else unfold();
+  }
+  function unfold() {
+    var f = kb && stage.contains(document.activeElement);
+    deep = false;
+    if (BACK[cur]) flow(BACK[cur]);
+    if (f) focEl(sel).focus({ preventScroll: true });
+  }
+  // where a word's letters are on the page, whatever they are set in
+  function ink(e) {
+    var r = document.createRange();
+    r.selectNodeContents(e);
+    return r.getBoundingClientRect();
+  }
+  // letters travel to another place, or from one, changing size on the way
+  function glide(e, a, back, ms) {
+    var b = ink(e),
+      q = e.getBoundingClientRect(),
+      k = a.height / b.height,
+      t = 'translate(' + F(a.left - q.left - k * (b.left - q.left)) + 'px,' + F(a.top - q.top - k * (b.top - q.top)) + 'px) scale(' + k.toFixed(4) + ')';
+    e.style.transformOrigin = '0 0';
+    return e.animate(back ? [{ transform: 'none' }, { transform: t }] : [{ transform: t }, { transform: 'none' }], {
+      duration: ms || 980,
+      easing: 'cubic-bezier(.5,0,.1,1)',
+      fill: 'both',
+    });
+  }
+
   var LAY = {
     /* Sheets of color standing in a row, seen a little from the left, with a name up the edge of each. The open one has room in front of
        it for its work to step into. */
@@ -1735,9 +1805,14 @@
       taps: true,
       glow: true,
       auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
+      turns: 0, // and once all eight have, they go back into the hand
       enter: function () {
         this.auto = !RM;
         this.t = performance.now();
+        this.turns = 0;
+      },
+      flow: function (i) {
+        return i * 46; // out of the hand from left to right
       },
       geo: function () {
         var W = V.W,
@@ -1785,8 +1860,17 @@
           sk = (this.sk = -21 + ly * 5),
           a = (this.a = G.a - lx * 0.05),
           k = Math.tan(sk * rad);
-        if (hov >= 0 || down || open >= 0 || kb || panel || sy > 4 || piled) this.t = now;
-        if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
+        if (busy(now) || hov >= 0) {
+          this.t = now;
+          this.turns = 0;
+        }
+        if (this.auto && now - this.t > 3200) {
+          if (++this.turns < N) pick((sel + 1) % N);
+          else {
+            this.t = now;
+            due = 'deck';
+          }
+        }
         for (var i = 0; i < N; i++) {
           var on = i === sel,
             l = this.at(i),
@@ -1882,56 +1966,84 @@
       },
     },
 
+    /* A hand of playing cards: each is as tall as a real one for its width, with its number and suit in opposite corners. On a phone, one
+       is on the table and the rest are in the hand below it. Left alone, the cards stand up and become the gallery. */
     deck: {
       gather: true,
       q: true,
+      enter: function () {
+        this.t = performance.now() + 1900; // once they are dealt
+      },
       geo: function () {
         var W = V.W,
           H = V.H,
           ph = V.phone,
           wide = V.wide,
+          low = H - V.bot - (ph ? 4 : 2), // where the menu begins
           y0 = ph ? V.top + (bare ? 0 : 50) : V.ctr,
-          hs = ph ? clamp(H * 0.084, 52, 74) : Math.min(W * (wide ? 0.135 : 0.18), H * (wide ? 0.225 : 0.15), 260),
+          hs = ph ? clamp(H * 0.078, 46, 70) : Math.min(W * (wide ? 0.13 : 0.17), H * (wide ? 0.2 : 0.13), 250),
           vw = ph ? W - 44 : Math.min(560, W - 80),
           vy = y0 + hs * (ph ? 1.02 : 1.07) + (ph ? 6 : 10),
-          vb = vy + voiceH(vw);
+          vb = vy + voiceH(vw),
+          room;
         HB = { x: W / 2, y: y0, s: hs, ax: 0.5, max: ph ? W - 32 : W - 2 * (V.m + (W < 1080 ? 170 : 272)) };
         VB = { x: (W - vw) / 2, y: vy, w: vw, a: 'center' };
         G = {};
         if (ph) {
-          G.top = vb + 16;
-          var av = H - V.bot + 8 - G.top;
-          G.p = clamp(av * 0.088, 40, 60);
-          G.oh = av - G.p * 7;
-          G.ns = Math.min(36, G.p * 0.72);
+          room = low - vb - 14;
+          G.sw = clamp(Math.min(W * 0.31, (room * 0.34) / 1.4), 64, 190); // a card in the hand
+          G.sh = G.sw * 1.4;
+          G.ch = Math.min(room - G.sh - 34, W * 0.74 * 1.4);
+          G.cw = G.ch / 1.4;
+          G.top = vb + 14 + Math.max(0, room - G.ch - G.sh - 34) * 0.4;
+          G.hy = low - G.sh / 2 - 12;
+          G.sp = (W - 20 - G.sw * 1.12) / (N - 2);
+          G.R = W * 2.1;
         } else if (wide) {
-          G.top = vb + clamp(H * 0.07, 34, 80);
-          G.cw = Math.min(W * 0.162, H * 0.34);
-          G.ch = Math.max(G.cw * 1.6, H - G.top + 70);
+          room = low - vb;
+          G.cw = Math.min(W * 0.205, (room - clamp(H * 0.045, 18, 54)) / 1.4);
           G.R = W * 2.3;
-          G.sp = Math.min(G.cw * 0.84, (W - G.cw - G.ch * 0.17 - 20) / 7);
-          G.vis = H - G.top - (W > 1500 ? 96 : 86);
         } else {
-          G.top = vb + 34;
-          G.rh = (H - V.bot - G.top + 44) / 2;
-          G.ch = G.rh + 30;
-          G.cw = W * 0.285;
-          G.sp = (W - G.cw - 60) / 3;
+          room = (low - vb) / 2;
+          G.cw = Math.min(W * 0.3, (room - 26) / 1.4);
           G.R = W * 2.6;
-          G.vis = G.rh - 16;
         }
-        G.lift = Math.min(H * 0.04, G.top - vb - 14);
+        this.free = ph;
+        this.grab = ph ? this.take : null;
+        this.held = null;
+        if (ph) return;
+        G.ch = G.cw * 1.4;
+        G.n = wide ? N : N / 2;
+        G.sp = Math.min(G.cw * 0.86, (W - G.cw - G.ch * (wide ? 0.17 : 0.12) - 24) / (G.n - 1));
+        G.top = vb + (room - G.ch) * (wide ? 0.72 : 0.6);
+        G.rh = room;
+        G.lift = Math.min(G.ch * 0.1, G.top - vb - 6);
+      },
+      // What is printed on a card. `vs` is how much of it shows: a covered card keeps its picture and name in the part that can be seen.
+      face: function (t, i, vs, on) {
+        var w = t.w,
+          h = t.h,
+          all = vs >= w,
+          ns = all ? Math.min(w * (on ? 0.19 : 0.15), (w * 0.62) / NW[i]) : Math.min(w * 0.13, (vs - w * 0.13) / maxNW()),
+          aw = all ? w * (on ? 0.76 : 0.7) : vs * 0.86;
+        t.rad = w * 0.055;
+        artIn(t, i, all ? (w - aw) * 0.52 : vs * 0.08, h * (all ? 0.215 : 0.27), aw, h * (all ? 0.52 : 0.46));
+        nameAt(t, all ? midX(i, w, ns) : w * 0.062, h * (on ? 0.83 : 0.86) - ns * (all ? 0.62 : 1.1), ns);
+        if (all) midMeta(t, i);
+        t.mdy = ns * 1.12 + 1;
+        t.mo = on && w > 180 ? 1 : 0;
+        t.go = on && V.phone && w > 180 ? 1 : 0;
+        return t;
       },
       // One fan. The span never changes: when a card is lifted its neighbours close up, so the end cards stay on screen.
-      fan: function (ids, top, ch, vis, out, z0) {
+      fan: function (ids, top, out, z0) {
         var n = ids.length,
           cx = V.W / 2,
           sp = G.sp,
           cw = G.cw,
-          R = G.R,
           h = ids.indexOf(hov),
           lift = h >= 0,
-          cwh = cw * 1.18,
+          cwh = cw * 1.12,
           rest = sp,
           shown = sp;
         if (lift) {
@@ -1942,70 +2054,74 @@
         }
         var X = cx - (sp * (n - 1) + cw) / 2,
           sway = P.on && !RM ? (P.lx - 0.5) * 1.3 : 0,
-          dn = Math.min(58, (sp - 22) / 3.9);
+          self = this;
         ids.forEach(function (i, j) {
           var is = lift && j === h,
             w = is ? cwh : cw,
             x = X + w / 2,
-            a = Math.asin(clamp((x - cx) / R, -1, 1)),
-            strip = j === n - 1 ? w : j === h ? shown : rest,
-            t = T0({ x: x, y: top + ch / 2 + R * (1 - Math.cos(a)), w: w, h: ch, r: a / rad + sway, z: z0 + j, sh: 1, bob: 3.5, tilt: is ? 1 : 0 });
+            a = Math.asin(clamp((x - cx) / G.R, -1, 1)),
+            strip = j === n - 1 ? w : is ? shown : rest,
+            t = T0({ x: x, y: top + G.ch / 2 + G.R * (1 - Math.cos(a)), w: w, h: w * 1.4, r: a / rad + sway, z: z0 + j, sh: 1, bob: 3.5, tilt: is ? 1 : 0 });
           if (is) {
-            t.h = ch * 1.05;
             t.y = top - G.lift + t.h / 2;
             t.r *= 0.12;
             t.z = z0 + (V.wide || z0 > 5 ? 20 : n);
             t.sh = 1.9;
-            var RE = x + w / 2;
             t.bob = 0;
-            t.mo = 1;
-            t.go = 1;
-            t.st = 1;
           }
-          if (is) G.re = RE;
-          var nx = 18;
-          if (lift && j === h + 1) nx = Math.max(18, G.re + 12 - (x - (w / 2) * Math.cos(t.r * rad) + (ch / 2 - 46) * Math.sin(t.r * rad)));
-          var ns = is ? Math.min(64, (w - 78) / NW[i]) : lift && j < n - 1 ? Math.min(dn, (strip - 28 - nx) / NW[i]) : dn,
-            ay = 16 + ns + (is ? 34 : 12),
-            vs = j === n - 1 ? w : strip,
-            aw = is ? w * 0.9 : Math.min(vs * 0.84, sp * (j === n - 1 ? 1 : 0.88));
-          artIn(t, i, is ? w * 0.05 : (vs - aw) * 0.48 + (nx - 18) * 0.3, ay, aw, Math.max(80, (vis - ay) * (is ? 0.96 : 0.84) + (is ? G.lift : 0)));
-          t.ar = is ? 0 : -2;
-          t.ix = w / 2 - 38;
-          t.iy = -t.h / 2 + vis * 0.94;
-          nameAt(t, nx, 16, ns);
-          out[i] = t;
+          out[i] = self.face(t, i, is || j === n - 1 ? w : strip - G.ch * (sp / G.R) * 0.5, is);
           X += strip;
         });
       },
-      place: function () {
+      place: function (now) {
         var W = V.W,
-          out = [],
-          i,
-          g = G;
+          out = [];
+        if (busy(now)) this.t = Math.max(this.t || 0, now);
+        else if (!RM && now - this.t > 3400) due = 'gallery';
         if (V.phone) {
-          var y = g.top;
-          for (i = 0; i < N; i++) {
+          var dx = this.held && !RM ? P.x - this.held.x : 0,
+            j = 0;
+          for (var i = 0; i < N; i++) {
             var on = i === sel,
-              hh = on ? g.oh : g.p,
-              ex = i < N - 1 ? 26 : 0,
-              t = T0({ x: W / 2, y: y + (hh + ex) / 2, w: W - 16, h: hh + ex, z: i + 1, sh: 0.5, mo: 1, go: on ? 1 : 0 });
-            artIn(t, i, (W - 16) * 0.12, g.p - 2, (W - 16) * 0.76, g.oh - g.p - 6);
-            if (!on) t.ay += 26;
-            nameAt(t, 18, (g.p - g.ns) / 2, g.ns);
-            t.mdx = W - 16 - 36 - MW[i];
-            t.mdy = g.ns * 0.5 - 8;
+              x = W / 2 + (j - (N - 2) / 2) * G.sp,
+              a = Math.asin(clamp((x - W / 2) / G.R, -1, 1)),
+              t = on
+                ? T0({ x: W / 2 + dx * 0.6, y: G.top + G.ch / 2, w: G.cw, h: G.ch, r: dx * 0.03, z: 30, sh: 1.2, bob: 2 })
+                : T0({ x: x, y: G.hy + G.R * (1 - Math.cos(a)), w: G.sw, h: G.sh, r: a / rad, z: 1 + i, sh: 0.7 });
+            if (on) this.face(t, i, G.cw, true);
+            else {
+              this.face(t, i, j === N - 2 ? G.sw : G.sp, false);
+              t.no = 0;
+              if (j < N - 2) artIn(t, i, G.sp * 0.1, G.sh * 0.46, G.sp * 0.84, G.sh * 0.4);
+              else artIn(t, i, G.sw * 0.14, G.sh * 0.26, G.sw * 0.72, G.sh * 0.5);
+              j++;
+            }
             out.push(t);
-            y += hh;
           }
           return out;
         }
-        if (V.wide) this.fan([0, 1, 2, 3, 4, 5, 6, 7], g.top, g.ch, g.vis, out, 1);
+        if (V.wide) this.fan([0, 1, 2, 3, 4, 5, 6, 7], G.top, out, 1);
         else {
-          this.fan([0, 1, 2, 3], g.top, g.ch, g.vis, out, 1);
-          this.fan([4, 5, 6, 7], g.top + g.rh, g.ch + 90, g.vis, out, 10);
+          this.fan([0, 1, 2, 3], G.top, out, 1);
+          this.fan([4, 5, 6, 7], G.top + G.rh, out, 10);
         }
         return out;
+      },
+      tap: function () {
+        var i = V.phone ? -1 : hit();
+        if (i < 0 || i >= N) return false;
+        flow('gallery', i);
+        return true;
+      },
+      // on a phone, the card on the table can be flicked away for the next one
+      take: function () {
+        this.held = { x: P.x };
+      },
+      pull: function () {},
+      drop: function () {
+        var d = P.x - this.held.x;
+        this.held = null;
+        if (Math.abs(d) > 36) pick((sel + (d < 0 ? 1 : -1) + N) % N);
       },
     },
 
@@ -2156,17 +2272,29 @@
         }
         return out;
       },
+      word: function (x, y) {
+        for (var i = 0; i < N; i++) {
+          var r = G.words[i];
+          if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y && y <= r.y + r.h) return i;
+        }
+        return -1;
+      },
+      // the word itself grows; the card beside it opens the project
+      tap: function () {
+        var i = this.word(P.x, P_y());
+        if (i >= 0) flow('word', i, true);
+        return i >= 0;
+      },
+      flow: function (i) {
+        return i === sel ? 0 : 380; // the pictures come back once the word is nearly home
+      },
       hit: function (x, y) {
         if (hov >= 0 && !V.phone && G.spot[hov]) {
           var b = G.spot[hov],
             c = cards[hov].s;
           if (Math.abs(x - b.x) < G.pw / 2 + 4 && Math.abs(y - b.y) < G.ph / 2 + 4 && Math.abs(c.x.v - b.x) < G.pw * 0.5) return hov;
         }
-        for (var i = 0; i < N; i++) {
-          var r = G.words[i];
-          if (x >= r.x - 6 && x <= r.x + r.w + 6 && y >= r.y && y <= r.y + r.h) return i;
-        }
-        return -1;
+        return this.word(x, y);
       },
     },
 
@@ -2378,6 +2506,7 @@
       a: 0,
       v: 0,
       lead: -1,
+      kbt: 0,
       geo: function () {
         var W = V.W,
           H = V.H,
@@ -2410,23 +2539,55 @@
         var s = G.Rx * (tall ? 2.7 : 2.5);
         orb.style.cssText = 'width:' + F(s) + 'px;height:' + F(s) + 'px;left:' + F(W / 2 - s / 2) + 'px;top:' + F(G.cy - s / 2) + 'px;--sq:' + F(G.Ry / G.Rx);
       },
-      enter: function () {
-        this.v = RM ? 0 : 2.9;
-        this.a = (sel / N) * 2 * Math.PI - (RM ? 0 : 1.5);
+      SPEED: 0.27, // it never stops: once round in 23 seconds
+      dir: 1,
+      flow: function (i) {
+        return ((i - sel + N) % N) * 55; // out of Work, one after another
+      },
+      enter: function (was) {
+        var on = was === 'cover';
+        this.v = RM ? 0 : on ? this.SPEED * this.dir : 2.9;
+        this.a = (sel / N) * 2 * Math.PI - (RM || on ? 0 : 1.5);
         this.to = null;
-        this.go = null;
-        this.rests = 0;
         this.held = null;
-        this.lead = -1;
-        this.quick = RM ? 0 : 1;
+        this.lead = on ? sel : -1;
+        this.quick = RM || on ? 0 : 1;
         this.was = open;
         this.born = performance.now();
-        orbN.forEach(function (e) {
-          e.o = 0;
+        this.idle = this.born + (on ? 0 : 1600);
+        this.t = 0;
+        this.name = on && !RM ? { i: sel, r: ink(cards[sel].nm.firstChild) } : null;
+        if (on) orb.className = 'orb c-' + D[sel].k;
+        orbN.forEach(function (e, i) {
+          e.o = on && i === sel ? 1 : 0;
+          e.x = null;
         });
+        if (this.name) cards[sel].s.no.v = 0;
       },
-      leave: function () {
+      leave: function (n) {
+        var i = this.lead,
+          self = this;
         this.to = null;
+        if (n !== 'cover') return;
+        // each of them goes on round until it leaves
+        LAY.cover.ring = cards.slice(0, N).map(function (c) {
+          var d = self.off(c.i);
+          return { T: c.T, x: -Math.cos(d) * G.Rx * self.v, y: -Math.sin(d) * G.Ry * self.v };
+        });
+        if (i === sel && orbN[i].o > 0.3) {
+          // the name across the page is the cover's name
+          var b = ink(orbN[i].firstChild),
+            c = cards[i],
+            r = ink(c.nm.firstChild),
+            k = b.height / r.height;
+          c.s.ns.v *= k;
+          c.s.nx.v = b.left;
+          c.s.ny.v = b.top - (r.top - c.s.ny.v) * k;
+          c.s.nr.v = 0;
+          c.s.no.v = orbN[i].o;
+          c.s.nx.u = c.s.ny.u = c.s.ns.u = 0;
+          kept = i;
+        }
       },
       // how far project i is from the front, either way
       off: function (i) {
@@ -2440,49 +2601,30 @@
           i,
           d;
         this.t = now;
-        if (this.to != null && !kb && open < 0 && now - this.kbt > 1600) this.free(); // and on again once the keys are put down
         if (kb) this.kbt = now;
+        else if (this.to != null && open < 0 && now - this.kbt > 1600) this.free(); // and on again once the keys are put down
         if (this.to != null) {
-          d = this.to - this.a;
+          // brought to the front; while the keyboard is on it, it sways there
+          d = this.to + (RM ? 0 : Math.sin(now / 1500) * 0.07) - this.a;
           d -= Math.round(d / (2 * Math.PI)) * 2 * Math.PI;
           this.a += d * (RM ? 1 : 1 - Math.exp(-dt * 7));
           this.v = 0;
-        } else if (!this.held && !piled) {
-          var one = (2 * Math.PI) / N,
-            wait = away(now) && !kb ? false : hov >= 0 || kb;
-          if (open >= 0 || panel || sy > 4) wait = true;
-          if (Math.abs(this.v) > 0.7) {
-            // thrown, or on its way in
-            this.go = null;
-            this.rests = 0;
-            this.v *= Math.exp(-dt * 1.7);
+          if (!kb && Math.abs(d) < 0.12) this.free();
+        } else if (!this.held && !piled && open < 0) {
+          if (RM) this.a = Math.round(this.a / (2 * step)) * 2 * step;
+          else {
+            // always turning, a little slower under the pointer; thrown, it comes back to its own pace
+            var pace = this.dir * this.SPEED * (hov >= 0 && !away(now) ? 0.4 : 1);
+            this.v += (pace - this.v) * (1 - Math.exp(-dt * (Math.abs(this.v) > 0.7 ? 1.7 : 2.6)));
             this.a += this.v * dt;
-          } else if (!this.go && !this.rests) {
-            // slowing down: on to the next place where a work stands at the front, the way it was going
-            i = this.v > 0.12 ? Math.ceil(this.a / one - 0.12) : this.v < -0.12 ? Math.floor(this.a / one + 0.12) : Math.round(this.a / one);
-            this.go = { f: this.a, t: i * one, v: this.v, s: now, d: RM ? 1 : 900 };
-            this.v = 0;
-          }
-          if (this.go) {
-            // the glide, starting at the speed it already had
-            var g = this.go,
-              q = clamp((now - g.s) / g.d, 0, 1);
-            this.a = g.f + (g.t - g.f) * (q * q * (3 - 2 * q)) + ((g.v * g.d) / 1000) * q * (1 - q) * (1 - q);
-            if (q === 1) {
-              this.go = null;
-              this.rests = now;
-              if (!away(now) && !down && !kb && open < 0) setHov(hit());
-            }
-          } else if (this.rests) {
-            // the wait at the front begins again whenever someone is looking at one of them
-            if (wait || RM) this.rests = now;
-            else if (now - this.rests > 2600) {
-              if (hov >= 0) setHov(-1, true);
-              this.go = { f: this.a, t: (Math.round(this.a / one) + 1) * one, v: 0, s: now, d: 1500 };
-              this.rests = 0;
+            if (P.on && !P.touch && !kb && !down && !away(now) && now - (this.look || 0) > 90 && sy < 4) {
+              this.look = now;
+              setHov(hit()); // the ring moved, not the pointer
             }
           }
         }
+        if (busy(now)) this.idle = Math.max(this.idle || 0, now);
+        else if (!RM && now - this.idle > 9000 && Math.abs(this.off(this.lead)) < step * 0.3) due = 'cover'; // the one in front comes forward
         this.quick += ((Math.abs(this.v) > 1.7 && !this.held ? 1 : 0) - this.quick) * (RM ? 1 : 1 - Math.exp(-dt * 9)); // names wait while it spins
         var lift = RM || V.phone ? 1 : 0.94 + P.ly * 0.12,
           front = 0;
@@ -2543,7 +2685,8 @@
           var own = hov === i && !this.held,
             far = Math.abs(d) / step,
             want = i !== lead || open >= 0 || piled ? 0 : own ? 1 : RM ? 1 : clamp((1 - far) * 3.4, 0, 1) * (1 - this.quick),
-            x = own ? 0 : -Math.sin(d) * G.Rx * (V.wide ? 0.62 : 0.7);
+            room = (V.W - G.nw[i]) / 2 - V.m * 0.6, // it goes along with its work, as far as the page allows
+            x = own ? 0 : -Math.tanh((Math.sin(d) * G.Rx * (V.wide ? 0.62 : 0.7)) / room) * room;
           if (want > e.o && loud >= 0) want = e.o; // one goes before the next comes
           e.o += (want - e.o) * (RM ? 1 : 1 - Math.exp(-dt * 20));
           if (e.o < 0.03 || e.x == null) e.x = x;
@@ -2570,7 +2713,26 @@
             });
         }
         this.was = open;
+        if (this.name) {
+          // the name of the cover goes back over the ring
+          i = this.name.i;
+          d = orbN[i].firstChild;
+          var gl = glide(d, this.name.r, false, 1000);
+          gl.finished.then(
+            function () {
+              gl.cancel();
+            },
+            function () {},
+          );
+          this.name = null;
+        }
         return out;
+      },
+      tap: function () {
+        var i = hit();
+        if (i < 0 || i >= N) return false;
+        flow('cover', i);
+        return true;
       },
       hit: function (x, y) {
         var i = inside(x, y),
@@ -2579,8 +2741,7 @@
         return i;
       },
       grab: function () {
-        this.to = this.go = null;
-        this.rests = 0;
+        this.to = null;
         say(-1);
         this.held = { a: this.a, x: P.x, px: P.x, pt: performance.now(), v: 0 };
       },
@@ -2594,41 +2755,32 @@
       },
       drop: function () {
         this.v = performance.now() - this.held.pt > 90 ? 0 : clamp(this.held.v, -9, 9);
+        if (Math.abs(this.v) > 0.3) this.dir = this.v < 0 ? -1 : 1; // on it goes, the way it was sent
         this.held = null;
       },
       picked: function () {
         if (this.own) return;
         this.to = (sel / N) * 2 * Math.PI;
-        this.go = null;
-        var self = this;
-        clearTimeout(this.w);
-        this.w = setTimeout(function () {
-          if (!kb) self.free(); // brought to the front, and then on it goes
-        }, 1600);
       },
       free: function () {
-        this.to = this.go = null;
-        this.v = this.rests = 0;
+        this.to = null;
+        this.v = 0;
       },
       nudge: function (i) {
         this.to = (i / N) * 2 * Math.PI;
-        this.go = null;
       },
     },
 
-    /* One project at a time, like the front of a magazine: the name across the top, the work in front of it. */
-    /* One project at a time, like the front of a magazine. All eight arrive as a curved wall with you in the middle of it; then they
-       minimize into Work, in the menu, and the covers turn: each one leaves for Work as the next comes out of it. */
+    /* One project at a time, like the front of a magazine: the name across the top, the work in front of it. The project at the front of
+       the ring becomes the first one, and the other seven go into Work, in the menu. Then the covers turn: each leaves for Work as the
+       next comes out of it. */
     cover: {
       free: true,
       taps: true,
-      get flood() {
-        return !this.wall; // the page takes the colour of the cover, once there is one
-      },
+      flood: true,
       auto: false, // the covers turn by themselves until someone reaches for one
-      wall: 0, // when the wall went up, while it stands
-      a: null,
-      v: 0,
+      turns: 0, // and once all eight have, they go back to the ring
+      ring: null,
       last: {},
       geo: function () {
         var W = V.W,
@@ -2637,9 +2789,8 @@
           m = V.m,
           low = beside(),
           top = ph ? V.top + 68 : V.top - 48,
-          bot = low - (ph ? 20 : mid ? 28 : 18),
-          self = this;
-        G = { at: [], bot: bot, wall: this.build(ph ? V.top + 50 : V.top - 6, low - (ph ? 6 : 0)) };
+          bot = low - (ph ? 20 : mid ? 28 : 18);
+        G = { at: [], bot: bot };
         cov.style.cssText = 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + bot + 'px';
         cov.classList.toggle('mid', mid);
         this.dots(low);
@@ -2681,57 +2832,22 @@
         });
         this.picked(true);
       },
-      // The wall: every card is where a real one would put it. The camera stands K radii back, and each card is turned and foreshortened
-      // to match, so the wall narrows to nothing at the sides and nothing is ever cut off.
-      build: function (top, bot) {
-        var ph = V.phone,
-          K = ph ? 2.3 : 2,
-          end = Math.acos(-1 / K) - 0.13, // where the wall would be seen edge on, less a little
-          step = (2 * end) / (ph ? 3.5 : V.wide ? 7.15 : 4.5),
-          hw = Math.tan(step / 2) * 0.95,
-          reach = 0,
-          tall = 0,
-          f,
-          i;
-        for (i = 0; i <= 60; i++) {
-          // how far out, and how tall, the near edge of a card gets on its way round
-          var e = (end * i) / 60,
-            z = K + Math.cos(e) - hw * Math.sin(e);
-          reach = Math.max(reach, (Math.sin(e) + hw * Math.cos(e)) / z);
-          tall = Math.max(tall, 1 / z);
-        }
-        f = (V.W / 2 - (ph ? 8 : V.m)) / reach;
-        return { K: K, end: end, step: step, f: f, cy: (top + bot) / 2, h: Math.min((bot - top) / (f * tall), 2 * hw * (ph ? 2.4 : 1.9)), w: 2 * hw };
+      flow: function () {
+        return 0;
       },
-      enter: function () {
+      enter: function (was) {
         this.auto = !RM;
-        this.raise();
-      },
-      raise: function () {
-        this.wall = RM ? 0 : performance.now();
-        this.t = this.wall;
-        this.a = null;
-        this.v = 0;
-        this.fell = 0;
-        walls();
-      },
-      fall: function (i) {
-        // down comes the wall: seven cards into Work, and the eighth is the first cover
-        if (!this.wall) return;
-        if (i >= 0) sel = i;
-        this.wall = 0;
-        this.fell = performance.now();
-        soften = this.fell + 1300;
-        walls();
-        mood();
-        this.picked(true);
+        this.turns = 0;
+        this.fell = this.t = performance.now();
+        this.took = {};
+        if (was !== 'orbit') this.ring = null;
       },
       picked: function (now) {
         var a = G.at[sel],
           d = D[sel],
           self = this,
           f = function () {
-            cov.className = 'cov c-' + d.k + (V.wide ? '' : ' mid') + (self.wall ? ' off' : '');
+            cov.className = 'cov c-' + d.k + (V.wide ? '' : ' mid');
             covF.style.cssText = 'left:' + (V.W / 2 - V.m) + 'px;top:' + a.foot + 'px;width:' + a.aw * 0.94 + 'px';
             lines(d);
           };
@@ -2744,7 +2860,6 @@
         }
       },
       keys: function (d) {
-        if (this.wall) this.fall();
         this.auto = false;
         pick((sel + d + N) % N);
         onto(sel);
@@ -2771,14 +2886,16 @@
           lx = RM ? 0 : P.lx - 0.5,
           ly = RM ? 0 : P.ly - 0.5,
           i;
-        if (this.wall) {
-          if (piled) this.wall = now;
-          else if (now - this.wall > (hov >= 0 || panel ? 6000 : 3500) || sy > 4) this.fall();
-          if (this.wall) return this.round(now);
-        }
-        if (down || open >= 0 || kb || panel || sy > 4 || now < this.fell + 600) this.t = now;
+        if (busy(now)) this.turns = 0;
+        if (down || open >= 0 || kb || panel || sy > 4 || now < this.fell + 900) this.t = now;
         var turn = this.auto && !piled ? clamp((now - this.t) / 4600, 0, 1) : 0;
-        if (turn === 1) pick((sel + 1) % N);
+        if (turn === 1) {
+          if (++this.turns < N) pick((sel + 1) % N);
+          else {
+            this.t = now;
+            due = 'orbit';
+          }
+        }
         put(this, 'p', dots, '--p', this.auto ? (turn * 100).toFixed(1) + '%' : '100%');
         for (i = 0; i < N; i++) {
           var a = G.at[i],
@@ -2799,8 +2916,13 @@
             artIn(t, i, 0, 0, t.w, t.h);
             t.nx = a.x + lx * 16 + dx * 0.12;
           } else {
-            var wait = this.fell + ((i - sel + N) % N) * 70; // one after another, off the wall
-            t = now < wait && cards[i].T ? Object.assign({}, cards[i].T, { hard: false, no: 0 }) : this.icon(i);
+            var q = this.ring && this.ring[i],
+              gone = now - this.fell;
+            // one after another, off the ring, which turns until they have all left it
+            t =
+              q && gone < ((i - sel + N) % N) * 60
+                ? Object.assign({}, q.T, { x: q.T.x + (q.x * gone) / 1000, y: q.T.y + (q.y * gone) / 1000, no: 0 })
+                : this.icon(i);
             t.nx = a.x + ((i - sel + N) % N > N / 2 ? -1 : 1) * W * 0.05;
           }
           t.ny = a.y;
@@ -2814,100 +2936,23 @@
         }
         return out;
       },
-      round: function (now) {
-        var dt = clamp((now - (this.rt || now)) / 1000, 0, 0.034),
-          L = G.wall,
-          span = N * L.step,
-          K = L.K,
-          out = [],
-          home = -(sel - (N - 1) / 2) * L.step, // the first cover ends up straight ahead
-          d;
-        if (this.a == null) this.a = home + 1.5;
-        d = home - this.a;
-        this.rt = now;
-        d -= Math.round(d / span) * span;
-        if (!this.held && !piled) {
-          if (hov >= 0)
-            this.v *= Math.pow(0.0004, dt); // it stops for a pointer
-          else this.v += (d * 3.2 - this.v * 3.4) * dt;
-          this.a += this.v * dt;
-        }
-        for (var i = 0; i < N; i++) {
-          var th = (i - (N - 1) / 2) * L.step + this.a + (RM ? 0 : (P.lx - 0.5) * -0.3);
-          th -= Math.round(th / span) * span;
-          var e = clamp(th, -L.end, L.end),
-            z = K + Math.cos(e),
-            s = L.f / z,
-            m = near(i, dt),
-            c = clamp((K * Math.cos(e) + 1) / z, 0, 1),
-            w = L.w * s * (1 + 0.06 * m * c),
-            h = L.h * s * (1 + 0.06 * m * c),
-            ns = Math.min(h * 0.2, (w - (V.phone ? 16 : 28)) / NW[i], w * 0.36),
-            t = T0({
-              x: V.W / 2 + s * Math.sin(e),
-              y: L.cy + (RM ? 0 : (P.ly - 0.5) * -14 * (s / L.f)),
-              w: w,
-              h: h,
-              rad: clamp(w * 0.07, 10, 26),
-              fl: (-(e < 0 ? -1 : 1) * Math.acos(c) * (1 - 0.3 * m)) / rad,
-              pv: (L.f * Math.sqrt(K * K - 1)) / z,
-              z: 2 + Math.round(Math.abs(e) * 10) + (i === hov ? 30 : 0),
-              sh: m * 1.3,
-              att: 0,
-              o: clamp((L.end - Math.abs(th)) / 0.22, 0, 1),
-              hard: true,
-            });
-          t.no = t.o;
-          artIn(t, i, w * 0.08, h * 0.07, w * 0.84, h * 0.82 - ns * 1.1);
-          nameAt(t, midX(i, w, ns), h - ns * 1.32 - h * 0.02, ns);
-          out.push(t);
-        }
-        return out;
-      },
       hit: function (x, y) {
-        if (this.wall) return inside(x, y);
         var a = G.at[sel];
         return Math.abs(x - V.W / 2) < a.aw / 2 && Math.abs(y - a.ay) < a.ah / 2 ? sel : -1;
       },
-      tap: function () {
-        if (!this.wall) return false;
-        this.fall(hov >= 0 ? hov : inside(P.x, P_y()));
-        return true;
-      },
       grab: function () {
-        this.held = { x: P.x, a: this.a };
-        this.auto = this.auto && !!this.wall;
+        this.held = { x: P.x };
+        this.auto = false;
       },
-      pull: function () {
-        if (this.wall) this.a = this.held.a + (P.x - this.held.x) / (V.W * 0.36);
-      },
+      pull: function () {},
       drop: function () {
         var dx = P.x - this.held.x;
         this.held = null;
-        if (this.wall) {
-          // whatever was turned to the front becomes the first cover
-          var s = G.wall.step,
-            i = Math.round((N - 1) / 2 - this.a / s);
-          sel = ((i % N) + N) % N;
-          this.v = 0;
-          return;
-        }
         if (Math.abs(dx) > 44) pick((sel + (dx < 0 ? 1 : -1) + N) % N);
-      },
-      again: function () {
-        this.auto = !RM;
-        this.raise();
-        mood();
-        cov.classList.add('off');
-        soften = performance.now() + 1100;
-        cards.forEach(function (c) {
-          c.at = 0;
-          c.back = performance.now();
-        });
       },
     },
 
-    /* The sentence with one word at a time, big enough to take hold of. Pull it and the next word comes up in its place, bringing its work
+    /* One word of the sentence, grown big enough to take hold of. Pull it and the next word comes up in its place, bringing its work
        with it and turning the page its color. The words go round, so there is no end to pull against. */
     word: {
       free: true,
@@ -2922,8 +2967,22 @@
       to: 0,
       r: null,
       last: {},
-      enter: function () {
+      flow: function () {
+        return 0;
+      },
+      enter: function (was) {
         this.auto = !RM;
+        this.from = null;
+        if (was === 'sentence' && !RM && G.words) {
+          // out of the sentence it comes, and the words before it go up to the top of the page
+          this.tidy();
+          this.from = { a: ink(this.mine()), l: this.lead().map(ink) };
+          wordE.classList.add('grow');
+          this.hide([this.mine()].concat(this.lead()));
+          cards.forEach(function (c) {
+            if (c.i !== sel) c.s.o.v *= 0.4;
+          });
+        }
         this.p = this.to = this.r = sel;
         this.v = 0;
         this.held = null;
@@ -2931,11 +2990,91 @@
         this.t = this.born = performance.now();
         this.say(sel);
       },
-      leave: function () {
+      // "I design how people", in the sentence: the part of it on the first line. The rest fades, rather than cross it on the way
+      lead: function () {
+        var l = $$('.w', sent).slice(0, 4);
+        return l.filter(function (e) {
+          return e.parentNode === l[0].parentNode;
+        });
+      },
+      // the words at the top of the page, on their way there or back
+      top: function (at, back, ms) {
+        return $$('span', wordL).map(function (e, i) {
+          return at[i]
+            ? glide(e, at[i], back, ms)
+            : e.animate(back ? [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], {
+                duration: ms,
+                fill: 'both',
+              });
+        });
+      },
+      mine: function () {
+        return $('a', words[sel]);
+      },
+      hide: function (l) {
+        this.hid = l;
+        l.forEach(function (e) {
+          e.classList.add('took');
+        });
+      },
+      // when the letters have arrived
+      tidy: function () {
+        clearTimeout(this.tw);
+        wordE.classList.remove('grow');
+        (this.hid || []).forEach(function (e) {
+          e.style.transition = 'none';
+          e.classList.remove('took');
+          void e.offsetWidth;
+          e.style.transition = '';
+        });
+        this.hid = null;
+      },
+      still: function (ms) {
+        var self = this;
+        clearTimeout(this.tw);
+        this.tw = setTimeout(function () {
+          self.tidy();
+          clearTimeout(self.cw);
+          self.cw = setTimeout(function () {
+            (self.run || []).forEach(function (a) {
+              a.cancel();
+            });
+            self.run = null;
+          }, 320);
+        }, ms);
+      },
+      // and back into it, to the very place it came from
+      left: function (n) {
+        var self = this,
+          v = wordV[this.r].firstChild;
+        this.tidy();
+        if (n !== 'sentence' || RM) return;
+        (this.run || []).forEach(function (x) {
+          x.cancel();
+        });
+        wordE.classList.add('grow');
+        this.hide([this.mine()].concat(this.lead()));
+        wordV.forEach(function (e, i) {
+          if (i !== self.r) e.style.visibility = 'hidden';
+          e.last = {};
+        });
+        this.run = [glide(v, ink(this.mine()), true, 860)].concat(this.top(this.lead().map(ink), true, 860));
+        this.still(880);
+        // its picture goes with it; the others are waiting in the line
+        var T = LAY.sentence.place();
+        cards.forEach(function (c) {
+          if (c.i >= N || c.i === sel) return;
+          jump(c, T[c.i]);
+          c.s.o.v = 0;
+          c.T = Object.assign({}, T[c.i], { o: 0 });
+        });
+      },
+      leave: function (n) {
         // only the word in front hands its name on
         cards.forEach(function (c) {
-          if (c.i < N && c.i !== sel) c.s.no.v = 0;
+          if (c.i < N && (c.i !== sel || n === 'sentence')) c.s.no.v = 0;
         });
+        wordL.classList.remove('h');
         root.classList.remove('is-pull');
         this.on = -1;
         say(-1);
@@ -2981,6 +3120,8 @@
         G.cy = mid ? rt - ch - (ph ? 10 : 18) : rt;
         wordC.className = 'word__cap mid';
         wordC.style.cssText = mid ? 'left:' + m + 'px;width:' + G.cw + 'px;font-size:' + (ph ? 16 : 20) + 'px;--cs:' + cs + 'px' : 'display:none';
+        G.yl = yl;
+        G.lw = wordL.offsetWidth;
         this.say(this.r);
         // the word and its work fill the page between them, whichever word it is
         var gap = clamp(H * 0.012, 6, 18),
@@ -3031,6 +3172,10 @@
         say(-1);
       },
       // the word in the row that is under a point
+      // the line at the top, which puts the word back in its sentence
+      line: function (x, y) {
+        return y > G.yl - G.ls * 1.1 && y < G.yl + 4 && x > V.m - 6 && x < V.m + G.lw + 10;
+      },
       cell: function (x, y) {
         return y > G.rt - 6 && y < G.rt + G.rh + 4 && x > V.m && x < V.W - V.m ? Math.floor(((x - V.m) / G.cw) * N) : -1;
       },
@@ -3149,6 +3294,13 @@
           put(e, 't', e, 'transform', 'translate3d(0,' + F(G.yb - G.wt - G.fs[i] * 0.84 + d * G.L) + 'px,0)');
           put(e, 'o', e, 'opacity', F(a <= 0.5 ? 1 : clamp(Math.abs(f) * 7, 0, 1) * (d < 0 ? 1.3 - a * 0.6 : 1)));
         });
+        if (this.from) {
+          var g = this.from,
+            v = wordV[this.r].firstChild;
+          this.from = null;
+          this.run = [glide(v, g.a)].concat(this.top(g.l, false, 980));
+          this.still(1000);
+        }
         put(this, 'co', wordC, 'opacity', F(clamp(1 - Math.abs(f) * 5, 0, 1)));
         put(this, 'ct', wordC, 'transform', 'translate3d(0,' + F(G.cy - f * G.L * 0.4) + 'px,0)');
         if (open < 0) mood();
@@ -3164,12 +3316,18 @@
         var c = cards[this.r].s,
           art = Math.abs(x - c.x.v) < c.w.v * 0.46 && Math.abs(y - c.y.v) < c.h.v * 0.46;
         var k = this.cell(x, y);
+        wordL.classList.toggle('h', this.line(x, y) && !P.touch);
+        if (this.line(x, y)) return -2;
         wordT.forEach(function (e, j) {
           e.classList.toggle('h', j === k && !P.touch);
         });
         return k >= 0 ? -2 : art || this.over(x, y) || (G.mid && x > V.m && x < V.m + G.cw && y > G.cy && y < G.rt - 6) ? this.r : -1;
       },
       tap: function () {
+        if (open < 0 && this.line(P.x, P_y())) {
+          fold();
+          return true;
+        }
         // a word in the row brings itself up, the short way round
         var k = open < 0 ? this.cell(P.x, P_y()) : -1,
           d;
@@ -5422,7 +5580,9 @@
           c.s[k].u = 0;
         });
     }
-    if (!RM && now < soften && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22))) c.s.no.t = c.s.mo.t = 0;
+    if (now > soften) kept = -1;
+    if (!RM && now < soften && c.i < N && c.i !== kept && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22)))
+      c.s.no.t = c.s.mo.t = 0;
     if (T.z >= c.z || (T.zn && now > soften - 600)) setZ(c, T.z);
     else if (!c.zt) c.zt = now + (c.zl || 170);
     else if (now > c.zt) {
@@ -5607,6 +5767,10 @@
         'deg)',
     );
     put(c, 'sh', c.bg, '--sh', F(Math.max(0, s.sh.v)));
+    if (cur === 'deck' && c.art) {
+      put(c, 'cw', c.bg, '--cw', F(w) + 'px');
+      put(c, 'ps', c.bg, '--pi', c.i === open || c.i === prev || c.p > 0.02 ? '0' : '1');
+    }
     put(c, 'bk', c.bk, 'opacity', face ? '0' : '1');
     var o = clamp(s.o.v, 0, 1);
     put(c, 'bo', c.bg, 'opacity', F(o));
@@ -5713,6 +5877,11 @@
     var e7 = per(0.07, dt);
     E12 = per(0.12, dt);
     if (offT && now > offT) setHov(-1, true);
+    if (due) {
+      var d = due;
+      due = null;
+      if (THEN[cur] === d || BACK[cur] === d) flow(d);
+    }
     P.lx += ((P.on ? P.x / V.W : 0.5) - P.lx) * e7;
     P.ly += ((P.on ? P.cy / V.vh : 0.5) - P.ly) * e7;
     if (ogS === 2) {
@@ -5797,7 +5966,7 @@
         }
       });
     }
-    flag('do', dots, 'on', up && cur === 'cover' && !LAY.cover.wall && sy < V.H * 0.2);
+    flag('do', dots, 'on', up && cur === 'cover' && sy < V.H * 0.2);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
       if (fc.fx !== FY.x) focus.style.left = (fc.fx = FY.x) + 'px';
@@ -5965,7 +6134,8 @@
   }
   addEventListener('popstate', function () {
     pushed = false;
-    closeNow();
+    if (open >= 0) closeNow();
+    else if (deep) unfold();
   });
   function choose(i) {
     if (i === open || open < 0) return;
@@ -5995,9 +6165,6 @@
     try {
       history.replaceState(history.state, '', hash(i));
     } catch (e) {}
-  }
-  function walls() {
-    body.classList.toggle('is-wall', cur === 'cover' && !!LAY.cover.wall);
   }
   // which project is open, in the panel
   function press() {
@@ -6051,7 +6218,11 @@
     setHov(-1, true);
     if (sy > V.H * 0.05 && !first) toTop();
     if (LAY[cur].again && !first) {
-      LAY[cur].again(); // Cover puts its wall up again
+      LAY[cur].again();
+      return;
+    }
+    if (BACK[cur] && !first) {
+      fold();
       return;
     }
     piled = true;
@@ -6070,9 +6241,8 @@
     Object.keys(LAY).forEach(function (l) {
       body.classList.toggle('is-' + l, l === cur);
     });
-    walls();
     if (cur !== 'canvas') stage.style.cursor = '';
-    if (api.on) api.on(cur);
+    if (api.on) api.on(BACK[cur] || cur, !!BACK[cur]);
     $('h1').hidden = cur === 'original';
     if (open < 0) mood();
   }
@@ -6102,9 +6272,11 @@
       sy = 0;
       dir();
     }
-    if (LAY[was].leave) LAY[was].leave();
+    due = null;
+    kept = -1;
+    if (LAY[was].leave) LAY[was].leave(n);
     cur = n;
-    if (LAY[n].enter) LAY[n].enter();
+    if (LAY[n].enter) LAY[n].enter(was);
     classes();
     sent.classList.remove('live');
     clearTimeout(setLayout.l);
@@ -6115,6 +6287,7 @@
     cutT = 0;
     if (n === 'original') ogEnter();
     lay();
+    if (LAY[was].left) LAY[was].left(n);
     if (!RM && (Math.hypot(HS.x.t - HS.x.v, HS.y.t - HS.y.v) > 50 || Math.abs(HS.ax.t - HS.ax.v) > 0.1 || Math.abs(HS.s.t / HS.s.v - 1) > 0.3)) hop = 1;
     press();
     tab();
@@ -6144,8 +6317,9 @@
         dealOut(50);
       }, 480);
     } else {
+      var to = (THEN[was] === n || BACK[was] === n) && LAY[n].flow;
       cards.forEach(function (c) {
-        c.at = now + (RM ? 0 : c.i * 24);
+        c.at = now + (RM ? 0 : to && c.i < N ? LAY[n].flow(c.i) : c.i * 24);
         c.far = true;
       });
       wait = ALL * 24;
@@ -6310,15 +6484,18 @@
       }
     }
   });
-  var far = false;
+  var far = false,
+    took = -1; // what was under the pointer when it went down: on the ring, another may have come by before it is up
   stage.addEventListener('pointerdown', function (e) {
     far = false;
+    took = -1;
     if (e.button || e.target.closest(OUT)) return;
     pt(e);
     kb = false;
     if (e.pointerType === 'touch') lastTouch = performance.now();
     var hold = open < 0 && LAY[cur].press && LAY[cur].press(e);
     down = { x: e.clientX, y: e.clientY, i: open < 0 ? hit() : -1, hold: hold };
+    took = down.i;
   });
   addEventListener('pointerup', function (e) {
     if (!down) return;
@@ -6393,15 +6570,24 @@
     if (performance.now() - upT < 60 || open >= 0) return;
     if (e.detail === 0 && a) {
       kb = true;
-      openP(+a.dataset.i);
+      var f = +a.dataset.i;
+      if (THEN[cur] && f < N && sy < V.H * 0.05) {
+        flow(THEN[cur], f, true);
+        cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
+        live.textContent = D[f].n + ' is in front. Press Return again to open it.';
+      } else openP(f);
       return;
     }
     pt(e);
     var i = hit(),
       touch = performance.now() - lastTouch < 900;
     if (i === -2) i = sel;
+    if (cur === 'orbit' && e.detail && took >= 0) i = took;
     if (sy < V.H * 0.05 && LAY[cur].tap && LAY[cur].tap(touch)) return;
-    if (i < 0) return;
+    if (i < 0) {
+      if (e.detail && performance.now() > soften - 900 && sy < V.H * 0.05) fold(); // a press on the page itself puts things back
+      return;
+    }
     if (prog(0) < 0.05 && i < N && i !== sel && ((LAY[cur].taps && (touch || V.phone)) || (cur === 'deck' && V.phone))) {
       pick(i);
       return;
@@ -6489,7 +6675,7 @@
       else appB[(appB.indexOf(document.activeElement) + (d || (k === 'ArrowDown' ? 2 : -2)) + N) % N].focus();
     } else if (k === 'Escape') {
       kb = true;
-      closeP();
+      open >= 0 ? closeP() : fold();
     } else if (d && cur !== 'original') {
       e.preventDefault();
       if (open >= 0) choose((open + d + N) % N);
@@ -6607,8 +6793,7 @@
     gauge(word);
     putVoice(true);
     ready = true;
-    if ('auto' in LAY[cur]) LAY[cur].auto = !RM;
-    walls();
+    if (THEN[cur] && LAY[cur].enter) LAY[cur].enter();
     lastT = performance.now();
     if (cur === 'original') {
       cards.forEach(function (c) {
@@ -6649,7 +6834,20 @@
     theme: null,
     inquiry: null,
     show: function (n, shuffled) {
-      setLayout(n, shuffled);
+      BACK[cur] === n ? fold() : setLayout(n, shuffled);
+    },
+    // a word chosen on Home itself; `peek` if its card is open beside it
+    grow: function (i, peek, keys) {
+      if (peek && !V.phone && !RM) {
+        hov = i;
+        jump(cards[i], LAY.sentence.place()[i]);
+      }
+      flow('word', i, true);
+      if (keys) {
+        kb = true;
+        onto(i);
+        live.textContent = D[i].n + ' is in front. Press Return again to open it.';
+      }
     },
     setTheme: theme,
     warm: function () {

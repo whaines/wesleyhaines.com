@@ -509,6 +509,58 @@ img {
 .is-deck .face {
   box-shadow: inset 0 0 0 1px var(--edge);
 }
+/* Deck: a number over its suit in the corner, the same again upside down in the opposite one, and the suit large behind the work */
+.pi,
+.suit {
+  position: absolute;
+  color: var(--nm);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.is-deck :is(.pi, .suit) {
+  opacity: var(--pi, 1);
+}
+.suit {
+  left: 50%;
+  top: 45%;
+  width: calc(var(--cw, 280px) * 0.72);
+  translate: -50% -50%;
+}
+.is-deck .suit {
+  opacity: calc(var(--pi, 1) * 0.12);
+}
+.pi {
+  left: 0.3em;
+  top: 0.2em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 0.62em;
+  font-size: calc(var(--cw, 280px) * 0.165);
+}
+.pi--b {
+  left: auto;
+  top: auto;
+  right: 0.3em;
+  bottom: 0.2em;
+  rotate: 180deg;
+}
+.pi b {
+  font-weight: 400;
+  line-height: 0.92;
+}
+.pi svg,
+.suit svg {
+  display: block;
+  width: 100%;
+  fill: currentColor;
+}
+.pi svg {
+  width: 0.5em;
+  margin-top: 0.03em;
+}
+
 .photo {
   position: absolute;
   inset: -6%;
@@ -597,10 +649,6 @@ img {
   background: #fff;
   -webkit-mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
   mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
-}
-.is-deck.is-m .go {
-  top: auto;
-  bottom: 40px;
 }
 .go {
   position: absolute;
@@ -1705,8 +1753,7 @@ html:not([data-theme="dark"]) .fd {
 }
 
 /* ---------- the layouts that move ---------- */
-.is-orbit .stage,
-.is-cover.is-wall .stage {
+.is-orbit .stage {
   cursor: grab;
 }
 .is-word.is-open .stage,
@@ -1735,6 +1782,10 @@ html:not([data-theme="dark"]) .fd {
 .is-orbit:not(.is-open) .orb {
   opacity: 0.2;
   transform: scale(1, var(--sq));
+}
+/* the ring opens out past the page as its front project becomes a cover */
+.is-cover .orb {
+  transform: scale(1.55, calc(var(--sq) * 1.55));
 }
 .is-orbit.is-down .orb {
   opacity: 0;
@@ -1786,11 +1837,13 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
   line-height: 1.24;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s;
 }
-.is-cover:not(.is-open):not(.is-down) .cov,
-.is-gallery:not(.is-open):not(.is-down) .cov {
+:is(.is-cover, .is-orbit) .cov {
+  transition: opacity 0.25s;
+}
+:is(.is-cover, .is-gallery):not(.is-open):not(.is-down) .cov {
   opacity: 1;
+  transition: opacity 0.5s 0.42s; /* after what was there before has gone */
 }
 .cov p {
   position: absolute;
@@ -1841,7 +1894,7 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
 }
 
 /* cover: the name goes behind the work, with a light behind both and the work's own color on the floor */
-.is-cover:not(.is-wall):not(.is-open) .card:not(.lst) .name {
+.is-cover:not(.is-open) .card:not(.lst) .name {
   z-index: -1;
 }
 .is-cover .cov::before {
@@ -1951,6 +2004,32 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
 .verb span {
   display: inline-block;
 }
+/* a word on its way out of the sentence or back into it: nothing cuts it off, and nothing else moves it */
+.word.grow {
+  visibility: inherit;
+  transition: none;
+}
+.word.grow .word__win {
+  overflow: visible;
+  -webkit-mask: none;
+  mask: none;
+}
+.word.grow :is(.word__in, .word__line span) {
+  opacity: 1;
+  transform: none;
+  transition: none !important;
+}
+.sent .took {
+  opacity: 0 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.word__line {
+  transition: opacity 0.3s;
+}
+.word__line.h {
+  opacity: 0.55;
+}
 .word__cap {
   position: absolute;
   top: 0;
@@ -1960,6 +2039,7 @@ body:not(.is-orbit) :is(.orb__s, .orb__n),
 .word__cap > * {
   transition: opacity 0.45s 0.3s;
 }
+body:not(.is-word) .word__cap > *,
 .is-open .word__cap > * {
   opacity: 0;
   transition: opacity 0.16s;
