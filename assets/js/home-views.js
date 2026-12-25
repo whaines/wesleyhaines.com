@@ -1882,7 +1882,7 @@
     if (open >= 0 || sy > V.H * 0.05) return spellEnd();
     if (S.is === 'names' && S.t && now > S.t + S.wait) spellGo(now);
     // reach for a name and it goes first
-    if (S.is === 'names' && P.on && !P.touch && now > soften) {
+    if (S.is === 'names' && P.on && !P.touch && S.t && now > S.t + 200) {
       i = spellAt(P.x, P_y());
       if (i >= 0 && !S.at[i]) S.at[i] = now;
     }
