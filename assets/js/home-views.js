@@ -407,7 +407,8 @@
     FY = { x: 0, y: 0, h: 0 },
     soften = 0,
     frames = 0,
-    bare = false;
+    bare = false,
+    aside = 1;
   var MOUSE = matchMedia('(hover: hover) and (pointer: fine)').matches;
   var KEYS = [
     'x',
@@ -3025,6 +3026,58 @@
     },
 
   };
+  // Zoom, Inside, Skyline and Reeds are drawn on the graphics chip (assets/js/scenes.js), and work with what is in here
+  if (window.homeScenes) {
+    var scenes = homeScenes({
+      D: D,
+      N: N,
+      RM: RM,
+      P: P,
+      BR: BR,
+      T0: T0,
+      stage: stage,
+      cards: cards,
+      beside: beside,
+      away: away,
+      busy: busy,
+      onto: onto,
+      setHov: setHov,
+      hit: hit,
+      P_y: P_y,
+      V: function () {
+        return V;
+      },
+      open: function () {
+        return open;
+      },
+      piled: function () {
+        return piled;
+      },
+      panel: function () {
+        return panel;
+      },
+      kb: function (v) {
+        return v ? (kb = v) : kb;
+      },
+      sel: function (i) {
+        if (i !== undefined) sel = i;
+        return sel;
+      },
+      ratio: function (i) {
+        return ratio[i];
+      },
+      live: function (t) {
+        live.textContent = t;
+      },
+      // how much of the greeting and the lines about Wesley can be seen: they step aside on the way
+      words: function (v) {
+        if (aside === v) return;
+        aside = v;
+        voice.style.opacity = v < 1 ? v : '';
+      },
+    });
+    for (var sn in scenes) LAY[sn] = scenes[sn];
+  }
   function hitCards(x, y) {
     var b = -1,
       z = -1;
@@ -3467,6 +3520,8 @@
     foot.style.cssText = 'left:' + m + 'px;width:' + lw + 'px;top:' + fy + 'px;padding-top:' + (ph ? 12 : 20) + 'px';
     var SH = fy + foot.offsetHeight + V.bot + (ph ? 14 : 20),
       mx = Math.max(200, SH - V.vh);
+    body.classList.toggle('is-solo', !!L.solo);
+    if (L.solo) SH = H; // nothing below it
     stage.style.height = SH + 'px';
     Q.len = Math.min(V.vh * 0.36, mx * 0.4);
     Q.go = Math.max(24, Q.ly - V.vh * 1.04);
@@ -3689,7 +3744,7 @@
   }
   // a card leaves the hand as its own row comes into view, and is home before the row is a third of the way up
   function prog(i) {
-    if (LAY[cur].list) return 0;
+    if (LAY[cur].list || LAY[cur].solo) return 0;
     var a = Q.go + i * Q.st;
     return RM ? (sy > a + Q.len * 0.5 ? 1 : 0) : clamp((sy - a) / Q.len, 0, 1);
   }
@@ -4052,7 +4107,7 @@
     }
     var ht = 'translate(' + F(HS.x.v) + 'px,' + F(HS.y.v) + 'px) scale(' + (HS.s.v / 100).toFixed(4) + ') translate(' + F(-HS.ax.v * 100) + '%,0)';
     if (fc.ht !== ht) hello.style.transform = fc.ht = ht;
-    var ho = F(clamp(HS.o.v, 0, 1));
+    var ho = F(clamp(HS.o.v, 0, 1) * aside);
     if (fc.ho !== ho) hello.style.opacity = fc.ho = ho;
     lit(now);
     flag('lh', lh, 'on', sy > V.H * 0.18);
@@ -4068,7 +4123,7 @@
   function mood() {
     // the light along the foot of the page takes the color of what is pointed at; the paper is the same everywhere, until a project opens
     var dk = root.dataset.theme === 'dark',
-      i = open >= 0 ? open : hov < N ? hov : -1,
+      i = open >= 0 ? open : hov < N && !LAY[cur].solo ? hov : -1,
       st = skyE.style,
       m = function (p, c) {
         return 'color-mix(in srgb,' + (c || cards[i].col) + ' ' + p + '%,' + (dk ? '#000' : '#fff') + ')';
@@ -4676,6 +4731,7 @@
   });
   function theme(n) {
     root.dataset.theme = n;
+    if (LAY[cur].dyed) LAY[cur].dyed();
     if (cur === 'canvas' && P.on && !piled) setHov(hit()); // its other shapes follow the theme as well
     mood();
   }
@@ -4916,6 +4972,7 @@
       i = hit();
       if (i === -2) i = sel;
       if (!(i >= 0)) return null;
+      if (L.says) return k(L.scene + (L.work() ? '' : '-word') + i, D[i].k, L.says());
       return k(cards[i].el, D[i].k, sy > V.H * 0.08 ? '' : cur === 'sentence' ? D[i].n : 'Open');
     },
     // Home has opened on Canvas and is on screen now: the cursors may start

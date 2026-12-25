@@ -39,7 +39,7 @@
     if (window.PointerEvent && ss('homeView') !== 'sentence') {
       root.classList.add('views-wait');
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
-      ['home-views.html', 'assets/js/home-views.js', 'assets/css/home-views.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
+      ['home-views.html', 'assets/js/home-views.js', 'assets/js/scenes.js', 'assets/css/home-views.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
     }
     // Back from a project: its picture is on this page from the first moment, exactly where it was on that one. shuffle.js then sends it home.
     var carry = function () {

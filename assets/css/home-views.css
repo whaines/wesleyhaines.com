@@ -159,6 +159,7 @@ img {
 }
 .sr {
   position: absolute;
+  top: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
@@ -2008,6 +2009,80 @@ body:not(.is-word) .word__cap > *,
 }
 .is-word .card.mute:not(.lst) .name {
   opacity: 0 !important;
+}
+
+/* zoom, inside, skyline and reeds: one drawing the size of the page (assets/js/scenes.js). The greeting and the menu stay in front of it */
+.scene {
+  position: absolute;
+  z-index: 40;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.scene.on {
+  opacity: 1;
+  transition-duration: 0.4s;
+}
+.is-open .scene {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+.is-solo :is(.hello, .voice) {
+  z-index: 41;
+}
+.is-solo.is-open :is(.hello, .voice) {
+  z-index: auto;
+}
+.is-solo :is(.lh, .foot, .row) {
+  display: none;
+}
+.is-solo .stage {
+  cursor: pointer;
+}
+.scene__line {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  right: var(--pad);
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.is-solo:not(.is-open) .scene__line.on {
+  opacity: 1;
+}
+.scene__line .verb {
+  position: static;
+}
+/* the keyboard is on the project in front */
+.is-solo:not(.is-open) .card:focus-visible {
+  outline: none;
+}
+.scene__ring {
+  position: absolute;
+  z-index: 41;
+  border-radius: 20px;
+  outline: 3px solid var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.scene__ring.on {
+  opacity: 1;
+}
+.is-open .scene__ring {
+  opacity: 0;
+}
+.scene__edge {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
 }
 
 /* gallery: sheets of the project's color standing in a row, with a thickness to them */

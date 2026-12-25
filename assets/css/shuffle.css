@@ -162,11 +162,11 @@
   position: absolute;
   right: 0;
   top: 58px;
-  width: 316px;
+  width: 388px;
   padding: 8px;
   border-radius: 32px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(8, 1fr); /* four, and under them three */
   gap: 2px;
   -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
   backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
@@ -191,6 +191,7 @@
 }
 .shuf .tile {
   position: relative;
+  grid-column: span 2;
   display: block;
   padding: 7px 7px 0;
   border-radius: 24px;
@@ -200,6 +201,9 @@
   transition:
     color 0.3s,
     background 0.4s;
+}
+.shuf .tile:nth-of-type(5) {
+  grid-column: 2 / span 2;
 }
 .shuf .tile:hover,
 .shuf .tile[aria-pressed="true"] {
@@ -240,6 +244,14 @@
   position: absolute;
   font-size: 12px;
   color: var(--ink);
+}
+/* a word with color in it */
+.shuf .mini em.big {
+  width: 100%;
+  font: italic 40px/52px "Instrument Serif", ui-serif, Georgia, serif;
+  letter-spacing: -0.04em;
+  text-align: center;
+  color: var(--t2);
 }
 .shuf .mini em.h {
   font-size: 9px;
@@ -438,7 +450,7 @@
     top: max(14px, env(safe-area-inset-top));
   }
   .shuf .smenu {
-    width: min(332px, calc(100vw - 28px));
+    width: min(364px, calc(100vw - 28px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
