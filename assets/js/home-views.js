@@ -447,10 +447,12 @@
     'sk',
     'nc',
     'nk',
+    'vx',
+    'nv',
   ];
   var HARD = ['x', 'y', 'w', 'h', 'r', 'rad', 'ax', 'ay', 'aw', 'nx', 'ny', 'ns', 'nr', 'fl', 'pv', 'mdx', 'mdy']; // what a moving layout decides outright, once a card has landed in it
   var FAST = { o: 1, no: 1, mo: 1, go: 1, qo: 1 },
-    NAME = { nx: 1, ny: 1, ns: 1, nr: 1, nc: 1, nk: 1 }; // a name fades out, and in again where it is going
+    NAME = { nx: 1, ny: 1, ns: 1, nr: 1, nc: 1, nk: 1, nv: 1, nq: 1 }; // a name fades out, and in again where it is going
   function T0(o) {
     var t = {
       x: 0,
@@ -490,6 +492,8 @@
       sk: 0,
       nc: 1,
       nk: 0,
+      vx: 0, // how far one that lies back leans to the side, and its name
+      nv: 0,
       z: 1,
       tilt: 0,
     };
@@ -950,7 +954,8 @@
 
   var LAY = {
     /* Sheets of color standing in a row, seen a little from the left, with a name up the edge of each. The open one has room in front of
-       it for its work to step into. */
+       it for its work to step into. On an upright screen they lie one above another instead, with a name along the edge of each, and the
+       open one's work stands up in the room over it. */
     gallery: {
       sticky: true,
       taps: true,
@@ -1030,8 +1035,9 @@
         var W = V.W,
           m = V.m,
           ph = V.phone,
-          wide = V.wide && W >= 1200,
-          pan = ph || W < 700, // too narrow for the whole row, which then slides along behind the open sheet
+          up = V.H > W, // an upright screen: the sheets float one above another
+          wide = !up && V.wide && W >= 1200,
+          pan = !up && (ph || W < 700), // too narrow for the whole row, which then slides along behind the open sheet
           low = beside() - (wide ? 8 : ph ? 58 : 74),
           top = ph ? V.top + 58 : V.top - (wide ? 10 : 4),
           hc = wide ? clamp((low - top) * 0.24, 112, W > 2100 ? 270 : 190) : clamp(V.H * 0.1, 62, 120),
@@ -1047,15 +1053,33 @@
           y0 += (low - y0 - S - h) * 0.42;
         }
         G = { a: a, k: k, dw: dw, w: dw / a, h: h, g: g, S: S, wide: wide, pan: pan, mid: !wide, hc: hc, top: top, y0: y0, cy: y0 + (h + S) / 2 };
-        G.E = pan ? W * 0.56 : W - 2 * m - 7 * g - dw;
-        G.band = g / a; // the strip of a sheet that shows, in the sheet's own measure
-        G.ns = Math.min(G.band * 0.68, (h * 0.86) / maxNW());
+        if (up) {
+          y0 += hc * 0.1;
+          var A = low - y0; // how tall everything is, the room over the open sheet with it
+          g = A * 0.054;
+          dw = A * 0.2;
+          G.up = true;
+          G.a = a = 0.6;
+          G.k = k = Math.tan(-19 * rad);
+          G.g = g;
+          G.dw = dw;
+          G.h = dw / a;
+          G.S = -k * dw;
+          G.w = Math.min(W - 2 * m - G.S, dw * 5.4);
+          G.E = A - dw - 7 * g;
+          G.band = g / a;
+          G.ns = Math.min(G.band * 0.74, 64);
+          this.lx = null;
+        }
+        if (!up) G.E = pan ? W * 0.56 : W - 2 * m - 7 * g - dw;
+        if (!up) G.band = g / a; // the strip of a sheet that shows, in the sheet's own measure
+        if (!up) G.ns = Math.min(G.band * 0.68, (h * 0.86) / maxNW());
         cov.style.cssText = wide
           ? 'left:0;top:' + top + 'px;width:' + (Math.min(dw, 340) + 6) + 'px;height:' + (hc + S + 6) + 'px;right:auto'
           : 'left:' + m + 'px;right:' + m + 'px;top:0;height:' + (low + (ph ? 48 : 58)) + 'px';
         this.lx = null;
         this.held = null;
-        this.free = pan;
+        this.free = pan || up;
         cov.at = '';
         this.words();
         if (this.fan) cov.classList.add('off');
@@ -1063,6 +1087,7 @@
       // the left edge of a sheet
       at: function (i) {
         var x = i * G.g + (i >= sel ? G.E : 0);
+        if (G.up) return G.y0 + x; // its upper edge
         if (!G.pan) return V.m + x;
         return V.W / 2 - sel * G.g - (G.E + G.dw) / 2 + x + (this.held ? (P.x - this.held.x) * 0.5 : 0);
       },
@@ -1089,6 +1114,7 @@
           k = Math.tan(sk * rad);
         if (busy(now) || hov >= 0) this.t = now;
         if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
+        if (G.up) return this.lie(now, lx, ly);
         for (var i = 0; i < N; i++) {
           var on = i === sel,
             l = this.at(i),
@@ -1138,6 +1164,56 @@
         }
         return out;
       },
+      // the sheets, lying one above another
+      lie: function (now, lx, ly) {
+        var out = [],
+          a = G.a - ly * 0.06,
+          vx = -19 + lx * 6,
+          k = Math.tan(vx * rad),
+          // from a place on a sheet to its place on the page
+          on = function (t, x, y) {
+            return [t.x + x + y * a * k, t.y + y * a];
+          };
+        for (var i = 0; i < N; i++) {
+          var is = i === sel,
+            l = this.at(i),
+            t = T0({
+              x: V.W / 2,
+              y: l + G.dw / 2 + (RM || i >= sel ? 0 : Math.sin(now / 1300 + i * 0.3) * 1.6),
+              w: G.w,
+              h: G.h,
+              sq: a,
+              vx: vx,
+              rad: Math.min(24, G.h * 0.13),
+              z: is ? 30 : 20 - i,
+              att: 0,
+              up: is ? 1 : 0,
+            });
+          if (is) {
+            var roof = l - G.E + (i ? G.dw - G.g + 8 : G.hc * 0.12), // under the sheet above it, down to the middle of its own
+              foot = l + G.dw * 0.6,
+              ah = Math.min(foot - roof, (G.w * 0.92) / ratio[i]),
+              dy = foot - ah / 2 - t.y + (RM ? 0 : Math.sin(now / 1000) * 3),
+              dx = -lx * 14;
+            t.aw = ah * ratio[i];
+            t.ax = dx - dy * k;
+            t.ay = dy / a;
+            t.ns = Math.min((V.W - 2 * V.m - 8) / NW[i], G.hc * 1.1);
+            t.nx = V.W / 2 - ((NW[i] - 0.08) * t.ns) / 2;
+            t.ny = G.y0 - G.hc - t.ns * 0.08;
+          } else {
+            artIn(t, i, G.w * 0.3, G.h * 0.07, G.w * 0.4, G.h - G.band - G.h * 0.2);
+            var q = on(t, -G.w / 2 + G.w * 0.045, G.h / 2 - G.band * 0.5 - G.ns * 0.56);
+            t.nx = q[0];
+            t.ny = q[1];
+            t.ns = G.ns;
+            t.nq = a;
+            t.nv = vx;
+          }
+          out.push(t);
+        }
+        return out;
+      },
       after: function () {
         if (!G.wide) return;
         var x = this.at(sel);
@@ -1147,6 +1223,13 @@
       },
       hit: function (x, y) {
         if (this.fan) return -1;
+        if (G.up) {
+          for (var j = 0; j < N; j++) {
+            var e = y - this.at(j) - G.dw / 2;
+            if (Math.abs(e) < G.dw / 2 && Math.abs(x - V.W / 2 - e * G.k) < G.w / 2) return j;
+          }
+          return Math.abs(x - V.W / 2) < G.w / 2 && y < this.at(sel) + G.dw && y > this.at(sel) - G.E + (sel ? G.dw - G.g : 0) ? sel : -1;
+        }
         for (var i = 0; i < N; i++) {
           var l = this.at(i),
             d = x - l - G.dw / 2;
@@ -3557,11 +3640,11 @@
       c.s[k].t = T[k];
     });
     if (c.far && now > c.at + 120 && Math.abs(c.s.x.v - T.x) < 24 && Math.abs(c.s.y.v - T.y) < 24) c.far = false; // it has arrived
-    if (!RM && cur === 'gallery' && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || c.far)) {
+    if (!RM && cur === 'gallery' && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || Math.abs(c.s.nq.v - T.nq) > 0.1 || c.far)) {
       // a name goes away before it turns, and comes back where it is going
       c.s.no.t = 0;
       if (c.s.no.v < 0.04)
-        ['nx', 'ny', 'ns', 'nr', 'nc', 'nk'].forEach(function (k) {
+        ['nx', 'ny', 'ns', 'nr', 'nc', 'nk', 'nv', 'nq'].forEach(function (k) {
           c.s[k].v = c.s[k].t;
           c.s[k].u = 0;
         });
@@ -3755,6 +3838,7 @@
         'px,' +
         F(y - h / 2) +
         'px)' +
+        (s.vx.v ? ' skewX(' + F(s.vx.v) + 'deg)' : '') +
         (s.sq.v === 1 ? '' : ' scaleY(' + s.sq.v.toFixed(4) + ')') +
         side(s.sx.v, s.sk.v) +
         ' rotate(' +
@@ -3796,7 +3880,8 @@
               (1 / (1 + (s.sx.v - 1) * ups)).toFixed(4) +
               ') skewY(' +
               F(-s.sk.v * ups) +
-              'deg)'
+              'deg)' +
+              (s.vx.v ? ' skewX(' + F(-s.vx.v * ups) + 'deg)' : '')
             : '') +
           ' rotate(' +
           F(s.ar.v - lean * 0.4) +
@@ -3831,6 +3916,7 @@
         'px,' +
         F(s.ny.v) +
         'px)' +
+        (s.nv.v ? ' skewX(' + F(s.nv.v) + 'deg)' : '') +
         (s.nq.v === 1 ? '' : ' scaleY(' + s.nq.v.toFixed(4) + ')') +
         side(s.nc.v, s.nk.v) +
         ' rotate(' +

@@ -32,7 +32,7 @@ Home opens on Canvas. On every refresh and every new visit its boxes are drawn i
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
-- **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). Pressing the shuffle button there deals it again.
+- **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). On an upright screen the sheets lie one above another instead (`lie`). Pressing the shuffle button there deals it again.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
 
 Going back to Home from a project carries its picture home. `site.js` notes where the picture is as the page is left (`homeFrom` in `sessionStorage`), the script in the head of `index.html` puts it on Home in that very spot before the first paint, and `shuffle.js` hands it to the project's own card (`back` and `home` in `home-views.js`), which flies to its place while the rest of the work comes in around it, nearest first. In the plain sentence it flies into the space beside its word. The browser's own Back button does the same. With reduced motion Home is simply there.

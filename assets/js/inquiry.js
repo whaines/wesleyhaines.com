@@ -187,7 +187,7 @@
     line.innerHTML = k.says.map(function (s, i) {
       var id = s[0], f = F[id], pre = before(s), out = '';
       if (i === (S.kind === 'hello' ? 1 : 2)) out += fromHTML(i);
-      out += '<span class="cl" data-step="' + i + '" data-id="' + id + '"><span class="cl__pre" data-t="' + esc(pre) + '">' + words(pre) + '</span>' + (pre ? ' ' : '');
+      out += '<span class="cl" data-id="' + id + '"><span class="cl__pre" data-t="' + esc(pre) + '">' + words(pre) + '</span>' + (pre ? ' ' : '');
       if (f.of) out += '<span class="pick q-' + f.c + '" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" data-id="' + id + '"></span>';
       else out += '<span class="tk tk--blank tk--hold" data-f><label class="blank q-' + f.c + '"><span class="sr-only">' + f.label + (f.opt ? ' (optional)' : '') + '</span><span class="blank__size" aria-hidden="true"></span>'
         + '<input type="' + (f.type || 'text') + '" name="' + id + '" id="inq-' + id + '" autocomplete="' + (f.auto || 'off') + '" autocapitalize="' + (f.cap || 'off') + '" spellcheck="false" enterkeyhint="next" placeholder="' + f.ghost + '" value="' + esc(v[id] || '') + '"' + (f.opt ? '' : ' aria-required="true"') + '>'
@@ -201,7 +201,7 @@
   function fromHTML(i) {
     if (!S.from) return '';
     var w = WORK[S.from];
-    return '<span class="cl cl--from" data-step="' + i + '">' + words('Your') + ' <span class="from q-' + w[1] + '" data-f><span class="from__chip"><img src="' + card(S.from) + '" alt=""></span>' + w[0]
+    return '<span class="cl cl--from">' + words('Your') + ' <span class="from q-' + w[1] + '" data-f><span class="from__chip"><img src="' + card(S.from) + '" alt=""></span>' + w[0]
       + '<button type="button" class="inq__un" aria-label="Remove ' + w[0] + '">' + ICON.x + '</button></span> ' + words('work brought me here.') + '</span> ';
   }
   function setPick(p, value, trying) {
@@ -222,7 +222,6 @@
   }
   function renderGist() {
     var k = KINDS[S.kind], v = S.v;
-    gist.dataset.step = k.says.length;
     gist.innerHTML = '<label for="inq-gist">' + k.gist + ' <span>(optional)</span></label><div class="inq__area"><div aria-hidden="true"></div><textarea id="inq-gist" name="message" rows="1" maxlength="1000" placeholder="A sentence or two is plenty.">' + esc(v.gist || '') + '</textarea></div>'
       + '<div class="inq__more"' + (v.link ? '' : ' hidden') + '><label for="inq-link">' + k.link + ' <span>(optional)</span></label><input id="inq-link" name="url" type="url" inputmode="url" autocomplete="url" placeholder="company.com" value="' + esc(v.link || '') + '"></div>'
       + '<div class="inq__chips"></div>';
@@ -246,7 +245,9 @@
   }
 
   /* ---------- How much is left ---------- */
-  var steps = function () { return el.classList.contains('is-steps') && S.step < ids().length; };
+  // On a phone every blank is there from the start, and the button walks through them. S.step is the one being answered.
+  var steps = function () { return el.classList.contains('is-steps') && S.step < ids().length && need().some(function (id) { return !ok(id); }); };
+  function at(id) { var i = ids().indexOf(id); if (i >= 0 && i !== S.step) { S.step = i; progress(); } }
   function shine(n) {
     var a = 360 / n.length, lit = n.filter(ok).length;
     rays.style.background = 'conic-gradient(from ' + -a / 2 + 'deg, ' + n.map(function (id, i) { return 'var(--r' + i + ') ' + (i * a + 3) + 'deg ' + ((i + 1) * a - 3) + 'deg'; }).join(', ') + ', var(--r0) 360deg)';
@@ -264,7 +265,6 @@
   }
   function hold(t, stay) { statusB.textContent = t; statusB.dataset.hold = '1'; clearTimeout(hold.t); if (!stay) hold.t = setTimeout(function () { delete statusB.dataset.hold; if (S.kind) progress(); }, 3600); }
   function glow(id) { light.style.setProperty('--l', id && F[id] ? 'var(--q-' + F[id].c + ')' : S.kind ? 'var(--q-' + KINDS[S.kind].c + ')' : ''); }
-  function reveal() { $$('[data-step]', write).forEach(function (n) { n.classList.toggle('is-later', el.classList.contains('is-steps') && +n.dataset.step > S.step); }); }
 
   /* Keep what is being answered in view: above the keyboard, and above the choices */
   function keep(n) {
@@ -284,15 +284,12 @@
   }
   function next(id, keyboard) {
     var list = ids(), i = list.indexOf(id), to = null;
-    if (el.classList.contains('is-steps') && S.step <= i) {
-      reflow(function () { S.step = i + 1; reveal(); }); progress();
-      if (i + 1 >= list.length) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); setTimeout(function () { keep(gist); }, 80); send.focus({ preventScroll: true }); return; }
-    }
     if (list[i + 1] && !S.v[list[i + 1]]) to = list[i + 1];
     else to = need().filter(function (x) { return !ok(x); })[0] || null;
     if (to) go(to, keyboard);
     else if (keyboard) (S.v.gist ? send : node('gist')).focus({ preventScroll: true });
-    else if (F[id].of && !phone()) node(id).focus({ preventScroll: true });
+    else if (phone()) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); progress(); send.focus({ preventScroll: true }); }   // the keyboard goes, and Send is ready
+    else if (F[id].of) node(id).focus({ preventScroll: true });
     if (!to) setTimeout(function () { keep(gist); }, 60);
   }
 
@@ -301,7 +298,7 @@
   function openMenu(p, keyboard) {
     if (openFor === p) return;
     if (openFor) closeMenu(true);
-    var id = p.dataset.id, f = F[id]; openFor = p; hideTip();
+    var id = p.dataset.id, f = F[id]; openFor = p; hideTip(); at(id);
     menu.className = 'inq__menu q-' + f.c;
     menu.innerHTML = '<legend>' + f.ask + '</legend>' + f.of.map(function (o) {
       return '<label class="inq__opt"><input type="radio" name="pick" value="' + esc(o[0]) + '"' + (S.v[id] === o[0] ? ' checked' : '') + '>' + esc(o[0].charAt(0).toUpperCase() + o[0].slice(1)) + ICON.tick + '</label>'; }).join('') + (f.opt ? '<button type="button" class="inq__skip">Skip</button>' : '');
@@ -386,7 +383,7 @@
   function hideTip() { tip.classList.remove('is-on'); }
   function nudge(id) {
     var n = node(id), b = n.closest('.tk--blank') || n, msg = id === 'email' && S.v.email ? 'That email looks unfinished. Try name@company.com.' : F[id].need;
-    if (el.classList.contains('is-steps')) { var i = ids().indexOf(id); if (S.step < i) { S.step = i; reveal(); } }
+    at(id);
     b.classList.add('is-wrong'); if (n.tagName === 'INPUT') n.setAttribute('aria-invalid', 'true');
     play(b, [0, -7, 6, -4, 2, 0].map(function (x) { return { transform: 'translateX(' + x + 'px)' }; }), { duration: 460, easing: 'ease-out' });
     n.focus({ preventScroll: true }); keep(b); say(msg);
@@ -416,7 +413,7 @@
   form.addEventListener('change', function (e) { if (e.target.name === 'email') slip(); if (e.target.id === 'inq-link' && S.v.link && !LINK.test(S.v.link)) showTip(e.target, 'Use a link like company.com, or leave this blank.'); });
   form.addEventListener('focusin', function (e) {
     var n = e.target, id = n.name || (n.classList.contains('pick') && n.dataset.id);
-    if (F[id]) { glow(id); if (openFor && n !== openFor) closeMenu(true); fetchSilk(); setTimeout(function () { keep(n); }, 80); }
+    if (F[id]) { at(id); glow(id); if (openFor && n !== openFor) closeMenu(true); fetchSilk(); setTimeout(function () { keep(n); }, 80); }
     else if (n.id === 'inq-gist') { glow(null); if (openFor) closeMenu(true); fetchSilk(); setTimeout(function () { keep(gist); }, 80); }
   });
   form.addEventListener('keydown', function (e) {
@@ -458,7 +455,7 @@
   function relayout() {
     if (el.hidden) return;
     var vv = window.visualViewport; if (vv && phone()) { el.style.setProperty('--vvh', vv.height + 'px'); el.style.setProperty('--vvt', vv.offsetTop + 'px'); } else { el.style.removeProperty('--vvh'); el.style.removeProperty('--vvt'); }
-    if (!phone() && el.classList.contains('is-steps')) { el.classList.remove('is-steps'); reveal(); progress(); }
+    if (!phone() && el.classList.contains('is-steps')) { el.classList.remove('is-steps'); progress(); }
     if (!write.hidden) { $$('.blank input', line).forEach(size); grow(); }
     if (held) { closeMenu(true); } else put();
     hideTip(); var a = document.activeElement; if (write.contains(a)) keep(a);
@@ -583,7 +580,7 @@
     var list = ids(), i = 0; while (i < list.length && (S.v[list[i]] || (F[list[i]].opt && list.slice(i + 1).some(function (x) { return S.v[x]; })))) i++;
     S.step = i;
     $('input[value="' + kind + '"]').checked = true;
-    render(); reveal(); progress(); glow(null); stage.scrollTop = 0; save();
+    render(); progress(); glow(null); stage.scrollTop = 0; save();
     $$('[data-f]', write).filter(function (n) { return n.offsetWidth; }).forEach(function (n, x) { enter(n, swap ? x * .5 : x + (wait ? 6 : 8)); });
     if (!swap && !wait) { if (reduce()) start(); else setTimeout(start, 700); }
   }
