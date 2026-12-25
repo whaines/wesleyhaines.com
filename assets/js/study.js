@@ -483,6 +483,14 @@
         paint();
       }
     }
+    // the top row's glass has no color of its own over the scenes that are all color
+    root.classList.toggle(
+      'on-vivid',
+      S.some(function (s) {
+        var b = s.viv && s.vis && s.el.getBoundingClientRect();
+        return b && b.top < 24 && b.bottom > 60;
+      }),
+    );
     // the ring around the arrow fills as the study is read, and the project's name comes in beside it once the big one has gone
     if (back && end) {
       var full = end.offsetTop - innerHeight * 0.5;

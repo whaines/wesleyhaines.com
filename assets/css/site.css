@@ -1045,7 +1045,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 /* =====================================================================
    Every translucent button sits on the same 40px background blur.
    ===================================================================== */
-:root { --glass-blur: 40px; }
+:root { --glass-blur: 40px; --sat: env(safe-area-inset-top, 0px); }   /* --sat: the row a phone keeps for its clock and battery */
 .cta, .cta--soon, .gcard__btn, .cases, .svc-cta, .next__card, .icon-btn {
   -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
 }
@@ -2339,7 +2339,7 @@ html:has(> .home), .home { background: #f6f5f9; }
    A project's top row: the way back on the left and light or dark on the right, where Home has its name and its theme button.
    The menu stays at the bottom, as on every page.
    ===================================================================== */
-.case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, env(safe-area-inset-top)); align-items: center; gap: 8px; height: 48px; }
+.case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, var(--sat) + 8px); align-items: center; gap: 8px; height: 48px; }
 .case:not(.case--me, .case--cv) .sitenav__start { left: max(14px, env(safe-area-inset-left)); }
 .case:not(.case--me, .case--cv) .sitenav__end { right: max(14px, env(safe-area-inset-right)); }
 .case:not(.case--me, .case--cv) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
@@ -2348,7 +2348,7 @@ html:has(> .home), .home { background: #f6f5f9; }
 .case:not(.case--me, .case--cv) .topnav__chip img { width: 32px; height: 32px; }
 .case:not(.case--me, .case--cv) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
 @media (min-width: 800px) {
-  .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { top: max(18px, env(safe-area-inset-top)); }
+  .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { top: max(18px, var(--sat) + 8px); }
   .case:not(.case--me, .case--cv) .sitenav__start { left: max(24px, env(safe-area-inset-left)); }
   .case:not(.case--me, .case--cv) .sitenav__end { right: max(24px, env(safe-area-inset-right)); }
   .case:not(.case--me, .case--cv) .sitenav__menu { grid-column: 2; }
@@ -2360,7 +2360,18 @@ html:has(> .home), .home { background: #f6f5f9; }
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
   -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent); mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent);
 }
-@media (prefers-reduced-transparency: reduce), print { .case:not(.case--me, .case--cv) .sitenav::before { display: none; } }
+/* On a phone or a tablet the page runs up under the clock and the battery. The top of the window is then the same glass as the bottom: the page's own color
+   and a blur, both strongest at the edge and gone below the row */
+.case .page { border-top: var(--sat) solid transparent; }
+@media (max-width: 799px), (hover: none) {
+  .case .sitenav.sitenav::before, .case .sitenav.sitenav::after { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; pointer-events: none; }
+  .case .sitenav.sitenav::before { height: calc(var(--sat) + 44px); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+    -webkit-mask-image: linear-gradient(#000 42%, transparent); mask-image: linear-gradient(#000 42%, transparent); }
+  .case .sitenav.sitenav::after { height: calc(var(--sat) + 84px); -webkit-backdrop-filter: blur(2px) saturate(1.2); backdrop-filter: blur(2px) saturate(1.2);
+    --t: var(--top-tint, var(--neutral-paper)); background: linear-gradient(color-mix(in srgb, var(--t) 72%, transparent), color-mix(in srgb, var(--t) 54%, transparent) 34%, color-mix(in srgb, var(--t) 20%, transparent) 68%, transparent);
+    -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); transition: background-color .4s; }
+}
+@media (prefers-reduced-transparency: reduce), print { .case .sitenav.sitenav::before, .case .sitenav.sitenav::after { display: none; } }
 
 /* A phone or a closed foldable on its side: the sentence takes the room there is above the bar */
 @media (max-width: 799px) and (max-height: 559px) and (min-aspect-ratio: 6/5) {
