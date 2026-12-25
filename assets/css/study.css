@@ -4,7 +4,7 @@
 
 .study {
   --st-text: color-mix(in srgb, var(--neutral-ink) 66%, transparent);
-  --st-soft: color-mix(in srgb, var(--brand-ink) 86%, transparent);
+  --st-soft: color-mix(in srgb, var(--brand-ink) 86%, var(--neutral-ink));
   --st-hair: color-mix(in srgb, var(--brand-ink) 20%, transparent);
   --st-strong: color-mix(in srgb, var(--brand) 26%, transparent);
   --st-ground: color-mix(in srgb, var(--brand) 9%, #0a0a0c);
