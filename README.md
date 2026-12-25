@@ -24,14 +24,13 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts, Sentence, Gallery and Silk.
+Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other two layouts, Sentence and Gallery.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
 - **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). Pressing the shuffle button there deals it again.
-- **Silk** lays a sheet of silk over one project at a time, in the project's color with its word printed on it (`LAY.silk`). Take hold of it anywhere and pull it off, or press it and it goes by itself; let go early and it falls back. The word then joins the line at the top, the work can be opened, and the next silk comes down. Left alone, it goes through all eight. The cloth is `assets/js/silk.js`: points and threads worked out in JavaScript, drawn with WebGL, with no libraries. It weaves itself more coarsely on a slower device, and where WebGL is missing the layout is not in the menu. The colors of each silk are in `SILKS` in `home-views.js`. With reduced motion nothing falls or moves on by itself.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
 
 The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
