@@ -3142,9 +3142,6 @@ html:not(.js) .km .cut {
 .k {
   --top-tint: var(--base);
 }
-.k .sitenav.sitenav::after {
-  transition: opacity 0.5s ease;
-}
 .on-vivid .k .sitenav.sitenav::after {
   opacity: 0;
 }

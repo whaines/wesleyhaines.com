@@ -51,6 +51,7 @@
       var dx = b.m.x - (m.left + m.width / 2), dy = b.m.y - (m.top + m.height / 2);
       if (Math.abs(dx) + Math.abs(dy) > 1) menu.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 620, easing: EASE });
     }
+    if (b.m && b.m.w && Math.abs(b.m.w - m.width) > 24) menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });   // or the same size
     root.style.removeProperty('--goes');   // the page's own color, which the one it came with clears into
     [root, document.body].forEach(function (e) { e.animate([{ backgroundColor: b.c }, { backgroundColor: getComputedStyle(e).backgroundColor }], { duration: 820, easing: 'ease' }); });
     // it lies on the page, not on the window, so scrolling on the way takes it along
