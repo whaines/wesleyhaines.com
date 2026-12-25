@@ -7,6 +7,13 @@
     root.classList.remove('js');
     document.querySelectorAll('img[loading="lazy"]').forEach(function (i) { i.loading = 'eager'; });
   }
+  // a phone on its side: the page keeps clear of the camera at its edge. Everywhere else it runs edge to edge
+  (function () {
+    var meta = document.querySelector('meta[name="viewport"]'), side = window.matchMedia('(orientation: landscape) and (max-height: 559px)');
+    if (!meta) return;
+    var full = meta.content, fit = function () { meta.content = side.matches ? full.replace(/,?\s*viewport-fit=cover/, '') : full; };
+    fit(); if (side.addEventListener) side.addEventListener('change', fit);
+  })();
   var on = function (flag) { return !reduceMotion && root.classList.contains('m-' + flag); };
   var raf = window.requestAnimationFrame.bind(window);
 
