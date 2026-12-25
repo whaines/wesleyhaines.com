@@ -3293,3 +3293,20 @@ html:not(.js) .km .cut {
     mask: linear-gradient(#000 80%, transparent);
   }
 }
+/* a phone with its browser's bars showing: the picture ends where the logos start */
+@media (max-width: 767px) and (orientation: portrait) {
+  .k .cover .art:is(.art--duolingo, .art--spotify, .art--nike) {
+    height: clamp(190px, 100svh - 428px, 51svh);
+  }
+  .k .cover .art--instagram {
+    width: min(104vw, 56svh, 146svh - 660px);
+  }
+}
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .k .cover .art--instagram {
+    width: min(88vw, 52svh);
+  }
+  .k .cover__in {
+    bottom: 194px;
+  }
+}
