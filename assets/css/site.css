@@ -2363,3 +2363,5 @@ html:has(> .home), .home { background: #f6f5f9; }
   .home .home-main { grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100vh; height: 100dvh; }
   .home .home-bio { display: none; }
 }
+/* On a phone's side the browser fills the strips next to the camera with the page's plain color: the light fades out before them */
+@media (orientation: landscape) and (max-height: 559px) { body > .sky, .page > .sky { -webkit-mask: linear-gradient(transparent, #000 85%), linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 85%) intersect, linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); } }
