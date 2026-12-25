@@ -2367,11 +2367,12 @@ html:has(> .home), .home { background: #f6f5f9; }
 
 @media (max-width: 799px), (hover: none) {
   .case .sitenav.sitenav::before, .case .sitenav.sitenav::after { content: ""; position: fixed; z-index: -1; inset: 0 0 auto; pointer-events: none; }
-  .case .sitenav.sitenav::before { height: calc(var(--sat) + 44px); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  .case .sitenav.sitenav::before { height: calc(var(--sat) + 44px); transition: opacity .6s ease; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
     -webkit-mask-image: linear-gradient(#000 42%, transparent); mask-image: linear-gradient(#000 42%, transparent); }
   .case .sitenav.sitenav::after { height: calc(var(--sat) + 84px); -webkit-backdrop-filter: blur(2px) saturate(1.2); backdrop-filter: blur(2px) saturate(1.2);
     --t: var(--top-tint, var(--neutral-paper)); background: linear-gradient(color-mix(in srgb, var(--t) 72%, transparent), color-mix(in srgb, var(--t) 54%, transparent) 34%, color-mix(in srgb, var(--t) 20%, transparent) 68%, transparent);
-    -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); transition: background-color .4s; }
+    -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); transition: opacity .6s ease; }
+  .goes-in .case .sitenav.sitenav::before, .goes-in .case .sitenav.sitenav::after { opacity: 0; }   /* the color a project opens with is the whole page's, up to the edge */
 }
 @media (prefers-reduced-transparency: reduce), print { .case .sitenav.sitenav::before, .case .sitenav.sitenav::after { display: none; } }
 

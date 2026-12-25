@@ -3506,7 +3506,7 @@
         try {
           sessionStorage.setItem(
             'homeTo',
-            JSON.stringify({ k: k, t: Date.now(), s: B.src, c: getComputedStyle(root).getPropertyValue('--page'), r: { x: x, y: y, w: w, h: h }, m: { x: d.left + d.width / 2, y: d.top + d.height / 2 } }),
+            JSON.stringify({ k: k, t: Date.now(), s: B.src, c: getComputedStyle(root).getPropertyValue('--page'), r: { x: x, y: y, w: w, h: h }, m: { x: d.left + d.width / 2, y: d.top + d.height / 2, w: d.width } }),
           );
         } catch (e) {}
       }
