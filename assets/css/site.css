@@ -1987,8 +1987,8 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
   }
 }
 @media (max-width: 799px) { .home .home-main:has(.say) { padding-bottom: 92px; } }   /* Home's sentence ends above the menu */
-@media (min-width: 1080px) and (max-width: 2099px) { .home .home-bio { width: min(300px, 50vw - 232px); } }   /* and its introduction stops short of it */
-@media (min-width: 800px) and (max-width: 1079px) and (max-height: 540px) { .home .home-bio { width: max(116px, 50vw - 232px); font-size: 11px; line-height: 13px; } }
+@media (min-width: 1080px) and (max-width: 2099px) { .home .home-ask { width: min(300px, 50vw - 232px); } }   /* and a project's question stops short of it */
+@media (min-width: 800px) and (max-width: 1079px) and (max-height: 540px) { .home .home-ask { width: max(116px, 50vw - 232px); font-size: 11px; line-height: 13px; } }
 @media (max-width: 379px) { .topnav.sitenav { gap: 4px; left: 8px; right: 8px; } .topnav.sitenav .sitenav__menu { --side: 132px; gap: 0; } }
 @media (max-width: 349px) { .topnav.sitenav .sitenav__menu { --side: 116px; } .sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img, .sitenav__mark--sm, .sitenav__mark--sm img { width: 40px; height: 40px; } }
 
@@ -2171,12 +2171,12 @@ html:has(> .home), .home { background: #f6f5f9; }
   background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 2px 6px / 28px 28px; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 [data-theme="dark"] .paper { --dot: rgb(255 255 255 / .1); color: rgb(255 255 255 / .42); }
 .paper.is-drawn { background: none; -webkit-mask-image: none; mask-image: none; }
-.home-main { --pad: 16px; position: relative; overflow-x: clip; display: grid; grid-template: "hello" auto "say" minmax(330px, 1fr) "bio" auto / minmax(0, 1fr); min-height: 100vh; min-height: 100svh; padding: 14px var(--pad) 76px; }
+.home-main { --pad: 16px; position: relative; overflow-x: clip; display: grid; grid-template: "hello" auto "say" minmax(330px, 1fr) "ask" auto / minmax(0, 1fr); min-height: 100vh; min-height: 100svh; padding: 14px var(--pad) 76px; }
 .home-me, .home-theme { display: none; }
 .home-hello { grid-area: hello; margin: 0 0 6px -1px; font-size: 32px; line-height: 44px; letter-spacing: -1.28px; }
 /* (19: in front of the glass along the window's edge) */
-.home-bio { grid-area: bio; position: relative; z-index: 19; display: grid; margin-top: 14px; max-width: 300px; line-height: 19px; }
-.home-bio__line { grid-area: 1 / 1; }
+/* With a mouse, the project you point at asks its question here: three lines of room, kept empty until then */
+.home-ask { display: none; grid-area: ask; position: relative; z-index: 19; align-content: center; line-height: 19px; pointer-events: none; }
 .home-say { grid-area: say; container-type: size; display: grid; align-items: center; min-width: 0; }
 
 .say {
@@ -2207,20 +2207,20 @@ html:has(> .home), .home { background: #f6f5f9; }
 .say__chip img, .say-peek img { position: absolute; inset: 0; width: auto; height: auto; max-width: 88%; max-height: 86%; margin: auto; scale: var(--zoom, 1); translate: var(--shift, 0); }
 
 @media (min-width: 800px) {
-  .home .home-main { --pad: 24px; grid-template: "top top" 84px "say say" minmax(0, 1fr) "hello bio" auto / minmax(0, 1fr) auto; column-gap: 24px; height: max(360px, 100vh); height: max(360px, 100dvh); min-height: 0; padding: 0 var(--pad) 88px; }
+  .home .home-main { --pad: 24px; grid-template: "top top" 84px "say say" minmax(0, 1fr) "hello ask" auto / minmax(0, 1fr) auto; column-gap: 24px; height: max(360px, 100vh); height: max(360px, 100dvh); min-height: 0; padding: 0 var(--pad) 88px; }
   .home-me { grid-area: top; justify-self: start; align-self: center; display: flex; align-items: center; gap: 10px; border-radius: 99px; }
   .home-me__mark img { width: 82px; height: 48px; }
   .home-me__roll { display: grid; height: 32px; overflow: clip; overflow-clip-margin: 2px; padding: 0 6px 0 2px; font: italic 400 28px/32px var(--font-serif); letter-spacing: -0.04em; white-space: nowrap; }
   .home-theme { grid-area: top; justify-self: end; align-self: center; display: block; border-radius: 99px; }
   .home-hello { align-self: end; margin: 20px 0 0 -2px; font-size: 56px; line-height: 64px; letter-spacing: -2.24px; }
-  .home-bio { align-self: end; width: 300px; margin: 20px 0 4px; text-align: right; }
+  .home-ask { display: grid; align-self: end; width: 300px; height: 3lh; margin: 20px 0 4px; text-align: right; }
 }
 @media (min-width: 800px) and (max-width: 1079px) { .home-me__roll { display: none; } }
 /* Wide enough for the greeting and the introduction to sit on either side of the menu, on its line */
 @media (min-width: 1080px) {
   .home .home-main { grid-template-rows: 84px minmax(0, 1fr) 92px; padding-bottom: 0; }
   .home-hello { margin: 0 0 12px -2px; font-size: 48px; letter-spacing: -1.92px; }
-  .home-bio { margin: 0 0 15px; }
+  .home-ask { margin: 0 0 15px; }
   .home-hello { position: relative; z-index: 19; }
 }
 @media (min-width: 1500px) and (min-height: 900px) { .home-hello { font-size: 64px; letter-spacing: -2.56px; } }
@@ -2228,9 +2228,9 @@ html:has(> .home), .home { background: #f6f5f9; }
 @media (min-width: 800px) and (max-height: 540px) {
   .home .home-main { grid-template-rows: 64px minmax(0, 1fr) 80px; padding-bottom: 0; }
   .home-hello { position: relative; z-index: 19; margin: 0 0 10px -1px; font-size: 32px; line-height: 44px; letter-spacing: -1.28px; }
-  .home-bio { width: calc(50vw - 205px); max-width: 300px; margin: 0 0 12px; font-size: 12px; line-height: 15px; }
+  .home-ask { width: calc(50vw - 205px); max-width: 300px; margin: 0 0 12px; font-size: 12px; line-height: 15px; }
 }
-@media (min-width: 2100px) { .home-bio { width: 380px; margin-bottom: 8px; font-size: 20px; line-height: 24px; } }
+@media (min-width: 2100px) { .home-ask { width: 380px; margin-bottom: 8px; font-size: 20px; line-height: 24px; } }
 
 /* At the top of Home the mark and the theme button are on the page itself, in its top corners. Once the greeting has scrolled away
    they turn up in the menu's row, where About has them. */
@@ -2270,10 +2270,8 @@ html:has(> .home), .home { background: #f6f5f9; }
 .say-peek.is-on :is(.say-peek__name, .say-peek__field) { opacity: 1; translate: none; transition: opacity .5s var(--ease) .16s, translate .8s var(--ease) .16s; }
 .say-peek.is-on .say-peek__field { transition-delay: .22s; }
 
-.home-bio__line { transition: opacity .3s ease, translate .6s var(--ease), filter .4s ease; }
-.home-bio__ask { color: var(--ink, inherit); text-wrap: balance; opacity: 0; translate: 0 10px; filter: blur(6px); }
-.home-bio.is-asking .home-bio__line { opacity: 0; translate: 0 -10px; filter: blur(6px); }
-.home-bio.is-asking .home-bio__ask { opacity: 1; translate: none; filter: none; transition-delay: .05s; }
+.home-ask__q { transition: opacity .3s ease, translate .6s var(--ease), filter .4s ease; color: var(--ink, inherit); text-wrap: balance; opacity: 0; translate: 0 10px; filter: blur(6px); }
+.home-ask.is-asking .home-ask__q { opacity: 1; translate: none; filter: none; transition-delay: .05s; }
 
 /* The page takes on the color of the project being pointed at, over the shared light and in its place */
 @property --light { syntax: '<color>'; inherits: false; initial-value: transparent; }
@@ -2307,8 +2305,8 @@ html:has(> .home), .home { background: #f6f5f9; }
   }
   .say:is(.is-dealing, .is-away) .say__chip { z-index: var(--z); }
 
-  .js.m-arrive .home-me, .js.m-arrive .home-theme, .js.m-arrive .home-hello, .js.m-arrive .home-bio { animation: arrive-fade 1s var(--ease) both; animation-delay: calc(var(--at) + .2s); }
-  .js.m-intro.first-visit:not(.arrived) .home :is(.home-me, .home-theme, .home-hello, .home-bio) { animation-play-state: paused; }
+  .js.m-arrive .home-me, .js.m-arrive .home-theme, .js.m-arrive .home-hello { animation: arrive-fade 1s var(--ease) both; animation-delay: calc(var(--at) + .2s); }
+  .js.m-intro.first-visit:not(.arrived) .home :is(.home-me, .home-theme, .home-hello) { animation-play-state: paused; }
   /* the opening's mark lands on this one */
   .js.m-intro.first-visit.flight-lg .home-me { animation: none; }
   .js.m-intro.first-visit.flight-lg .home-me__mark { transition: opacity .45s ease; }
@@ -2358,10 +2356,9 @@ html:has(> .home), .home { background: #f6f5f9; }
 }
 @media (prefers-reduced-transparency: reduce), print { .case:not(.case--me, .case--cv) .sitenav::before { display: none; } }
 
-/* A phone or a closed foldable on its side: the sentence takes the room there is above the bar, and the intro waits for a taller screen */
+/* A phone or a closed foldable on its side: the sentence takes the room there is above the bar */
 @media (max-width: 799px) and (max-height: 559px) and (min-aspect-ratio: 6/5) {
   .home .home-main { grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100vh; height: 100dvh; }
-  .home .home-bio { display: none; }
 }
 /* On a phone's side the browser fills the strips next to the camera with the page's plain color: the light fades out before them */
 @media (orientation: landscape) and (max-height: 559px) { body > .sky, .page > .sky { -webkit-mask: linear-gradient(transparent, #000 85%), linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 85%) intersect, linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); } }

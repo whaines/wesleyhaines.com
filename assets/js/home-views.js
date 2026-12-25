@@ -105,8 +105,7 @@
     { k: 'me', n: 'Read.me', c: 'About', photo: 1 },
   ];
   var N = 8,
-    ALL = 10,
-    BIO = 'I am a designer from the Bay Area 🌉, went to school in DC 🏛️, started out in LA 🌴, currently based in NYC\u00a0🗽';
+    ALL = 10;
   var HELLOS = [
     'Hello world',
     'Bonjour le monde',
@@ -238,9 +237,8 @@
     'hello sf',
     '<span class="sr">Hello world</span><span aria-hidden="true"><span class="ty">Hello world</span><span class="caret">|</span></span>',
   );
-  var voice = el('div', 'voice off', '<p class="bio"><b>Wesley Haines, Product Designer. </b>' + BIO + '</p><p class="ask" aria-hidden="true"></p>'),
-    ask = $('.ask', voice),
-    bioP = $('.bio', voice);
+  var voice = el('div', 'voice off', '<p class="ask" aria-hidden="true"></p>'),
+    ask = $('.ask', voice);
   var sent = el('p', 'sent sf'),
     words = [],
     slots = [];
@@ -547,27 +545,26 @@
   function fs0() {
     return V.W > 2100 ? 21 : V.low ? 12 : 16;
   }
-  function voiceH(w) {
-    voice.style.width = w + 'px';
-    voice.style.fontSize = fs0() + 'px';
-    return bioP.offsetHeight;
+  // the room for a project's question: three lines
+  function askH() {
+    return Math.round(fs0() * 3.6);
   }
 
   /* ---------- shared by the layouts that move ---------- */
   // either side of the menu, as with the sentence; answers with the height that is left above
-  function beside() {
+  function beside(asks) {
     var ph = V.phone,
       W = V.W,
       side = W / 2 - V.m - 20 - 191, // the room either side of the menu
       bar = side >= 281 || (V.low && !ph && side > 150),
       vw = ph ? W - 2 * V.m : W > 2100 ? 400 : bar ? Math.min(300, side) : 300,
-      vh = voiceH(vw),
+      vh = asks && !ph ? askH() : 0, // `asks`: a project's question comes up across from the greeting
       hs = ph ? 40 : V.low ? 34 : 48,
-      row = ph ? (V.low ? 0 : vh) : Math.max(hs, vh),
+      row = ph ? 0 : Math.max(hs, vh),
       y = bar ? V.H - 50 - row / 2 : V.H - V.bot - row - (ph ? 2 : 6);
     // on a phone the greeting has the top corner, across from the shuffle button
     HB = { x: V.m - 2, y: ph ? V.top + 2 : y + row / 2 - hs * 0.53, s: hs, ax: 0, max: ph ? W - 32 - V.sb : bar ? side : W - vw - 60 };
-    VB = { x: ph ? V.m : W - V.m - vw, y: y + (row - vh) / 2, w: vw, a: ph ? 'left' : 'right' };
+    VB = { x: ph ? V.m : W - V.m - vw, y: y + (row - vh) / 2, w: vw, h: vh, a: 'right' };
     return bar ? V.H - V.bot + 4 : y - 10;
   }
   // how much a card is being pointed at, eased, for the layouts that move by themselves
@@ -1286,15 +1283,15 @@
       },
       geo: function () {
         sent.classList.remove('spells');
-        // the home: greeting and intro sit either side of the nav, as on the live site, and the sentence gets the rest
+        // the home: the greeting sits beside the nav, a project's question across from it, and the sentence gets the rest
         var ph = V.phone,
           bar = V.W >= 1080 || (V.low && !ph),
           xx = V.W > 2100,
           W = V.W - 2 * V.m - (ph ? 0 : 4),
           vw = ph ? W : xx ? 400 : 300,
-          vh = voiceH(vw),
+          vh = askH(),
           hs = ph ? 32 : xx ? 84 : V.W > 1500 ? 64 : V.low ? 34 : bar ? 48 : 56,
-          rowH = ph ? (V.low ? 0 : vh) : Math.max(hs, vh),
+          rowH = ph ? 0 : Math.max(hs, vh),
           gap = bar ? 0 : ph ? 14 : clamp(V.H * 0.03, 16, 34),
           tp = V.top + (ph ? 54 : 0),
           H = V.H - tp - V.bot - (bar ? clamp(V.H * 0.022, 10, 30) : rowH + gap),
@@ -1310,12 +1307,12 @@
         HB = ph
           ? { x: V.m - 1, y: V.top + 7, s: hs, ax: 0, max: W - V.sb - 4 }
           : { x: V.m - 2, y: ry - hs * 0.53, s: hs, ax: 0, max: bar ? V.W / 2 - V.m - 200 : W - vw - 40 };
-        VB = ph ? { x: V.m + 1, y: top + h + gap, w: vw, a: 'left' } : { x: V.W - V.m - vw, y: ry - vh / 2, w: vw, a: 'right' };
+        VB = { x: V.W - V.m - vw, y: ph ? V.H : ry - vh / 2, w: vw, h: vh, a: 'right' };
         if (real) {
           lh = real.lh / f.s;
           top = matchSentence(real);
           if (real.hello) HB = { x: real.hello.x, y: real.hello.y, s: real.hello.s, ax: 0, max: HB.max };
-          if (real.bio) VB = { x: real.bio.x, y: real.bio.y, w: real.bio.w, a: VB.a, s: real.bio.s };
+          if (real.ask) VB = { x: real.ask.x, y: real.ask.y, w: real.ask.w, h: real.ask.h, a: VB.a, s: real.ask.s };
         }
         G = { slots: [], words: [], lh: f.s * lh };
         slots.forEach(function (s, i) {
@@ -1636,7 +1633,7 @@
           m = V.m,
           ph = V.phone,
           mid = !V.wide, // the work goes under the word
-          low = beside(),
+          low = beside(true),
           y0 = ph ? V.top + 58 : V.top + 2,
           ls = mid ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, 44, W * 0.062),
           yl = y0 + ls * 1.06, // the foot of the line
@@ -1958,16 +1955,14 @@
     /* A design file to work in. Everything on the paper can be picked up, moved and resized, the greeting and the intro too, and a drag on
        bare paper draws a new box to write in. Things line up with each other as they pass, stay on the page, and are kept for the visit. */
     canvas: {
-      q: true,
       free: true,
       keep: true,
       top: 0,
       tool: 'move',
       geo: function () {
         var ph = !V.wide, // two columns, on anything taller than it is wide
-          slim = V.W < 1240,
           short = V.H < 800,
-          // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting, the intro
+          // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting; the last number is free
           S = ph ? [358, 676] : [1392, 726],
           L = ph
             ? [
@@ -1981,8 +1976,8 @@
                 [164, 446, 194, 118],
                 null,
                 null,
-                [0, 332, 330, 44],
-                [2, 378, 354, 56],
+                [0, 330, 358, 58],
+                null,
               ]
             : [
                 [0, 0, 286, 326],
@@ -1995,15 +1990,15 @@
                 [894, 360, 498, 366],
                 null,
                 null,
-                [310, short ? 428 : 418, slim ? 560 : short ? 256 : 340, short ? 92 : 108],
-                slim ? [2, 598, 284, 96] : short ? [590, 432, 280, 80] : [664, 436, 208, 96],
+                [310, short ? 426 : 416, 560, short ? 96 : 114],
+                null,
               ],
           i;
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
         G.nh = G.n * 1.24;
         // a place left open for whoever is looking, where there is room for one
-        G.idea = ph || slim ? null : { l: G.x + 1, t: G.y + (594 / 726) * G.h, w: (286 / 1392) * G.w - 2, h: (132 / 726) * G.h - 1 };
+        G.idea = ph ? null : { l: G.x + 1, t: G.y + (594 / 726) * G.h, w: (286 / 1392) * G.w - 2, h: (132 / 726) * G.h - 1 };
         ghost.style.cssText = G.idea
           ? 'left:' +
             px(G.idea.l) +
@@ -2018,13 +2013,12 @@
             'px'
           : 'display:none';
         this.way = ph ? 'tall' : 'wide';
-        var b = L[11];
         if (ph) {
-          // the intro takes the lines it needs, and the frames under it share what is left
-          b[3] = (voiceH((b[2] / S[0]) * G.w) / G.h) * S[1];
+          // the frames under the greeting share what is left
+          var b = L[10];
           for (i = 0; i < N; i++) {
             if (L[i][1] < b[1]) continue;
-            var y2 = b[1] + b[3] + 10,
+            var y2 = b[1] + b[3] + 6,
               r = (S[1] - y2) / (S[1] - 446);
             L[i][1] = y2 + (L[i][1] - 446) * r;
             L[i][3] *= r;
@@ -2095,14 +2089,13 @@
         if (!c) return null;
         var b = { l: G.x + c[0] * G.w, t: G.y + c[1] * G.h, w: c[2] * G.w, h: c[3] * G.h };
         if (i === 10) b.w = (b.h * gauge.fit * gauge.px) / 100;
-        if (i === 11) b.h = bioP.offsetHeight;
         return b;
       },
       put: function (i, b) {
         var c = [(b.l - G.x) / G.w, (b.t - G.y) / G.h, b.w / G.w, b.h / G.h];
         if (i > 11) this.set.box[i - 12].c = c;
         else this.set.at[i] = c;
-        if (i === 10 || i === 11) this.text();
+        if (i === 10) this.text();
       },
       ids: function () {
         var o = [];
@@ -2122,10 +2115,9 @@
         if (a >= 0) z.splice(a, 1);
         z.push(k);
       },
-      // the greeting and the intro
+      // the greeting
       text: function (ease) {
-        var g = this.box(10),
-          v = this.box(11);
+        var g = this.box(10);
         HB = {
           x: g.l,
           y: g.t,
@@ -2134,7 +2126,7 @@
           o: this.draw && !this.draw.hi ? 0 : 1,
           max: Math.min(G.x + G.w - g.l, G.home[10][2] * G.w * Math.max(1, g.h / (G.home[10][3] * G.h))),
         };
-        VB = { x: v.l, y: v.t, w: v.w, a: 'left' };
+        VB = { x: g.l, y: g.t, w: 300, h: 0, a: 'left' };
         if (cur !== 'canvas' || !ready) return;
         setHello();
         if (!hop && !ease && !RM && this.op && this.op.i === 10)
@@ -2142,11 +2134,6 @@
             HS[k].v = HS[k].t;
             HS[k].u = 0;
           });
-        if (this.op || ease) {
-          voice.style.left = VB.x + 'px';
-          voice.style.top = VB.y + 'px';
-          voice.style.width = VB.w + 'px';
-        }
       },
       /* the boxes people draw */
       boxes: function () {
@@ -2266,7 +2253,7 @@
           z = -9;
         this.ids().forEach(function (i) {
           var q = self.box(i),
-            r = i === 10 || i === 11 ? -8 : i > 11 ? 200 + self.rank(i) : self.rank(i),
+            r = i === 10 ? -8 : i > 11 ? 200 + self.rank(i) : self.rank(i),
             lab = i < ALL || i > 11 ? G.nh : 0;
           if (x > q.l - 2 && x < q.l + q.w + 2 && y > q.t - lab && y < q.t + q.h + 2 && r >= z) {
             b = i;
@@ -2292,7 +2279,6 @@
         if (!inX || !inY) return '';
         var cx = L < r ? 'w' : R < r ? 'e' : '',
           cy = T < r ? 'n' : B < r ? 's' : '';
-        if (i === 11) return L < r ? 'w' : R < r ? 'e' : '';
         if (cx && cy) return cy + cx;
         if (i === 10) return '';
         return L < s ? 'w' : R < s ? 'e' : B < s ? 's' : T < s && q.h > 60 ? 'n' : '';
@@ -2397,7 +2383,7 @@
             w = (b.w * h) / b.h;
           this.put(10, { l: /w/.test(o.g) ? r - w : l, t: up ? d - h : t, w: w, h: h });
         } else {
-          var mw = o.i === 11 ? 150 : o.type === 'draw' ? 0 : 84,
+          var mw = o.type === 'draw' ? 0 : 84,
             mh = o.type === 'draw' ? 0 : 66,
             g = o.type === 'draw' ? (dy < 0 ? 'n' : 's') + (dx < 0 ? 'w' : 'e') : o.g,
             W = /w/.test(g),
@@ -2672,7 +2658,7 @@
           n = 0;
         d.list = this.ids()
           .filter(function (i) {
-            return i !== 10 && i !== 11;
+            return i !== 10;
           })
           .map(function (i) {
             var b = self.box(i);
@@ -2883,7 +2869,7 @@
         // what is carried hangs back a little, like a sheet of paper held at the top
         var out = [],
           o = this.op,
-          vx = o && o.type === 'move' && o.i !== 10 && o.i !== 11 && !RM ? P.x - (this.wasX == null ? P.x : this.wasX) : 0;
+          vx = o && o.type === 'move' && o.i !== 10 && !RM ? P.x - (this.wasX == null ? P.x : this.wasX) : 0;
         this.wasX = o ? P.x : null;
         this.sway = (this.sway || 0) + (clamp(vx * 0.34, -4.5, 4.5) - (this.sway || 0)) * E12;
         for (var i = 0; i < ALL; i++) {
@@ -3010,7 +2996,7 @@
             b = i > 11 ? this.set.box[i - 12] : null,
             sizing = this.op && this.op.type !== 'move',
             tx = sizing && i !== 10 ? Math.round(q.w) + ' × ' + Math.round(q.h) : i < ALL ? D[i].c : '',
-            cn = 'pickd on c-' + (i < ALL ? D[i].k : b ? b.k : 'none') + (tx ? '' : ' bare') + (i === 11 ? ' sides' : '') + (this.op ? ' busy' : '');
+            cn = 'pickd on c-' + (i < ALL ? D[i].k : b ? b.k : 'none') + (tx ? '' : ' bare') + (this.op ? ' busy' : '');
           if (c) q = { l: c.x.v - c.w.v / 2, t: c.y.v - c.h.v / 2, w: c.w.v, h: c.h.v, r: c.r.v };
           else if (b) q = this.els[b.n].s;
           else if (i === 10) q = { l: HS.x.v - 6, t: HS.y.v, w: (HS.s.v * gauge.px) / 100 + 8, h: HS.s.v * 1.14 };
@@ -3122,7 +3108,7 @@
           return !u.chip;
         }),
         hello = d.querySelector('.home-hello'),
-        bio = d.querySelector('.home-bio'),
+        qu = d.querySelector('.home-ask'),
         br = [],
         from = 0,
         mid = function (u) {
@@ -3142,7 +3128,7 @@
       var last = pieces[pieces.length - 1],
         hs = size(hello),
         ha = at(hello),
-        ba = at(bio);
+        qa = qu && at(qu);
       return {
         s: size(say),
         n: br.length,
@@ -3150,7 +3136,7 @@
         lh: br.length > 1 ? (mid(last) - mid(words[0])) / (br.length - 1) : words[0].h,
         units: units,
         hello: { x: ha.x, y: ha.y + (ha.h - hs) / 2, s: hs },
-        bio: { x: ba.x, y: ba.y, w: ba.w, s: size(bio) },
+        ask: qa && qa.w ? { x: qa.x, y: qa.y, w: qa.w, h: qa.h, s: size(qu) } : null,
       };
     } catch (e) {
       return null;
@@ -3644,7 +3630,7 @@
     voice.classList.add('off');
     var f = function () {
       voice.at = '';
-      voice.style.cssText = 'left:' + VB.x + 'px;top:' + VB.y + 'px;width:' + VB.w + 'px;text-align:' + VB.a + ';font-size:' + (VB.s || fs0()) + 'px';
+      voice.style.cssText = 'left:' + VB.x + 'px;top:' + VB.y + 'px;width:' + VB.w + 'px;height:' + VB.h + 'px;text-align:' + VB.a + ';font-size:' + (VB.s || fs0()) + 'px';
       void voice.offsetWidth;
       if (!piled && !LAY[cur].draw) voice.classList.remove('off');
     };
@@ -4239,9 +4225,9 @@
     if (open >= 0) root.style.setProperty('--page', m(dk ? 33 : 23, dk && D[i].k === 'capitalone' && '#0a6cab'));
   }
   function say(i) {
-    // the line under the greeting speaks for the project you are pointing at
+    // the project you are pointing at asks its question
     if (i < 0 && LAY[cur].on >= 0) i = LAY[cur].on;
-    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && (!V.phone || LAY[cur].ask);
+    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && !V.phone;
     if (on) {
       ask.textContent = D[i].q;
       ask.className = 'ask c-' + D[i].k;
@@ -5064,7 +5050,7 @@
         if (stage.style.cursor) return null; // a corner, an edge or the box tool, which have shapes of their own
         if (i >= 0) return k(cards[i].el, D[i].k, 'Open');
         if (sy > V.H * 0.05) return null;
-        if (L.on === 10 || L.on === 11) return k('text' + L.on, '', 'Move me');
+        if (L.on === 10) return k('text' + L.on, '', 'Move me');
         if (L.on > 11) return k('box' + L.on, L.set.box[L.on - 12].k, 'Write');
         return L.idea(P.x, P_y()) ? k(ghost, '', 'Say hi') : null;
       }
