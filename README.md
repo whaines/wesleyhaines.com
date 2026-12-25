@@ -24,7 +24,7 @@ A single set of pages supports both themes. The site follows the visitor's syste
 
 ## Shuffle
 
-The button beside the sun/moon on Home deals the same projects into six other layouts: Deck, Orbit, Mosaic, Part, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
+The button beside the sun/moon on Home deals the same projects into six other layouts: Deck, Orbit, Gallery, Part, Canvas and Original (the first Home). Home itself stays a plain page. Everyone lands on the sentence, and nothing extra is downloaded until someone reaches for the button or a word.
 
 - `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
 - `home-views.html` opens in a frame over the sentence, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
@@ -35,7 +35,7 @@ Three of them have a second scene, and flow into it and back:
 | Layout | Second scene | How it gets there |
 | --- | --- | --- |
 | Sentence | One word, grown until it fills the page | Choosing a word |
-| Deck | A gallery of standing sheets | By itself after a few seconds, or by choosing a card |
+| Deck | A mosaic the cards are dealt into | By itself after a few seconds, or by choosing a card, which gets the widest place |
 | Orbit | One project as a cover | By itself after a few seconds, or by choosing a project |
 
 `THEN` in `home-views.js` pairs them. In a second scene, choosing the project opens it, and Escape or a press on the empty page goes back. The second scenes have no tile of their own in the menu.

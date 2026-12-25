@@ -1744,12 +1744,13 @@
     return best;
   }
 
-  /* Three of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; a hand of cards stands up and
-     becomes a gallery; the project at the front of the ring becomes a cover. Choosing a project brings it forward into the second scene,
+  /* Three of the layouts are two scenes of one. A word grows out of the sentence until it fills the page; a hand of cards is dealt out
+     into a mosaic; the project at the front of the ring becomes a cover. Choosing a project brings it forward into the second scene,
      and choosing it again opens it. */
-  var THEN = { sentence: 'word', deck: 'gallery', orbit: 'cover' },
-    BACK = { word: 'sentence', gallery: 'deck', cover: 'orbit' },
+  var THEN = { sentence: 'word', deck: 'mosaic', orbit: 'cover' },
+    BACK = { word: 'sentence', mosaic: 'deck', cover: 'orbit' },
     due = null, // the scene that comes next, from the next frame on
+    chose = -1, // the project chosen in the first scene, if one was
     kept = -1, // the name that stays in sight from one scene to the other
     deep = false; // whether the browser's Back button would fold the word away again
   // is anyone doing anything? then the scenes wait
@@ -1759,6 +1760,7 @@
   function flow(n, i, told) {
     if (n === cur || piled || open >= 0) return;
     if (i >= 0) sel = i;
+    chose = i >= 0 ? i : -1;
     setLayout(n);
     if (told && n === 'word') deep = note('push');
   }
@@ -1805,14 +1807,9 @@
       taps: true,
       glow: true,
       auto: false, // the sheets open one after another by themselves, and wait while someone is looking at one
-      turns: 0, // and once all eight have, they go back into the hand
       enter: function () {
         this.auto = !RM;
         this.t = performance.now();
-        this.turns = 0;
-      },
-      flow: function (i) {
-        return i * 46; // out of the hand from left to right
       },
       geo: function () {
         var W = V.W,
@@ -1860,17 +1857,8 @@
           sk = (this.sk = -21 + ly * 5),
           a = (this.a = G.a - lx * 0.05),
           k = Math.tan(sk * rad);
-        if (busy(now) || hov >= 0) {
-          this.t = now;
-          this.turns = 0;
-        }
-        if (this.auto && now - this.t > 3200) {
-          if (++this.turns < N) pick((sel + 1) % N);
-          else {
-            this.t = now;
-            due = 'deck';
-          }
-        }
+        if (busy(now) || hov >= 0) this.t = now;
+        if (this.auto && now - this.t > 3200) pick((sel + 1) % N);
         for (var i = 0; i < N; i++) {
           var on = i === sel,
             l = this.at(i),
@@ -1967,7 +1955,7 @@
     },
 
     /* A hand of playing cards: each is as tall as a real one for its width, with its number and suit in opposite corners. On a phone, one
-       is on the table and the rest are in the hand below it. Left alone, the cards stand up and become the gallery. */
+       is on the table and the rest are in the hand below it. Left alone, the cards are dealt out into the mosaic. */
     deck: {
       gather: true,
       q: true,
@@ -2077,7 +2065,7 @@
         var W = V.W,
           out = [];
         if (busy(now)) this.t = Math.max(this.t || 0, now);
-        else if (!RM && now - this.t > 3400) due = 'gallery';
+        else if (!RM && now - this.t > 3400) due = 'mosaic';
         if (V.phone) {
           var dx = this.held && !RM ? P.x - this.held.x : 0,
             j = 0;
@@ -2110,7 +2098,7 @@
       tap: function () {
         var i = V.phone ? -1 : hit();
         if (i < 0 || i >= N) return false;
-        flow('gallery', i);
+        flow('mosaic', i);
         return true;
       },
       // on a phone, the card on the table can be flicked away for the next one
@@ -2299,10 +2287,27 @@
     },
 
     /* Panes of uneven size that fill the page between them, like a window. Point at one and the leading moves: its column widens, its row
-       deepens, and every other pane gives a little. */
+       deepens, and every other pane gives a little. The hand is dealt into it from the top card down, and a card chosen there has the
+       wide pane here. */
     mosaic: {
       q: true,
       all: true,
+      on: -1, // the pane that is wide while nobody points at one
+      enter: function (was) {
+        this.on = was === 'deck' ? chose : -1;
+        this.px = P.x;
+        this.py = P.cy;
+        say(-1);
+      },
+      leave: function () {
+        this.on = -1;
+        say(-1);
+      },
+      // from the top of the hand down, but the chosen card first, and on a phone the one on the table
+      flow: function (i) {
+        var top = this.on >= 0 ? this.on : V.phone ? sel : N - 1;
+        return i === top ? 0 : i < N ? (N - 1 - i + (i < top ? 0 : 1)) * DEAL : N * DEAL + 60 + (i - N) * 70;
+      },
       geo: function () {
         var W = V.W,
           H = V.H,
@@ -2421,12 +2426,18 @@
         }
         G = { tree: tree, x: m, y: top, w: W - 2 * m, h: low - top, g: g };
       },
+      // the pane being pointed at, or the chosen one until the pointer goes somewhere
+      wide: function () {
+        if (this.on >= 0 && hov >= 0 && (kb || Math.hypot(P.x - this.px, P.cy - this.py) > 24)) this.on = -1;
+        return this.on >= 0 ? this.on : hov;
+      },
       split: function (n, x, y, w, h, out) {
         var kids = n.cols || n.rows,
           self = this,
           g = G.g,
+          is = V.phone ? -1 : this.wide(),
           has = function (k) {
-            return hov >= 0 && !V.phone && (k.i === hov || (k.cols || k.rows || []).some(has));
+            return is >= 0 && (k.i === is || (k.cols || k.rows || []).some(has));
           },
           room = (n.cols ? w : h) - g * (kids.length - 1),
           sum = 0,
@@ -2462,7 +2473,7 @@
           }
           var w = b[2],
             h = b[3],
-            on = i === hov,
+            on = i === this.wide(),
             pad = ph ? 13 : big ? 28 : clamp(Math.min(w, h) * 0.075, 14, 22),
             ns = Math.min(ph ? 32 : clamp(Math.min(w * 0.2, h * 0.22), 26, big ? 120 : 84), (w - pad * 2) / NW[i], h * 0.34),
             head = ph ? pad * 0.6 : pad + (big ? 26 : 22),
@@ -5273,10 +5284,13 @@
     }
     i = j;
     artIn(t, i, w * 0.07, h * 0.24, w * 0.86, h * 0.6);
-    return nameAt(t, 16, 14, Math.min(46, (w - 32) / NW[i]));
+    nameAt(t, 16, 14, Math.min(46, (w - 32) / NW[i]));
+    t.no = 0; // gone before the card has turned over
+    return t;
   }
   var CUT = 330,
-    RIF = 36;
+    RIF = 36,
+    DEAL = 62;
   // where Work's pictures are, in the menu
   function workR() {
     var r = workR.r;
@@ -5580,6 +5594,14 @@
           c.s[k].u = 0;
         });
     }
+    if (!RM && cur === 'mosaic' && c.far && c.i < N && Math.abs(c.s.mdy.v - T.mdy) > 8) {
+      // and what the project is for goes away before it moves from under the name to the top
+      c.s.mo.t = 0;
+      ['mdx', 'mdy'].forEach(function (k) {
+        c.s[k].u = 0;
+        c.s.mo.v < 0.05 ? (c.s[k].v = c.s[k].t) : (c.s[k].t = c.s[k].v);
+      });
+    }
     if (now > soften) kept = -1;
     if (!RM && now < soften && c.i < N && c.i !== kept && (Math.abs(c.s.nr.v - T.nr) > 9 || (!LAY[cur].list && Math.abs(c.s.h.v - T.h) > T.h * 0.22)))
       c.s.no.t = c.s.mo.t = 0;
@@ -5767,9 +5789,10 @@
         'deg)',
     );
     put(c, 'sh', c.bg, '--sh', F(Math.max(0, s.sh.v)));
-    if (cur === 'deck' && c.art) {
-      put(c, 'cw', c.bg, '--cw', F(w) + 'px');
-      put(c, 'ps', c.bg, '--pi', c.i === open || c.i === prev || c.p > 0.02 ? '0' : '1');
+    if (c.art) {
+      if (cur === 'deck') put(c, 'cw', c.bg, '--cw', F(w) + 'px');
+      // the number and suit: not on a card that has opened or is in the list, nor on one being gathered up until it has turned over
+      put(c, 'ps', c.bg, '--pi', cur !== 'deck' || c.i === open || c.i === prev || c.p > 0.02 || (piled && face) ? '0' : '1');
     }
     put(c, 'bk', c.bk, 'opacity', face ? '0' : '1');
     var o = clamp(s.o.v, 0, 1);
@@ -6317,9 +6340,12 @@
         dealOut(50);
       }, 480);
     } else {
-      var to = (THEN[was] === n || BACK[was] === n) && LAY[n].flow;
+      var to = (THEN[was] === n || BACK[was] === n) && LAY[n].flow,
+        by = function (c) {
+          return LAY[n].all || c.i < N;
+        };
       cards.forEach(function (c) {
-        c.at = now + (RM ? 0 : to && c.i < N ? LAY[n].flow(c.i) : c.i * 24);
+        c.at = now + (RM ? 0 : to && by(c) ? LAY[n].flow(c.i) : c.i * 24);
         c.far = true;
       });
       wait = ALL * 24;
