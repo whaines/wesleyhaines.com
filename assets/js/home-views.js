@@ -933,13 +933,15 @@
     return r.getBoundingClientRect();
   }
   // letters travel to another place, or from one, changing size on the way
-  function glide(e, a, back, ms) {
+  function carry(e, a, back, ms, mid) {
     var b = ink(e),
       q = e.getBoundingClientRect(),
-      k = a.height / b.height,
-      t = 'translate(' + F(a.left - q.left - k * (b.left - q.left)) + 'px,' + F(a.top - q.top - k * (b.top - q.top)) + 'px) scale(' + k.toFixed(4) + ')';
+      to = function (a) {
+        var k = a.height / b.height;
+        return 'translate(' + F(a.left - q.left - k * (b.left - q.left)) + 'px,' + F(a.top - q.top - k * (b.top - q.top)) + 'px) scale(' + k.toFixed(4) + ')';
+      };
     e.style.transformOrigin = '0 0';
-    return e.animate(back ? [{ transform: 'none' }, { transform: t }] : [{ transform: t }, { transform: 'none' }], {
+    return e.animate(back ? [{ transform: mid ? to(mid) : 'none' }, { transform: to(a) }] : [{ transform: to(a) }, { transform: 'none' }], {
       duration: ms || 980,
       easing: 'cubic-bezier(.5,0,.1,1)',
       fill: 'both',
@@ -1335,6 +1337,11 @@
             midMeta(t, i);
           } else {
             artIn(t, i, s.w * 0.06, s.h * 0.07, s.w * 0.88, s.h * 0.86);
+            if (i === sel && this.home && now - this.home < 560) {
+              if (now - this.home < 460) t.fa = 0; // its color comes back once it is clear of the letters
+              t.z = 1;
+              setZ(cards[i], 1);
+            }
             if (i === 3 && spell) t.aw *= 0.88 + 0.12 * s.e;
             if (hov >= 0)
               t.o =
@@ -1375,7 +1382,7 @@
         return i >= 0;
       },
       flow: function (i) {
-        return i === sel ? 0 : 380; // the pictures come back once the word is nearly home
+        return i === sel ? 0 : 430; // the pictures come back with their words, once the big one has made room
       },
       hit: function (x, y) {
         if (spell) return -1;
@@ -1411,15 +1418,21 @@
       },
       enter: function (was) {
         this.auto = !RM;
+        this.wait = this.p != null && was === 'sentence' ? 6000 : 3000; // the word that was chosen stays a little longer than the ones that follow
         this.from = null;
         if (was === 'sentence' && !RM && G.words) {
           // out of the sentence it comes, and the words before it go up to the top of the page
+          var mid = this.run && this.r === sel; // called back before it was home: it turns round where it is
+          this.from = { a: ink(mid ? wordV[sel].firstChild : this.mine()), l: mid ? $$('span', wordL).map(ink) : this.lead().map(ink) };
+          this.stop();
           this.tidy();
-          this.from = { a: ink(this.mine()), l: this.lead().map(ink) };
+          sent.classList.remove('homing');
           wordE.classList.add('grow');
           this.hide([this.mine()].concat(this.lead()));
           cards.forEach(function (c) {
-            if (c.i !== sel) c.s.o.v *= 0.4;
+            c.o0 = c.s.o.v;
+            c.lx = c.s.nx.v - c.s.x.v;
+            c.ly = c.s.ny.v - c.s.y.v;
           });
         }
         this.p = this.to = this.r = sel;
@@ -1437,15 +1450,22 @@
         });
       },
       // the words at the top of the page, on their way there or back
-      top: function (at, back, ms) {
+      top: function (at, back, ms, mid) {
         return $$('span', wordL).map(function (e, i) {
           return at[i]
-            ? glide(e, at[i], back, ms)
+            ? carry(e, at[i], back, ms, mid && mid[i])
             : e.animate(back ? [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], {
                 duration: ms,
                 fill: 'both',
               });
         });
+      },
+      stop: function () {
+        (this.run || []).forEach(function (a) {
+          a.cancel();
+        });
+        this.run = null;
+        clearTimeout(this.cw);
       },
       mine: function () {
         return $('a', words[sel]);
@@ -1461,7 +1481,7 @@
         clearTimeout(this.tw);
         wordE.classList.remove('grow');
         (this.hid || []).forEach(function (e) {
-          e.style.transition = 'none';
+          e.style.setProperty('transition', 'none', 'important'); // the same letters in the same place: nothing to see
           e.classList.remove('took');
           void e.offsetWidth;
           e.style.transition = '';
@@ -1475,10 +1495,7 @@
           self.tidy();
           clearTimeout(self.cw);
           self.cw = setTimeout(function () {
-            (self.run || []).forEach(function (a) {
-              a.cancel();
-            });
-            self.run = null;
+            self.stop();
           }, 320);
         }, ms);
       },
@@ -1486,18 +1503,31 @@
       left: function (n) {
         var self = this,
           v = wordV[this.r].firstChild;
+        if (n !== 'sentence' || RM) {
+          this.stop();
+          this.tidy();
+          return;
+        }
+        var mid = this.run && ink(v),
+          midL = this.run && $$('span', wordL).map(ink);
+        this.stop();
         this.tidy();
-        if (n !== 'sentence' || RM) return;
-        (this.run || []).forEach(function (x) {
-          x.cancel();
-        });
+        // the rest of the sentence comes in where it stands, once the word has made room for it
+        sent.classList.add('homing', 'primed');
+        void sent.offsetWidth;
+        sent.classList.remove('primed');
+        clearTimeout(this.bw);
+        this.bw = setTimeout(function () {
+          sent.classList.remove('homing');
+        }, 1300);
+        LAY.sentence.home = performance.now();
         wordE.classList.add('grow');
         this.hide([this.mine()].concat(this.lead()));
         wordV.forEach(function (e, i) {
           if (i !== self.r) e.style.visibility = 'hidden';
           e.last = {};
         });
-        this.run = [glide(v, ink(this.mine()), true, 860)].concat(this.top(this.lead().map(ink), true, 860));
+        this.run = [carry(v, ink(this.mine()), true, 860, mid)].concat(this.top(this.lead().map(ink), true, 860, midL));
         this.still(880);
         // its picture goes with it; the others are waiting in the line
         var T = LAY.sentence.place();
@@ -1628,7 +1658,8 @@
           i;
         this.n = now;
         if ((hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled || Math.abs(this.p - this.to) > 0.02) this.t = now;
-        if (this.auto && now - this.t > 3000) {
+        if (this.auto && now - this.t > this.wait) {
+          this.wait = 3000;
           if (hov >= 0) setHov(-1, true);
           this.to += 1;
           this.t = now;
@@ -1688,12 +1719,23 @@
           t.nx = V.m;
           t.ny = G.cy;
           t.ns = G.cs;
-          if (f >= 1 && now - this.born < 700 && cards[i].s && cards[i].T) {
-            // on the way in, the rest fade where they stand, picture, name and label with them
-            HARD.concat('ar').forEach(function (k) {
+          var gone = now - this.born;
+          if (f >= 1 && gone < 700 && cards[i].s && cards[i].T) {
+            // on the way in, the rest are gone at once, where they stand
+            HARD.concat('ar', 'fa').forEach(function (k) {
               t[k] = cards[i].s[k].v;
             });
             t.hard = false;
+            cards[i].s.o.v = t.o = (cards[i].o0 || 0) * (1 - ease2(clamp(gone / 170, 0, 1)));
+          } else if (cards[i].lx != null && gone < 700 && i === sel) {
+            // and the card's label leaves with the card
+            t.nx = cards[i].s.nx.v = cards[i].s.x.v + cards[i].lx;
+            t.ny = cards[i].s.ny.v = cards[i].s.y.v + cards[i].ly;
+            t.hard = gone > 500;
+            if (gone < 640) {
+              t.z = 1; // behind the letters until they have gone by
+              setZ(cards[i], 1);
+            }
           }
           out.push(t);
         }
@@ -1707,7 +1749,7 @@
           self = this,
           near = Math.round(this.p),
           f = this.p - near;
-        put(this, 'd', wordR, '--p', this.auto ? F(clamp((now - this.t) / 30, 0, 100)) + '%' : '100%');
+        put(this, 'd', wordR, '--p', this.auto ? F(clamp(((now - this.t) / this.wait) * 100, 0, 100)) + '%' : '100%');
         cards.forEach(function (c) {
           if (c.i < N) flag('mu' + c.i, c.el, 'mute', c.i !== open);
         });
@@ -1728,7 +1770,7 @@
           var g = this.from,
             v = wordV[this.r].firstChild;
           this.from = null;
-          this.run = [glide(v, g.a)].concat(this.top(g.l, false, 980));
+          this.run = [carry(v, g.a)].concat(this.top(g.l, false, 980));
           this.still(1000);
         }
         put(this, 'co', wordC, 'opacity', F(clamp(1 - Math.abs(f) * 5, 0, 1)));
@@ -2718,8 +2760,11 @@
           m.x = P.x;
           m.y = P_y();
         }
-        var cn = 'mate' + (this.mine === 3 ? ' tag' : '') + (quiet && sy < V.H * 0.05 && (this.mine < 3 || (now - this.got < 1500 && P.on)) ? ' on' : '');
-        if (mate.className !== cn) mate.className = cn;
+        var cn = 'mate' + (this.mine === 3 ? ' tag' : '') + (quiet && sy < V.H * 0.05 && (this.mine < 3 || (now - this.got < 1000 && P.on)) ? ' on' : '');
+        if (mate.className !== cn) {
+          mate.className = cn;
+          if (this.mine === 3) dispatchEvent(new Event('point:look')); // said: the arrow may come alive over whatever it rests on
+        }
         if (/ on/.test(cn)) put(mate, 't', mate, 'transform', 'translate(' + F(m.x) + 'px,' + F(m.y) + 'px)');
       },
       // the arrow's other shapes, over an edge and with the box tool
@@ -3351,6 +3396,15 @@
   }
   function putVoice(now) {
     clearTimeout(putVoice.t);
+    if (!now && !RM && voice.classList.contains('q') && !voice.classList.contains('off') && Math.hypot(VB.x - voice.offsetLeft, VB.y - voice.offsetTop) < 16 && Math.abs(VB.w - voice.offsetWidth) < 2) {
+      // it already asks the right question, a few pixels away: it moves over rather than leave and come back
+      var x = voice.offsetLeft - VB.x,
+        y = voice.offsetTop - VB.y;
+      voice.style.left = VB.x + 'px';
+      voice.style.top = VB.y + 'px';
+      voice.animate([{ transform: 'translate(' + x + 'px,' + y + 'px)' }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.22,1,.36,1)' });
+      return;
+    }
     voice.classList.add('off');
     var f = function () {
       voice.at = '';
@@ -3392,7 +3446,8 @@
   }
   var ty = $('.ty', hello),
     tt = 0;
-  function type() {
+  function type(from) {
+    clearTimeout(tt);
     var o = HELLOS.slice(1).sort(function () {
       return Math.random() - 0.5;
     });
@@ -3400,6 +3455,21 @@
     var i = 0,
       n = 0,
       del = false;
+    if (from && from[0]) {
+      // carry on with the one that is on Home, from the letter it has got to
+      var full = HELLOS.filter(function (h) {
+        return h.indexOf(from[0]) === 0;
+      })[0];
+      if (full) {
+        o = [full].concat(
+          HELLOS.filter(function (h) {
+            return h !== full;
+          }),
+        );
+        n = Math.max(0, Array.from(from[0]).length - 1);
+        gauge(full);
+      }
+    }
     ty.textContent = '\u200b';
     (function tick() {
       var w = Array.from(o[i]);
@@ -3794,8 +3864,33 @@
       e.classList.toggle(cl, v);
     }
   }
+  // which words of the sentence are lit, dimmed, or out of the way of the open card
+  function lit(now) {
+    var so = cur === 'sentence' && !piled;
+    if (so && spell && !spell.t) spell.t = now;
+    flag('so', sent, 'on', so);
+    flag('sd', sent, 'dim', so && hov >= 0);
+    if (cur === 'sentence')
+      words.forEach(function (w, i) {
+        var v = i === hov;
+        if (w._a !== v) {
+          w._a = v;
+          w.classList.toggle('a', v);
+        }
+      });
+    if (cur === 'sentence' && G.tok) {
+      var off = so && hov >= 0 && !V.phone && G.spot[hov] ? G.spot[hov].off : [];
+      G.tok.forEach(function (q) {
+        var v = off.indexOf(q) >= 0;
+        if (q.e._o !== v) {
+          q.e._o = v;
+          q.e.classList.toggle('gone', v);
+        }
+      });
+    }
+  }
   function frame(now) {
-    var dt = clamp((now - lastT) / 1000, 0.001, 0.034);
+    var dt = clamp((now - lastT) / 1000, 0.001, 0.064); // a dropped frame or two costs no time, so cards and letters stay together
     lastT = now;
     frames++;
     var e7 = per(0.07, dt);
@@ -3834,7 +3929,7 @@
               ? step(c.s.st, dt, 260, 17)
               : q === 'no' && c.s.no.t < 0.5
                 ? step(c.s.no, dt, 640, 50)
-                : step(c.s[q], dt, FAST[q] ? 190 : k, FAST[q] ? 30 : cc);
+                : step(c.s[q], dt, FAST[q] ? 190 : cur === 'word' && (q === 'fa' || q === 'sh') ? 420 : k, FAST[q] ? 30 : cur === 'word' && (q === 'fa' || q === 'sh') ? 41 : cc);
         });
       render(c, now);
       if (c.i >= N) return;
@@ -3873,28 +3968,7 @@
     if (fc.ht !== ht) hello.style.transform = fc.ht = ht;
     var ho = F(clamp(HS.o.v, 0, 1));
     if (fc.ho !== ho) hello.style.opacity = fc.ho = ho;
-    var so = cur === 'sentence' && !piled;
-    if (so && spell && !spell.t) spell.t = now;
-    flag('so', sent, 'on', so);
-    flag('sd', sent, 'dim', so && hov >= 0);
-    if (cur === 'sentence')
-      words.forEach(function (w, i) {
-        var v = i === hov;
-        if (w._a !== v) {
-          w._a = v;
-          w.classList.toggle('a', v);
-        }
-      });
-    if (cur === 'sentence' && G.tok) {
-      var off = so && hov >= 0 && !V.phone && G.spot[hov] ? G.spot[hov].off : [];
-      G.tok.forEach(function (q) {
-        var v = off.indexOf(q) >= 0;
-        if (q.e._o !== v) {
-          q.e._o = v;
-          q.e.classList.toggle('gone', v);
-        }
-      });
-    }
+    lit(now);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
       if (fc.fx !== FY.x) focus.style.left = (fc.fx = FY.x) + 'px';
@@ -4047,7 +4121,9 @@
       closeNow();
     }
   }
+  var quiet = false; // the next step back only tidies the history
   addEventListener('popstate', function () {
+    if (quiet) return void (quiet = false);
     pushed = false;
     if (open >= 0) closeNow();
     else if (deep) unfold();
@@ -4637,11 +4713,37 @@
       if (n === 'gallery' && cur === n) return LAY[n].fan ? 0 : deal();
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
-    // a word chosen on Home itself; `peek` if its card is open beside it
-    grow: function (i, peek, keys) {
-      if (peek && !V.phone && !RM) {
+    // A word chosen on Home itself. This page takes over exactly as Home stands: the greeting it is typing, the other words dimmed if one
+    // was pointed at, and that one's card (`at`) wherever it had got to on its way out.
+    grow: function (i, at, keys, hi) {
+      if (hi && !RM) type(hi);
+      if (at && !V.phone && !RM && cur === 'sentence') {
+        var shut = LAY.sentence.place()[i],
+          T;
         hov = i;
-        jump(cards[i], LAY.sentence.place()[i]);
+        T = LAY.sentence.place();
+        cards.forEach(function (c) {
+          if (c.i < N) jump(c, T[c.i]);
+        });
+        var c = cards[i],
+          e = clamp((at.w - shut.w) / (T[i].w - shut.w || 1), 0, 1);
+        if (e < 0.995) {
+          KEYS.forEach(function (k) {
+            c.s[k].v = shut[k] + (T[i][k] - shut[k]) * e;
+          });
+          ['x', 'y', 'w', 'h'].forEach(function (k) {
+            c.s[k].v = at[k];
+          });
+          c.s.no.v = c.s.mo.v = 0;
+        }
+        sent.classList.add('primed');
+        lit(performance.now());
+        voice.classList.add('primed');
+        say(i);
+        void voice.offsetWidth;
+        voice.classList.remove('primed');
+        void sent.offsetWidth;
+        sent.classList.remove('primed');
       }
       flow('word', i, true);
       if (keys) {
@@ -4650,7 +4752,86 @@
         live.textContent = D[i].n + ' is in front. Press Return again to open it.';
       }
     },
+    // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
+    back: function (i, r, fresh) {
+      if (fresh && !RM) type([HELLOS[0]]); // the greeting is already written, as on Home
+      if (open >= 0) {
+        var had = pushed;
+        closeNow();
+        pushed = false;
+        if (had) {
+          quiet = true;
+          history.back();
+        }
+      }
+      setHov(-1, true);
+      P.on = kb = false;
+      sel = i;
+      if (LAY[cur].picked) LAY[cur].picked(true);
+      cards.forEach(function (c) {
+        c.at = c.back = 0;
+      });
+      prev = -1;
+      var now = performance.now();
+      soften = now;
+      targets(now);
+      cards.forEach(function (c) {
+        var t = c.T;
+        if (c.i === i) {
+          t = T0({ x: r.x, y: r.y + sy, w: r.w, h: r.h, rad: 20, fa: 0, no: 0, z: 60 });
+          t.aw = r.w;
+          t.nx = c.T.nx;
+          t.ny = c.T.ny;
+          t.ns = c.T.ns;
+        } else {
+          t = Object.assign({}, t, { o: 0, no: 0, mo: 0 });
+          t.y += 18;
+          t.ny += 18;
+        }
+        if (!c.s) c.s = mk(t);
+        jump(c, t);
+        c.at = Infinity;
+        render(c, now);
+      });
+    },
+    // and off it goes, with the rest coming in around where it lands, nearest first
+    home: function () {
+      var now = performance.now(),
+        me = cards[sel],
+        to = LAY[cur].place(now)[sel];
+      soften = now + 1300;
+      cards.forEach(function (c) {
+        c.far = true;
+        c.at = c === me ? now : now + 170 + Math.hypot(c.T.x - to.x, c.T.y - to.y) * 0.26;
+      });
+      me.zl = 760;
+    },
     setTheme: theme,
+    // what is under the pointer in the stage, for the pointer itself (assets/js/cursor.js): undefined where the page's own elements answer
+    under: function (e) {
+      if (open >= 0 || e.closest(OUT) || e.closest('button, .writing')) return undefined;
+      var L = LAY[cur],
+        i,
+        k = function (el, c, say, hold) {
+          return { el: el, c: c in { services: 1, me: 1, none: 1 } ? '' : c, say: say, hold: hold };
+        };
+      if (piled || !P.on) return null;
+      if (cur === 'canvas') {
+        if (L.op) return L.op.type === 'move' ? k('op', L.op.i < ALL ? D[L.op.i].k : L.op.i > 11 ? L.set.box[L.op.i - 12].k : '', '', true) : null;
+        if (L.draw || L.mine < 3 || / on/.test(mate.className)) return null; // it says You for a moment first
+        i = hit();
+        if (stage.style.cursor) return null; // a corner, an edge or the box tool, which have shapes of their own
+        if (i >= 0) return k(cards[i].el, D[i].k, 'Open');
+        if (sy > V.H * 0.05) return null;
+        if (L.on === 10 || L.on === 11) return k('text' + L.on, '', 'Move me');
+        if (L.on > 11) return k('box' + L.on, L.set.box[L.on - 12].k, 'Write');
+        return L.idea(P.x, P_y()) ? k(ghost, '', 'Say hi') : null;
+      }
+      i = hit();
+      if (i === -2) i = sel;
+      if (!(i >= 0)) return null;
+      return k(cards[i].el, D[i].k, sy > V.H * 0.08 ? '' : cur === 'sentence' ? D[i].n : 'Open');
+    },
     // Home has opened on Canvas and is on screen now: the cursors may start
     begin: function () {
       if (!body.classList.contains('is-intro')) return;

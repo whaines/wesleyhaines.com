@@ -22,6 +22,8 @@ The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are 
 
 A single set of pages supports both themes. The site follows the visitor's system setting, and the sun/moon button switches it. The choice is remembered in `localStorage`. Colors are CSS custom properties defined at the top of `assets/css/site.css`, with one value for light and one for dark. Artwork that changes with the theme ships as two images, classed `.for-light` and `.for-dark`.
 
+The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brings it to life over anything that can be clicked, dragged or written in: it lifts, takes the project's color and, where the thing doesn't already say so, carries a small tag with what will happen. It works out what it is over by itself; inside the layouts, `under()` in `home-views.js` tells it. With reduced motion only the color and the tag change, and touch screens never load it into view.
+
 ## Shuffle
 
 Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other two layouts, Sentence and Gallery.
@@ -32,6 +34,8 @@ Home opens on Canvas. On every refresh and every new visit its boxes are drawn i
 - `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
 - **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). Pressing the shuffle button there deals it again.
 - `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
+
+Going back to Home from a project carries its picture home. `site.js` notes where the picture is as the page is left (`homeFrom` in `sessionStorage`), the script in the head of `index.html` puts it on Home in that very spot before the first paint, and `shuffle.js` hands it to the project's own card (`back` and `home` in `home-views.js`), which flies to its place while the rest of the work comes in around it, nearest first. In the plain sentence it flies into the space beside its word. The browser's own Back button does the same. With reduced motion Home is simply there.
 
 The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
 

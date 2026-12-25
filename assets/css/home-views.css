@@ -843,6 +843,22 @@ body:not(.is-open):not(.is-down) .paper {
   opacity: 0 !important;
   transition-duration: 0.25s !important;
 }
+.voice.primed,
+.voice.primed *,
+.sent.primed .w,
+.sent.primed .nw > * {
+  transition: none !important;
+}
+/* the sentence closing up again around a word that has been away: it fades in where it stands */
+.sent.homing:not(.on) .w,
+.sent.homing:not(.on) .nw > * {
+  transform: none;
+  filter: none;
+}
+.sent.homing.on .w,
+.sent.homing.on .nw > * {
+  transition: opacity 0.5s ease 0.43s !important;
+}
 .sent .slot {
   transition:
     opacity 0.45s var(--ease),

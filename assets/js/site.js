@@ -113,6 +113,29 @@
     setTimeout(function () { document.querySelectorAll('.vt-active').forEach(function (c) { c.classList.remove('vt-active'); }); }, 900);
   });
 
+  /* ---------- Leaving a project: note where its picture is, for Home to carry it back from there (index.html, shuffle.js) ---------- */
+  (function () {
+    var img = document.querySelector('.case [data-vt-first] img'), slug = document.body.dataset.slug;
+    if (!img || !slug) return;
+    var save = function () {
+      var r = img.getBoundingClientRect(), W = innerWidth, H = innerHeight, on = img.naturalWidth;
+      if (!on) return;
+      var seen = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0)) * Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0)) / (r.width * r.height || 1);
+      try {
+        sessionStorage.setItem('homeFrom', JSON.stringify({ k: slug, t: Date.now(), s: img.currentSrc || img.src, a: r.width / r.height,
+          r: seen > .3 && +getComputedStyle(img.closest('.cs-hero')).opacity > .5 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height } : null }));
+      } catch (e) {}
+    };
+    addEventListener('pageswap', save); addEventListener('pagehide', save);
+    // Opened from Home: the arrow is the way back to it, just as it was left
+    document.querySelector('.sitenav__back').addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !window.navigation || !navigation.currentEntry) return;
+      var was = navigation.entries()[navigation.currentEntry.index - 1];
+      if (!was || !was.url || was.url.split(/[?#]/)[0].replace(/index(\.html)?$/, '') !== this.href.split(/[?#]/)[0]) return;
+      e.preventDefault(); history.back();
+    });
+  })();
+
   /* ---------- "Hello world" typewriter (8: the visitor's own language first) ---------- */
   var HELLOS = [
     'Hello\nworld', 'Bonjour\nle monde', 'Hola\nMundo', 'Hallo\nWelt', 'Ciao\nMondo', 'こんにちは\n世界', '你好\n世界',

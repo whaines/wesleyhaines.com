@@ -65,7 +65,7 @@
     addEventListener('pageswap', function (e) {
       if (!e.viewTransition || !e.activation || !root.classList.contains('m-vt')) return;
       var here = page(location.href), dest = page(e.activation.entry.url);
-      if (!isGallery(here) && isGallery(dest)) { root.classList.add('vt-pair'); ss('vtFrom', here); }
+      if (dest === 'vert') { root.classList.add('vt-pair'); ss('vtFrom', here); }
     });
   })();
 </script>
@@ -135,5 +135,6 @@
 </footer>
 <script defer src="assets/js/quotes.js"></script>
 <script defer src="assets/js/inquiry.js"></script>
+<script defer src="assets/js/cursor.js"></script>
 </body>
 </html>

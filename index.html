@@ -41,14 +41,35 @@
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
       ['home-views.html', 'assets/js/home-views.js', 'assets/css/home-views.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
     }
+    // Back from a project: its picture is on this page from the first moment, exactly where it was on that one. shuffle.js then sends it home.
+    var carry = function () {
+      var b = null; try { b = JSON.parse(ss('homeFrom')); } catch (e) {}
+      ss('homeFrom', null);
+      if (!b || !b.s || Date.now() - b.t > 8000 || matchMedia('(prefers-reduced-motion: reduce)').matches || !root.animate) return null;
+      var i = document.createElement('img'), r = b.r, H = innerHeight, W = root.clientWidth || innerWidth;
+      if (!r) { var w = Math.min(H * .5 * b.a, W * .62); r = b.r = { x: W / 2, y: H * .47, w: w, h: w / b.a }; i.className = 'carry carry--in'; } else i.className = 'carry';   // read past it: it comes back to the middle first
+      i.alt = ''; i.decoding = 'sync'; i.src = b.s; i.setAttribute('aria-hidden', 'true');
+      i.style.cssText = 'left:' + (r.x - r.w / 2) + 'px;top:' + (r.y - r.h / 2) + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
+      root.appendChild(i); root.classList.add('comes-back');
+      if (!root.classList.contains('has-views') && !root.classList.contains('views-wait')) root.classList.add('say-away');
+      b.el = i; b.t0 = performance.now(); return b;
+    };
+    if (!play && (window.homeBack = carry())) {   // the first look at this page waits for the picture, where the browser can
+      var wait = document.createElement('link'); wait.rel = 'expect'; wait.href = '#home-ends'; wait.setAttribute('blocking', 'render'); document.head.appendChild(wait);
+    }
+    addEventListener('pageshow', function (e) {   // the page as it was left, kept by the browser
+      if (!e.persisted) return;
+      window.homeBack = carry(); if (window.homeBack) dispatchEvent(new Event('home:back'));
+    });
     addEventListener('pagereveal', function (e) {
+      if (window.homeBack) { window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--in'); }
       if (!e.viewTransition) return;
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
       var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
       ss('vtTo', null); ss('vtFrom', null);
       if (to && to === here) { root.classList.add('vt-pair'); }
-      else if (from && isGallery(here) && !root.classList.contains('views-wait')) {
+      else if (from && !window.homeBack && isGallery(here) && !root.classList.contains('views-wait')) {
         var card = document.querySelector('.say__link[href="' + from + '"]');
         if (card) card.classList.add('vt-active');
       }
@@ -119,5 +140,7 @@
 <script defer src="assets/js/inquiry.js"></script>
 <script defer src="assets/js/paper.js"></script>
 <script defer src="assets/js/shuffle.js"></script>
+<i id="home-ends" hidden></i>
+<script defer src="assets/js/cursor.js"></script>
 </body>
 </html>
