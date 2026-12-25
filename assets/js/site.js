@@ -831,7 +831,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
 (function () {
   var say = document.querySelector('.say');
   if (!say) return;
-  var root = document.documentElement, main = document.querySelector('.home-main'), bio = main.querySelector('.home-bio');
+  var root = document.documentElement, main = document.querySelector('.home-main'), asks = main.querySelector('.home-ask');
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static\b/.test(location.search);
   var links = [].slice.call(say.querySelectorAll('.say__link')), chips = links.map(function (l) { return l.querySelector('.say__chip'); });
   var words = [].slice.call(say.querySelectorAll('.say__w, .say__unit'));
@@ -919,7 +919,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     main.style.setProperty('--pw', pw + 'px'); main.style.setProperty('--ph', ph + 'px'); main.style.setProperty('--ns', ns + 'px');
     tokens = words.map(at);
     corners = [at(main.querySelector('.home-me')), at(main.querySelector('.home-theme'))];
-    low = Math.min(at(main.querySelector('.home-hello')).y, at(bio).y) - 24;
+    low = Math.min(at(main.querySelector('.home-hello')).y, at(asks).y) - 24;
   }
   var over = function (t, x, y, w, h, by) { return t.x < x + w + by && t.x + t.w > x - by && t.y < y + h + by && t.y + t.h > y - by; };
   // The clearest space near a word: never over the word itself or the corners, and over as few other words as possible
@@ -995,7 +995,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (was >= 0) close(was);
     say.classList.toggle('is-lit', i >= 0);
     links.forEach(function (l, k) { l.parentNode.classList.toggle('is-on', k === i); });
-    bio.classList.toggle('is-asking', i >= 0 && roomy);
+    asks.classList.toggle('is-asking', i >= 0 && roomy);
     if (i >= 0) {
       if (!glow.classList.contains('is-on')) glow.style.transition = 'none';   // from nothing: straight to this color, rather than from the last one
       glow.style.setProperty('--light', getComputedStyle(links[i]).getPropertyValue('--wash'));
@@ -1008,7 +1008,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   if (hover) {
     glow = document.createElement('div'); glow.className = 'home-light'; glow.setAttribute('aria-hidden', 'true');
     document.querySelector('.sky').insertAdjacentElement('afterend', glow);
-    ask = document.createElement('span'); ask.className = 'home-bio__line home-bio__ask'; ask.setAttribute('aria-hidden', 'true'); bio.appendChild(ask);
+    ask = document.createElement('span'); ask.className = 'home-ask__q'; asks.appendChild(ask);
     links.forEach(function (l, i) {
       l.draggable = false;
       l.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') light(i); });
