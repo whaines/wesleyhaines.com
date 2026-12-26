@@ -3605,7 +3605,7 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
     grid-template: minmax(clamp(172px, 25svh, 460px), 1fr) auto auto / minmax(0, 1fr);
     height: auto;
     min-height: 100svh;
-    padding: calc(var(--row-y) + var(--row-b) + 6px) 0 clamp(92px, 11svh, 124px);
+    padding: calc(var(--row-y) + var(--row-b) + 24px) 0 clamp(92px, 11svh, 124px);
   }
   .k :is(.cover, .next) .art.art.art { --side: 32px; position: relative; inset: auto; width: 100%; height: 100%; }
   .k .cover .cover__in,
