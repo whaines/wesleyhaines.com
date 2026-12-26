@@ -227,8 +227,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--neutral-paper); }
 /* The pages without a color of their own stand on a paper between Home's and the case studies', so nothing jumps to white or black on the way */
-[data-theme="light"]:has(> body:is(.case--me, .case--cv, .notfound, .inq-page)) { --neutral-paper: #f8f7fa; }
-[data-theme="dark"]:has(> body:is(.case--me, .case--cv, .notfound, .inq-page)) { --neutral-paper: #09080c; }
+[data-theme="light"]:has(> body:is(.case--me, .case--cv, .case--together, .notfound, .inq-page)) { --neutral-paper: #f8f7fa; }
+[data-theme="dark"]:has(> body:is(.case--me, .case--cv, .case--together, .notfound, .inq-page)) { --neutral-paper: #09080c; }
 body {
   margin: 0;
   background: var(--neutral-paper);
@@ -2553,3 +2553,24 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
   }
 }
 @media print { .me-from__w { animation: none; } }
+
+/* ---------- Start small, then grow: from About to the working together page ---------- */
+.grows {
+  position: relative; display: grid; gap: 36px; align-items: center; overflow: hidden; padding: 36px 24px 0; border-radius: 16px; color: var(--ink-duolingo);
+  background: radial-gradient(120% 150% at 88% 108%, var(--brand-etsy-a24), transparent 62%), radial-gradient(90% 120% at 10% 0%, var(--brand-spotify-a12), transparent 70%), var(--brand-duolingo-a12);
+}
+.grows__text { display: grid; gap: 16px; justify-items: start; }
+.grows__title { font: italic 400 var(--display-2)/var(--display-2-lh) var(--font-serif); letter-spacing: var(--display-2-ls); text-wrap: balance; color: var(--neutral-ink); }
+.grows__go { display: inline-flex; align-items: center; gap: 8px; font: 500 var(--body)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); }
+.grows__go svg { flex: none; transition: translate .5s var(--ease); }
+.grows__cards { display: flex; align-items: flex-end; justify-content: center; gap: clamp(10px, 1.4vw, 24px); height: clamp(180px, 46vw, 250px); }
+.grows__cards i { position: relative; display: block; width: var(--w); height: var(--h); transform-origin: 50% 100%; transition: transform .8s var(--ease) var(--d); border-radius: clamp(12px, 1.4vw, 24px) clamp(12px, 1.4vw, 24px) 0 0; background: radial-gradient(100% 120% at 78% 20%, color-mix(in srgb, var(--c) 62%, var(--mix)), color-mix(in srgb, var(--c) 26%, var(--mix))); }
+.grows__cards img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6%; filter: drop-shadow(0 10px 16px rgb(30 20 50 / .22)); }
+.grows__cards .c-small { --w: 19%; --h: 38%; --d: 0s; } .grows__cards .c-big { --w: 29%; --h: 66%; --d: .06s; } .grows__cards .c-stay { --w: 40%; --h: 100%; --d: .12s; }
+:is(.grow, .grows) { --mix: #fff; }
+[data-theme="dark"] :is(.grow, .grows) { --mix: #0f0d14; }
+.c-small { --c: #1db954; } .c-big { --c: #9069cd; } .c-stay { --c: #f36302; }
+.grows:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; }
+@media (hover: hover) { .grows:hover .grows__go svg { translate: 4px 0; } .grows:hover .grows__cards i { transform: scale(1.05); } }
+@media (min-width: 800px) { .grows { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; padding: 0 clamp(24px, 3.4vw, 60px); border-radius: 24px; } .grows__text { padding: 48px 0; } .grows__cards { height: clamp(280px, 27vw, 460px); padding-top: 32px; } }
+@media (prefers-reduced-motion: reduce) { .grows * { transition: none !important; } }
