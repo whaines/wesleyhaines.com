@@ -99,3 +99,51 @@
 .later__say { margin: 0; max-width: 27em; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); text-wrap: balance; color: color-mix(in srgb, var(--neutral-ink) 78%, transparent); }
 .later .like__go { margin-top: 12px; }
 @media (min-width: 1800px) { .step__facts :is(dt, dd) { font-size: var(--body); line-height: var(--body-lh); } .step__facts div { grid-template-columns: 170px 1fr; } }
+
+/* Where are you now? Each answer leads to its program */
+.where, .proof { padding: clamp(72px, 11vw, 180px) clamp(12px, 4.2vw, 80px) 0; }
+.where ul { margin: 0; padding: 0; list-style: none; }
+.where li { border-top: 1px solid var(--neutral-ink-a12); }
+.where__a { --ink: var(--ink-spotify); --wash: #a9b8f0; position: relative; display: grid; gap: 10px 40px; align-items: baseline; padding: clamp(22px, 2.4vw, 44px) 0; color: var(--neutral-ink); isolation: isolate; }
+.where__a.w-launch { --ink: var(--ink-duolingo); --wash: #cdb6f2; } .where__a.w-stay { --ink: var(--ink-etsy); --wash: #ffb98a; }
+[data-theme="light"] .where__a.w-stay { --ink: #7a3200; } [data-theme="light"] .where__a.w-launch { --ink: #563a82; }
+[data-theme="dark"] .where__a.w-launch { --ink: #c9b4ec; } [data-theme="dark"] .where__a.w-stay { --ink: #ffb27d; }
+.where__a::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * clamp(8px, 2vw, 40px)); border-radius: 28px; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--wash) 34%, transparent)); opacity: 0; transition: opacity .6s var(--ease); }
+.where__q { font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); text-wrap: balance; transition: translate .7s var(--ease); }
+.where__p { display: inline-flex; align-items: center; gap: .5em; font: 600 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: var(--ink); white-space: nowrap; }
+.where__p svg { transition: translate .5s var(--ease); }
+.where__a:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 4px; border-radius: 20px; }
+@media (hover: hover) { .where__a:hover::before { opacity: 1; } .where__a:hover .where__q { translate: 12px 0; } .where__a:hover .where__p svg { translate: 6px 0; } }
+@media (min-width: 800px) { .where__a { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* What a found bet looks like: four pages, fanned like cards on a table */
+.proof { display: grid; justify-items: center; text-align: center; overflow-x: clip; }
+.proof .ask__title { margin-bottom: 18px; text-wrap: balance; }
+.proof__say { margin: 0; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: color-mix(in srgb, var(--neutral-ink) 78%, transparent); text-wrap: balance; }
+.sheets { display: flex; justify-content: center; margin: clamp(40px, 6vw, 96px) 0 clamp(36px, 5vw, 80px); text-align: start; }
+.sheet { --w: clamp(230px, 23.5vw, 460px); position: relative; flex: none; display: flex; flex-direction: column; width: var(--w); aspect-ratio: .76; padding: calc(var(--w) * .08); border-radius: calc(var(--w) * .07); overflow: hidden;
+  background: radial-gradient(110% 80% at 100% 0, color-mix(in srgb, #a9b8f0 38%, var(--neutral-paper)), var(--neutral-paper) 70%); box-shadow: 0 0 0 1px var(--neutral-ink-a12), 0 34px 60px -30px rgb(30 20 50 / .34); transition: transform .9s var(--ease), box-shadow .9s var(--ease); }
+.sheet h3 { margin: 0; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: color-mix(in srgb, var(--neutral-ink) 66%, transparent); }
+.sheet ul { display: grid; gap: calc(var(--w) * .05); margin: auto 0 0; padding: 0; list-style: none; }
+.sheet li { padding-top: calc(var(--w) * .05); border-top: 1px solid var(--neutral-ink-a12); font: 500 calc(var(--w) * .052)/1.35 var(--font-sans); letter-spacing: -.03em; }
+.sheet p { margin: 0; }
+.sheet__was { margin-top: auto !important; font: italic 400 calc(var(--w) * .085)/1.1 var(--font-serif); letter-spacing: -.03em; color: color-mix(in srgb, var(--neutral-ink) 50%, transparent); }
+.sheet s { text-decoration-thickness: 1px; }
+.sheet__now { margin-top: .16em !important; font: italic 400 calc(var(--w) * .2)/.94 var(--font-serif); letter-spacing: -.04em; }
+.sheet--art img { position: absolute; left: 50%; bottom: -3%; width: 112%; max-width: none; height: auto; translate: -50% 0; }
+.sheet__call { display: flex; align-items: baseline; gap: .22em; margin-top: auto !important; font: italic 400 calc(var(--w) * .36)/.9 var(--font-serif); letter-spacing: -.04em; }
+.sheet__call s { font-size: .4em; color: color-mix(in srgb, var(--neutral-ink) 50%, transparent); }
+.sheet__end { margin-top: 1em !important; font: 500 calc(var(--w) * .052)/1.35 var(--font-sans); letter-spacing: -.03em; }
+@media (min-width: 1000px) {
+  .sheet + .sheet { margin-left: calc(var(--w) * -.02); }
+  .sheet:nth-child(1) { padding-right: calc(var(--w) * .13); } .sheet:nth-child(1) { transform: rotate(-4deg) translateY(3%); } .sheet:nth-child(2) { transform: rotate(-1.2deg); } .sheet:nth-child(3) { transform: rotate(1.4deg) translateY(.5%); } .sheet:nth-child(4) { transform: rotate(4deg) translateY(4%); }
+  .js .sheets[data-appear]:not(.is-in) .sheet:nth-child(1) { transform: translateX(142%) rotate(-3deg); } .js .sheets[data-appear]:not(.is-in) .sheet:nth-child(2) { transform: translateX(48%) rotate(-1deg); }
+  .js .sheets[data-appear]:not(.is-in) .sheet:nth-child(3) { transform: translateX(-48%) rotate(1deg); } .js .sheets[data-appear]:not(.is-in) .sheet:nth-child(4) { transform: translateX(-142%) rotate(3deg); }
+}
+@media (min-width: 1000px) and (hover: hover) { .sheet:hover { z-index: 1; transform: translateY(-3%) scale(1.04) !important; box-shadow: 0 0 0 1px var(--neutral-ink-a12), 0 54px 80px -34px rgb(30 20 50 / .42); } }
+@media (max-width: 999px) {
+  .sheets { --edge: clamp(12px, 4.2vw, 80px); justify-content: flex-start; gap: 14px; width: 100vw; padding: 10px var(--edge) 50px; margin-bottom: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; }
+  .sheets::-webkit-scrollbar { display: none; }
+  .sheet { --w: min(74vw, 340px); scroll-snap-align: start; }
+}
+@media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }

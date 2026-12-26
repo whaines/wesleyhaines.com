@@ -2592,3 +2592,9 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
 @media (hover: hover) { .grows:hover .grows__go svg { translate: 4px 0; } .grows:hover .grows__cards i { transform: scale(1.05); } }
 @media (min-width: 800px) { .grows { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 40px; padding: 0 clamp(24px, 3.4vw, 60px); border-radius: 24px; } .grows__text { padding: 48px 0; } .grows__cards { height: clamp(280px, 27vw, 460px); padding-top: 32px; } }
 @media (prefers-reduced-motion: reduce) { .grows * { transition: none !important; } }
+
+/* About: each service says which program it comes with (working-together.html), so there is one offer and not two */
+.svc-tile__with { margin: 0; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--neutral-ink-a50); }
+.svc-tile__cta svg { margin-left: 8px; transition: translate .5s var(--ease); }
+@media (hover: hover) { .svc-tile__cta:hover svg { translate: 4px 0; } }
+@media (min-width: 800px) { .svc-tile__foot > .svc-tile__work-label { grid-column: 1; } .svc-tile__foot > .svc-tile__with { grid-column: 2; grid-row: 1; } .svc-tile__foot > .svc-tile__cta { align-self: start; } }

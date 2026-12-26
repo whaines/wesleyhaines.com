@@ -420,3 +420,10 @@ html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB
 .sitefoot__head h2 { margin-right: auto; }
 .sitefoot__head .away { order: 1; flex-basis: 100%; justify-content: flex-end; }
 @media (min-width: 640px) { .sitefoot__head .away { order: 0; flex-basis: auto; } .sitefoot__go { order: 1; } }
+
+/* From the end of a project to the program it is proof of; the same quiet link closes the pages on Working together */
+.like__how { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .4em; padding: 10px 4px; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: color-mix(in srgb, var(--neutral-ink) 66%, transparent); }
+.like__how strong { font-weight: 600; color: var(--neutral-ink); }
+.like__how svg { margin-left: .2em; color: var(--neutral-ink); transition: translate .5s var(--ease); }
+.like__how:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: 10px; }
+@media (hover: hover) { .like__how:hover svg { translate: 5px 0; } }
