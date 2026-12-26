@@ -43,8 +43,8 @@
 .shuf {
   position: fixed;
   z-index: 45;
-  right: 24px;
-  top: max(18px, var(--sat) + 8px);
+  right: calc(var(--row-r) + var(--row-b) + 8px); /* beside light or dark, which has the corner on every page (site.css) */
+  top: var(--row-y);
   transition:
     transform 0.7s var(--ease),
     opacity 0.4s,
@@ -53,8 +53,8 @@
 .shuf .sbtn {
   position: relative;
   z-index: 1;
-  width: 48px;
-  height: 48px;
+  width: var(--row-b);
+  height: var(--row-b);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -141,7 +141,7 @@
   white-space: nowrap;
 }
 
-/* On its way out while you read down the page, or not here yet: it comes in with the rest of Home */
+/* On its way out as a project's page opens, or not here yet: it comes in with the rest of Home */
 .shuf.is-away,
 .draws-in.views-wait .shuf {
   transform: translateY(-90px);
@@ -213,7 +213,7 @@
 /* Back from a project: its picture stays solid while that page fades into the paper, then goes home (shuffle.js) */
 .carry {
   position: fixed;
-  z-index: 9; /* the menu stays in front of it, as it was on the project's page */
+  z-index: 41; /* over the layouts, under the two bars */
   max-width: none;
   margin: 0;
   pointer-events: none;
@@ -248,6 +248,13 @@
 .comes-back.views-wait .home > .sitenav {
   visibility: visible !important; /* the menu is on both pages, in the same place */
 }
+.comes-back.views-wait .home :is(.home-me, .home-theme) {
+  visibility: visible; /* and so are the corners */
+  z-index: 46;
+}
+.comes-back .home > .sitenav {
+  z-index: 46;
+}
 .say-away .say :is(.say__w, .say__unit) {
   opacity: 0;
 }
@@ -265,19 +272,8 @@
   margin-right: var(--bar, 0px);
 }
 /* Home opens in a layout from the frame: wait for it on the bare paper rather than show the sentence first */
-.views-wait .home > :not(.shuf, .views, .sky, .paper, .inq, .film-veil) {
+.views-wait .home > :not(.carry, .shuf, .views, .sky, .paper, .inq, .film-veil) {
   visibility: hidden !important;
-}
-@media (min-width: 800px) {
-  .home .home-theme {
-    margin-right: 56px;
-  }
-}
-@media (max-width: 799px) {
-  .shuf {
-    right: 14px;
-    top: max(14px, var(--sat) + 8px);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .shuf,

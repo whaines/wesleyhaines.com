@@ -33,19 +33,18 @@
     var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
     var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com'; };
     var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
-    // Home opens on Canvas (assets/js/shuffle.js), and on a phone, upright or on its side, on the sentence, which is this page itself.
+    // Home opens on Canvas (assets/js/shuffle.js), on every device. The sentence, which is this page itself, is one press of shuffle away.
     // Every refresh and every fresh arrival plays the opening. Moving around inside the site never replays it: Home is then as it was left,
     // in the layout it was left in.
     var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
     var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);   // ?opening replays it, ?static never does
-    var phone = matchMedia('(max-width: 799px), (max-height: 559px) and (hover: none)').matches;
     if (play) ss('homeView', null); else { root.classList.add('returning'); root.classList.remove('m-arrive'); }
     // The opening starts with the intro film (assets/js/film.js), over the same bare paper, while Home gets ready underneath.
     if (play && window.PointerEvent && !/[?&]static/.test(location.search)) {
       root.classList.add('film');
       var reel = document.createElement('link'); reel.rel = 'preload'; reel.as = 'script'; reel.href = 'assets/js/film.js'; document.head.appendChild(reel);
     }
-    var view = ss('homeView'); if (['canvas', 'reeds', 'sentence'].indexOf(view) < 0) view = phone ? 'sentence' : 'canvas';
+    var view = ss('homeView'); if (['canvas', 'reeds', 'sentence'].indexOf(view) < 0) view = 'canvas';
     if (window.PointerEvent && view !== 'sentence') {
       root.classList.add('views-wait');
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
@@ -60,7 +59,7 @@
       if (!r) { var w = Math.min(H * .5 * b.a, W * .62); r = b.r = { x: W / 2, y: H * .47, w: w, h: w / b.a }; i.className = 'carry carry--in'; } else i.className = 'carry';   // read past it: it comes back to the middle first
       i.alt = ''; i.decoding = 'sync'; i.src = b.s; i.setAttribute('aria-hidden', 'true');
       i.style.cssText = 'left:' + (r.x - r.w / 2) + 'px;top:' + (r.y - r.h / 2) + 'px;width:' + r.w + 'px;height:' + r.h + 'px';
-      root.appendChild(i); root.classList.add('comes-back');
+      (document.body || root).appendChild(i); root.classList.add('comes-back');
       if (!root.classList.contains('has-views') && !root.classList.contains('views-wait')) root.classList.add('say-away');
       b.el = i; b.t0 = performance.now(); return b;
     };
@@ -73,12 +72,19 @@
       window.homeBack = carry(); if (window.homeBack) dispatchEvent(new Event('home:back'));
     });
     addEventListener('pagereveal', function (e) {
-      if (window.homeBack) { window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--late'); }
+      if (window.homeBack) { if (document.body && window.homeBack.el.parentNode === root) document.body.appendChild(window.homeBack.el);   // in the page, where the two bars can stay in front of it
+        window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--late'); }
       if (!e.viewTransition) return;
       window.turning = e.viewTransition; turning.ready.catch(function () {}); turning.finished.finally(function () { window.turning = null; }).catch(function () {});   // site.js hands presses on while it lasts
       if (root.classList.contains('views-wait') && !window.homeBack) {   // the page before stays until the layout is there to take over (shuffle.js), though not for long
         var on = function () { root.classList.add('home-on'); }, off = function () { root.classList.remove('home-late', 'home-on'); };
         root.classList.add('home-late'); addEventListener('home:ready', on, { once: true }); setTimeout(on, 700); e.viewTransition.finished.then(off, off);
+      }
+      else if (window.homeBack) {   // or until the picture that came along and the two bars are drawn, so none of them thins out on the way
+        var go = function () { root.classList.add('home-on'); }, end = function () { root.classList.remove('home-late', 'home-on'); };
+        var need = [window.homeBack.el].concat([].slice.call(document.querySelectorAll('.sitenav img, .home-me img, .home-theme img')).filter(function (i) { return i.getClientRects().length; }));
+        root.classList.add('home-late'); setTimeout(go, 500); e.viewTransition.finished.then(end, end);
+        Promise.all(need.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });
       }
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }

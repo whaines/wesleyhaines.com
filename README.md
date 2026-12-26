@@ -18,7 +18,7 @@ GitHub Pages serves `name.html` at `/name`, so links are written without the ext
 
 The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page.
 
-The back arrow and the sun/moon stand at the top of every page but Home, and the menu at the bottom of all of them (the last part of `assets/css/site.css`). A press during a page change counts: the last one wins.
+Every page, in every layout and at every size, has the same two rows, and they never move. Top: the way back on the left (on Home, where there is nothing to go back to, its mark; the arrow again while a project is open), the sun/moon in the right corner, and on Home the shuffle button beside it. Bottom: Work, About and Inquiry, and nothing else. The rows' place is set once, in `--row-y`, `--row-l`, `--row-r` and `--row-b` (the last part of `assets/css/site.css`); Home's other layouts measure it on the page (`matchCorners` in `home-views.js`). During an inquiry the page's own bar and switch stay in front of the sheet (`lead` in `inquiry.js`), and only an on-screen keyboard takes the bar's place (`has-keys`). A press during a page change counts: the last one wins.
 
 ## Light and dark mode
 
@@ -30,7 +30,7 @@ The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brin
 
 On every refresh of Home and every new visit, an intro film plays (`assets/js/film.js`): the logo, the name and an industry on one line, while the light changes through the eight companies' colors, the industry turns with it (Gaming, Shopping, Banking...) and the companies' marks gather underneath. It takes about eight seconds before the light parts, any click, key, scroll or tap skips it, and it ends in the drawing below. The words, colors and timing are at the top of the file. That it has been seen is kept in `localStorage` (`film`).
 
-Home opens on Canvas, and on a phone (narrower than 800px, or a touch screen lower than 560px) on the sentence, which the film ends in there. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence and Reeds.
+Home opens on Canvas, on every device. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence and Reeds.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
 

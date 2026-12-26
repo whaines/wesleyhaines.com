@@ -60,8 +60,9 @@
 /* The part above an on-screen keyboard (site.js keeps --vvh and --vvt) */
 .inq__form { position: absolute; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 
-.inq__top { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 72px; padding: 12px var(--pad); border-top: var(--sat) solid transparent; }   /* the row starts below the clock */
-.inq__me { display: none; }
+/* The top row, in the place it has on every page (site.css): back on the left, light or dark on the right (that one is the page's own), and between them what this is about */
+.inq__top { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(var(--row-b), 1fr) auto minmax(var(--row-b), 1fr); align-items: center; gap: 8px; min-height: var(--row-b); padding: var(--row-y) var(--row-r) 8px var(--row-l); }
+.inq__top .inq__kinds { grid-column: 2; grid-row: 1; }
 .inq__kinds { display: flex; min-width: 0; margin: 0; padding: 0; border: 0; transition: opacity .5s var(--ease), translate .7s var(--ease), visibility 0s; }
 .inq__kinds > div { display: flex; gap: 2px; }
 .inq:not(.is-writing) .inq__kinds { visibility: hidden; opacity: 0; translate: 0 -10px; transition-delay: 0s, 0s, .5s; }
@@ -71,9 +72,7 @@
 .inq__kind input:checked + span { color: var(--neutral-ink); background: color-mix(in srgb, var(--c) 22%, transparent); }
 .inq__kind input:focus-visible + span { outline: 2px solid var(--neutral-ink-a50); outline-offset: 2px; }
 @media (hover: hover) { .inq__kind:hover span { color: var(--neutral-ink); } }
-.inq__x { justify-self: end; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 99px; color: var(--neutral-ink); background: color-mix(in srgb, var(--neutral-ink) 8%, transparent); transition: background-color .45s var(--ease), rotate .7s var(--ease); }
-.inq__x svg { width: 20px; height: 20px; }
-@media (hover: hover) { .inq__x:hover { background: color-mix(in srgb, var(--neutral-ink) 14%, transparent); rotate: 90deg; } }
+.inq__x { grid-column: 1; grid-row: 1; justify-self: start; }
 .inq :is(.inq__skip, .inq__x, .inq__send, .inq-card, .inq__chip, .inq__link, .inq-next, .inq__un):focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; }
 
 .inq__stage { position: relative; z-index: 2; min-height: 0; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: grid; grid-template-columns: minmax(0, 1fr); align-content: safe center; padding: 8px var(--pad) 20px; }
@@ -215,7 +214,11 @@
 .inq__tip button { text-decoration: underline; text-underline-offset: 3px; font: inherit; color: inherit; letter-spacing: inherit; }
 
 /* ---------- Foot: how much is left, and send ---------- */
-.inq__foot { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 84px; padding: 8px var(--pad) max(14px, env(safe-area-inset-bottom)); }
+/* It stands above the page's own bar, or at the window's edge while the keyboard has the bar's place */
+.inq { --bar-room: 86px; }
+.has-keys .inq { --bar-room: 12px; }
+.inq__foot { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px var(--pad) var(--bar-room); }
+.inq.is-sent .inq__form { padding-bottom: 76px; }
 .inq__left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 /* The mark fills in as the sentence does: each answer lights its own rays, in its own color */
 .inq__rays { flex: none; width: 40px; height: 40px; rotate: var(--turn, 0deg); transition: rotate 1.1s var(--ease), scale .7s var(--ease), --r0 .7s ease, --r1 .7s ease, --r2 .7s ease, --r3 .7s ease, --r4 .7s ease, --r5 .7s ease; -webkit-mask: url(../icons/sunburst.svg) 50% / contain no-repeat; mask: url(../icons/sunburst.svg) 50% / contain no-repeat; }
@@ -281,10 +284,7 @@
 /* ---------- Tablet and up ---------- */
 @media (min-width: 800px) {
   .inq { --pad: 24px; }
-  .inq__top { grid-template-columns: 1fr auto 1fr; min-height: 84px; }
-  .inq__me { display: block; width: 82px; height: 48px; }
-  .inq__me img { display: block; width: 82px; height: 48px; }
-  [data-theme="dark"] .inq__me .for-light, :root:not([data-theme="dark"]) .inq__me .for-dark { display: none; }
+  .inq__top { padding-bottom: 18px; }
   .inq__kinds > div { gap: 4px; }
   .inq__kind span { height: 48px; padding: 0 20px; }
   .inq__stage { padding: 12px var(--pad) 28px; }
@@ -303,43 +303,51 @@
   .inq__area::before { inset: 0 -14px; }
   .inq__area > :is(textarea, div) { padding: 10px 6px 18px 0; }
   .inq__area > div { min-height: 1.28em; }
-  .inq__foot { display: grid; grid-template-columns: 1fr auto auto; gap: 24px; min-height: 100px; padding: 12px var(--pad) 24px; }
-  .inq:not(.is-writing, .is-sent) .inq__foot { display: flex; }
+  /* how much is left and Send stand on either side of the page's own bar, in its row */
+  .inq { --bar-room: 12px; --beside: calc(50vw - 201px - var(--pad) - 14px); }
+  .inq__foot { height: 88px; box-sizing: border-box; padding-top: 12px; }
+  .inq__left { max-width: var(--beside); }
+  .inq.is-writing .inq__mail { display: none; }
+  .inq:not(.is-writing, .is-sent) .inq__foot { height: auto; padding-bottom: 96px; }
   .inq__left { gap: 14px; } .inq__rays { width: 48px; height: 48px; }
-  .inq__send { min-width: 216px; height: 64px; }
+  .inq__send { min-width: 0; width: min(216px, var(--beside)); height: 64px; padding: 0 12px; }
   .inq__sent h2 { font-size: var(--display-1); line-height: var(--display-1-lh); letter-spacing: var(--display-1-ls); }
   .inq__sent > p { max-width: 52ch; }
   .inq__sun { width: min(112px, 13svh); height: min(112px, 13svh); }
   .inq-nexts { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1040px; gap: 12px; margin-top: min(36px, 4svh); }
   .inq-nexts[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 700px; }
 }
+@media (min-width: 1800px) { .inq { --beside: calc(50vw - 260px - var(--pad)); } }
 @media (min-width: 800px) and (max-width: 919px) { .inq__status .at-wide { display: none; } }
 /* A short window, such as a phone on its side */
 @media (min-width: 800px) and (max-height: 560px) {
   .inq__first .inq-card { grid-template: auto / 1fr auto; justify-items: start; height: 104px; padding: 0 12px 0 20px; text-align: left; }
   .inq__first .inq-card__art { order: 2; grid-row: auto; width: 76px; height: 76px; } .inq__first .inq-card__art img { max-width: 100%; max-height: 100%; } .inq__first .inq-card__art--round img { height: 64px; }
-  .inq__line { --fs: clamp(28px, 8svh, 38px); } .inq__hi { font-size: 44px; }
+  .inq__line { --fs: clamp(28px, 8svh, 38px); } .inq__hi { font-size: 44px; line-height: 48px; }
+  .inq__top { padding-bottom: 6px; } .inq__stage { padding-block: 4px 8px; }
+  .inq:not(.is-writing, .is-sent) .inq__foot { height: 76px; padding-block: 0 var(--bar-room); justify-content: flex-start; } .inq__mail { max-width: var(--beside); white-space: normal; }   /* beside the bar, not over it */
 }
 @media (max-height: 560px) {
-  .inq__top { min-height: 60px; padding-block: 6px; } .inq__foot { min-height: 64px; padding-block: 6px 10px; } .inq__send { height: 48px; border-radius: 16px; }
+  .inq__send { height: 48px; border-radius: 16px; }
   .inq__first { gap: 16px; } .inq__sun { width: 56px; height: 56px; } .inq-card { padding-block: 10px 14px; } .inq-card__name { font-size: 30px; }
 }
 
 /* ---------- Phones: every blank is there, and Next walks through them ---------- */
 @media (max-width: 799px) {
+  .inq__kind span { padding: 0 clamp(6px, (100vw - 312px) / 7, 14px); }   /* the three fit between the arrow and the switch */
   .inq__line { --fs: clamp(30px, 9.6vw, 42px); }
   .inq__first .inq-card { height: clamp(86px, 13.2svh, 112px); } .inq__first .inq-card__art { height: min(92px, 11.4svh); } .inq__first .inq-card__art--round img { width: auto; height: 82%; aspect-ratio: 1; }
   .inq__first { gap: min(28px, 3svh); } .inq__hi { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
   .inq__write { align-self: start; }
   .inq.is-writing .inq__stage { align-content: start; padding-top: 14px; }
   /* choices sit at the bottom, under the thumb */
-  .inq__menu { left: 8px; right: 8px; top: auto; bottom: max(8px, env(safe-area-inset-bottom)); min-width: 0; transform-origin: 50% 100%; --from: 24px; border-radius: 28px; }
+  .inq__menu { left: 8px; right: 8px; top: auto; bottom: 86px; min-width: 0; transform-origin: 50% 100%; --from: 24px; border-radius: 28px; }
   .inq__opt { min-height: 52px; }
   .inq.is-writing .inq__mail { display: none; }
   .inq__status { font-size: var(--caption); line-height: var(--caption-lh); letter-spacing: var(--caption-ls); } .inq__status b { font-size: var(--label); line-height: var(--label-lh); letter-spacing: var(--label-ls); }
   .inq__status .at-wide { display: none; }
 }
-@media (max-width: 359px) { .inq__left { gap: 8px; } .inq__rays { width: 32px; height: 32px; } .inq__send { min-width: 104px; padding: 0 18px; } .inq__kind span { padding: 0 10px; font-size: var(--label); line-height: var(--label-lh); letter-spacing: var(--label-ls); } .inq__opt { font-size: var(--heading-s); line-height: var(--heading-s-lh); letter-spacing: var(--heading-s-ls); } }
+@media (max-width: 359px) { .inq__left { gap: 8px; } .inq__rays { width: 32px; height: 32px; } .inq__send { min-width: 104px; padding: 0 18px; } .inq__kind span { height: 40px; padding: 0 5px; font-size: var(--caption); line-height: var(--caption-lh); letter-spacing: var(--caption-ls); } .inq__opt { font-size: var(--heading-s); line-height: var(--heading-s-lh); letter-spacing: var(--heading-s-ls); } }
 
 /* ---------- Motion ---------- */
 @media (prefers-reduced-motion: reduce) { .inq *, .inq *::before { transition: none !important; animation: none !important; } }
@@ -373,14 +381,11 @@
 .inq-page { min-height: 100vh; background: var(--neutral-paper); }
 .inq-plain { display: grid; align-content: center; justify-items: center; gap: 24px; min-height: 100vh; padding: 40px 24px; text-align: center; color: var(--neutral-ink); font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); }
 .js .inq-plain { visibility: hidden; }
-/* Someone who arrives here from a link sees whose page it is */
-.inq-page .inq__me { position: absolute; left: var(--pad); top: 12px; display: flex; align-items: center; gap: 10px; width: auto; height: 48px; font: italic 400 var(--heading-s)/var(--heading-s-lh) var(--font-serif); letter-spacing: var(--heading-s-ls); white-space: nowrap; transition: opacity .5s var(--ease), visibility 0s; }
-.inq-page .inq__me img { width: 82px; height: 48px; }
-.inq-page[data-inquiry-page] .is-writing .inq__me { opacity: 0; visibility: hidden; transition-delay: 0s, .5s; }
-[data-theme="dark"] .inq-page .inq__me .for-light, :root:not([data-theme="dark"]) .inq-page .inq__me .for-dark { display: none; }
+/* Someone who arrives here from a link sees whose page it is, beside the way back */
+.inq__me { grid-column: 1; grid-row: 1; justify-self: start; margin-left: calc(var(--row-b) + 12px); color: var(--neutral-ink); font: italic 400 var(--heading-s)/var(--heading-s-lh) var(--font-serif); letter-spacing: var(--heading-s-ls); white-space: nowrap; transition: opacity .5s var(--ease), visibility 0s; }
+.inq:not(.is-writing) .inq__me { grid-column: 1 / -1; }
+@media (max-width: 999px) { .is-writing .inq__me { opacity: 0; visibility: hidden; transition-delay: 0s, .5s; } }
 .inq__me:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 4px; border-radius: 24px; }
-@media (min-width: 1000px) { .inq-page .inq__me { position: static; justify-self: start; } .inq-page[data-inquiry-page] .is-writing .inq__me { opacity: 1; visibility: visible; } }
-@media (min-width: 800px) and (max-width: 999px) { .inq-page .inq__top { grid-template-columns: 1fr auto 1fr; } .inq-page .inq__kinds { grid-column: 2; } .inq-page .inq__x { grid-column: 3; } .inq-page .inq__me { top: 18px; } }
 @media (min-width: 800px) { .like__line--two { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); } }
 .inq-plain h1 { margin: 0; font: italic 400 var(--display-2)/var(--display-2-lh) var(--font-serif); letter-spacing: var(--display-2-ls); }
 .inq-plain p { max-width: 420px; margin: 0; }

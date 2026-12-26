@@ -315,7 +315,7 @@
   var tools = el(
       'div',
       'tools glass',
-      '<button type="button" data-t="move" aria-pressed="true" aria-label="Move" title="Move (V)"><svg viewBox="0 0 24 24"><path d="M5.6 4.5l12.6 5.4c.9.4.8 1.7-.1 2l-5 1.6-2.5 4.7c-.5.9-1.7.7-1.9-.2L4.5 5.6c-.2-.8.4-1.4 1.1-1.1z"/></svg></button><button type="button" data-t="box" aria-pressed="false" aria-label="Draw a box" title="Draw a box (B)"><svg viewBox="0 0 24 24"><path d="M8 3.5v17M16 3.5v17M3.5 8h17M3.5 16h17"/></svg></button><i></i><button type="button" data-t="undo" aria-label="Undo" title="Undo (Ctrl or Cmd Z)" disabled><svg viewBox="0 0 24 24"><path d="M8.5 5L4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" data-t="tidy" class="tools__t" title="Put everything back" disabled>Tidy up</button><span class="tools__say">Drag anything, or draw a box</span>',
+      '<button type="button" data-t="move" aria-pressed="true" aria-label="Move" title="Move (V)"><svg viewBox="0 0 24 24"><path d="M5.6 4.5l12.6 5.4c.9.4.8 1.7-.1 2l-5 1.6-2.5 4.7c-.5.9-1.7.7-1.9-.2L4.5 5.6c-.2-.8.4-1.4 1.1-1.1z"/></svg></button><button type="button" data-t="box" aria-pressed="false" aria-label="Draw a box" title="Draw a box (B)"><svg viewBox="0 0 24 24"><path d="M8 3.5v17M16 3.5v17M3.5 8h17M3.5 16h17"/></svg></button><i></i><button type="button" data-t="undo" aria-label="Undo" title="Undo (Ctrl or Cmd Z)" disabled><svg viewBox="0 0 24 24"><path d="M8.5 5L4.5 9l4 4M5 9h9a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" data-t="tidy" class="tools__t" aria-label="Tidy up" title="Put everything back" disabled><span>Tidy up</span><svg viewBox="0 0 24 24"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/></svg></button><span class="tools__say">Drag anything, or draw a box</span>',
     ),
     toolB = {};
   tools.setAttribute('role', 'toolbar');
@@ -568,7 +568,7 @@
       row = ph ? 0 : Math.max(hs, vh),
       y = bar ? V.H - 50 - row / 2 : V.H - V.bot - row - (ph ? 2 : 6);
     // on a phone the greeting has the top corner, across from the shuffle button
-    HB = { x: V.m - 2, y: ph ? V.top + 2 : y + row / 2 - hs * 0.53, s: hs, ax: 0, max: ph ? W - 32 - V.sb : bar ? side : W - vw - 60 };
+    HB = { x: V.m - 2 + V.sm, y: ph ? V.top + 2 : y + row / 2 - hs * 0.53, s: hs, ax: 0, max: ph ? W - 32 - V.sb - V.sm : bar ? side : W - vw - 60 };
     VB = { x: ph ? V.m : W - V.m - vw, y: y + (row - vh) / 2, w: vw, h: vh, a: 'right' };
     return bar ? V.H - V.bot + 4 : y - 10;
   }
@@ -1310,7 +1310,7 @@
         sent.style.top = top + 'px';
         sent.style.lineHeight = f.s * lh + 'px';
         HB = ph
-          ? { x: V.m - 1, y: V.top + 7, s: hs, ax: 0, max: W - V.sb - 4 }
+          ? { x: V.m - 1 + V.sm, y: V.top + 7, s: hs, ax: 0, max: W - V.sb - V.sm - 4 }
           : { x: V.m - 2, y: ry - hs * 0.53, s: hs, ax: 0, max: bar ? V.W / 2 - V.m - 200 : W - vw - 40 };
         VB = { x: V.W - V.m - vw, y: ph ? V.H : ry - vh / 2, w: vw, h: vh, a: 'right' };
         if (real) {
@@ -3141,16 +3141,30 @@
       return null;
     }
   }
-  // the two round buttons beside the menu on phones
+  // the top row's two corners, as they are on the page itself
   function matchCorners() {
     try {
       var d = parent.document,
-        a = d.querySelector('.sitenav__home').getBoundingClientRect(),
-        b = d.querySelector('.sitenav__end .icon-btn').getBoundingClientRect();
-      if (parent === window || !a.width || !b.width) return;
+        seen = function (q) {
+          return [].map
+            .call(d.querySelectorAll(q), function (e) {
+              return e.getBoundingClientRect();
+            })
+            .filter(function (r) {
+              return r.width;
+            })[0];
+        },
+        a = seen('.home-me, .sitenav__home'),
+        b = seen('.home-theme, .sitenav__end .icon-btn');
+      if (parent === window || !a || !b) return;
       root.style.setProperty('--mark-x', a.left + 'px');
       root.style.setProperty('--theme-x', root.clientWidth - b.right + 'px');
+      root.style.setProperty('--row-y', b.top + 'px');
+      root.style.setProperty('--row-b', b.height + 'px');
     } catch (e) {}
+  }
+  function rowB() {
+    return innerWidth < 350 ? 40 : 48;
   }
   function matchSentence(real) {
     var units = $$('.w,.nw', sent),
@@ -3537,7 +3551,7 @@
       ph = W < 800,
       low = vh < 560 && W > vh * 1.2, // a phone on its side: everything has to fit in the little height there is
       wide = low || W >= 1000 || (W >= 760 && W > vh * 1.12),
-      H = Math.max($('#probe').offsetHeight || vh, low ? 340 : ph ? 620 : wide ? 660 : 760);
+      H = Math.max($('#probe').offsetHeight || vh, low ? 340 : ph ? 540 : wide ? 660 : 760);
     RD = W > 2100 ? 18 : 12;
     DP = (devicePixelRatio || 1) >= 1.75 ? 2 : 1;
     V = {
@@ -3550,12 +3564,13 @@
       stack: W < 760,
       top: ph ? 14 : low ? 68 : W > 1500 ? 96 : 84,
       ctr: clamp(H * 0.07, 46, 92),
-      sb: ph && !bare ? 64 : 0,
+      sb: ph && !bare ? 56 + 2 * rowB() : 0, // what the top row's two buttons take of the greeting's line
+      sm: ph && !bare ? rowB() + 10 : 0, // and the mark
       bot: low ? 76 : ph ? 84 : 100,
       m: ph ? 16 : wide ? clamp(W * 0.018, 18, 34) : 24,
     };
     root.style.setProperty('--pad', V.m + 'px');
-    if (ph) matchCorners();
+    matchCorners();
     body.classList.toggle('is-m', ph);
     body.classList.toggle('is-t', !ph && W < 1080);
     body.classList.toggle('is-w', wide);

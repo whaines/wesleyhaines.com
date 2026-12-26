@@ -1,5 +1,5 @@
 /* wesleyhaines.com: Home's layouts, and the shuffle button that changes between them.
-   Home opens on Canvas, which its cursors draw while you watch, and on a phone on the sentence. Canvas lives in home-views.html with the other layouts, in a frame over the
+   Home opens on Canvas, which its cursors draw while you watch. Canvas lives in home-views.html with the other layouts, in a frame over the
    page. The page itself is the sentence: it is what stays when the frame can't load, and with no frame at all it is a plain page of links.
    The button deals the same projects into another layout, and never says which: it is a surprise. Sentence there is written with the projects' names first, which turn into its
    words where they stand, and then the frame hands the page back. */
@@ -25,7 +25,6 @@
         cur = n; deep = two; own = n === 'canvas'; keep(n); tell(n);
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
       };
-      api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
@@ -110,7 +109,6 @@
     clearInterval(landing); frame.classList.add('is-leaving'); over(false); shuf.classList.remove('is-away');
   }
   new MutationObserver(function () { if (api && api.ready) api.setTheme(root.dataset.theme); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  addEventListener('scroll', function () { if (!root.classList.contains('has-views')) shuf.classList.toggle('is-away', scrollY > 60); }, { passive: true });
 
   /* ---------- Back from a project ----------
      Its picture is already here, over the bare paper, where it was on the project's page (index.html). Once the layout is ready its own

@@ -1171,10 +1171,12 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { put(at, true); }); ro.observe(menu); things.forEach(function (t) { ro.observe(t); }); }
     new MutationObserver(function () { put(at); }).observe(work, { attributes: true, attributeFilter: ['class'] });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (at === here) put(here, true); });
+    // an inquiry is open, or closed again: the highlight goes along (inquiry.js)
+    menu.addEventListener('nav:here', function () { here = things.filter(function (t) { return t.hasAttribute('aria-current'); })[0] || null; put(here); });
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
   }
 
-  // Home: once the greeting has scrolled away, the mark and the theme button join the menu's row
+  // Home: once the page has scrolled, the top row gets its glass
   var homeNav = document.querySelector('.home .sitenav');
   if (homeNav) {
     var past = function () { homeNav.classList.toggle('is-past', scrollY > 72); };
