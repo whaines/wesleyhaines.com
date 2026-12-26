@@ -431,24 +431,6 @@ body:not(.is-open):not(.is-down) .paper {
   user-select: none;
   -webkit-user-select: none;
 }
-.hello {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 100px;
-  white-space: nowrap;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-.caret {
-  animation: blink 1.2s ease-in-out infinite;
-  margin-left: 0.06em;
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
 .voice {
   position: absolute;
   text-align: center;
@@ -2067,10 +2049,10 @@ body:not(.is-word) .word__cap > *,
   opacity: 0;
   transition-duration: 0.2s;
 }
-.is-solo :is(.hello, .voice) {
+.is-solo .voice {
   z-index: 41;
 }
-.is-solo.is-open :is(.hello, .voice) {
+.is-solo.is-open .voice {
   z-index: auto;
 }
 .is-solo :is(.lh, .foot, .row) {
@@ -2989,7 +2971,7 @@ html[data-theme="dark"] {
 .focus .btn svg {
   rotate: 45deg; /* it goes on, in the same window */
 }
-.is-going :is(.focus, .badge, .voice, .hello, .offer, .sky, .paper, .card .name, .card .meta) {
+.is-going :is(.focus, .badge, .voice, .offer, .sky, .paper, .card .name, .card .meta) {
   opacity: 0 !important;
   transition: opacity 0.18s ease !important;
 }
@@ -3013,27 +2995,37 @@ html[data-theme="dark"] {
   }
 }
 
-/* The page passes under a soft glass at the top once it scrolls, as on the project pages (site.css). On phones and tablets that carries the page's color too. */
-@media (min-width: 800px) and (hover: hover) {
-  body::before {
-    content: "";
-    position: fixed;
-    z-index: 44;
-    inset: 0 0 auto;
-    height: 88px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.6s var(--ease);
-    -webkit-backdrop-filter: blur(7px);
-    backdrop-filter: blur(7px);
-    -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / 0.72) 45%, transparent);
-    mask-image: linear-gradient(#000 10%, rgb(0 0 0 / 0.72) 45%, transparent);
-  }
-  .is-past:not(.is-open)::before {
-    opacity: 1;
-  }
+/* The page passes under a soft glass at the top once it scrolls: from 0px to 24px, as on the other pages (.soft in site.css). On phones and tablets that carries the page's color too. */
+.soft {
+  --ramp: 112px;
+  position: fixed;
+  z-index: 44;
+  inset: 0 0 auto;
+  height: var(--ramp);
+  pointer-events: none;
 }
+.soft b {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--ramp) * var(--e));
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 calc(var(--ramp) * var(--f)));
+  mask-image: linear-gradient(to top, transparent, #000 calc(var(--ramp) * var(--f)));
+}
+.is-past:not(.is-open) .soft b {
+  opacity: 1;
+}
+.soft b:nth-child(1) { --e: 1; --f: 0.2; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.soft b:nth-child(2) { --e: 0.9; --f: 0.25; -webkit-backdrop-filter: blur(2.8px); backdrop-filter: blur(2.8px); }
+.soft b:nth-child(3) { --e: 0.75; --f: 0.27; -webkit-backdrop-filter: blur(5.8px) saturate(1.2); backdrop-filter: blur(5.8px) saturate(1.2); }
+.soft b:nth-child(4) { --e: 0.58; --f: 0.28; -webkit-backdrop-filter: blur(9.5px); backdrop-filter: blur(9.5px); }
+.soft b:nth-child(5) { --e: 0.4; --f: 0.26; -webkit-backdrop-filter: blur(13.2px); backdrop-filter: blur(13.2px); }
+.soft b:nth-child(6) { --e: 0.22; --f: 0.22; -webkit-backdrop-filter: blur(16.4px); backdrop-filter: blur(16.4px); }
 @media (max-width: 799px), (hover: none) {
+  .soft {
+    --ramp: calc(env(safe-area-inset-top) + 96px);
+  }
   body,
   body::before {
     --page: inherit;
@@ -3053,8 +3045,6 @@ html[data-theme="dark"] {
       color-mix(in srgb, var(--page) 20%, transparent) calc(100% - 27px),
       transparent
     );
-    -webkit-backdrop-filter: blur(7px) saturate(1.2);
-    backdrop-filter: blur(7px) saturate(1.2);
     -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
     mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
   }
@@ -3063,6 +3053,7 @@ html[data-theme="dark"] {
   }
 }
 @media (prefers-reduced-transparency: reduce) {
+  .soft,
   body::before {
     display: none;
   }
@@ -3074,3 +3065,8 @@ html[data-theme="dark"] {
 .away::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #E8A317; }
 .ghost .away { justify-self: center; margin-top: 4px; font-size: 13px; line-height: 18px; color: inherit; }
 .lh .away { margin-right: 6px; }
+/* Room to tap: on a touch screen the small buttons answer over 44 pixels of height, without looking any larger */
+@media (hover: none) {
+  .dots button, .tools button { position: relative; }
+  .dots button::after, .tools button::after { content: ""; position: absolute; inset: -6px 0; }
+}

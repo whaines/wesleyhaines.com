@@ -110,23 +110,6 @@
   ];
   var N = 8,
     ALL = 10;
-  var HELLOS = [
-    'Hello world',
-    'Bonjour le monde',
-    'Hola Mundo',
-    'Hallo Welt',
-    'Ciao Mondo',
-    'こんにちは 世界',
-    '你好 世界',
-    '안녕하세요 세계',
-    'नमस्ते दुनिया',
-    'Olá Mundo',
-    'হ্যালো বিশ্ব',
-    'Привет мир',
-    'Merhaba Dünya',
-    'Xin chào Thế giới',
-    'Hej världen',
-  ];
   var RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   var $ = function (s, r) {
       return (r || document).querySelector(s);
@@ -236,12 +219,7 @@
       ry: 0,
     };
   });
-  var hello = el(
-    'div',
-    'hello sf',
-    '<span class="sr">Hello world</span><span aria-hidden="true"><span class="ty">Hello world</span><span class="caret">|</span></span>',
-  );
-  // Canvas has this in the greeting's place: what the work is about, once as the whole line and then one project at a time
+  // Canvas says what the work is about, once as the whole line and then one project at a time
   var ALLOF = 'I design how people sell, share, learn, listen, run, bank, shop, and play.',
     offer = el(
       'div',
@@ -354,7 +332,7 @@
     if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
-  [sent, hello, offer, voice].concat(rows).forEach(function (e) {
+  [sent, offer, voice].concat(rows).forEach(function (e) {
     stage.appendChild(e);
   });
   cards.forEach(function (c) {
@@ -404,7 +382,6 @@
   var api = {},
     V = {},
     G = {},
-    HB = {},
     VB = {},
     cur = 'sentence',
     sel = 0,
@@ -588,12 +565,9 @@
       side = W / 2 - V.m - 20 - 191, // the room either side of the menu
       bar = side >= 281 || (V.low && !ph && side > 150),
       vw = ph ? W - 2 * V.m : W > 2100 ? 400 : bar ? Math.min(300, side) : 300,
-      vh = asks && !ph ? askH() : 0, // `asks`: a project's question comes up across from the greeting
-      hs = ph ? 40 : V.low ? 34 : 48,
-      row = ph ? 0 : Math.max(hs, vh),
+      vh = asks && !ph ? askH() : 0, // `asks`: a project's question comes up beside the menu
+      row = vh,
       y = bar ? V.H - 50 - row / 2 : V.H - V.bot - row - (ph ? 2 : 6);
-    // on a phone the greeting has the top corner, across from the shuffle button
-    HB = { x: V.m - 2 + V.sm, y: ph ? V.top + 2 : y + row / 2 - hs * 0.53, s: hs, ax: 0, max: ph ? W - 32 - V.sb - V.sm : bar ? side : W - vw - 60 };
     VB = { x: ph ? V.m : W - V.m - vw, y: y + (row - vh) / 2, w: vw, h: vh, a: 'right' };
     return bar ? V.H - V.bot + 4 : y - 10;
   }
@@ -1695,15 +1669,14 @@
       },
       geo: function () {
         sent.classList.remove('spells');
-        // the home: the greeting sits beside the nav, a project's question across from it, and the sentence gets the rest
+        // the home: a project's question comes up beside the menu, and the sentence gets the rest
         var ph = V.phone,
           bar = V.W >= 1080 || (V.low && !ph),
           xx = V.W > 2100,
           W = V.W - 2 * V.m - (ph ? 0 : 4),
           vw = ph ? W : xx ? 400 : 300,
           vh = askH(),
-          hs = ph ? 32 : xx ? 84 : V.W > 1500 ? 64 : V.low ? 34 : bar ? 48 : 56,
-          rowH = ph ? 0 : Math.max(hs, vh),
+          rowH = ph ? 0 : vh,
           gap = bar ? 0 : ph ? 14 : clamp(V.H * 0.03, 16, 34),
           tp = V.top + (ph ? 54 : 0),
           H = V.H - tp - V.bot - (bar ? clamp(V.H * 0.022, 10, 30) : rowH + gap),
@@ -1716,14 +1689,10 @@
         sent.style.left = V.m + 'px';
         sent.style.top = top + 'px';
         sent.style.lineHeight = f.s * lh + 'px';
-        HB = ph
-          ? { x: V.m - 1 + V.sm, y: V.top + 7, s: hs, ax: 0, max: W - V.sb - V.sm - 4 }
-          : { x: V.m - 2, y: ry - hs * 0.53, s: hs, ax: 0, max: bar ? V.W / 2 - V.m - 200 : W - vw - 40 };
         VB = { x: V.W - V.m - vw, y: ph ? V.H : ry - vh / 2, w: vw, h: vh, a: 'right' };
         if (real) {
           lh = real.lh / f.s;
           top = matchSentence(real);
-          if (real.hello) HB = { x: real.hello.x, y: real.hello.y, s: real.hello.s, ax: 0, max: HB.max };
           if (real.ask) VB = { x: real.ask.x, y: real.ask.y, w: real.ask.w, h: real.ask.h, a: VB.a, s: real.ask.s };
         }
         G = { slots: [], words: [], lh: f.s * lh, pop: (real && real.pop) || 1 };
@@ -1777,7 +1746,7 @@
           best = null,
           x,
           y,
-          lo = Math.min(V.H - V.bot + 20, HB.y, VB.y) - 16 - ph;
+          lo = Math.min(V.H - V.bot + 20, VB.y) - 16 - ph;
         for (y = 22; y <= lo + 0.1; y += Math.max(6, (lo - 22) / 26))
           for (x = V.m; x <= W - V.m - pw + 0.1; x += (W - 2 * V.m - pw) / 44) {
             if (y < 78 && (x < V.m + 290 || x + pw > W - V.m - 150)) continue;
@@ -2365,7 +2334,7 @@
       },
     },
 
-    /* A design file to work in. Everything on the paper can be picked up, moved and resized, the greeting and the intro too, and a drag on
+    /* A design file to work in. Everything on the paper can be picked up, moved and resized, the line and the intro too, and a drag on
        bare paper draws a new box to write in. Things line up with each other as they pass, stay on the page, and are kept for the visit. */
     canvas: {
       free: true,
@@ -2375,7 +2344,7 @@
       geo: function () {
         var ph = !V.wide, // two columns, on anything taller than it is wide
           short = V.H < 800,
-          // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the greeting; the last number is free
+          // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the line; the last number is free
           S = ph ? [358, 676] : [1392, 726],
           L = ph
             ? [
@@ -2486,7 +2455,7 @@
         this.pick(-1);
         soften = performance.now() + 700;
         this.store(true);
-        this.text(true);
+        this.text();
         live.textContent = said;
       },
       // the frame of thing i, in pixels
@@ -2521,26 +2490,11 @@
         if (a >= 0) z.splice(a, 1);
         z.push(k);
       },
-      // the greeting
-      text: function (ease) {
+      // the line
+      text: function () {
         var g = this.box(10);
-        HB = {
-          x: g.l,
-          y: g.t,
-          s: g.h,
-          ax: 0,
-          o: 0, // the greeting itself stays with the other layouts
-          max: Math.min(G.x + G.w - g.l, G.home[10][2] * G.w * Math.max(1, g.h / (G.home[10][3] * G.h))),
-        };
         VB = { x: g.l, y: g.t, w: 300, h: 0, a: 'left' };
         this.lay10(g);
-        if (cur !== 'canvas' || !ready) return;
-        setHello();
-        if (!hop && !ease && !RM && this.op && this.op.i === 10)
-          ['x', 'y', 's'].forEach(function (k) {
-            HS[k].v = HS[k].t;
-            HS[k].u = 0;
-          });
       },
       /* The line. It says everything once, after the boxes are drawn; then all but its first word goes, and the outline of a picked thing
          goes from project to project with the word that belongs to each. Pointing at a project brings its word up; moving, sizing or
@@ -2943,7 +2897,7 @@
           t = clamp(t + m[1], Y0, Math.max(Y0, Y1 - b.h));
           this.put(o.i, { l: l, t: t, w: b.w, h: b.h });
         } else if (o.i === 10) {
-          // the greeting keeps its proportions
+          // the line keeps its proportions
           var up = /n/.test(o.g),
             k = clamp((b.h + (up ? -dy : dy) + (/w/.test(o.g) ? -dx : dx) * (b.h / b.w)) / b.h / 1, 0.2, 9),
             h = clamp((b.h * k - b.h) / 2 + b.h, 30, Math.min(G.h * 0.7, (b.h * (/w/.test(o.g) ? r - X0 : X1 - l)) / b.w, up ? d - Y0 : Y1 - t)),
@@ -3206,19 +3160,10 @@
         this.mine = MOUSE ? 1 : 0;
         body.classList.remove('is-drawing');
       },
-      // the greeting types itself in, and the intro follows
+      // once the boxes are drawn, the line begins and the intro follows
       greet: function () {
         if (this.draw) this.draw.hi = true;
         this.speak();
-        gauge(HELLOS[0]);
-        for (var k in HS)
-          if (k !== 'o') {
-            HS[k].v = HS[k].t;
-            HS[k].u = 0;
-          }
-        hop = 0;
-        clearTimeout(tt);
-        type();
         clearTimeout(this.w);
         this.w = setTimeout(function () {
           if (cur === 'canvas' && open < 0) voice.classList.remove('off');
@@ -3273,7 +3218,7 @@
         );
         d.meet = d.end + 0.72 * d.k;
       },
-      // where the one cursor waits: beside the place left open, or else beside the greeting
+      // where the one cursor waits: beside the place left open, or else beside the line
       spot: function (now) {
         var g = G.idea,
           b = this.box(10),
@@ -3713,7 +3658,6 @@
         words = units.filter(function (u) {
           return !u.chip;
         }),
-        hello = d.querySelector('.home-hello'),
         qu = d.querySelector('.home-ask'),
         br = [],
         from = 0,
@@ -3732,8 +3676,6 @@
       });
       br.push([from, pieces.length]);
       var last = pieces[pieces.length - 1],
-        hs = size(hello),
-        ha = at(hello),
         qa = qu && at(qu);
       return {
         s: size(say),
@@ -3742,7 +3684,6 @@
         br: br,
         lh: br.length > 1 ? (mid(last) - mid(words[0])) / (br.length - 1) : words[0].h,
         units: units,
-        hello: { x: ha.x, y: ha.y + (ha.h - hs) / 2, s: hs },
         ask: qa && qa.w ? { x: qa.x, y: qa.y, w: qa.w, h: qa.h, s: size(qu) } : null,
       };
     } catch (e) {
@@ -4173,8 +4114,6 @@
       stack: W < 760,
       top: ph ? 14 : low ? 68 : W > 1500 ? 96 : 84,
       ctr: clamp(H * 0.07, 46, 92),
-      sb: ph && !bare ? 56 + 2 * rowB() : 0, // what the top row's two buttons take of the greeting's line
-      sm: ph && !bare ? rowB() + 10 : 0, // and the mark
       bot: low ? 76 : ph ? 84 : 100,
       m: ph ? 16 : wide ? clamp(W * 0.018, 18, 34) : 24,
     };
@@ -4233,7 +4172,6 @@
     Q.len = Math.min(V.vh * 0.36, mx * 0.4);
     Q.go = Math.max(24, Q.ly - V.vh * 1.04);
     Q.st = Math.max(4, Math.min(Q.rh * 0.82, (mx - 14 - Q.len - Q.go) / (N - 1)));
-    gauge(word);
     if (open >= 0) {
       fillFocus(open);
       focus.classList.add('on');
@@ -4260,84 +4198,7 @@
     now || RM ? f() : (putVoice.t = setTimeout(f, 250));
   }
 
-  /* ---------- greeting ---------- */
-  var word = HELLOS[0],
-    gc = document.createElement('canvas').getContext('2d'),
-    HS = { x: { v: 0, u: 0, t: 0 }, ax: { v: 0, u: 0, t: 0 }, s: { v: 0, u: 0, t: 0 }, y: { v: 0, u: 0, t: 0 }, o: { v: 0, u: 0, t: 0 } };
-  var hop = 0,
-    hopT = 0;
-  function gauge(w) {
-    word = w;
-    gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-    var ls = 'letterSpacing' in gc;
-    if (ls) gc.letterSpacing = '-4px';
-    var m = gc.measureText(w);
-    gauge.px = ls ? m.width + 34 : m.width * 0.98 + 16;
-    gauge.fit = Math.min(1, 0.8 / (m.actualBoundingBoxAscent / 100), 0.27 / Math.max(0.01, m.actualBoundingBoxDescent / 100));
-    setHello();
-    if (!ready || RM)
-      for (var k in HS) {
-        HS[k].v = HS[k].t;
-        HS[k].u = 0;
-      }
-  }
-  function setHello() {
-    // the greeting goes where the layout put it, at a size that fits the language it is in
-    var s = Math.min(HB.s * gauge.fit, ((HB.max || V.W - (V.phone ? 32 : 80)) / gauge.px) * 100);
-    HS.s.t = s;
-    HS.y.t = HB.y + (HB.s - s) * 0.78;
-    HS.x.t = HB.x;
-    HS.ax.t = HB.ax;
-  }
-  var ty = $('.ty', hello),
-    tt = 0;
-  function type(from) {
-    clearTimeout(tt);
-    var o = HELLOS.slice(1).sort(function () {
-      return Math.random() - 0.5;
-    });
-    o.unshift(HELLOS[0]);
-    var i = 0,
-      n = 0,
-      del = false;
-    if (from && from[0]) {
-      // carry on with the one that is on Home, from the letter it has got to
-      var full = HELLOS.filter(function (h) {
-        return h.indexOf(from[0]) === 0;
-      })[0];
-      if (full) {
-        o = [full].concat(
-          HELLOS.filter(function (h) {
-            return h !== full;
-          }),
-        );
-        n = Math.max(0, Array.from(from[0]).length - 1);
-        gauge(full);
-      }
-    }
-    ty.textContent = '\u200b';
-    (function tick() {
-      var w = Array.from(o[i]);
-      if (!del) {
-        n++;
-        if (n > w.length) {
-          del = true;
-          tt = setTimeout(tick, i ? 2600 : 4200);
-          return;
-        }
-      } else {
-        n--;
-        if (n < 0) {
-          del = false;
-          n = 0;
-          i = (i + 1) % o.length;
-          gauge(o[i]);
-        }
-      }
-      ty.textContent = w.slice(0, n).join('') || '\u200b';
-      tt = setTimeout(tick, del ? 45 : i ? 95 : 62);
-    })();
-  }
+  var gc = document.createElement('canvas').getContext('2d'); // a ruler for words
 
   /* ---------- springs ---------- */
   function mk(T) {
@@ -4806,35 +4667,6 @@
       flag('r' + c.i, rows[c.i], 'on', list ? L1 : (c.p || 0) > 0.62);
       flag('ra' + c.i, rows[c.i], 'a', c.i === hov && (list || (c.p || 0) > 0.9));
     });
-    HS.o.t = HB.o === 0 ? 0 : 1;
-    if (hop) {
-      HS.o.t = 0;
-      if (hop === 1 && HS.o.v < 0.05) {
-        HS.x.v = HS.x.t;
-        HS.s.v = HS.s.t;
-        HS.ax.v = HS.ax.t;
-        HS.y.v = HS.y.t + 14;
-        HS.o.v = 0;
-        for (var u in HS) HS[u].u = 0;
-        hop = 2;
-        hopT = now + 170;
-      } else if (hop === 2 && now > hopT) hop = 0;
-    }
-    for (var q in HS) {
-      if (hop === 1 && q !== 'o') continue;
-      if (hop === 2 && q !== 'o') {
-        HS[q].v = HS[q].t + (q === 'y' ? 14 : 0);
-        continue;
-      }
-      if (RM) {
-        HS[q].v = HS[q].t;
-        HS[q].u = 0;
-      } else step(HS[q], dt, q === 'o' ? (hop === 1 ? 900 : 260) : k, q === 'o' ? (hop === 1 ? 60 : 32) : cc);
-    }
-    var ht = 'translate(' + F(HS.x.v) + 'px,' + F(HS.y.v) + 'px) scale(' + (HS.s.v / 100).toFixed(4) + ') translate(' + F(-HS.ax.v * 100) + '%,0)';
-    if (fc.ht !== ht) hello.style.transform = fc.ht = ht;
-    var ho = F(clamp(HS.o.v, 0, 1));
-    if (fc.ho !== ho) hello.style.opacity = fc.ho = ho;
     lit(now);
     flag('lh', lh, 'on', sy > V.H * 0.18);
     if (open >= 0) {
@@ -5130,7 +4962,6 @@
           c.T[k] -= sy;
         });
       });
-      HS.y.v -= sy;
       scrollTo({ top: 0, behavior: 'instant' });
       sy = 0;
       dir();
@@ -5149,7 +4980,6 @@
     cutT = 0;
     lay();
     if (LAY[was].left) LAY[was].left(n, cut);
-    if (!RM && (Math.hypot(HS.x.t - HS.x.v, HS.y.t - HS.y.v) > 50 || Math.abs(HS.ax.t - HS.ax.v) > 0.1 || Math.abs(HS.s.t / HS.s.v - 1) > 0.3)) hop = 1;
     press();
     tab();
     soften = now + 1300;
@@ -5534,7 +5364,6 @@
     cards.forEach(function (c) {
       jump(c, c.i < N ? pile(c.i) : tuck(c.i));
     });
-    gauge(word);
     putVoice(true);
     ready = true;
     if (LAY[cur].enter && !LAY[cur].draws) LAY[cur].enter();
@@ -5557,18 +5386,11 @@
         cards.forEach(function (c) {
           jump(c);
         });
-        ['x', 'y', 's', 'ax', 'o'].forEach(function (k) {
-          if (HS[k]) {
-            HS[k].v = HS[k].t;
-            HS[k].u = 0;
-          }
-        });
       });
     }
     setTimeout(function () {
       body.classList.remove('is-still');
       sent.classList.add('live');
-      if (!RM && !drawn) type();
       if (cur === 'canvas' && !drawn) {
         LAY.canvas.told = true;
         LAY.canvas.speak();
@@ -5603,10 +5425,9 @@
       if (n === 'gallery' && cur === n) return LAY[n].fan ? 0 : deal();
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
-    // A word chosen on Home itself. This page takes over exactly as Home stands: the greeting it is typing, the other words dimmed if one
+    // A word chosen on Home itself. This page takes over exactly as Home stands: the other words dimmed if one
     // was pointed at, and that one's card (`at`) wherever it had got to on its way out.
-    grow: function (i, at, keys, hi) {
-      if (hi && !RM) type(hi);
+    grow: function (i, at, keys) {
       if (at && !V.phone && !RM && cur === 'sentence') {
         var shut = LAY.sentence.place()[i],
           T;
@@ -5645,7 +5466,6 @@
     // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
     back: function (i, r, fresh) {
       stay();
-      if (fresh && !RM) type([HELLOS[0]]); // the greeting is already written, as on Home
       if (open >= 0) {
         var had = pushed;
         closeNow();

@@ -5,6 +5,9 @@
   var from = window.navigation && navigation.currentEntry && navigation.entries()[navigation.currentEntry.index - 1], back = document.querySelector('.sitenav__back');
   from = (from && from.url || document.referrer).split(/[?#]/)[0];
   if (from.indexOf(location.origin) === 0 && /^\/((index|home-views)(\.html)?)?$/.test(from.slice(location.origin.length))) { back.setAttribute('href', './'); back.setAttribute('aria-label', 'Back to Home'); }
+  // ...and from the end of a project, to that project
+  var work = /^\/(etsy|instagram|duolingo|spotify|nike|capitalone|google|playstation)(\.html)?$/.exec(from.slice(location.origin.length));
+  if (work && from.indexOf(location.origin) === 0) { back.setAttribute('href', work[1]); back.setAttribute('aria-label', 'Back to the project'); }
   // The page people come from is there just as it was left
   back.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !window.navigation || !navigation.currentEntry) return;
@@ -81,6 +84,18 @@
   }
   addEventListener('scroll', go, { passive: true }); addEventListener('resize', set); addEventListener('load', set);
   if (document.fonts) document.fonts.ready.then(set);
+  // #bet, #launch and #stay: the programs share one window, so a link to one goes to the place on the way where it stands still
+  var REST = { bet: 0, launch: .44, stay: 1 };
+  function to(id, smooth) {
+    if (!live || !(id in REST)) return false;
+    var r = G.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + REST[id] * (r.height - pin.clientHeight), behavior: smooth ? 'smooth' : 'instant' }); return true;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && !e.metaKey && !e.ctrlKey && to(a.hash.slice(1), true)) { e.preventDefault(); if (window.history) history.replaceState(history.state, '', a.hash); }
+  });
   may.addEventListener('change', set);
   set();
+  var asked = location.hash.slice(1), fresh = (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
+  if (asked in REST && fresh) { to(asked); at = -1; go(); addEventListener('load', function () { requestAnimationFrame(function () { to(asked); }); }, { once: true }); }
 })();

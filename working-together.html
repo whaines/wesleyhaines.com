@@ -22,7 +22,7 @@
     document.documentElement.classList.add('js');
     // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
     // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
-    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
     ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
@@ -106,7 +106,7 @@
   <section class="grow" aria-label="Three programs, from small to big">
     <div class="grow__pin">
       <div class="grow__card" aria-hidden="true"><div class="grow__fill"><i class="c-small"></i><i class="c-big"></i><i class="c-stay"></i><i class="is-light"></i></div></div>
-      <article class="step step--small c-small">
+      <article id="bet" class="step step--small c-small">
         <h1 class="step__big">Start this small.</h1>
         <div class="step__box"><img class="step__art" src="assets/img/spotify-card-c0eeb6.webp" srcset="assets/img/spotify-card-c0eeb6-sm.webp 800w, assets/img/spotify-card-c0eeb6.webp 1872w" sizes="(min-width: 1000px) 46vw, 92vw" alt="" width="1872" height="2176" decoding="async"></div>
         <div class="step__say">
@@ -114,7 +114,7 @@
           <p>Research, one clear direction, and a prototype you can hold. You decide: go or stop.</p>
         </div>
       </article>
-      <article class="step step--big c-big">
+      <article id="launch" class="step step--big c-big">
         <h2 class="step__big">Then this big.</h2>
         <div class="step__box"><img class="step__art" src="assets/img/duolingo-card-1a8abf.webp" srcset="assets/img/duolingo-card-1a8abf-sm.webp 800w, assets/img/duolingo-card-1a8abf.webp 1650w" sizes="(min-width: 1000px) 46vw, 92vw" alt="" width="1650" height="1549" decoding="async">
           <div class="step__say">
@@ -123,7 +123,7 @@
           </div>
         </div>
       </article>
-      <article class="step step--stay c-stay">
+      <article id="stay" class="step step--stay c-stay">
         <div class="step__box"><img class="step__art" src="assets/img/etsy-card-ec46f3.webp" srcset="assets/img/etsy-card-ec46f3-sm.webp 800w, assets/img/etsy-card-ec46f3.webp 2000w" sizes="(min-width: 1000px) 46vw, 92vw" alt="" width="2000" height="1864" decoding="async">
           <div class="step__say">
             <h2 class="step__big">Then stay.</h2>
@@ -134,16 +134,32 @@
     </div>
   </section>
 <i id="ready" hidden></i>
+  <section class="where" aria-labelledby="where-title">
+    <h2 class="ask__title" id="where-title" data-appear>Where are you now?</h2>
+    <ul role="list"><li data-appear><a class="where__a w-bet" href="#bet"><span class="where__q">It’s only an idea, and everyone sees it differently.</span><span class="where__p">Find the bet<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span></a></li><li data-appear><a class="where__a w-bet" href="#bet"><span class="where__q">It’s stuck, and maybe the brief is the problem.</span><span class="where__p">Find the bet<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span></a></li><li data-appear><a class="where__a w-launch" href="#launch"><span class="where__q">The engineers are ready. The design isn’t.</span><span class="where__p">Launch it<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span></a></li><li data-appear><a class="where__a w-stay" href="#stay"><span class="where__q">Good designers, and nobody leading them.</span><span class="where__p">Stay<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></span></a></li></ul>
+  </section>
+  <section class="proof" aria-labelledby="proof-title">
+    <h2 class="ask__title" id="proof-title" data-appear>What a found bet looks&nbsp;like</h2>
+    <p class="proof__say" data-appear>From my work at Spotify. Yours would be about your&nbsp;product.</p>
+    <div class="sheets" data-appear tabindex="0" role="group" aria-label="Four pages from the Spotify work">
+      <article class="sheet"><h3>What I heard</h3><ul role="list"><li>It was easy to erase someone else’s experiment.</li><li>The tool was too technical for most teams.</li><li>Teams ran similar tests on the same listeners.</li></ul></article>
+      <article class="sheet"><h3>The direction</h3><p class="sheet__was"><s>A better terminal for engineers</s></p><p class="sheet__now">A platform for everyone</p></article>
+      <article class="sheet sheet--art"><h3>The prototype</h3><img src="assets/img/spotify-card-c0eeb6-sm.webp" alt="The visual editor, where anyone can build a new version of Home" width="800" height="930" loading="lazy" decoding="async"></article>
+      <article class="sheet"><h3>The decision</h3><p class="sheet__call"><span>Go</span><s>Stop</s></p><p class="sheet__end">Four tools, released over a year. Home reached 52% of all listening.</p></article>
+    </div>
+    <a class="like__how" href="spotify"><span>Read the whole</span> <strong>Spotify story</strong><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+  </section>
   <section class="ask" aria-labelledby="ask-title">
     <h2 class="ask__title" id="ask-title" data-appear>Before you ask</h2>
-    <article class="ask__row" data-appear><h3>When can you start?</h3><p>Not right now, I’m not taking on projects. Write to me anyway, and you’ll hear first when that changes.</p></article>
     <article class="ask__row" data-appear><h3>Who does the work?</h3><p>I do. The person you meet is the person who designs it.</p></article>
+    <article class="ask__row" data-appear><h3>Where do you fit in our team?</h3><p>Inside it. At Spotify that was six engineers, two data scientists and a product partner. At Duolingo I also led two designers.</p></article>
+    <article class="ask__row" data-appear><h3>Do you know our industry?</h3><p>Maybe not yet. I’ve designed for banking, music, sport, shopping, learning and games, and the first weeks are for learning yours.</p></article>
     <article class="ask__row" data-appear><h3>Can we stop?</h3><p>Yes. Every program ends in a decision, and nothing carries on by itself.</p></article>
     <article class="ask__row" data-appear><h3>Can we keep going?</h3><p>Yes. Each program sets up the next one, and the last one can renew every year.</p></article>
   </section>
   <section class="later" aria-labelledby="later-title">
-    <h2 class="later__title" id="later-title" data-appear>Let’s talk about&nbsp;later.</h2>
-    <p class="later__say" data-appear>I’m not taking on projects right now. Say&nbsp;hello, and you’ll hear first when that&nbsp;changes.</p>
+    <h2 class="later__title" id="later-title" data-appear>Be the first to&nbsp;hear.</h2>
+    <p class="later__say" data-appear>Tell me what you’re working on. When I can take on something new, you’ll hear&nbsp;first.</p>
     <a class="like__go" href="inquiry?hello" data-inquiry="hello" data-appear>Say hello</a>
   </section>
 </main>

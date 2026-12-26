@@ -22,7 +22,7 @@
     document.documentElement.classList.add('js');
     // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
     // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
-    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
       document.documentElement.classList.add('m-' + f);
     });
     ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
@@ -102,7 +102,7 @@
   <header class="cover" data-s="cover"><div class="art art--spotify" aria-hidden="true">
     <img src="assets/img/study/spotify-art.webp" width="1900" height="2074" alt="" class=ly decoding="sync" data-d=.18><div class="ly lands" data-d=".18" data-vt-first style="--l:0.03%;--t:-25.84%;--w:141.06%"><img src="assets/img/spotify-card-c0eeb6.webp" srcset="assets/img/spotify-card-c0eeb6-sm.webp 800w, assets/img/spotify-card-c0eeb6.webp 1600w" sizes="(min-width: 768px) 66vw, 110vw" width="1872" height="2176" alt="" decoding="sync"></div></div>
     <div class="cover__in"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span>
-    <h1 class="t1">Spotify<br>Home</h1><p class="cover__line">The internal platform that lets anyone at Spotify safely run experiments on Home.</p><a class="scroll" href="#s0">Scroll <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.500 9"/></svg></a></div>
+    <h1 class="t1">Spotify<br>Home</h1><p class="cover__line">The internal platform that lets anyone at Spotify safely run experiments on Home.</p><p class="cover__win"><strong>52%</strong><span>of all listening came from Home. The goal was 50.1%.</span></p><a class="scroll" href="#s0">Scroll <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.500 9"/></svg></a></div>
     <dl class="facts"><div><dt>Role</dt><dd>Product Design Lead</dd></div><div><dt>Team</dt><dd>6 engineers, 2 data scientists, 1 product</dd></div><div><dt>Timeline</dt><dd>2 years, 2019 to 2021</dd></div></dl></header>
   <i id="ready" hidden></i>
 
@@ -229,7 +229,8 @@
     <div class="results__b">
     <div class="big rv"><strong class="t0 dg" data-count>52%</strong><p>of all listening came from Home</p><div class="goal" style="--g:0.963"><i></i><u></u><small>Goal 50.1%</small></div></div>
     <div class="big rv"><strong class="t0 sg" data-count>−42%</strong><p>fewer merge conflicts and errors</p><div class="goal" style="--g:0.476"><i></i><u></u><small>Goal −20%</small></div></div></div>
-    <div class="results__s"><div class="rv"><strong class="sg" data-count>+12%</strong><p>new podcast discoveries</p></div><div class="rv"><strong class="sg" data-count>+8%</strong><p>new experiments</p></div></div></section>
+    <div class="results__s"><div class="rv"><strong class="sg" data-count>+12%</strong><p>new podcast discoveries</p></div><div class="rv"><strong class="sg" data-count>+8%</strong><p>new experiments</p></div></div>
+    <div class="results__why rv"><h3>Why it mattered</h3><p>Spotify wanted listening to move from Library and Search to recommendations on Home. Home could only improve as fast as teams could test it, so making tests safe came first.</p></div></section>
 
   <section class="credits" id="s11" data-s="credits"><p class="t3"><span class="w">I</span> <span class="w">led</span> <span class="w">product</span> <span class="w">design</span> <span class="w">and</span> <span class="w">research</span> <span class="w">end</span> <span class="w">to</span> <span class="w">end,</span> <span class="w">working</span> <span class="w">with</span> <span class="w">six</span> <span class="w">engineers,</span> <span class="w">two</span> <span class="w">data</span> <span class="w">scientists</span> <span class="w">and</span> <span class="w">one</span> <span class="w">product</span> <span class="w">partner</span> <span class="w">inside</span> <span class="w">a</span> <span class="w">Home</span> <span class="w">organization</span> <span class="w">of</span> <span class="w">more</span> <span class="w">than</span> <span class="w">80</span> <span class="w">people.</span></p></section>
 
@@ -238,6 +239,7 @@
 
     <h2 class="like__line" id="like-title">Working on something <span class="like__chip"><img src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" width="800" height="930" loading="lazy" decoding="async"></span> like&nbsp;this?</h2>
       <a class="like__go" href="inquiry?project&amp;from=spotify" data-inquiry="project" data-from="spotify">Tell me about it</a>
+      <a class="like__how" href="working-together#bet"><span>How it could go</span> <strong>Find the bet</strong> <span>4 to 6 weeks</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
     </section>
 
   <a class="next p-nike" href="nike" data-s="next"><span class="next__bg" aria-hidden="true"></span><div class="art art--nike" aria-hidden="true"><img class="swoosh for-dark" src="assets/icons/gsx-5b020b.svg" alt="" width="100" height="33"><img class="swoosh for-light" src="assets/icons/gsx-448d1d.svg" alt="" width="100" height="33">

@@ -420,3 +420,25 @@ html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB
 .sitefoot__head h2 { margin-right: auto; }
 .sitefoot__head .away { order: 1; flex-basis: 100%; justify-content: flex-end; }
 @media (min-width: 640px) { .sitefoot__head .away { order: 0; flex-basis: auto; } .sitefoot__go { order: 1; } }
+
+/* From the end of a project to the program it is proof of; the same quiet link closes the pages on Working together */
+.like__how { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .4em; padding: 10px 4px; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: color-mix(in srgb, var(--neutral-ink) 66%, transparent); }
+.like__how strong { font-weight: 600; color: var(--neutral-ink); }
+.like__how svg { margin-left: .2em; color: var(--neutral-ink); transition: translate .5s var(--ease); }
+.like__how:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: 10px; }
+@media (hover: hover) { .like__how:hover svg { translate: 5px 0; } }
+
+/* Room to tap: see the end of site.css */
+.like__how { min-height: 44px; box-sizing: border-box; }
+.inq__link { position: relative; }
+.inq__link::after { content: ""; position: absolute; inset: -12px -8px; }
+.inq__me { padding-block: 8px; margin-block: -8px; }
+/* The smallest phones: a smaller question, so that all three ways in show at once */
+@media (max-width: 799px) and (max-height: 620px) and (orientation: portrait) {
+  .inq__hi { font-size: var(--heading); line-height: var(--heading-lh); letter-spacing: var(--heading-ls); }
+  .inq__first { gap: 10px; }
+  .inq__first .away { margin-top: -6px; }
+  .inq__first .inq-card { height: 82px; }
+  .inq-card__name { font-size: 28px; line-height: 30px; } .inq-card__sub { font-size: var(--caption); line-height: 17px; }
+}
+@media (hover: none) { .inq__chip { height: 44px; } .inq__status button { position: relative; } .inq__status button::after { content: ""; position: absolute; inset: -12px -10px; } }

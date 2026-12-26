@@ -17,6 +17,15 @@
   var on = function (flag) { return !reduceMotion && root.classList.contains('m-' + flag); };
   var raf = window.requestAnimationFrame.bind(window);
 
+  /* The glass at the top and the bottom of the window: six layers, each blurring what the one before let through, from nothing to 24px (.soft in site.css) */
+  (function () {
+    [['.sitenav', 'soft'], ['.edge', 'soft soft--foot']].forEach(function (x) {
+      var host = document.querySelector(x[0]); if (!host) return;
+      var g = document.createElement('div'); g.className = x[1]; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<b></b><b></b><b></b><b></b><b></b><b></b>';
+      host.appendChild(g); root.classList.add('has-soft');
+    });
+  })();
+
   /* ---------- Light / dark (7: the new theme fades in over the old) ---------- */
   /* The browser's own bars. Safari's are see-through and take their tint from the page, but it can hold on to the color of the theme before:
      touching the page's own color makes it look again. Browsers with solid bars are told the color outright. */
@@ -198,63 +207,6 @@
       e.preventDefault(); history.back();
     });
   })();
-
-  /* ---------- "Hello world" typewriter (8: the visitor's own language first) ---------- */
-  var HELLOS = [
-    'Hello\nworld', 'Bonjour\nle monde', 'Hola\nMundo', 'Hallo\nWelt', 'Ciao\nMondo', 'こんにちは\n世界', '你好\n世界',
-    '안녕하세요\n세계', 'नमस्ते\nदुनिया', 'Olá\nMundo', 'হ্যালো\nবিশ্ব', 'Привет\nмир', 'Merhaba\nDünya', 'Xin chào\nThế giới', 'Hej\nvärlden'
-  ];
-  var LANG = { fr: 1, es: 2, de: 3, it: 4, ja: 5, zh: 6, ko: 7, hi: 8, pt: 9, bn: 10, ru: 11, tr: 12, vi: 13, sv: 14 };
-  var first = 0;
-  if (on('hello')) {
-    var langs = navigator.languages || [navigator.language || 'en'];
-    for (var li = 0; li < langs.length; li++) { var code = String(langs[li]).slice(0, 2).toLowerCase(); if (code === 'en') break; if (LANG[code]) { first = LANG[code]; break; } }
-  }
-  var shuffled = HELLOS.map(function (s, k) { return k; }).filter(function (k) { return k !== first; }).sort(function () { return Math.random() - 0.5; });
-  document.querySelectorAll('[data-typewriter]').forEach(function (el) {
-    var twoLines = el.hasAttribute('data-two-lines');
-    var list = HELLOS.map(function (s) { return twoLines ? s : s.replace('\n', ' '); });
-    var out = el.querySelector('[data-typewriter-text]') || el;
-    if (reduceMotion) { out.textContent = list[0]; return; }
-    var order = [list[first]].concat(shuffled.map(function (k) { return list[k]; }));
-    var i = 0, n = 0, deleting = false, ruler = null;
-    // Phones: a greeting wider than the screen is set smaller, so it always keeps to its two lines
-    function fit(word) {
-      if (!twoLines || !el.clientWidth) return;
-      el.style.fontSize = '';
-      ruler = ruler || document.createElement('canvas').getContext('2d');
-      var cs = getComputedStyle(el); ruler.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-      var wide = Math.max.apply(null, word.split('\n').map(function (l) { return ruler.measureText(l).width; }));
-      var room = el.clientWidth - 24;
-      if (wide > room) el.style.fontSize = Math.floor(parseFloat(cs.fontSize) * room / wide) + 'px';
-    }
-    function tick() {
-      var word = order[i];
-      if (!deleting) {
-        if (n === 0) fit(word);
-        n++;
-        if (n > word.length) { deleting = true; setTimeout(tick, 2000); return; }
-      } else {
-        n--;
-        if (n < 0) { deleting = false; n = 0; i = (i + 1) % order.length; }
-      }
-      out.textContent = word.slice(0, n);
-      setTimeout(tick, deleting ? 50 : 100);
-    }
-    if (root.classList.contains('returning')) {   // back on Home: the greeting is already written, and carries on from there
-      n = order[0].length; deleting = true; out.textContent = order[0];
-      setTimeout(tick, 2600);
-      return;
-    }
-    out.textContent = '';
-    if (root.classList.contains('first-visit') && on('intro') && document.querySelector('.arrive')) {   // after the opening lifts
-      document.addEventListener('home:arrived', function () { setTimeout(tick, 800); }, { once: true });
-      return;
-    }
-    // start once the serif has loaded, so no letters swap typeface mid-word
-    var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-    fontsReady.then(function () { setTimeout(tick, 500); });
-  });
 
   // Animated text: screen readers get the sentence once; the animated pieces sit in one hidden wrapper.
   function spoken(el, text) {
@@ -975,7 +927,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     main.style.setProperty('--pw', pw + 'px'); main.style.setProperty('--ph', ph + 'px'); main.style.setProperty('--ns', ns + 'px');
     tokens = words.map(at);
     corners = [at(main.querySelector('.home-me')), at(main.querySelector('.home-theme'))];
-    low = Math.min(at(main.querySelector('.home-hello')).y, at(asks).y) - 24;
+    low = at(asks).y - 24;
   }
   var over = function (t, x, y, w, h, by) { return t.x < x + w + by && t.x + t.w > x - by && t.y < y + h + by && t.y + t.h > y - by; };
   // The clearest space near a word: never over the word itself or the corners, and over as few other words as possible
@@ -1184,10 +1136,11 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
   }
 
-  // Home: once the page has scrolled, the top row gets its glass
-  var homeNav = document.querySelector('.home .sitenav');
-  if (homeNav) {
-    var past = function () { homeNav.classList.toggle('is-past', scrollY > 72); };
+  // Once the page has scrolled, the top row gets its blur; until then nothing has passed under it
+  var topRow = document.querySelector('.sitenav');
+  if (topRow) {
+    var from = document.querySelector('.home') ? 72 : 16;
+    var past = function () { topRow.classList.toggle('is-past', scrollY > from); };
     addEventListener('scroll', past, { passive: true }); past();
   }
 

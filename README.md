@@ -80,7 +80,7 @@ To send someone straight to it, link to `/inquiry`, which asks what it is about 
 At the top of `inquiry.js`:
 
 - The questions, their answers and the budget ranges are in `F`, and the three sentences are in `KINDS`.
-- `AWAY` is the label shown everywhere someone can send a request: "Unavailable right now". When you can take work again, make it `''` and every label goes, and the earlier start dates come back. Take the same line out of `inquiry.html`, which shows it without JavaScript. The bottom bar keeps its look and only says it to screen readers. `working-together.html` says it in its own words in three places: the answer to "When can you start?", the title "Let’s talk about later." and the line under it.
+- `AWAY` is the label shown everywhere someone can send a request: "Unavailable right now". When you can take work again, make it `''` and every label goes, and the earlier start dates come back. Take the same line out of `inquiry.html`, which shows it without JavaScript. The bottom bar keeps its look and only says it to screen readers. `working-together.html` says it in its own words in one place, its ending: "Be the first to hear." and the line under it.
 - `BOOKING` is empty. Put a booking page's address there and "Book a call" appears after a project or a role is sent.
 
 Unsent answers are kept in the visitor's own browser (`localStorage`) and cleared once the message goes. To try sending without sending anything, preview locally and add `?pretend` to the URL.
