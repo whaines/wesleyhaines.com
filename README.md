@@ -74,6 +74,29 @@ At the top of `inquiry.js`:
 
 Unsent answers are kept in the visitor's own browser (`localStorage`) and cleared once the message goes. To try sending without sending anything, preview locally and add `?pretend` to the URL.
 
+## Quotes
+
+Each project page has a place for a quote from someone who was there. Pointing at a phrase, tapping it or tabbing to it brings up the piece of work it names. A project without a quote shows nothing, and all eight are empty for now. On the case studies it goes in the element with `data-quote`, before the invitation.
+
+To add one, fill in the project's line in `QUOTES` at the top of `assets/js/quotes.js`:
+
+- `quote`: their words, without quotation marks. Put square brackets around the words that name a piece of work, followed by the piece in round ones: `[the words](explain)`.
+- `name` and `role`: who they are, and what they did there at the time.
+- `photo`: a square picture of them, or nothing.
+
+The pieces each project can bring up are listed under `PIECES` in the same file:
+
+| Project | Pieces |
+| --- | --- |
+| Etsy | `app`, `web` |
+| Instagram | `glasses`, `orion` |
+| Duolingo | `explain`, `call`, `upgrade` |
+| Spotify | `config`, `qa` |
+| Nike | `run`, `training` |
+| Capital One | `customer`, `branch` |
+| Google | `pick`, `deliver` |
+| PlayStation | `stream`, `trials` |
+
 ## Layout
 
 Breakpoints match the original design: phone below 800px, tablet 800–1279px, desktop 1280–1799px and large desktop from 1800px. The CSS is mobile-first.

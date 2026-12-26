@@ -2335,6 +2335,72 @@ html:has(> .home), .home { background: #f6f5f9; }
 }
 @media print { .home-light, .say-peek { display: none; } }
 
+/* ---------- A project's quote (quotes.js): the words on the left, and the piece of work a phrase names on the right ---------- */
+.point {
+  --at: color-mix(in srgb, var(--brand) 42%, var(--brand-ink));   /* the project's own color, dark enough to read */
+  --back: color-mix(in srgb, var(--brand-ink) 42%, transparent);
+  position: relative; display: flex; flex-direction: column; border-radius: 16px; background: var(--tint); overflow: hidden; overflow: clip;
+}
+.point__say { display: flex; flex-direction: column; justify-content: space-between; gap: 26px; min-width: 0; margin: 0; padding: 28px 20px 0; }
+.point blockquote { margin: 0; }
+.point blockquote p { margin: 0; font: italic 400 40px/1.07 var(--font-serif); letter-spacing: -0.04em; color: var(--brand-ink); text-wrap: pretty; transition: color .45s var(--ease); }
+.point__at {
+  padding: .1em 0; color: var(--at); border-radius: 4px; -webkit-tap-highlight-color: transparent;
+  background: linear-gradient(currentColor, currentColor) 0 87% / 0% 2px no-repeat;
+  transition: color .45s var(--ease), background-size .9s var(--ease);
+}
+:is(.point.is-drawn .point__at, .point__at.is-drawn) { background-size: 100% 2px; }
+.point .point__at.is-hot { background-size: 100% 3px; }
+.point.is-on blockquote p { color: var(--back); }
+.point.is-on .point__at:not(.is-hot) { color: color-mix(in srgb, var(--at) 46%, transparent); }
+.point__by { display: flex; align-items: center; gap: 12px; }
+.point__by img { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.point__by p { display: flex; flex-direction: column; margin: 0; font: 500 15px/20px var(--font-sans); letter-spacing: -0.03em; color: var(--brand-ink); }
+.point__by span:first-child { color: var(--neutral-ink); }
+.point__work { position: relative; height: 290px; }
+.point__piece { position: absolute; inset: 0; margin: 0; visibility: hidden; transition: visibility 0s .42s; }
+.point__piece img { position: absolute; inset: 14px 20px 48px; width: calc(100% - 40px); height: calc(100% - 62px); object-fit: contain; opacity: 0; scale: calc(var(--z, 1) * .94); translate: 0 34px; }
+.point__cap { position: absolute; right: 16px; bottom: 16px; padding: 7px 12px; border-radius: 40px; background: var(--tint-strong); font: 500 13px/18px var(--font-sans); letter-spacing: -0.03em; color: var(--brand-ink); opacity: 0; }
+.point__piece.is-on { visibility: visible; transition: none; }
+.point__piece.is-on img { opacity: 1; scale: var(--z, 1); translate: none; transition: opacity .45s ease .06s, scale .9s var(--ease) .06s, translate .9s var(--ease) .06s; }
+.point__piece.is-on .point__cap { opacity: 1; transition: opacity .4s ease .2s; }
+.point__piece.was img { translate: 0 -18px; scale: calc(var(--z, 1) * .98); transition: opacity .28s ease, scale .4s ease, translate .4s ease; }
+.point__piece.was .point__cap { transition: opacity .14s ease; }
+@media (min-width: 800px) {
+  .point { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); min-height: clamp(560px, 51.7vw, 1040px); }
+  .point__say { gap: 48px; padding: clamp(36px, 3.7vw, 76px) 12px clamp(32px, 3.4vw, 68px) clamp(36px, 3.9vw, 84px); }
+  .point blockquote p { font-size: min(5.15vw, 116px); line-height: 1.04; text-indent: -.34em; }   /* the opening mark hangs, so the words line up */
+  .point__at { text-indent: 0; }
+  .point .point__at.is-hot { background-size: 100% clamp(4px, .35vw, 7px); }
+  .point__by { gap: 14px; }
+  .point__by img { width: 52px; height: 52px; }
+  .point__by p { font-size: 17px; line-height: 22px; }
+  .point__work { height: auto; }
+  .point__piece img { inset: 6% 3% 14% 1%; width: 96%; height: 80%; }
+  .point__cap { right: 28px; bottom: 28px; padding: 9px 16px; font-size: 15px; line-height: 19px; }
+}
+@media (min-width: 1800px) {
+  .point__by img { width: 64px; height: 64px; }
+  .point__by p { font-size: 20px; line-height: 26px; }
+  .point__cap { font-size: 18px; line-height: 22px; padding: 10px 20px; }
+}
+/* a picture may spill past its card, but not onto the words under it */
+@media (min-width: 1280px) { .cs-group:has(+ .point) .cs-hero { clip-path: inset(-100vh -100vw 0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .js .point:not(.is-in) { opacity: 0; translate: 0 40px; }
+  .js .point.is-in { transition: opacity .8s ease, translate 1.1s var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) { .point, .point *, .point__piece.is-on img, .point__piece.was img { transition: none !important; } }
+/* its place on the case studies, before the invitation; nothing at all while there is no quote */
+.said:empty { display: none; }
+.said { padding: 14svh var(--pad); }
+.said .point { overflow: visible; background: none; border-radius: 0; --at: color-mix(in srgb, var(--c2) 72%, var(--ink)); --back: color-mix(in srgb, var(--ink) 40%, transparent); }
+.said .point :is(blockquote p, .point__cap, .point__by p) { color: var(--ink); }
+.said .point.is-on blockquote p { color: var(--back); }
+.said .point__by span + span { color: var(--mut); }
+.said .point__cap { padding: 7px 14px; background: var(--card); }
+@media (min-width: 800px) { .said .point { min-height: clamp(420px, 40vw, 860px); } .said .point__work { min-height: 0; } }
+
 /* =====================================================================
    A project's top row: the way back on the left and light or dark on the right, where Home has its name and its theme button.
    The menu stays at the bottom, as on every page.
