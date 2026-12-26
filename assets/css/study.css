@@ -379,53 +379,6 @@ html[data-theme="light"] .lab__logos .for-dark {
     translate: 0 30px;
   }
 }
-/* the way back and the switch sit at the top, the menu keeps its place at the bottom */
-.k :is(.sitenav__start, .sitenav__end) {
-  position: fixed;
-  top: max(14px, var(--sat) + 8px);
-  align-items: center;
-  gap: 8px;
-  height: 48px;
-}
-.k .sitenav__start {
-  left: max(14px, var(--sal) + 8px);
-}
-.k .sitenav__end {
-  right: max(14px, var(--sar) + 8px);
-}
-@media (min-width: 800px) {
-  .k :is(.sitenav__start, .sitenav__end) {
-    top: max(18px, var(--sat) + 8px);
-  }
-  .k .sitenav__start {
-    left: max(24px, var(--sal) + 8px);
-  }
-  .k .sitenav__end {
-    right: max(24px, var(--sar) + 8px);
-  }
-}
-@media (min-width: 800px) {
-  .k .sitenav__menu {
-    grid-column: 2;
-  }
-}
-.k .topnav__chip {
-  height: 48px;
-  padding: 0 18px 0 8px;
-  gap: 9px;
-}
-.k .topnav__chip img {
-  width: 32px;
-  height: 32px;
-}
-.k .topnav__chip .chip__text {
-  font-size: 14px;
-  line-height: 16px;
-}
-.k :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) {
-  width: 48px;
-  height: 48px;
-}
 /* pinned scenes */
 .pin {
   position: sticky;

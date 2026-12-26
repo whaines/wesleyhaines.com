@@ -18,7 +18,7 @@ GitHub Pages serves `name.html` at `/name`, so links are written without the ext
 
 The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page.
 
-The back arrow and the sun/moon stand at the top of every page but Home, and the menu at the bottom of all of them (the last part of `assets/css/site.css`). A press during a page change counts: the last one wins.
+Every page, in every layout and at every size, has the same two rows, and they never move. Top: the way back on the left (on Home, where there is nothing to go back to, its mark; the arrow again while a project is open), the sun/moon in the right corner, and on Home the shuffle button beside it. Bottom: Work, About and Inquiry, and nothing else. The rows' place is set once, in `--row-y`, `--row-l`, `--row-r` and `--row-b` (the last part of `assets/css/site.css`); Home's other layouts measure it on the page (`matchCorners` in `home-views.js`). During an inquiry the page's own bar and switch stay in front of the sheet (`lead` in `inquiry.js`), and only an on-screen keyboard takes the bar's place (`has-keys`). A press during a page change counts: the last one wins.
 
 ## Light and dark mode
 

@@ -25,7 +25,6 @@
         cur = n; deep = two; own = n === 'canvas'; keep(n); tell(n);
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
       };
-      api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
@@ -110,7 +109,6 @@
     clearInterval(landing); frame.classList.add('is-leaving'); over(false); shuf.classList.remove('is-away');
   }
   new MutationObserver(function () { if (api && api.ready) api.setTheme(root.dataset.theme); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-  addEventListener('scroll', function () { if (!root.classList.contains('has-views')) shuf.classList.toggle('is-away', scrollY > 60); }, { passive: true });
 
   /* ---------- Back from a project ----------
      Its picture is already here, over the bare paper, where it was on the project's page (index.html). Once the layout is ready its own

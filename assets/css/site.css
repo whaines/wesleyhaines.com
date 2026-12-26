@@ -898,7 +898,6 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .home-on::view-transition-new(root) { animation-play-state: running; }
 .goes-in .case .cs-header { animation: page-in .55s ease .3s both; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
-.goes-in .case .sitenav :is(.sitenav__start, .sitenav__end) { animation: page-in .5s ease .18s both; }
 /* The project's title travels from its card into the case-study heading (and back) */
 .m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-name: var(--vt-title); }
 .m-vt.vt-pair .cs-header__title[data-appear] { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -2305,12 +2304,6 @@ html:has(> .home), .home { background: #f6f5f9; }
 }
 @media (min-width: 2100px) { .home-ask { width: 380px; margin-bottom: 8px; font-size: 20px; line-height: 24px; } }
 
-/* At the top of Home the mark and the theme button are on the page itself, in its top corners. Once the greeting has scrolled away
-   they turn up in the menu's row, where About has them. */
-@media (min-width: 800px) {
-  .home .sitenav :is(.sitenav__start, .sitenav__end) { visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity .35s ease, translate .6s var(--ease), visibility 0s .35s; }
-  .home .sitenav.is-past :is(.sitenav__start, .sitenav__end) { visibility: visible; opacity: 1; translate: none; transition-delay: 0s; }
-}
 /* Pointing at a word: the rest of the sentence steps back, the word's picture leaves its place and opens into a card in the
    clearest space nearby, the page takes on the project's color, and the introduction gives way to the project's question
    (site.js; it only plays where there is a pointer that can hover). */
@@ -2469,30 +2462,50 @@ html:has(> .home), .home { background: #f6f5f9; }
 @media (min-width: 800px) { .said .point { min-height: clamp(420px, 40vw, 860px); } .said .point__work { min-height: 0; } }
 
 /* =====================================================================
-   The top row, on every page but Home: the way back on the left and light or dark on the right, where Home has its name and its theme button.
-   The menu stays at the bottom, as on every page.
+   One top row and one bottom row, on every page, in every layout, at every size and at all times.
+   Top: the way back on the left (Home has nowhere to go back to, so its mark stands there), light or dark in the right corner, and on Home the shuffle beside it.
+   Bottom: Work, About and Inquiry, and nothing else.
+   --row-y, --row-l and --row-r are the row's place. shuffle.css, inquiry.css and home-views.css (through matchCorners in home-views.js) use the same.
    ===================================================================== */
-:is(.case, .notfound) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, var(--sat) + 8px); align-items: center; gap: 8px; height: 48px; }
-:is(.case, .notfound) .sitenav__start { left: max(14px, var(--sal) + 8px); }
-:is(.case, .notfound) .sitenav__end { right: max(14px, var(--sar) + 8px); }
-:is(.case, .notfound) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
-:is(.case, .notfound) .sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
-:is(.case, .notfound) .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
-:is(.case, .notfound) .topnav__chip img { width: 32px; height: 32px; }
-:is(.case, .notfound) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
+:root { --row-y: max(14px, var(--sat) + 8px); --row-l: max(14px, var(--sal) + 8px); --row-r: max(14px, var(--sar) + 8px); --row-b: 48px; }
+@media (min-width: 800px) { :root { --row-y: max(18px, var(--sat) + 8px); --row-l: max(24px, var(--sal) + 8px); --row-r: max(24px, var(--sar) + 8px); } }
+@media (max-width: 349px) { :root { --row-b: 40px; } }
+.sitenav :is(.sitenav__start, .sitenav__end) { position: fixed; top: var(--row-y); align-items: center; gap: 8px; height: var(--row-b); }
+.sitenav .sitenav__start { left: var(--row-l); }
+.sitenav .sitenav__end { right: var(--row-r); }
+:is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: var(--row-b); height: var(--row-b); }
+.sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
+.sitenav .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
+.sitenav .topnav__chip img { width: 32px; height: 32px; }
+.sitenav .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
 @media (min-width: 800px) {
-  :is(.case, .notfound) :is(.sitenav__start, .sitenav__end) { top: max(18px, var(--sat) + 8px); }
-  :is(.case, .notfound) .sitenav__start { left: max(24px, var(--sal) + 8px); }
-  :is(.case, .notfound) .sitenav__end { right: max(24px, var(--sar) + 8px); }
-  :is(.case, .notfound) .sitenav__menu { grid-column: 2; }
+  .sitenav .sitenav__menu { grid-column: 2; }
+  /* Home's own mark and name, and its switch, are in the same two corners, and stay there as the page scrolls */
+  .home :is(.home-me, .home-theme) { position: fixed; z-index: 21; top: var(--row-y); margin: 0; }
+  .home .home-me { left: var(--row-l); } .home .home-theme { right: calc(var(--row-r) + var(--bar, 0px)); }
+  .home .home-me__roll { transition: opacity .4s ease; } .home:has(.sitenav.is-past) .home-me__roll { opacity: 0; visibility: hidden; }   /* the name leaves the row to what scrolls under it */
+  .home .sitenav :is(.sitenav__start, .sitenav__end) { display: none; }
 }
-@media (max-width: 799px) { :is(.case, .notfound) .page { padding-top: 78px; } }   /* what comes first starts below the row */
+@media (max-width: 799px) {
+  :is(.case, .notfound) .page { padding-top: 78px; }   /* what comes first starts below the row */
+  .home .home-hello { margin-left: calc(var(--row-b) + 10px); max-width: calc(100vw - 3 * var(--row-b) - 62px); }   /* the greeting is in the row, between the mark and the buttons */
+}
+/* During an inquiry the page's own bar and its switch stay where they are, in front of it (inquiry.js) */
+.has-inquiry .sitenav.sitenav { z-index: 61; }
+.has-inquiry .sitenav.sitenav::before, .has-inquiry .sitenav.sitenav::after { display: none; }
+.sitenav__start { transition: opacity .3s ease; }
+.has-inquiry .sitenav .sitenav__start { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .3s ease .3s, visibility 0s .6s; }   /* the inquiry's own back arrow has taken its place by then */
+.has-inquiry .home .sitenav .sitenav__end { display: flex; }
+.has-inquiry .home .home-main .home-theme { visibility: hidden; }
+.has-keys .sitenav__menu { opacity: 0; visibility: hidden; }   /* the on-screen keyboard has the bottom of the window */
+.sitenav .sitenav__menu { transition: opacity .25s ease; }
 /* What scrolls under the row goes soft first, as it does at the bottom of the window */
-:is(.case, .notfound) .sitenav::before {
-  content: ""; position: fixed; inset: 0 0 auto; height: 88px; pointer-events: none;
+:is(.case, .notfound, .home) .sitenav::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: 88px; pointer-events: none; transition: opacity .6s ease;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
   -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent); mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent);
 }
+.home .sitenav:not(.is-past)::before { opacity: 0; }   /* nothing has scrolled under it yet */
 /* On a phone or a tablet the page runs up under the clock and the battery. The top of the window is then the same glass as the bottom: the page's own color
    and a blur, both strongest at the edge and gone below the row */
 .case .page { border-top: var(--sat) solid transparent; }

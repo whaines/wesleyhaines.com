@@ -19,6 +19,7 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ICON = {
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>',
     x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>',
     tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>',
@@ -142,19 +143,39 @@
   });
 
   var el = document.createElement('div');
-  el.className = 'inq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'inq-heading');
+  el.className = 'inq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'inq-heading');
   el.innerHTML = '<div class="inq__light" aria-hidden="true"></div><div class="inq__silk" aria-hidden="true"></div>'
-    + '<form class="inq__form" novalidate autocomplete="on"><input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="inq__top"><span class="inq__me" aria-hidden="true">' + '<img class="for-light" src="assets/img/frame-20d020.webp" alt="" loading="lazy"><img class="for-dark" src="assets/img/frame-3579ea.webp" alt="" loading="lazy">' + '</span>'
+    + '<form class="inq__form" novalidate autocomplete="on"><input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true"><div class="inq__top"><button type="button" class="inq__x sitenav__back" aria-label="Close the inquiry">' + ICON.back + '</button>' + (PAGE ? '<a class="inq__me" href="./" aria-label="Wesley Haines, home">Wesley Haines</a>' : '')
     + '<fieldset class="inq__kinds"><legend class="sr-only">What is this about?</legend><div>' + ORDER.map(function (id) {
       return '<label class="inq__kind q-' + KINDS[id].c + '"><input type="radio" name="kind" value="' + id + '"><span>' + KINDS[id].label + '</span></label>'; }).join('') + '</div></fieldset>'
-    + '<button type="button" class="inq__x" aria-label="Close">' + ICON.x + '</button></div>'
+    + '</div>'
     + '<div class="inq__stage"><div class="inq__first"><h2 class="inq__hi" id="inq-heading" tabindex="-1">What brings you here?</h2>' + away('p') + cards() + '</div>'
     + '<div class="inq__write" hidden>' + away('p') + '<p class="inq__line"></p><div class="inq__gist" data-f></div></div>'
     + '<div class="inq__sent" hidden></div></div>'
     + '<div class="inq__foot"><p class="inq__mail">Prefer email? <a class="inq__link" data-mail href="">Write to me directly</a></p>'
     + '<div class="inq__left"><span class="inq__rays" aria-hidden="true"></span><p class="inq__status"><b></b><span></span></p></div><button type="submit" class="inq__send">Send</button></div></form>'
     + '<fieldset class="inq__menu"></fieldset><div class="inq__tip"></div><p class="sr-only" aria-live="polite" data-live></p>';
-  if (PAGE) { var me = el.querySelector('.inq__me'), home = document.createElement('a'); home.className = 'inq__me'; home.href = './'; home.setAttribute('aria-label', 'Wesley Haines, home'); home.innerHTML = me.innerHTML + 'Wesley Haines'; me.replaceWith(home); }
+  // The page's own bar and its light switch stay in front of the sheet: Work, About and Inquiry are always at the bottom, and the top row is a way back and the switch
+  var nav = document.querySelector('.sitenav'), items = nav && nav.querySelector('.sitenav__menu'), hereWas = null;
+  if (nav) nav.setAttribute('data-over-inquiry', '');
+  function lead(on) {
+    if (!nav) return;
+    var pill = items.querySelector('[data-inquiry]'), cur = items.querySelector('[aria-current]');
+    if (on) {
+      nav.dataset.wasInert = nav.inert ? '1' : ''; nav.inert = false;
+      if (cur !== pill) { hereWas = cur && [cur, cur.getAttribute('aria-current')]; if (cur) cur.removeAttribute('aria-current'); pill.setAttribute('aria-current', 'true'); }
+    } else {
+      nav.inert = nav.dataset.wasInert === '1'; pill.removeAttribute('aria-current');
+      if (hereWas) hereWas[0].setAttribute('aria-current', hereWas[1]); hereWas = null;
+    }
+    items.dispatchEvent(new Event('nav:here'));   // the highlight goes along (site.js)
+  }
+  // The bar's link to the page underneath just puts the sheet away
+  if (nav && !PAGE) nav.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href]');
+    if (el.hidden || !a || a.matches('[data-inquiry]') || e.metaKey || e.ctrlKey || e.shiftKey || a.pathname !== location.pathname) return;
+    e.preventDefault(); e.stopPropagation(); close();
+  }, true);
   document.body.appendChild(el);
   var veil = document.createElement('div'); veil.className = 'inq-veil'; veil.hidden = true; veil.setAttribute('aria-hidden', 'true'); veil.setAttribute('data-over-inquiry', ''); document.body.appendChild(veil);
   var $ = function (s, r) { return (r || el).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || el).querySelectorAll(s)); };
@@ -317,7 +338,7 @@
     p.setAttribute('aria-expanded', 'true'); glow(id);
     // while the choices are open the sentence holds still: trying one out never moves the line it is on
     if (!phone() && stage.scrollHeight <= stage.clientHeight + 1) { held = true; stage.style.paddingTop = write.offsetTop + 'px'; stage.style.alignContent = 'start'; }
-    if (phone()) stage.style.paddingBottom = Math.max(20, menu.offsetHeight - $('.inq__foot').offsetHeight + 40) + 'px';
+    if (phone()) stage.style.paddingBottom = Math.max(20, menu.offsetHeight + 78 - $('.inq__foot').offsetHeight + 40) + 'px';
     put(); void menu.offsetWidth; menu.classList.add('is-open'); el.classList.add('is-choosing'); keep(p);
     setTimeout(function () { if (openFor === p) put(); }, 360);
     if (keyboard) { var r = $('input:checked', menu) || $('input', menu); r.focus({ preventScroll: true }); }
@@ -458,15 +479,19 @@
   });
   document.addEventListener('keydown', function (e) {
     if (el.hidden) return;
-    if (e.key === 'Escape') { e.preventDefault(); if (openFor) closeMenu(true, true); else close(); return; }
+    if (e.key === 'Escape') { if (nav && nav.querySelector('.viewall.is-open')) return; e.preventDefault(); if (openFor) closeMenu(true, true); else close(); return; }
     if (e.key !== 'Tab') return;
-    var f = $$('input, textarea, button, a[href], [tabindex="0"]').filter(function (n) { return n.offsetWidth && !n.disabled && getComputedStyle(n).visibility !== 'hidden'; }), a = document.activeElement;
+    var q = 'input, textarea, button, a[href], [tabindex="0"]', f = (nav ? $$(q, nav) : []).concat($$(q)).filter(function (n) { return n.offsetWidth && !n.disabled && getComputedStyle(n).visibility !== 'hidden'; }), a = document.activeElement;
     if (!f.length) return;
-    if (e.shiftKey && (a === f[0] || !el.contains(a))) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (a === f[f.length - 1] || !el.contains(a))) { e.preventDefault(); f[0].focus(); }
+    var out = !el.contains(a) && !(nav && nav.contains(a));
+    if (e.shiftKey && (a === f[0] || out)) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (a === f[f.length - 1] || out)) { e.preventDefault(); f[0].focus(); }
   });
+  var tall = { w: 0, h: 0 };
   function relayout() {
     if (el.hidden) return;
     var vv = window.visualViewport; if (vv && phone()) { el.style.setProperty('--vvh', vv.height + 'px'); el.style.setProperty('--vvt', vv.offsetTop + 'px'); } else { el.style.removeProperty('--vvh'); el.style.removeProperty('--vvt'); }
+    if (tall.w !== innerWidth) tall = { w: innerWidth, h: 0 }; tall.h = Math.max(tall.h, innerHeight);
+    root.classList.toggle('has-keys', !!vv && phone() && vv.scale < 1.05 && vv.height < tall.h - 160);   // the on-screen keyboard is up: it has the bar's place
     if (!phone() && el.classList.contains('is-steps')) { el.classList.remove('is-steps'); progress(); }
     if (!write.hidden) { $$('.blank input', line).forEach(size); grow(); }
     if (held) { closeMenu(true); } else put();
@@ -495,12 +520,12 @@
     leaving = false;
     if (Date.now() - off < 1500) window.stop();
     var d = load(); if (d) { S.kind = d.kind; S.from = d.from; S.v = d.v; }
-    source = o.source || null; came = document.activeElement; if (PAGE) $('.inq__x').setAttribute('aria-label', 'Close, and go to the site');
+    source = o.source || null; came = document.activeElement; if (PAGE) $('.inq__x').setAttribute('aria-label', 'Back to the site');
     if (o.kind) S.kind = o.kind; if (o.from) S.from = o.from; if (o.help) S.v.help = o.help;
     var bar = innerWidth - root.clientWidth; root.style.overflow = 'hidden'; if (bar > 0) document.body.style.paddingRight = bar + 'px';
     el.classList.remove('is-sent', 'is-sending', 'is-writing'); sent.hidden = true; el.hidden = false; relayout();
     Array.prototype.forEach.call(document.body.children, function (n) { if (n !== el && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) && !n.hasAttribute('data-over-inquiry')) { n.dataset.wasInert = n.inert ? '1' : ''; n.inert = true; n.classList.add('is-behind'); } });
-    root.classList.add('has-inquiry'); var opening;
+    root.classList.add('has-inquiry'); lead(true); var opening;
     if (source) tint(source);
     if (source && !reduce()) {   // the bar's own glass grows out of what was pressed, over the blurred page, and the sheet comes up inside it as it goes
       veil.hidden = false; veil.getAnimations().forEach(function (x) { x.cancel(); });
@@ -528,6 +553,7 @@
     if (pushed && !popped) { pushed = false; try { history.back(); } catch (e) {} } pushed = false;
     var r = source && source.isConnected && source.getBoundingClientRect(), seen = r && r.width && r.bottom > 0 && r.top < innerHeight && !quiet, a;
     Array.prototype.forEach.call(document.body.children, function (n) { if (n.dataset && n.dataset.wasInert === '') { n.inert = false; } if (n.dataset) delete n.dataset.wasInert; });
+    lead(false); root.classList.remove('has-keys');
     el.getAnimations().forEach(function (x) { x.cancel(); });
     if (seen && !reduce()) {
       tint(source); veil.hidden = false; veil.getAnimations().forEach(function (x) { x.cancel(); });

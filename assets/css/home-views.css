@@ -1285,10 +1285,10 @@ body:not(.is-open):not(.is-down) .paper {
 .homeb {
   position: fixed;
   z-index: 100;
-  left: 24px;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 8px);
-  width: 48px;
-  height: 48px;
+  left: var(--mark-x, 24px);
+  top: var(--row-y, 18px);
+  width: var(--row-b, 48px);
+  height: var(--row-b, 48px);
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -1316,8 +1316,8 @@ body:not(.is-open):not(.is-down) .paper {
 .badge {
   position: fixed;
   z-index: 100;
-  left: 24px;
-  top: max(18px, env(safe-area-inset-top));
+  left: var(--mark-x, 24px); /* the top row's place, measured on the page itself (matchCorners in home-views.js) */
+  top: var(--row-y, 18px);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1352,7 +1352,7 @@ body:not(.is-open):not(.is-down) .paper {
   mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
 }
 .roll {
-  font-size: 32px;
+  font-size: 28px;
   height: 48px;
   overflow: hidden;
   line-height: 48px;
@@ -1380,10 +1380,10 @@ body:not(.is-open):not(.is-down) .paper {
 .theme {
   position: fixed;
   z-index: 100;
-  right: 80px;
-  top: max(18px, env(safe-area-inset-top));
-  width: 48px;
-  height: 48px;
+  right: var(--theme-x, 24px);
+  top: var(--row-y, 18px);
+  width: var(--row-b, 48px);
+  height: var(--row-b, 48px);
   border-radius: 50%;
   background: linear-gradient(135deg, #f3a323, #edca4c);
   color: #fff;
@@ -1417,17 +1417,16 @@ html:not([data-theme="dark"]) .fd {
   animation: none;
   mix-blend-mode: normal;
 }
-@media (min-width: 800px) {
-  .is-down:not(.is-open) .badge,
-  .is-down:not(.is-open) .theme {
-    transform: translateY(-90px);
-    opacity: 0;
-    visibility: hidden;
-    transition:
-      transform 0.7s var(--ease),
-      opacity 0.4s,
-      visibility 0s 0.4s;
-  }
+/* The way back takes the mark's place while a project is open, and the name leaves the row to what scrolls under it */
+.is-open .badge {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+.is-past .roll {
+  opacity: 0;
 }
 @media (max-width: 900px) {
   .roll {
@@ -1448,21 +1447,13 @@ html:not([data-theme="dark"]) .fd {
     height: 44px;
     top: 4px;
   }
-  .badge {
-    left: 14px;
-    top: auto;
-    bottom: max(20px, env(safe-area-inset-bottom));
-  }
-  .badge .pics {
-    width: 48px;
+  .badge .pics,
+  .badge .sun {
+    width: var(--row-b, 48px);
+    height: var(--row-b, 48px);
   }
   .badge .pics > img {
     display: none;
-  }
-  .theme {
-    right: 14px;
-    top: auto;
-    bottom: max(20px, env(safe-area-inset-bottom));
   }
   .focus .act {
     margin-top: 18px;
@@ -1657,9 +1648,20 @@ html:not([data-theme="dark"]) .fd {
 .dock .t + .t {
   margin-left: 2px;
 }
+/* The same bar as on every other page, to the pixel: its words are the site's body style (site.css) */
 @media (min-width: 800px) {
   .navart {
     margin: 0 var(--r, 0px) 0 var(--l, 0px);
+  }
+  .dock .t {
+    max-width: none;
+    font-size: clamp(16px, 15.26px + 0.19vw, 25px);
+    letter-spacing: -0.03em;
+  }
+}
+@media (min-width: 1800px) {
+  .dock .t {
+    font-size: clamp(20px, 1.1vw, 26px);
   }
 }
 @media (max-width: 799px) {
@@ -1673,10 +1675,6 @@ html:not([data-theme="dark"]) .fd {
     height: 54px;
     top: 4px;
     border-radius: 24px;
-  }
-  .badge,
-  .theme {
-    bottom: 19px !important;
   }
   .dock .t {
     --art: 28px;
@@ -1699,17 +1697,16 @@ html:not([data-theme="dark"]) .fd {
   }
 }
 @media (max-width: 379px) {
-  .badge {
-    left: 8px !important;
-  }
-  .theme {
-    right: 8px !important;
-  }
   .dock .t {
     width: clamp(46px, (100vw - 132px)/3, 76px);
   }
   .dock .t + .t {
     margin-left: 0;
+  }
+}
+@media (max-width: 349px) {
+  .dock .t {
+    width: clamp(46px, (100vw - 116px)/3, 76px);
   }
 }
 /* Taking over from the sentence: nothing plays until Home asks for it */
@@ -1777,23 +1774,6 @@ html:not([data-theme="dark"]) .fd {
 }
 /* The corner buttons on phones, as they are on the rest of the site */
 @media (max-width: 799px) {
-  .homeb {
-    left: var(--mark-x, max(20px, 50% - 173px));
-    bottom: 19px;
-  }
-  .badge {
-    transition: opacity 0.3s;
-  }
-  .is-open .badge {
-    opacity: 0;
-    visibility: hidden;
-  }
-  .badge {
-    left: var(--mark-x, max(20px, 50% - 173px)) !important;
-  }
-  .theme {
-    right: var(--theme-x, max(20px, 50% - 173px)) !important;
-  }
   .badge .sun {
     background: radial-gradient(60% 90% at var(--lg-x) 0%, var(--spec), transparent 70%), var(--tint), linear-gradient(var(--body), var(--body));
     -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(var(--bright));
@@ -1801,8 +1781,8 @@ html:not([data-theme="dark"]) .fd {
     box-shadow: var(--rim), var(--drop);
   }
   .badge .sun i {
-    width: 34px;
-    height: 34px;
+    width: 70%;
+    height: 70%;
     background: var(--ink);
     -webkit-mask-image: url(../icons/sunburst.svg);
     mask-image: url(../icons/sunburst.svg);
@@ -2538,7 +2518,7 @@ html[data-theme="dark"] {
   position: fixed;
   z-index: 60;
   left: 50%;
-  top: max(18px, env(safe-area-inset-top));
+  top: var(--row-y, 18px);
   height: 48px;
   padding: 4px;
   display: flex;
@@ -2616,6 +2596,15 @@ html[data-theme="dark"] {
   padding: 0 14px;
   white-space: nowrap;
 }
+.tools .tools__t svg {
+  display: none;
+}
+.is-m .tools__t span {
+  display: none;
+}
+.is-m .tools .tools__t svg {
+  display: block;
+}
 .tools__say {
   overflow: hidden;
   white-space: nowrap;
@@ -2634,20 +2623,37 @@ html[data-theme="dark"] {
   padding: 0;
   opacity: 0;
 }
+/* Phones: in the row, between the mark and the two buttons. The two tools stand there alone until there is something to undo or to tidy up. */
 .is-m .tools {
-  left: 14px;
-  top: max(14px, env(safe-area-inset-top));
-  translate: 0 -14px;
+  left: calc((100vw - var(--row-b, 48px) - 8px) / 2);
+  height: var(--row-b, 48px);
+  gap: 0;
 }
-.is-m.is-canvas:not(.is-open):not(.is-down) .tools {
-  translate: none;
+.is-m .tools :is(button, .tools__t) {
+  min-width: 0;
+  width: min(46px, (100vw - 3 * var(--row-b, 48px) - 60px) / 4);
+  height: calc(var(--row-b, 48px) - 8px);
+  padding: 0;
+  transition:
+    width 0.6s var(--ease),
+    background 0.25s,
+    opacity 0.3s;
+}
+.is-m .tools i {
+  display: none;
+}
+.is-m .tools button:disabled {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
 }
 
-/* Into a project's own page: the words leave; the picture, the color and the bar stay for the next page to begin with (leave() in home-views.js) */
+/* Into a project's own page: the words leave; the picture, the color, the bar, the way back and the switch stay for the next page to begin with (leave() in home-views.js) */
 .focus .btn svg {
   rotate: 45deg; /* it goes on, in the same window */
 }
-.is-going :is(.focus, .badge, .theme, .homeb, .voice, .hello, .sky, .paper, .card .name, .card .meta) {
+.is-going :is(.focus, .badge, .voice, .hello, .sky, .paper, .card .name, .card .meta) {
   opacity: 0 !important;
   transition: opacity 0.18s ease !important;
 }
@@ -2671,7 +2677,26 @@ html[data-theme="dark"] {
   }
 }
 
-/* On phones and tablets the page passes under a soft glass at the top once it scrolls, as on the project pages (site.css) */
+/* The page passes under a soft glass at the top once it scrolls, as on the project pages (site.css). On phones and tablets that carries the page's color too. */
+@media (min-width: 800px) and (hover: hover) {
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: 44;
+    inset: 0 0 auto;
+    height: 88px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+    -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / 0.72) 45%, transparent);
+    mask-image: linear-gradient(#000 10%, rgb(0 0 0 / 0.72) 45%, transparent);
+  }
+  .is-past:not(.is-open)::before {
+    opacity: 1;
+  }
+}
 @media (max-width: 799px), (hover: none) {
   body,
   body::before {
