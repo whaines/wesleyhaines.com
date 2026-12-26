@@ -40,18 +40,27 @@
     try { localStorage.setItem('theme', t); } catch (e) {}
     bars();
   }
+  /* Every press counts: `want` is the theme asked for last. The fade is a picture of the page before, taken by the browser and laid over the new one.
+     It can be slow to take and it covers the button, so a press during a fade ends it, and the theme never waits longer than LATE for it. */
+  var want = null, fade = null, LATE = 350;
+  function arrive() { if (root.dataset.theme !== want) setTheme(want); }
+  function flip() {
+    want = (want || root.dataset.theme) === 'dark' ? 'light' : 'dark';
+    if (fade) { fade.skipTransition(); arrive(); return; }
+    if (!on('wipe') || !document.startViewTransition || document.hidden) { arrive(); return; }
+    root.classList.add('theme-dissolve');
+    var t, late, off = function () { clearTimeout(late); if (fade === t) fade = null; root.classList.remove('theme-dissolve'); arrive(); bars(); };
+    try { t = fade = document.startViewTransition(arrive); } catch (e) { off(); return; }
+    late = setTimeout(function () { if (root.dataset.theme !== want) { t.skipTransition(); arrive(); } }, LATE);
+    t.ready.catch(function () {});   // skipped: nothing to say
+    t.finished.then(off, off);
+  }
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-theme-toggle]');
-    if (!btn) return;
-    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    if (!on('wipe') || !document.startViewTransition) { setTheme(next); return; }
-    var go = function () {
-      root.classList.add('theme-dissolve');
-      var t = document.startViewTransition(function () { setTheme(next); });
-      var off = function () { root.classList.remove('theme-dissolve'); bars(); };
-      t.finished.then(off, off);
-    };
-    go();
+    if (e.target.closest && e.target.closest('[data-theme-toggle]')) { flip(); return; }
+    // the picture that fades can take the press itself: was it on the button?
+    if (fade && e.target === root && [].some.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
+      var r = b.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    })) flip();
   });
 
   /* ---------- "View All" project menu ---------- */
