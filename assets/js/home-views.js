@@ -452,8 +452,12 @@
     'nk',
     'vx',
     'nv',
+    'fx',
+    'tz',
+    'ex',
+    'ey',
   ];
-  var HARD = ['x', 'y', 'w', 'h', 'r', 'rad', 'ax', 'ay', 'aw', 'nx', 'ny', 'ns', 'nr', 'fl', 'pv', 'mdx', 'mdy']; // what a moving layout decides outright, once a card has landed in it
+  var HARD = ['x', 'y', 'w', 'h', 'r', 'rad', 'ax', 'ay', 'aw', 'nx', 'ny', 'ns', 'nr', 'fl', 'pv', 'mdx', 'mdy', 'fx', 'tz', 'ex', 'ey']; // what a moving layout decides outright, once a card has landed in it
   var FAST = { o: 1, no: 1, mo: 1, go: 1, qo: 1 },
     NAME = { nx: 1, ny: 1, ns: 1, nr: 1, nc: 1, nk: 1, nv: 1, nq: 1 }; // a name fades out, and in again where it is going
   function T0(o) {
@@ -497,6 +501,10 @@
       nk: 0,
       vx: 0, // how far one that lies back leans to the side, and its name
       nv: 0,
+      fx: 0, // turned about its middle line lying down (fl is the same about the upright one), and how far off it stands
+      tz: 0,
+      ex: 0, // where it is seen from, measured from its own middle
+      ey: 0,
       z: 1,
       tilt: 0,
     };
@@ -1275,6 +1283,388 @@
       keys: function (d) {
         pick((sel + d + N) % N);
         cards[sel].el.focus({ preventScroll: true });
+      },
+    },
+
+    /* The same cards standing on their edges, like doors left ajar; the one in front faces you with its work, its name and its question. On
+       an upright screen they lie above and below it instead. It opens with the hand of cards, which sweeps into the stack. One number, `at`,
+       says which card is in front (2.4 is on its way from the third to the fourth), and `goal` is where it is going. A drag, a swipe, the
+       wheel, the arrow keys or a press on an edge turn it, and it goes on by itself. A press on the front card goes to the project. */
+    turn: {
+      scene: 'turn',
+      solo: true,
+      free: true,
+      swipe: true,
+      direct: true,
+      at: 0,
+      goal: 0,
+      v: 0,
+      fan: 0,
+      shut: 0, // when the hand closed
+      rest: 2000, // how long each project stays in front
+      enter: function (was) {
+        // the shade that falls on a card as it turns away, and the light that crosses it on the way
+        cards.slice(0, N).forEach(function (c) {
+          if (c.dim) return;
+          c.dim = c.face.appendChild(el('i', 'turn__dim'));
+          c.ray = c.face.appendChild(el('i', 'turn__ray'));
+        });
+        this.put(sel);
+        this.fan = 0;
+        this.t = this.l = performance.now();
+        if (was && !RM) this.open();
+      },
+      leave: function () {
+        this.fan = 0;
+        this.held = null;
+        clearTimeout(this.w);
+        body.classList.remove('is-fan');
+        cards.slice(0, N).forEach(function (c) {
+          put(c, 'ao', c.art, 'opacity', '');
+          put(c, 'dim', c.dim, 'opacity', '0');
+          put(c, 'ray', c.ray, 'opacity', '0');
+          c.nm.style.removeProperty('--tag');
+          c.s.qo.v = c.s.qo.u = c.mw = 0;
+        });
+      },
+      open: function () {
+        this.put((sel = 0));
+        this.fan = performance.now();
+        body.classList.add('is-fan');
+      },
+      hand: function (now) {
+        return LAY.gallery.hand.call(this, now);
+      },
+      close: function (now) {
+        this.fan = 0;
+        this.shut = this.t = now;
+        this.put(sel);
+        body.classList.remove('is-fan');
+        soften = now + 1200;
+        cards.forEach(function (c) {
+          c.at = 0;
+          c.far = true;
+        });
+        glides(now, 980, 26);
+      },
+      put: function (i) {
+        this.at = this.goal = i;
+        this.v = 0;
+        this.held = null;
+      },
+      go: function (i) {
+        this.goal = Math.round(this.goal) + this.off(i, Math.round(this.goal));
+        this.t = performance.now() + 900;
+      },
+      // how many cards away, the short way round
+      off: function (i, at) {
+        return ((((i - at + N / 2) % N) + N) % N) - N / 2;
+      },
+      geo: function () {
+        var W = V.W,
+          up = V.H > W * 1.02,
+          pad = W >= 700,
+          low = beside() - (V.low ? 12 : pad ? 14 : 8),
+          top = V.phone ? V.top + (up ? 66 : 54) : V.top + (V.low ? 8 : 10),
+          room = low - top,
+          w,
+          h,
+          g;
+        if (up) {
+          w = Math.min(W - 2 * V.m, room * (pad ? 0.68 : 0.62));
+          h = Math.min(room * (pad ? 0.77 : 0.74), w * 1.36);
+        } else {
+          h = Math.min(room, W * 0.42, V.W > 2100 ? 1100 : 860);
+          w = Math.min(h * 1.56, W * (W < 1100 ? 0.74 : 0.66));
+        }
+        g = G = { up: up, w: w, h: h, cx: W / 2, cy: top + room / 2, P: w * (up ? 3.6 : 2.2), rad: clamp(w * 0.042, 18, 40), art: [], nm: [] };
+        if (up) g.strip = ((room - h) / 2) * 0.62;
+        else g.edge = clamp((W - w) / 2, 40, 420);
+        g.pad = up ? (pad ? 36 : 22) : w * 0.052;
+        g.foot = up ? (pad ? 34 : 22) : h * 0.08;
+        g.ask = up ? clamp(w * 0.036, 15, 21) : clamp(w * 0.0195, 13, 30);
+        g.btn = !up && h > 420;
+        g.q = up || h > 300;
+        stage.style.setProperty('--turn-l', g.pad + 'px');
+        stage.style.setProperty('--turn-b', g.foot + 'px');
+        stage.style.setProperty('--turn-q', g.ask + 'px');
+        body.classList.toggle('turn-up', up);
+        body.classList.toggle('turn-btn', g.btn);
+        for (var i = 0; i < N; i++) {
+          var c = cards[i],
+            study = D[i].study,
+            mh,
+            ns = up ? Math.min(w * 0.165, 104, (w - 2 * g.pad - (study ? 84 : 0)) / NW[i]) : Math.min(h * 0.19, w * 0.125, (w * 0.4) / NW[i]);
+          c.mw = 0;
+          mh = g.q ? moreH(i, up ? w - 2 * g.pad : w * 0.37) : 0;
+          var ny = h - g.foot - mh - ns * (up ? 1.12 : 1.16);
+          g.nm[i] = { x: g.pad - ns * 0.02, y: ny, s: ns };
+          c.nm.style.setProperty('--tag', (100 / ns).toFixed(3));
+          g.art[i] = up ? [w * 0.07, h * 0.045, w * 0.86, ny - h * 0.045 - ns * 0.02] : [w * 0.46, h * 0.05, w * 0.5, h * 0.9];
+        }
+      },
+      // where a card stands, that far from the front
+      stand: function (i, d) {
+        var ad = Math.abs(d),
+          s = d < 0 ? -1 : 1,
+          e = ease2(Math.min(ad, 1)),
+          r = Math.max(0, ad - 1),
+          near = clamp(1 - ad, 0, 1),
+          a = G.art[i],
+          n = G.nm[i],
+          t = T0({
+            x: G.cx,
+            y: G.cy,
+            w: G.w,
+            h: G.h,
+            rad: G.rad,
+            pv: G.P,
+            att: 0,
+            sh: 1,
+            up: 1, // the work keeps its shape while the card narrows
+            whole: true,
+            hard: !glide,
+            tilt: near > 0.98 && !G.up ? 0.55 : 0,
+            z: 60 - Math.round(ad * 10),
+            zn: 1,
+          });
+        if (G.up) {
+          t.y += s * ((G.h + G.strip) * 0.5 * e + G.strip * 0.42 * r);
+          t.fx = s * 66 * e;
+          t.tz = -90 * e - 46 * r;
+          t.sq = 1 - e * (1 - clamp((G.strip / G.h) * 2.3, 0.15, 0.6));
+          t.o = 1 - clamp((ad - 2.15) / 0.7, 0, 1);
+        } else {
+          t.x += s * ((G.w * 0.5 + G.edge * 0.46) * e + r * G.edge * 0.26);
+          t.fl = -s * 72 * e;
+          t.tz = -G.w * 0.1 * e - G.w * 0.035 * r;
+          t.sx = 1 - e * (1 - clamp((G.edge / G.w) * 1.5, 0.2, 0.5));
+          t.o = 1 - clamp((ad - 3.1) / 0.8, 0, 1);
+        }
+        t.ex = G.cx - t.x;
+        t.ey = G.cy - t.y;
+        // the work, the name and the question keep to the middle of the card as it narrows. The work stands off the paper, so it shifts against it
+        artIn(t, i, a[0], a[1], a[2], a[3]);
+        t.aw *= 1 - e * 0.24;
+        t.ax = t.ax * (1 - e) + (G.up ? 0 : s * e * 26);
+        t.ay *= 1 - e * 0.6;
+        t.nx = t.x - G.w / 2 + n.x;
+        t.ny = t.y - G.h / 2 + n.y;
+        t.ns = n.s;
+        t.no = ease2(clamp((near - 0.55) / 0.45, 0, 1));
+        t.qo = G.q && !(performance.now() < this.shut + 760) ? (t.no > 0.02 ? 0.375 + t.no * 0.625 : 0) : 0;
+        return t;
+      },
+      place: function (now) {
+        if (this.fan) {
+          if (piled) this.fan = now; // the deck is still being shuffled
+          if (open >= 0) this.fan = now - 9000;
+          var age = now - this.fan;
+          if (
+            age < 1480 ||
+            (age < 3000 &&
+              cards.some(function (c) {
+                return c.i < N && (c.far || Math.abs(c.s.fl.v) > 4); // a slow device: everyone gets to be seen all the same
+              }))
+          ) {
+            this.l = now;
+            return this.hand(now);
+          }
+          this.close(now);
+        }
+        var dt = clamp((now - this.l) / 1000, 0, 0.05),
+          n = 4,
+          k = this.held ? 420 : 62;
+        this.l = now;
+        if (busy(now) || kb || this.held || glide) this.t = Math.max(this.t, now - this.rest * 0.55);
+        if (!RM && open < 0 && !glide && !piled && now - this.t > this.rest && document.visibilityState !== 'hidden') {
+          this.t = now;
+          this.goal = Math.round(this.goal) + 1;
+        }
+        if (RM || glide) {
+          this.at = this.goal;
+          this.v = 0;
+        } else
+          while (n--) {
+            this.v += ((k * (this.goal - this.at) - 2 * Math.sqrt(k) * this.v) * dt) / 4;
+            this.at += (this.v * dt) / 4;
+          }
+        if (Math.abs(this.goal - this.at) < 2e-4 && Math.abs(this.v) < 2e-3) {
+          this.at = this.goal;
+          this.v = 0;
+        }
+        var front = ((Math.round(this.goal) % N) + N) % N;
+        if (open < 0 && front !== sel) {
+          sel = front;
+          if (P.on && !P.touch && !kb) this.look = true; // the cards moved, not the pointer
+        }
+        var out = [];
+        for (var i = 0; i < N; i++) out.push(this.stand(i, this.off(i, this.at)));
+        return out;
+      },
+      after: function () {
+        var now = performance.now(),
+          me = this,
+          q = this.fan || piled ? 0 : glide ? ease2(clamp((now - this.shut) / 900, 0, 1)) : 1;
+        cards.slice(0, N).forEach(function (c) {
+          var d = me.off(c.i, me.at),
+            ad = c.i === open ? 0 : Math.abs(d),
+            e = ease2(Math.min(ad, 1)) * q;
+          put(c, 'ao', c.art, 'opacity', F(1 - ease2(clamp((ad - 0.46) / 0.36, 0, 1)) * q));
+          put(c, 'dim', c.dim, 'opacity', F(e));
+          put(c, 'dimf', c.dim, '--from', G.up ? (d < 0 ? '180deg' : '0deg') : d < 0 ? '270deg' : '90deg');
+          put(c, 'ray', c.ray, 'opacity', F(4 * e * (1 - e)));
+        });
+        if (this.look && Math.abs(this.goal - this.at) < 0.02) {
+          this.look = false;
+          if (open < 0 && P.on) setHov(hit());
+        }
+        if (hov === sel && open < 0) prep(sel); // someone is about to go in
+      },
+      // the corners of a card on the page, as they are seen
+      seen: function (i) {
+        var t = cards[i].T,
+          a = t.fl * rad,
+          b = t.fx * rad;
+        return [
+          [-1, -1],
+          [1, -1],
+          [1, 1],
+          [-1, 1],
+        ].map(function (q) {
+          var u = (q[0] * t.w * t.sx) / 2,
+            v = (q[1] * t.h * t.sq) / 2,
+            z = t.tz - u * Math.sin(a) + v * Math.sin(b),
+            m = G.P / (G.P - z);
+          return [G.cx + (t.x - G.cx + u * Math.cos(a)) * m, G.cy + (t.y - G.cy + v * Math.cos(b)) * m];
+        });
+      },
+      hit: function (x, y) {
+        if (this.fan || glide || this.held) return -1;
+        var best = -1,
+          z = -1;
+        for (var i = 0; i < N; i++) {
+          var t = cards[i].T;
+          if (t.o < 0.3 || t.z <= z) continue;
+          var q = this.seen(i),
+            all = q.every(function (p, j) {
+              var o = q[(j + 1) % 4];
+              return (o[0] - p[0]) * (y - p[1]) - (o[1] - p[1]) * (x - p[0]) >= 0;
+            });
+          if (all) {
+            best = i;
+            z = t.z;
+          }
+        }
+        return best;
+      },
+      says: function () {
+        return hov === sel ? 'Open' : hov >= 0 ? D[hov].n : '';
+      },
+      press: function (e) {
+        return e.pointerType === 'touch';
+      },
+      grab: function () {
+        if (this.fan || glide) return;
+        this.held = { x: P.x, y: P_y(), at: this.at, m: [[P.x, P_y(), performance.now()]] };
+        this.per = G.up ? 210 : G.w * 0.52;
+      },
+      way: function (x, y, h) {
+        var dx = x - h[0],
+          dy = y - h[1];
+        return G.up ? (Math.abs(dy) > Math.abs(dx) ? dy : dx) : dx;
+      },
+      pull: function () {
+        var h = this.held;
+        if (!h || RM) return;
+        this.goal = h.at - this.way(P.x, P_y(), [h.x, h.y]) / this.per;
+        h.m.push([P.x, P_y(), performance.now()]);
+        while (h.m.length > 2 && h.m[h.m.length - 1][2] - h.m[0][2] > 90) h.m.shift();
+      },
+      drop: function () {
+        var h = this.held,
+          now = performance.now();
+        this.held = null;
+        this.t = now + 700;
+        if (!h) return;
+        var a = h.m[0],
+          d = now - a[2],
+          run = this.way(P.x, P_y(), [h.x, h.y]) / this.per,
+          v = d > 8 && now - h.m[h.m.length - 1][2] < 60 ? this.way(P.x, P_y(), a) / d / this.per : 0,
+          from = Math.round(h.at),
+          to = Math.round(h.at - run - clamp(v * 170, -1.6, 1.6));
+        if (to === from && Math.abs(run) > 0.13) to -= Math.sign(run); // a short pull is enough
+        this.goal = to;
+      },
+      wheel: function (e) {
+        var r = stage.getBoundingClientRect(),
+          d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY,
+          me = this,
+          now = performance.now();
+        if (!d || (d > 0 ? r.bottom > innerHeight + 2 : r.top < -2)) return; // the wheel belongs to the page until its end is on screen
+        if (e.cancelable) e.preventDefault();
+        if (this.fan || glide) return;
+        if (e.deltaMode) d *= 30;
+        this.t = now + 900;
+        if (RM) {
+          if (Math.abs(d) > 3 && now - (this.did || 0) > 500) {
+            this.did = now;
+            this.goal += d > 0 ? 1 : -1;
+          }
+          return;
+        }
+        this.goal += clamp(d, -120, 120) * 0.0042;
+        clearTimeout(this.w);
+        this.w = setTimeout(function () {
+          me.goal = Math.round(me.goal);
+        }, 130);
+      },
+      tap: function () {
+        var i;
+        if (this.fan) {
+          i = piled ? -1 : hitCards(P.x, P_y());
+          if (i >= 0 && i < N) {
+            sel = i;
+            this.close(performance.now());
+          }
+          return true;
+        }
+        i = hit();
+        if (i < 0) return true;
+        if (Math.abs(this.off(i, this.at)) < 0.75) {
+          // the one in front, or on its way in or out: it is what was pressed, so it opens
+          sel = i;
+          this.goal = Math.round(this.at) + this.off(i, Math.round(this.at));
+          return false;
+        }
+        this.go(i);
+        return true;
+      },
+      keys: function (d) {
+        if (piled) return;
+        if (this.fan) this.close(performance.now());
+        this.go((((Math.round(this.goal) + d) % N) + N) % N);
+        sel = (((Math.round(this.goal) % N) + N) % N);
+        onto(sel);
+        live.textContent = D[sel].n + ' is in front. Press Return to open it.';
+      },
+      key: function (e) {
+        var k = e.key,
+          d = k === 'ArrowDown' || k === 'PageDown' ? 1 : k === 'ArrowUp' || k === 'PageUp' ? -1 : 0;
+        if (!d || panel || e.metaKey || e.ctrlKey || e.altKey) return false;
+        e.preventDefault();
+        kb = true;
+        this.keys(d);
+        return true;
+      },
+      // the keyboard has moved on to a card
+      nudge: function (i) {
+        if (i < N && !this.fan) this.go(i);
+      },
+      // a project was open, or was chosen from the menu: it is the one in front
+      picked: function () {
+        this.put(sel);
+        this.t = performance.now();
       },
     },
 
@@ -3055,6 +3445,13 @@
     });
     for (var sn in scenes) LAY[sn] = scenes[sn];
   }
+  addEventListener(
+    'wheel',
+    function (e) {
+      if (LAY[cur].wheel && open < 0 && !panel && !piled && !e.ctrlKey) LAY[cur].wheel(e);
+    },
+    { passive: false },
+  );
   function hitCards(x, y) {
     var b = -1,
       z = -1;
@@ -3483,7 +3880,7 @@
       });
   }
   var going = 0;
-  function leave(href) {
+  function leave(href, least) {
     if (going) return;
     var i = open,
       k = D[i].k,
@@ -3501,7 +3898,7 @@
       var t = performance.now() - t0,
         B = big[k];
       if (!going) return;
-      if (t < 190 || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
+      if (t < (least || 190) || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
       if (B && B.src) {
         var r = cards[i].art.getBoundingClientRect(),
           d = dock.getBoundingClientRect(),
@@ -3531,6 +3928,7 @@
   function stay() {
     going = 0;
     quiet = false;
+    if (LAY[cur].direct && open >= 0) closeNow();
     body.classList.remove('is-going');
     if (api.going) api.going(false);
   }
@@ -3776,7 +4174,7 @@
     return Math.round(v * DP) / DP;
   }
   function apply(c, T, now) {
-    if (!T.r && !T.fl && !T.bob) {
+    if (!T.r && !T.fl && !T.fx && !T.bob) {
       var w = px(T.w),
         h = px(T.h);
       T.x = px(T.x - T.w / 2) + w / 2;
@@ -3793,7 +4191,7 @@
       c.s[k].t = T[k];
     });
     if (c.far && now > c.at + 120 && Math.abs(c.s.x.v - T.x) < 24 && Math.abs(c.s.y.v - T.y) < 24) c.far = false; // it has arrived
-    if (!RM && cur === 'gallery' && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || Math.abs(c.s.nq.v - T.nq) > 0.1 || c.far)) {
+    if (!RM && LAY[cur].hand && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || Math.abs(c.s.nq.v - T.nq) > 0.1 || c.far)) {
       // a name goes away before it turns, and comes back where it is going
       c.s.no.t = 0;
       if (c.s.no.v < 0.04)
@@ -3904,7 +4302,7 @@
         var hd = t.hard && !(c.p > 0) && i !== open ? clamp((now - Math.max(c.at, c.back || 0) - 380) / 560, 0, 1) : 0;
         if (hd === 1 && t.now) c.s.o.v = t.o;
         if (hd)
-          HARD.forEach(function (k) {
+          (t.whole ? HARD.concat('sx', 'sq') : HARD).forEach(function (k) {
             var q = c.s[k];
             if (hd === 1) {
               q.v = q.t;
@@ -3945,22 +4343,40 @@
     c.ry += (ty2 - c.ry) * E12;
     if (Math.abs(c.rx) + Math.abs(c.ry) < 0.01) c.rx = c.ry = 0;
     var ry = c.ry + fl,
+      rx = c.rx + s.fx.v,
+      tz = s.tz.v,
+      eye = s.ex.v || s.ey.v,
+      whole = !!(c.T && c.T.whole), // the card narrows as one piece, with all that is on it: nothing has to be drawn again
+      thin = whole && (s.sx.v !== 1 || s.sq.v !== 1),
       face = Math.cos(fl * rad) >= 0;
     put(
       c,
       'el',
       c.el,
       'transform',
-      bob || c.rx || ry || Math.abs(lean) > 0.01
+      bob || rx || ry || tz || thin || Math.abs(lean) > 0.01
         ? 'translate(' +
             F(x) +
             'px,' +
             F(y + bob) +
             'px)' +
-            (c.rx || ry ? ' perspective(' + F(s.pv.v) + 'px) rotateX(' + F(c.rx) + 'deg) rotateY(' + F(ry) + 'deg)' : '') +
+            (rx || ry || tz
+              ? (eye ? ' translate(' + F(s.ex.v) + 'px,' + F(s.ey.v) + 'px)' : '') +
+                ' perspective(' +
+                F(s.pv.v) +
+                'px)' +
+                (eye || tz ? ' translate3d(' + F(-s.ex.v) + 'px,' + F(-s.ey.v) + 'px,' + F(tz) + 'px)' : '') +
+                ' rotateX(' +
+                F(rx) +
+                'deg) rotateY(' +
+                F(ry) +
+                'deg)'
+              : '') +
             ' rotate(' +
             F(lean) +
-            'deg) translate(' +
+            'deg)' +
+            (thin ? ' scale(' + s.sx.v.toFixed(4) + ',' + s.sq.v.toFixed(4) + ')' : '') +
+            ' translate(' +
             F(-x) +
             'px,' +
             F(-y) +
@@ -3969,7 +4385,7 @@
     );
     var mv =
       bob ||
-      c.rx ||
+      rx ||
       ry ||
       lean ||
       KEYS.some(function (k) {
@@ -3992,8 +4408,8 @@
         F(y - h / 2) +
         'px)' +
         (s.vx.v ? ' skewX(' + F(s.vx.v) + 'deg)' : '') +
-        (s.sq.v === 1 ? '' : ' scaleY(' + s.sq.v.toFixed(4) + ')') +
-        side(s.sx.v, s.sk.v) +
+        (whole || s.sq.v === 1 ? '' : ' scaleY(' + s.sq.v.toFixed(4) + ')') +
+        side(whole ? 1 : s.sx.v, s.sk.v) +
         ' rotate(' +
         F(s.r.v) +
         'deg)',
@@ -4002,6 +4418,7 @@
     if (c.art) {
     }
     put(c, 'bk', c.bk, 'opacity', face ? '0' : '1');
+    put(c, 'bkv', c.bk, 'visibility', face ? 'hidden' : 'visible');
     if (!face) put(c, 'shn', c.bk, '--shine', (0.15 + (((((fl % 360) + 360) % 360) - 90) / 90) * 0.65).toFixed(3)); // light runs over the back as it turns
     var o = clamp(s.o.v, 0, 1);
     put(c, 'bo', c.bg, 'opacity', F(o));
@@ -4327,6 +4744,13 @@
     if (!quiet) {
       pushed = note('push');
     }
+  }
+  // straight on to the project's own page, for a layout whose cards already say what a project's panel would
+  function enterP(i) {
+    if (!LAY[cur].direct || i < 0 || i >= N || open >= 0 || piled) return openP(i);
+    if (RM) return void (top.location.href = U + D[i].k);
+    openP(i, true);
+    leave(U + D[i].k, 480);
   }
   function closeNow() {
     if (open < 0) return;
@@ -4687,7 +5111,7 @@
         flow('word', f, true);
         cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
         live.textContent = D[f].n + ' is in front. Press Return again to open it.';
-      } else openP(f);
+      } else enterP(f);
       return;
     }
     pt(e);
@@ -4703,7 +5127,7 @@
       pick(i);
       return;
     }
-    openP(i);
+    enterP(i);
   });
   stage.addEventListener('focusin', function (e) {
     var a = e.target.closest('[data-i]');
