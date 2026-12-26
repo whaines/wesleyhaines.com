@@ -226,6 +226,9 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--neutral-paper); }
+/* The pages without a color of their own stand on a paper between Home's and the case studies', so nothing jumps to white or black on the way */
+[data-theme="light"]:has(> body:is(.case--me, .case--cv, .notfound, .inq-page)) { --neutral-paper: #f8f7fa; }
+[data-theme="dark"]:has(> body:is(.case--me, .case--cv, .notfound, .inq-page)) { --neutral-paper: #09080c; }
 body {
   margin: 0;
   background: var(--neutral-paper);
@@ -890,6 +893,9 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .goes-late::view-transition-old(root) { animation: none; }
 .goes-late::view-transition-new(root) { animation: page-in .16s ease both paused; }
 .goes-on::view-transition-new(root) { animation-play-state: running; }
+.home-late::view-transition-old(root) { animation: none; }
+.home-late::view-transition-new(root) { animation: page-in .38s ease both paused; }
+.home-on::view-transition-new(root) { animation-play-state: running; }
 .goes-in .case .cs-header { animation: page-in .55s ease .3s both; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
 .goes-in .case .sitenav :is(.sitenav__start, .sitenav__end) { animation: page-in .5s ease .18s both; }
@@ -968,6 +974,11 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
   .js .cs-header > h1[data-appear] { --appear-delay: .15s !important; }
   .js .cs-header > p[data-appear] { --appear-delay: .5s !important; }
   .js .cs-header :is(.cta, .svc-cta, .svc-hero__ctas)[data-appear] { --appear-delay: .75s !important; }
+
+  /* ...and coming from another page of the site, all of it without the wait */
+  .js.moved .cs-header > h1[data-appear] { --appear-delay: 0s !important; }
+  .js.moved .cs-header > p[data-appear] { --appear-delay: .12s !important; }
+  .js.moved .cs-header :is(.cta, .svc-cta, .svc-hero__ctas)[data-appear] { --appear-delay: .2s !important; }
 
   /* 8 · Near the end of a case study, the previous and next projects' tints rise from the bottom,
          each from its own side, meeting in the middle above the two cards (JS sets --bleed-o) */
@@ -1222,6 +1233,9 @@ html:has(.gcard.vt-active) .gallery .gcard[data-appear] {
   /* The intro and the buttons wait for the headline */
   .js .svc-hero > p[data-appear] { --appear-delay: 1.05s !important; }
   .js .svc-hero > .svc-hero__ctas[data-appear] { --appear-delay: 1.3s !important; }
+  .moved { & .svc-word--1 { --d: 0s; } & .svc-word--2 { --d: .08s; } & .svc-word--3 { --d: .16s; } & .svc-at-1 { --d: .12s; } & .svc-at-2 { --d: .2s; } & .svc-sticker--tools { --d: .28s; } }
+  .js.moved .svc-hero > p[data-appear] { --appear-delay: .4s !important; }
+  .js.moved .svc-hero > .svc-hero__ctas[data-appear] { --appear-delay: .5s !important; }
 }
 
 /* =====================================================================
@@ -1757,6 +1771,19 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
   .home .sitefoot { z-index: 12; }   /* below the menu (20) */
 }
 
+/* On a phone Home's own mark is the same glass button as the back arrow and the shuffle, with the sunburst in it */
+@media (max-width: 799px) {
+  .sitenav__home {
+    position: relative; width: 48px; height: 48px; color: var(--neutral-ink);
+    background: radial-gradient(70% 90% at var(--lg-x) 0%, var(--lg-spec), transparent 70%), var(--lg-tint), linear-gradient(var(--nav-body), var(--nav-body));
+    -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(var(--lg-bright, 1)); backdrop-filter: blur(16px) saturate(1.9) brightness(var(--lg-bright, 1));
+    box-shadow: var(--lg-rim), var(--lg-drop);
+  }
+  .sitenav__home::before { content: ""; position: absolute; inset: 7px; background: currentColor; -webkit-mask: url(../icons/sunburst.svg) center / contain no-repeat; mask: url(../icons/sunburst.svg) center / contain no-repeat; }
+  .sitenav__home .sitenav__mark img { opacity: 0; }   /* the intro film still lands on it */
+}
+@media (max-width: 349px) { .sitenav__home { width: 40px; height: 40px; } }
+
 /* Every page but Home: a round glass back arrow where Home has the avatar mark, the same glass and height as the menu */
 .sitenav__back {
   display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 999px; color: var(--neutral-ink);
@@ -2093,6 +2120,8 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 }
 
 /* CV */
+.case--cv .cs-header__title { color: #94701f; }
+[data-theme="dark"] .case--cv .cs-header__title { color: var(--ink-readme); }
 .cv { display: flex; flex-direction: column; gap: 72px; padding: 0 12px; }
 .cv ul { list-style: none; margin: 0; padding: 0; }
 .cv-sec__title { display: flex; justify-content: space-between; margin: 0; padding-bottom: 16px; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: var(--neutral-ink); }
@@ -2440,26 +2469,26 @@ html:has(> .home), .home { background: #f6f5f9; }
 @media (min-width: 800px) { .said .point { min-height: clamp(420px, 40vw, 860px); } .said .point__work { min-height: 0; } }
 
 /* =====================================================================
-   A project's top row: the way back on the left and light or dark on the right, where Home has its name and its theme button.
+   The top row, on every page but Home: the way back on the left and light or dark on the right, where Home has its name and its theme button.
    The menu stays at the bottom, as on every page.
    ===================================================================== */
-.case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, var(--sat) + 8px); align-items: center; gap: 8px; height: 48px; }
-.case:not(.case--me, .case--cv) .sitenav__start { left: max(14px, var(--sal) + 8px); }
-.case:not(.case--me, .case--cv) .sitenav__end { right: max(14px, var(--sar) + 8px); }
-.case:not(.case--me, .case--cv) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
-.case:not(.case--me, .case--cv) .sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
-.case:not(.case--me, .case--cv) .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
-.case:not(.case--me, .case--cv) .topnav__chip img { width: 32px; height: 32px; }
-.case:not(.case--me, .case--cv) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
+:is(.case, .notfound) :is(.sitenav__start, .sitenav__end) { position: fixed; top: max(14px, var(--sat) + 8px); align-items: center; gap: 8px; height: 48px; }
+:is(.case, .notfound) .sitenav__start { left: max(14px, var(--sal) + 8px); }
+:is(.case, .notfound) .sitenav__end { right: max(14px, var(--sar) + 8px); }
+:is(.case, .notfound) :is(.sitenav__back, .sitenav .icon-btn, .sitenav .icon-btn img) { width: 48px; height: 48px; }
+:is(.case, .notfound) .sitenav__back svg:not(.sitenav__ring) { width: 20px; height: 20px; }
+:is(.case, .notfound) .topnav__chip { height: 48px; padding: 0 18px 0 8px; gap: 9px; }
+:is(.case, .notfound) .topnav__chip img { width: 32px; height: 32px; }
+:is(.case, .notfound) .topnav__chip .chip__text { font-size: 14px; line-height: 16px; }
 @media (min-width: 800px) {
-  .case:not(.case--me, .case--cv) :is(.sitenav__start, .sitenav__end) { top: max(18px, var(--sat) + 8px); }
-  .case:not(.case--me, .case--cv) .sitenav__start { left: max(24px, var(--sal) + 8px); }
-  .case:not(.case--me, .case--cv) .sitenav__end { right: max(24px, var(--sar) + 8px); }
-  .case:not(.case--me, .case--cv) .sitenav__menu { grid-column: 2; }
+  :is(.case, .notfound) :is(.sitenav__start, .sitenav__end) { top: max(18px, var(--sat) + 8px); }
+  :is(.case, .notfound) .sitenav__start { left: max(24px, var(--sal) + 8px); }
+  :is(.case, .notfound) .sitenav__end { right: max(24px, var(--sar) + 8px); }
+  :is(.case, .notfound) .sitenav__menu { grid-column: 2; }
 }
-@media (max-width: 799px) { .case:not(.case--me, .case--cv) .page { padding-top: 78px; } }   /* the project's logos start below the row */
+@media (max-width: 799px) { :is(.case, .notfound) .page { padding-top: 78px; } }   /* what comes first starts below the row */
 /* What scrolls under the row goes soft first, as it does at the bottom of the window */
-.case:not(.case--me, .case--cv) .sitenav::before {
+:is(.case, .notfound) .sitenav::before {
   content: ""; position: fixed; inset: 0 0 auto; height: 88px; pointer-events: none;
   -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
   -webkit-mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent); mask-image: linear-gradient(#000 10%, rgb(0 0 0 / .72) 45%, transparent);

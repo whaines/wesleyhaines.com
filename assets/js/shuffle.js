@@ -38,10 +38,10 @@
     frame.src = 'home-views.html'; document.body.appendChild(frame);
     slow = setTimeout(function () { if (!api || !api.ready) drop(); }, view ? 5000 : 12000);   // no connection, say: Home is the sentence
   }
-  function drop() { clearTimeout(slow); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; shuf.classList.remove('is-busy'); over(false); if (back) { root.classList.remove('views-wait'); comeToSay(); } else filmed(function () { root.classList.remove('views-wait'); }); }
+  function drop() { clearTimeout(slow); dispatchEvent(new Event('home:ready')); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; shuf.classList.remove('is-busy'); over(false); if (back) { root.classList.remove('views-wait'); comeToSay(); } else filmed(function () { root.classList.remove('views-wait'); }); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
-    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (b) api.begin(); else filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); }); }
+    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (b) api.begin(); else filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); if (root.classList.contains('home-late')) { api.rise(); dispatchEvent(new Event('home:ready')); } }); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
   }
   /* The intro film (film.js) is over Home on every refresh and every new visit. The cursors start once its light has parted, and the logo it flies to the

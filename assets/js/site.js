@@ -124,6 +124,29 @@
     appear.forEach(function (el) { el.classList.add('is-in'); });
   }
 
+  /* ---------- A press during a page change ----------
+     The browser shows pictures of both pages while one fades into the other, and a press lands on those instead of on what is under them. If there is a
+     link or a button there, the fade ends and the press is handed on, so the last press always wins. */
+  addEventListener('click', function (e) {
+    if (e.target !== root || !e.isTrusted || !window.turning || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    var views = document.querySelector('.has-views .views'), docs = views && views.contentDocument ? [views.contentDocument, document] : [document];
+    var under = docs.some(function (d) {
+      return [].some.call(d.querySelectorAll('a[href], button'), function (n) {
+        var r = n.getBoundingClientRect();
+        return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      });
+    });
+    if (!under) return;
+    var hand = function () {
+      var n = document.elementFromPoint(e.clientX, e.clientY);
+      if (n && n === views) n = views.contentDocument.elementFromPoint(e.clientX, e.clientY);
+      n = n && n.closest('a[href], button');
+      if (n) n.click();
+    };
+    turning.finished.then(function () { raf(hand); }, function () {});
+    turning.skipTransition();
+  }, true);
+
   /* ---------- 1–2: remember which card was opened, for the page transition ---------- */
   document.addEventListener('click', function (e) {
     var card = e.target.closest('a.gcard, a.next__card, a[data-index-row], a[data-say], a.say-peek');

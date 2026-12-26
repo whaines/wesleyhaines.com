@@ -5081,6 +5081,30 @@
         }, 2600);
       });
     },
+    // Come to from another page: the boxes rise into place one after another, from the corner Canvas is read from
+    rise: function () {
+      if (RM || cur !== 'canvas') return;
+      cards
+        .filter(function (c) {
+          return c.el.getClientRects().length;
+        })
+        .map(function (c) {
+          var r = c.el.getBoundingClientRect();
+          return [r.left + r.width / 2 + (r.top + r.height / 2) * 1.4, c.el];
+        })
+        .sort(function (a, b) {
+          return a[0] - b[0];
+        })
+        .forEach(function (c, i) {
+          c[1].animate(
+            [
+              { opacity: 0, translate: '0 30px' },
+              { opacity: 1, translate: '0 0' },
+            ],
+            { duration: 760, delay: 40 + i * 48, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'backwards' },
+          );
+        });
+    },
     landed: function () {
       if (body.classList.contains('flown')) body.classList.replace('flown', 'landed');
     },

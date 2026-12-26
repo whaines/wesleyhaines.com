@@ -64,7 +64,8 @@
       if (!root.classList.contains('has-views') && !root.classList.contains('views-wait')) root.classList.add('say-away');
       b.el = i; b.t0 = performance.now(); return b;
     };
-    if (!play && (window.homeBack = carry())) {   // the first look at this page waits for the picture, where the browser can
+    if (!play) window.homeBack = carry();
+    if (!play) {   // the first look at this page waits until it is all there, with the picture that came along, where the browser can
       var wait = document.createElement('link'); wait.rel = 'expect'; wait.href = '#home-ends'; wait.setAttribute('blocking', 'render'); document.head.appendChild(wait);
     }
     addEventListener('pageshow', function (e) {   // the page as it was left, kept by the browser
@@ -74,6 +75,11 @@
     addEventListener('pagereveal', function (e) {
       if (window.homeBack) { window.homeBack.vt = e.viewTransition; if (!window.homeBack.el.complete) window.homeBack.el.classList.add('carry--late'); }
       if (!e.viewTransition) return;
+      window.turning = e.viewTransition; turning.ready.catch(function () {}); turning.finished.finally(function () { window.turning = null; }).catch(function () {});   // site.js hands presses on while it lasts
+      if (root.classList.contains('views-wait') && !window.homeBack) {   // the page before stays until the layout is there to take over (shuffle.js), though not for long
+        var on = function () { root.classList.add('home-on'); }, off = function () { root.classList.remove('home-late', 'home-on'); };
+        root.classList.add('home-late'); addEventListener('home:ready', on, { once: true }); setTimeout(on, 700); e.viewTransition.finished.then(off, off);
+      }
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
       var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
