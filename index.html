@@ -45,11 +45,11 @@
       root.classList.add('film');
       var reel = document.createElement('link'); reel.rel = 'preload'; reel.as = 'script'; reel.href = 'assets/js/film.js'; document.head.appendChild(reel);
     }
-    var view = ss('homeView'); if (['canvas', 'reeds', 'unroll', 'sentence'].indexOf(view) < 0) view = phone ? 'sentence' : 'canvas';
+    var view = ss('homeView'); if (['canvas', 'reeds', 'sentence'].indexOf(view) < 0) view = phone ? 'sentence' : 'canvas';
     if (window.PointerEvent && view !== 'sentence') {
       root.classList.add('views-wait');
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
-      ['home-views.html', 'assets/js/home-views.js', 'assets/js/scenes.js', 'assets/js/unroll.js', 'assets/css/home-views.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
+      ['home-views.html', 'assets/js/home-views.js', 'assets/js/scenes.js', 'assets/css/home-views.css'].forEach(function (u) { try { fetch(u).catch(function () {}); } catch (e) {} });   // a head start
     }
     // Back from a project: its picture is on this page from the first moment, exactly where it was on that one. shuffle.js then sends it home.
     var carry = function () {
