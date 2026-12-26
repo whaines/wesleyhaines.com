@@ -275,7 +275,8 @@ window.homeScenes = function (E) {
       W = V.W,
       H = V.H,
       ph = V.phone,
-      low = E.beside(),
+      foot = E.beside(),
+      low = foot - 26, // the dots stand under the work
       two = !V.low && (W < 800 || H > W * 1.04),
       s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
       ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
@@ -313,6 +314,13 @@ window.homeScenes = function (E) {
     // the sky's three washes of color drift, so they are looked up while the page is being drawn
     skies = stage.parentNode.querySelectorAll('.sky, .sky i');
     line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
+    // just over the menu, which is on the page around this one
+    var bar = H - (ph ? 74 : 76);
+    try {
+      var r = parent.document.querySelector('.sitenav__menu').getBoundingClientRect();
+      if (bar - r.top > 10 && bar - r.top < 60) bar = r.top; // a phone's own bar has pushed it up
+    } catch (e) {}
+    dots.style.top = bar - 42 + 'px';
     if (gl) forget([]);
   }
   var skies = [];
@@ -369,53 +377,131 @@ window.homeScenes = function (E) {
   }
 
 
-  /* Which project stands where: the pages have no order. Each place is dealt a project when it is first looked at, on either side of the one
-     that is on, so a stroke brings a new one whichever way it goes. All of them come up before any comes back. */
+  /* Which project stands where: the pages have no order. All eight are dealt at random for a round, and a stroke brings the next of them
+     whichever way it goes, so all come up before any comes back. The dots at the foot of the page are the round. */
   var deal = {}, // the project at each place
-    seen = [], // the ones that have been on in this round
-    last = []; // the latest three
+    row = [], // this round, and the one after it
+    pos = 0, // how far into the round we are,
+    base = 0, // and at which place
+    want = -1; // a dot that was pressed: where in the round to go next
+  // all eight in any order, these last
+  function shuffled(not) {
+    var a = D.slice(0, N).map(function (d, i) {
+      return i;
+    });
+    for (var i = N - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)),
+        t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a.filter(function (i) { return not.indexOf(i) < 0; }).concat(not.filter(function (i) { return a.indexOf(i) >= 0; }));
+  }
+  // the next round: the latest three wait a little before they come again
+  function round() {
+    row = row.concat(shuffled(row.slice(-3)));
+  }
   function who(u) {
     u = Math.round(u);
-    if (deal[u] === undefined) deal[u] = draw1(u);
+    if (deal[u] === undefined) deal[u] = row[pos + Math.abs(u - base)];
     return deal[u];
   }
-  function draw1(u) {
-    var all = D.slice(0, N).map(function (d, i) {
-        return i;
-      }),
-      near = [deal[u - 1], deal[u + 1], last[0]],
-      held = Object.keys(deal).map(function (k) {
-        return deal[k];
-      }),
-      no = function (l) {
-        return function (i) {
-          return l.indexOf(i) < 0;
-        };
-      },
-      free = all.filter(no(near)),
-      left = free.filter(no(seen)),
-      tries = [left.filter(no(last)).filter(no(held)), left.filter(no(last)), left, free.filter(no(last)), free];
-    for (var k = 0; k < tries.length; k++) if (tries[k].length) return tries[k][Math.floor(Math.random() * tries[k].length)];
+  // this one is on now, at place u
+  function mark(i, u) {
+    var k = pos + Math.abs(u - base);
+    if (!row.length) {
+      try {
+        var was = JSON.parse(sessionStorage.getItem('homeReeds'));
+        if (was && was.length === N && was.slice().sort().join() === shuffled([]).sort().join()) row = was;
+      } catch (e) {}
+      if (!row.length) row = [i].concat(shuffled([i]).slice(0, -1));
+      round();
+      k = row.indexOf(i);
+    }
+    if (row[k] !== i) k = row.indexOf(i);
+    pos = k;
+    base = u;
+    if (pos >= N) {
+      row = row.slice(N);
+      pos -= N;
+      round();
+    }
+    try {
+      sessionStorage.setItem('homeReeds', JSON.stringify(row.slice(0, N)));
+    } catch (e) {}
   }
-  // this one is on now
-  function mark(i) {
-    if (seen.indexOf(i) < 0) seen.push(i);
-    if (seen.length >= N) seen = [i];
-    if (last[0] !== i) last = [i].concat(last).slice(0, 3);
-  }
-  // it has come to rest at u: every other place that holds one of the latest gets another. The page it came from may still be needed for
-  // drawing, so that one changes when the picture of the next is here
+  // it has come to rest at u: the places around it get what comes next. The page it came from may still be needed for drawing, so that one
+  // changes when the picture of the next is here
   function redeal(u, from) {
-    var one = seen.length === N - 1; // the last of a round is next, whichever way
     Object.keys(deal).forEach(function (k) {
-      if (+k !== u && +k !== from && (one || seen.indexOf(deal[k]) >= 0 || last.indexOf(deal[k]) >= 0)) delete deal[k];
+      if (+k !== u && +k !== from) delete deal[k];
     });
-    var old = u === from ? undefined : deal[from];
-    if (old === undefined || (seen.indexOf(old) < 0 && last.indexOf(old) < 0)) return true;
-    if (F.next === undefined) F.next = draw1(from);
+    if (u === from) return true;
+    F.next = row[pos + 1];
+    if (deal[from] === F.next) return true;
     if (!have(['pg' + F.next])) return false;
     deal[from] = F.next;
     return true;
+  }
+
+  /* The dots: one for each project of the round. The one that is on is long, and fills while its project stays; those that have been on keep
+     their project's color. A press goes to that project. They wait with the page, while someone points at it or at them. */
+  var dots = document.createElement('div'),
+    dot = [],
+    lit = -1,
+    over = -1e4; // when the pointer last moved over them
+  dots.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'touch') over = performance.now();
+  });
+  dots.addEventListener('pointerleave', function () {
+    over = -1e4;
+  });
+  dots.className = 'dots';
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', 'Choose a project');
+  D.slice(0, N).forEach(function (d, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = '<i><b></b></i><em class="sf" aria-hidden="true"></em>';
+    b.addEventListener('click', function (e) {
+      if (!me || !dots.classList.contains('on')) return;
+      if (!e.detail) me.told = true;
+      over = -1e4;
+      want = i === pos && !(F && F.st) ? -1 : i;
+    });
+    dots.appendChild(b);
+    dot.push({ el: b, bar: b.querySelector('b'), who: -1, at: '' });
+  });
+  stage.parentNode.insertBefore(dots, stage.nextSibling);
+  function held() {
+    return performance.now() - over < 2500 || !!dots.querySelector(':focus-visible');
+  }
+  // `on` is the place that is on, or is coming; `p` how much of its time has gone by
+  function showDots(on, p) {
+    var next = on >= N,
+      k = next ? on - N : on;
+    dot.forEach(function (o, i) {
+      var w = row[next ? i + N : i],
+        at = i === k ? 'on' : i < k ? 'was' : '';
+      if (o.who !== w) {
+        o.who = w;
+        o.el.className = 'c-' + D[w].k + (at ? ' ' + at : '');
+        o.at = at;
+        o.el.setAttribute('aria-label', D[w].n);
+        o.el.lastChild.textContent = D[w].n;
+      } else if (o.at !== at) {
+        o.at = at;
+        o.el.className = 'c-' + D[w].k + (at ? ' ' + at : '');
+      }
+      if (i === k) {
+        if (lit !== w) o.el.setAttribute('aria-current', 'true');
+        o.bar.style.transform = 'translateX(' + ((RM ? 1 : p) * 100 - 100).toFixed(2) + '%)';
+      } else {
+        o.el.removeAttribute('aria-current');
+        o.bar.style.transform = '';
+      }
+    });
+    lit = row[on];
   }
 
   /* Reeds. Every slat is a row of points down the page that can twist, each on a spring and holding on to the ones above and below it.
@@ -670,7 +756,9 @@ window.homeScenes = function (E) {
         trip.v = 0;
         deal = {};
         deal[i] = i;
-        mark(i);
+        want = -1;
+        mark(i, i);
+        showDots(pos, 0);
         if (g) REEDS.begin();
       },
       enter: function () {
@@ -685,6 +773,7 @@ window.homeScenes = function (E) {
       },
       leave: function () {
         this.dark();
+        dots.classList.remove('on');
         me = null;
         line.classList.remove('on');
         ring.classList.remove('on');
@@ -723,10 +812,15 @@ window.homeScenes = function (E) {
       },
       after: function () {
         var t = performance.now(),
-          dt = clamp((t - (this.l || t)) / 1000, 0, 0.1),
+          gap = t - (this.l || t),
+          dt = clamp(gap / 1000, 0, 0.1),
           open = E.open() >= 0,
           d = REEDS;
         this.l = t;
+        // its time stands still while someone is at it, or while the page is out of sight
+        if (E.busy(t) || held()) this.t = Math.min(t, (this.t || t) + gap);
+        else if (gap > 200) this.t += gap;
+        dots.classList.toggle('on', !open && (this.ok ? !!this.lit || this.hush : t > this.at));
         if (!this.ok) return this.plain(t);
         if (gl.isContextLost()) return;
         if (open) {
@@ -746,16 +840,17 @@ window.homeScenes = function (E) {
           settle();
         }
         if (trip.p !== trip.to) this.t = t; // its rest begins when it has arrived
-        if (E.busy(t) || this.held) this.t = Math.max(this.t, t - o.wait * 0.4);
+        if (this.held) this.t = t;
         var u = Math.floor(trip.p + 1e-6),
           calm = this.still();
-        if (calm && !this.rolling && !this.held && !RM && t - this.t > o.wait && document.visibilityState !== 'hidden') this.go(1);
+        if (want >= 0) this.seek(calm && !this.rolling && !this.held);
+        else if (calm && !this.rolling && !this.held && !RM && t - this.t > o.wait && document.visibilityState !== 'hidden') this.go(1);
         // it waits for a picture rather than arrive at nothing
         var w = Math.floor(clamp(trip.to, trip.p - 0.999, trip.p + 0.999)),
           fine = calm && trip.to === trip.p ? this.need(u) : this.need(u, true) && this.need(Math.min(u, w), true) && this.need(trip.to > trip.p ? Math.ceil(trip.p) : u, true);
         if (fine && calm) have(d.extra(u));
         if (fine && calm && !this.rolling) have(d.needs(u + 1)) && have(d.needs(u - 1));
-        if (calm) forget(['pg' + who(u), 'pg' + who(u + 1), 'pg' + who(u - 1), 'pg' + who(u + 2), 'pg' + (F && F.next)]);
+        if (calm) forget(['pg' + who(u), 'pg' + who(u + 1), 'pg' + who(u - 1), 'pg' + who(u + 2), 'pg' + (F && F.next), 'pg' + row[want]]);
         var was = trip.p;
         if (fine || (F && F.st)) {
           var n = Math.max(1, Math.ceil(dt / 0.006)),
@@ -776,8 +871,13 @@ window.homeScenes = function (E) {
           mv = trip.p !== trip.to || trip.v !== 0 || this.held || F.st;
         if (!this.need(Math.floor(trip.p), true) || !have(d.needs(F.b), true)) return;
         // who it is now
-        var i = who(trip.p);
+        var i = who(trip.p),
+          st = F.st,
+          to = st && (st.auto || st.rel) ? F.b + (st.dir > 0 ? 1 : 0) : Math.round(trip.p),
+          is = pos + Math.abs(to - base);
         if (i !== E.sel()) E.sel(i);
+        if (row[is] !== who(to)) is = row.indexOf(who(to));
+        showDots(is, st || trip.p !== trip.to ? (to === base ? (this.p || 0) : 0) : (this.p = clamp((t - this.t) / o.wait, 0, 1)));
         // drawn only when something has changed: all of it at rest, and less of it on the way where a device can't keep up
         var q = mv || live ? Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))) * slow : g.S,
           id = [trip.p.toFixed(5), q.toFixed(3), dark(), live].join();
@@ -810,7 +910,7 @@ window.homeScenes = function (E) {
         this.t = t;
         this.hush = false;
         var i = who(trip.p);
-        mark(i);
+        mark(i, Math.round(trip.p));
         F.deal = true;
         F.next = undefined;
         E.sel(i);
@@ -819,6 +919,18 @@ window.homeScenes = function (E) {
         this.told = false;
         this.aim = -1;
         if (P.on && !P.touch && !E.kb()) E.setHov(E.hit()); // the page moved, not the pointer
+      },
+      // to the project whose dot was pressed, once the slats lie still and its picture is here
+      seek: function (calm) {
+        var i = row[want],
+          u = Math.round(trip.p),
+          d = want < pos ? -1 : 1;
+        if (!calm || F.deal || (gl && !have(['pg' + i], true))) return;
+        if (want !== pos) {
+          deal[u + d] = i;
+          this.go(d);
+        }
+        want = -1;
       },
       go: function (n) {
         var t = performance.now();
@@ -834,7 +946,7 @@ window.homeScenes = function (E) {
           this.hush = true;
           clearTimeout(this.rm);
           trip.to = trip.p = this.from = to;
-          mark(who(to));
+          mark(who(to), to);
           redeal(to, to);
           REEDS.begin();
           this.lit = false;
@@ -949,14 +1061,19 @@ window.homeScenes = function (E) {
           line.i = i + '' + dark();
           line.innerHTML = 'I design how people <span class="verb c-' + D[i].k + '"><span>' + D[i].v + '.</span></span>';
         }
-        if (E.busy(t)) this.t = t;
+        if (want >= 0) {
+          E.sel(row[want]);
+          want = -1;
+          mark(E.sel(), base);
+          this.t = t;
+        }
+        showDots(pos, clamp((t - (this.t || t)) / o.wait, 0, 1));
         if (!RM && t - (this.t || (this.t = t)) > o.wait) this.turn(1, t);
       },
       turn: function (n, t) {
         this.t = t;
-        deal = {};
-        mark(E.sel());
-        E.sel(draw1(n));
+        E.sel(row[pos + 1]);
+        mark(E.sel(), base + 1);
         if (E.kb()) E.onto(E.sel());
       },
     };
