@@ -1,8 +1,12 @@
 /* wesleyhaines.com: the working together page. One card grows from program to program as you scroll (together.css has the three layouts).
    Between two of them the old words and picture are gone before the new ones come, and only the card's color blends. */
 (function () {
-  // Come from About: the arrow is the way back to it, just as it was left
-  document.querySelector('.sitenav__back').addEventListener('click', function (e) {
+  // Come from the line on Home: the arrow goes back there
+  var from = window.navigation && navigation.currentEntry && navigation.entries()[navigation.currentEntry.index - 1], back = document.querySelector('.sitenav__back');
+  from = (from && from.url || document.referrer).split(/[?#]/)[0];
+  if (from.indexOf(location.origin) === 0 && /^\/((index|home-views)(\.html)?)?$/.test(from.slice(location.origin.length))) { back.setAttribute('href', './'); back.setAttribute('aria-label', 'Back to Home'); }
+  // The page people come from is there just as it was left
+  back.addEventListener('click', function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !window.navigation || !navigation.currentEntry) return;
     var was = navigation.entries()[navigation.currentEntry.index - 1];
     if (was && was.url && was.url.split(/[?#]/)[0].replace(/\.html$/, '') === this.href.replace(/\.html$/, '')) { e.preventDefault(); history.back(); }
