@@ -2115,6 +2115,107 @@ body:not(.is-word) .word__cap > *,
 .is-open .scene__ring {
   opacity: 0;
 }
+/* the round, as dots: the one that is on fills while its project stays (assets/js/scenes.js) */
+.dots {
+  --off: color-mix(in srgb, var(--ink) 26%, transparent);
+  position: absolute;
+  z-index: 42;
+  left: 50%;
+  display: flex;
+  height: 36px;
+  translate: -50% 6px;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    translate 0.6s var(--ease),
+    visibility 0s 0.3s;
+}
+.is-reeds:not(.is-open, .is-going) .dots.on {
+  translate: -50% 0;
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 0.5s, 0.6s, 0s;
+  transition-delay: 0s;
+}
+.dots button {
+  position: relative;
+  width: 24px;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+  transition: width 0.7s var(--ease);
+}
+.dots button.on {
+  width: 60px;
+}
+.dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--off);
+  transition:
+    width 0.7s var(--ease),
+    background-color 0.5s,
+    scale 0.3s var(--ease);
+}
+.dots .was i {
+  background: var(--nm, var(--i));
+}
+.dots .on i {
+  width: 44px;
+}
+.dots b {
+  display: block;
+  height: 100%;
+  border-radius: 8px;
+  background: var(--nm, var(--i));
+  transform: translateX(-100%);
+}
+.dots em {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  translate: -50% 4px;
+  font-size: 22px;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--nm, var(--i));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.4s var(--ease);
+}
+.dots button:focus-visible {
+  outline: none;
+}
+.dots button:focus-visible i {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.dots button:focus-visible em {
+  translate: -50% 0;
+  opacity: 1;
+}
+@media (hover: hover) {
+  .dots button:hover em {
+    translate: -50% 0;
+    opacity: 1;
+  }
+  .dots button:not(.on):hover i {
+    scale: 1.4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dots,
+  .dots * {
+    transition: none !important;
+  }
+}
 .scene__edge {
   position: absolute;
   left: 0;
