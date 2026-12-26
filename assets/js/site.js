@@ -17,6 +17,15 @@
   var on = function (flag) { return !reduceMotion && root.classList.contains('m-' + flag); };
   var raf = window.requestAnimationFrame.bind(window);
 
+  /* The glass at the top and the bottom of the window: six layers, each blurring what the one before let through, from nothing to 24px (.soft in site.css) */
+  (function () {
+    [['.sitenav', 'soft'], ['.edge', 'soft soft--foot']].forEach(function (x) {
+      var host = document.querySelector(x[0]); if (!host) return;
+      var g = document.createElement('div'); g.className = x[1]; g.setAttribute('aria-hidden', 'true'); g.innerHTML = '<b></b><b></b><b></b><b></b><b></b><b></b>';
+      host.appendChild(g); root.classList.add('has-soft');
+    });
+  })();
+
   /* ---------- Light / dark (7: the new theme fades in over the old) ---------- */
   /* The browser's own bars. Safari's are see-through and take their tint from the page, but it can hold on to the color of the theme before:
      touching the page's own color makes it look again. Browsers with solid bars are told the color outright. */

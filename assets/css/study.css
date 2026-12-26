@@ -3641,7 +3641,7 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
 }
 
 /* ---------- What came of it, first ----------
-   One result on every cover, the turning point, and why a number matters. */
+   One result on each case study's cover, the turning point, and why a number matters. */
 .km .cover__win { display: flex; align-items: center; gap: clamp(16px, 1.4vw, 28px); margin: clamp(10px, 2svh, 26px) 0 clamp(4px, 1svh, 12px); }
 .cover__win strong { font: italic 400 var(--display-3)/1 var(--serif); letter-spacing: var(--heading-ls); white-space: nowrap; color: var(--ink); font-variant-numeric: lining-nums; }
 .cover__win span { max-width: 17em; font: 500 var(--label)/var(--label-lh) var(--sans, var(--font-sans)); letter-spacing: var(--label-ls); color: var(--mut); text-wrap: pretty; }
@@ -3662,6 +3662,6 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
   .brief dl { gap: 28px; }
 }
 @media (max-height: 540px) and (orientation: landscape) { .cover__win span { max-width: 22em; } .cover__win strong { font-size: 32px; } .km .cover__win { margin: 4px 0 0; } }
-@media (max-width: 767px) and (max-height: 720px) { .cover__in > .cover__line { display: none; } }   /* a small phone has room for one of the two: what came of it */
-@media (min-width: 768px) and (min-height: 541px) and (max-height: 800px) { .cover .scroll { display: none; } }   /* a low window: the result takes the button's place */
+@media (max-width: 767px) and (max-height: 720px) { .cover__in:has(.cover__win) > .cover__line { display: none; } }   /* a small phone has room for one of the two: what came of it */
+@media (min-width: 768px) and (min-height: 541px) and (max-height: 800px) { .cover__in:has(.cover__win) .scroll { display: none; } }   /* a low window: the result takes the button's place */
 @media (max-height: 540px) and (orientation: landscape) { .km .cover__win { margin: 0 0 6px; } .cover__win strong { font-size: 28px; } }

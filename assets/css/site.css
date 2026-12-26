@@ -2598,3 +2598,32 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
 .svc-tile__cta svg { margin-left: 8px; transition: translate .5s var(--ease); }
 @media (hover: hover) { .svc-tile__cta:hover svg { translate: 4px 0; } }
 @media (min-width: 800px) { .svc-tile__foot > .svc-tile__work-label { grid-column: 1; } .svc-tile__foot > .svc-tile__with { grid-column: 2; grid-row: 1; } .svc-tile__foot > .svc-tile__cta { align-self: start; } }
+
+/* =====================================================================
+   The glass at the top and the bottom of the window (site.js puts it in). It starts at 0px where it meets the page and grows to 24px at the window's
+   own edge, slowly at first. One blur can't change along the way, so six do it together: each blurs what the one before let through, which adds up to
+   1, 3, 6.5, 11.5, 17.5 and 24px. --ramp is how long that takes. In Safari it goes on past the edge at its strongest,
+   underneath the bars (--past); elsewhere it must not: Chrome mirrors what a blur can't see, and the page would show upside down.
+   Without JavaScript the older, flatter glass above stands in.
+   ===================================================================== */
+.soft { --ramp: 112px; --past: 0px; position: fixed; z-index: -1; inset: calc(-1 * var(--past)) 0 auto; height: calc(var(--past) + var(--ramp)); pointer-events: none; }
+.soft b { position: absolute; inset: 0 0 auto; height: calc(var(--past) + var(--ramp) * var(--e)); transition: opacity .6s ease;
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 calc(var(--ramp) * var(--f))); mask-image: linear-gradient(to top, transparent, #000 calc(var(--ramp) * var(--f))); }
+.soft--foot { --ramp: 120px; position: absolute; z-index: auto; inset: auto 0 calc(var(--under) - var(--past)); }
+.soft--foot b { inset: auto 0 0; -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--ramp) * var(--f))); mask-image: linear-gradient(transparent, #000 calc(var(--ramp) * var(--f))); }
+.soft b:nth-child(1) { --e: 1; --f: 0.2; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.soft b:nth-child(2) { --e: 0.9; --f: 0.25; -webkit-backdrop-filter: blur(2.8px); backdrop-filter: blur(2.8px); }
+.soft b:nth-child(3) { --e: 0.75; --f: 0.27; -webkit-backdrop-filter: blur(5.8px) saturate(1.2); backdrop-filter: blur(5.8px) saturate(1.2); }
+.soft b:nth-child(4) { --e: 0.58; --f: 0.28; -webkit-backdrop-filter: blur(9.5px); backdrop-filter: blur(9.5px); }
+.soft b:nth-child(5) { --e: 0.4; --f: 0.26; -webkit-backdrop-filter: blur(13.2px); backdrop-filter: blur(13.2px); }
+.soft b:nth-child(6) { --e: 0.22; --f: 0.22; -webkit-backdrop-filter: blur(16.4px); backdrop-filter: blur(16.4px); }
+@media (max-width: 799px), (hover: none) { .soft:not(.soft--foot) { --ramp: calc(var(--sat) + 96px); } }
+@media (max-width: 799px) { .soft--foot { --ramp: 88px; } }
+.has-soft .edge i:nth-child(n + 2) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.has-soft :is(.case, .home, .notfound) .sitenav.sitenav.sitenav::before { display: none; }
+.has-soft :is(.case, .home) .sitenav.sitenav.sitenav::after { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.home .sitenav:not(.is-past) .soft b, .goes-in .case .sitenav .soft b, .in-grow .case--together .sitenav .soft b { opacity: 0; }   /* nothing has scrolled under it yet, or nothing passes under it */
+.has-inquiry .sitenav .soft { display: none; }
+@media (min-width: 800px) and (hover: hover) { .k .sitenav .soft { display: none; } }   /* the scenes of a project run to the edge, sharp */
+@supports (-webkit-touch-callout: none) { .soft { --past: var(--over); transform: translateZ(0); } .soft--foot { --past: var(--under); } }   /* see "Safari on an iPhone" above */
+@media (prefers-reduced-transparency: reduce), print { .soft { display: none; } }
