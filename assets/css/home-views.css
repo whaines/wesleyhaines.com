@@ -1193,6 +1193,57 @@ body:not(.is-open):not(.is-down) .paper {
     opacity 0.2s,
     translate 0.2s;
 }
+/* the four projects with a full case study say so, beside their names */
+.tag {
+  font: 500 11px/13px Inter, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--ink) 64%, transparent);
+}
+.apps span {
+  text-align: left;
+}
+.apps span .tag {
+  display: block;
+}
+.row .tag {
+  margin-left: 10px;
+  padding: 3px 7px;
+  border-radius: 9em;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  vertical-align: 0.1em;
+}
+.is-m .row .tag {
+  display: block;
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: right;
+}
+.is-m .row span:has(.tag) {
+  margin-top: -17px;
+}
+.name .tag {
+  position: absolute;
+  left: 100%;
+  top: 56px;
+  translate: 0 -50%;
+  margin-left: 0.35em;
+  padding: 0.16em 0.6em;
+  border-radius: 9em;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  font-size: calc(11px * var(--tag, 5)); /* the name is drawn at 100px and scaled down to its label, so this is scaled up to match */
+  line-height: 1.25;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.is-m .name .tag {
+  padding: 0;
+  background: none;
+  font-size: calc(10.5px * var(--tag, 5));
+}
+.is-canvas:not(.is-open) .card:not(.tight, .lst) .name .tag {
+  opacity: 1;
+}
 .apps.on button {
   opacity: 1;
   translate: 0 0;
@@ -2614,5 +2665,41 @@ html[data-theme="dark"] {
     mask:
       linear-gradient(transparent, #000 85%) intersect,
       linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent);
+  }
+}
+
+/* On phones and tablets the page passes under a soft glass at the top once it scrolls, as on the project pages (site.css) */
+@media (max-width: 799px), (hover: none) {
+  body,
+  body::before {
+    --page: inherit;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    z-index: 44;
+    inset: 0 0 auto;
+    height: calc(env(safe-area-inset-top) + 84px);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    background: linear-gradient(
+      color-mix(in srgb, var(--page) 72%, transparent),
+      color-mix(in srgb, var(--page) 54%, transparent) calc(100% - 56px),
+      color-mix(in srgb, var(--page) 20%, transparent) calc(100% - 27px),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(7px) saturate(1.2);
+    backdrop-filter: blur(7px) saturate(1.2);
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 44px), transparent);
+  }
+  .is-past:not(.is-open)::before {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  body::before {
+    display: none;
   }
 }
