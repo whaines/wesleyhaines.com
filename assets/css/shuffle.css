@@ -1,9 +1,7 @@
-/* wesleyhaines.com: Home's shuffle button and its menu of layouts (assets/js/shuffle.js), and the frame the layouts open in. */
+/* wesleyhaines.com: Home's shuffle button (assets/js/shuffle.js), and the frame the layouts open in. */
 .shuf {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ink: #000;
-  --grey: rgba(0, 0, 0, 0.56);
-  --paper: #fff;
   --glass-hi: rgba(255, 255, 255, 0.72);
   --body: rgba(255, 255, 255, 0.62);
   --spec: rgba(255, 255, 255, 0.55);
@@ -13,18 +11,12 @@
     linear-gradient(rgba(28, 26, 40, 0.07), rgba(28, 26, 40, 0.07));
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.22), inset 0 0 0 1px rgba(28, 26, 40, 0.08);
   --drop: 0 10px 30px rgba(20, 18, 32, 0.14), 0 1px 3px rgba(20, 18, 32, 0.1);
-  --shadow: 20, 18, 32;
-  --menu: rgba(255, 255, 255, 0.84);
-  --veil: rgba(255, 255, 255, 0.5);
-  --hair: rgba(0, 0, 0, 0.07);
   font-weight: 500;
   letter-spacing: -0.04em;
   color: var(--ink);
 }
 [data-theme="dark"] .shuf {
   --ink: #fff;
-  --grey: rgba(255, 255, 255, 0.6);
-  --paper: #000;
   --glass-hi: rgba(255, 255, 255, 0.15);
   --body: rgba(18, 16, 24, 0.5);
   --spec: rgba(255, 255, 255, 0.18);
@@ -32,10 +24,6 @@
   --tint: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
   --rim: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(255, 255, 255, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
   --drop: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow: 0, 0, 0;
-  --menu: rgba(16, 14, 22, 0.84);
-  --veil: rgba(255, 255, 255, 0.07);
-  --hair: rgba(255, 255, 255, 0.1);
 }
 .shuf button {
   font: inherit;
@@ -44,16 +32,6 @@
   background: none;
   border: 0;
   padding: 0;
-}
-.shuf p {
-  margin: 0;
-}
-.shuf em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1;
 }
 .shuf .glass {
   background: radial-gradient(60% 90% at var(--lg-x) 0%, var(--spec), transparent 70%), var(--tint), linear-gradient(var(--body), var(--body));
@@ -96,7 +74,7 @@
     opacity 0.4s,
     transform 0.6s var(--ease);
 }
-.shuf.open .sbtn::before {
+.shuf .sbtn:focus-visible::before {
   opacity: 1;
   transform: none;
 }
@@ -115,8 +93,17 @@
   stroke-linejoin: round;
   transition: transform 0.8s var(--ease);
 }
-.shuf.open .sbtn svg {
+.shuf .sbtn:focus-visible svg {
   transform: rotateX(180deg);
+}
+@media (hover: hover) {
+  .shuf .sbtn:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+  .shuf .sbtn:hover svg {
+    transform: rotateX(180deg);
+  }
 }
 .shuf .sbtn .st {
   stroke-dasharray: 1;
@@ -145,202 +132,17 @@
     opacity: 1;
   }
 }
-.shuf::after {
-  content: "";
+.shuf__told {
   position: absolute;
-  right: -10px;
-  top: -10px;
-  width: 70px;
-  height: 84px;
-  visibility: hidden;
-}
-.shuf.open::after {
-  visibility: visible;
-}
-.shuf .smenu {
-  --body: var(--menu);
-  position: absolute;
-  right: 0;
-  top: 58px;
-  width: 388px;
-  padding: 8px;
-  border-radius: 32px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
-  -webkit-backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
-  backdrop-filter: blur(20px) saturate(1.9) brightness(var(--bright));
-  transform-origin: calc(100% - 24px) -34px;
-  transform: scale(0.86) translateY(-8px);
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    transform 0.5s var(--ease),
-    opacity 0.22s,
-    visibility 0s 0.24s;
-}
-.shuf.open .smenu {
-  transform: none;
-  opacity: 1;
-  visibility: visible;
-  transition:
-    transform 0.7s var(--ease),
-    opacity 0.3s,
-    visibility 0s,
-    --lg-x 0.9s var(--ease);
-}
-.shuf .tile {
-  position: relative;
-  display: block;
-  padding: 7px 7px 0;
-  border-radius: 24px;
-  text-align: center;
-  font-weight: 600;
-  color: var(--grey);
-  transition:
-    color 0.3s,
-    background 0.4s;
-}
-.shuf .tile:hover,
-.shuf .tile[aria-pressed="true"] {
-  color: var(--ink);
-}
-.shuf .tile:hover:not([aria-pressed="true"]) {
-  background: var(--veil);
-}
-.shuf .tile:focus-visible {
-  outline-offset: -2px;
-}
-.shuf .tile .tile__name {
-  display: block;
-  font-size: 14px;
-  line-height: 19px;
-  padding: 6px 0 9px;
-}
-.shuf .mini {
-  position: relative;
-  display: block;
-  aspect-ratio: 84/56;
-  border-radius: 17px;
+  width: 1px;
+  height: 1px;
   overflow: hidden;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--hair);
-  pointer-events: none;
-}
-.shuf .mini i {
-  position: absolute;
-  background: var(--t2);
-}
-.shuf .mini b {
-  position: absolute;
-  background: var(--ink);
-  opacity: 0.17;
-}
-.shuf .mini em {
-  position: absolute;
-  font-size: 12px;
-  color: var(--ink);
-}
-.shuf .mini em.h {
-  font-size: 9px;
-}
-.shuf [data-l="canvas"] .mini b {
-  background: none;
-  border: 1px dashed var(--grey);
-}
-.shuf [data-l="canvas"] .mini i:nth-of-type(2) {
-  outline: 1px solid var(--ink);
-  outline-offset: 0.5px;
-}
-.shuf .mini svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.shuf .ring {
-  position: absolute;
-  left: 0;
-  top: 0;
-  border-radius: 24px;
-  background: var(--glass-hi);
-  box-shadow: 0 2px 10px rgba(var(--shadow), 0.1);
-  transition:
-    transform 0.65s var(--ease),
-    width 0.65s var(--ease),
-    height 0.65s var(--ease);
-}
-.shuf .hint {
-  grid-column: 1/-1;
-  text-align: center;
-  font-size: 14px;
-  line-height: 19px;
-  padding: 5px 0 7px;
-  color: var(--grey);
-}
-.shuf .c-etsy {
-  --t2: color-mix(in srgb, #f36302 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-etsy {
-  --t2: color-mix(in srgb, #f36302 62%, #000);
-}
-.shuf .c-instagram {
-  --t2: color-mix(in srgb, #f5017c 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-instagram {
-  --t2: color-mix(in srgb, #f5017c 62%, #000);
-}
-.shuf .c-duolingo {
-  --t2: color-mix(in srgb, #9069cd 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-duolingo {
-  --t2: color-mix(in srgb, #9069cd 62%, #000);
-}
-.shuf .c-spotify {
-  --t2: color-mix(in srgb, #1db954 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-spotify {
-  --t2: color-mix(in srgb, #1db954 62%, #000);
-}
-.shuf .c-nike {
-  --t2: color-mix(in srgb, #be854d 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-nike {
-  --t2: color-mix(in srgb, #be854d 62%, #000);
-}
-.shuf .c-capitalone {
-  --t2: color-mix(in srgb, #004977 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-capitalone {
-  --t2: color-mix(in srgb, #0a6cab 62%, #000);
-}
-.shuf .c-google {
-  --t2: color-mix(in srgb, #b65885 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-google {
-  --t2: color-mix(in srgb, #b65885 62%, #000);
-}
-.shuf .c-playstation {
-  --t2: color-mix(in srgb, #0fbdf0 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-playstation {
-  --t2: color-mix(in srgb, #0fbdf0 62%, #000);
-}
-.shuf .c-services {
-  --t2: color-mix(in srgb, #8c78a4 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-services {
-  --t2: color-mix(in srgb, #8c78a4 62%, #000);
-}
-.shuf .c-me {
-  --t2: color-mix(in srgb, #8c78a4 46%, #fff);
-}
-[data-theme="dark"] .shuf .c-me {
-  --t2: color-mix(in srgb, #8c78a4 62%, #000);
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* On its way out while you read down the page, or not here yet: it comes in with the rest of Home */
-.shuf.is-away:not(.open),
+.shuf.is-away,
 .draws-in.views-wait .shuf {
   transform: translateY(-90px);
   opacity: 0;
@@ -471,9 +273,6 @@
   .shuf {
     right: 14px;
     top: max(14px, var(--sat) + 8px);
-  }
-  .shuf .smenu {
-    width: min(364px, calc(100vw - 28px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
