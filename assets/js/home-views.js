@@ -3551,7 +3551,7 @@
       ph = W < 800,
       low = vh < 560 && W > vh * 1.2, // a phone on its side: everything has to fit in the little height there is
       wide = low || W >= 1000 || (W >= 760 && W > vh * 1.12),
-      H = Math.max($('#probe').offsetHeight || vh, low ? 340 : ph ? 620 : wide ? 660 : 760);
+      H = Math.max($('#probe').offsetHeight || vh, low ? 340 : ph ? 540 : wide ? 660 : 760);
     RD = W > 2100 ? 18 : 12;
     DP = (devicePixelRatio || 1) >= 1.75 ? 2 : 1;
     V = {

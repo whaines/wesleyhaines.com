@@ -30,7 +30,7 @@ The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brin
 
 On every refresh of Home and every new visit, an intro film plays (`assets/js/film.js`): the logo, the name and an industry on one line, while the light changes through the eight companies' colors, the industry turns with it (Gaming, Shopping, Banking...) and the companies' marks gather underneath. It takes about eight seconds before the light parts, any click, key, scroll or tap skips it, and it ends in the drawing below. The words, colors and timing are at the top of the file. That it has been seen is kept in `localStorage` (`film`).
 
-Home opens on Canvas, and on a phone (narrower than 800px, or a touch screen lower than 560px) on the sentence, which the film ends in there. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence and Reeds.
+Home opens on Canvas, on every device. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence and Reeds.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
 

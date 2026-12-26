@@ -1,5 +1,5 @@
 /* wesleyhaines.com: Home's layouts, and the shuffle button that changes between them.
-   Home opens on Canvas, which its cursors draw while you watch, and on a phone on the sentence. Canvas lives in home-views.html with the other layouts, in a frame over the
+   Home opens on Canvas, which its cursors draw while you watch. Canvas lives in home-views.html with the other layouts, in a frame over the
    page. The page itself is the sentence: it is what stays when the frame can't load, and with no frame at all it is a plain page of links.
    The button deals the same projects into another layout, and never says which: it is a surprise. Sentence there is written with the projects' names first, which turn into its
    words where they stand, and then the frame hands the page back. */

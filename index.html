@@ -33,19 +33,18 @@
     var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
     var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com'; };
     var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
-    // Home opens on Canvas (assets/js/shuffle.js), and on a phone, upright or on its side, on the sentence, which is this page itself.
+    // Home opens on Canvas (assets/js/shuffle.js), on every device. The sentence, which is this page itself, is one press of shuffle away.
     // Every refresh and every fresh arrival plays the opening. Moving around inside the site never replays it: Home is then as it was left,
     // in the layout it was left in.
     var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
     var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);   // ?opening replays it, ?static never does
-    var phone = matchMedia('(max-width: 799px), (max-height: 559px) and (hover: none)').matches;
     if (play) ss('homeView', null); else { root.classList.add('returning'); root.classList.remove('m-arrive'); }
     // The opening starts with the intro film (assets/js/film.js), over the same bare paper, while Home gets ready underneath.
     if (play && window.PointerEvent && !/[?&]static/.test(location.search)) {
       root.classList.add('film');
       var reel = document.createElement('link'); reel.rel = 'preload'; reel.as = 'script'; reel.href = 'assets/js/film.js'; document.head.appendChild(reel);
     }
-    var view = ss('homeView'); if (['canvas', 'reeds', 'sentence'].indexOf(view) < 0) view = phone ? 'sentence' : 'canvas';
+    var view = ss('homeView'); if (['canvas', 'reeds', 'sentence'].indexOf(view) < 0) view = 'canvas';
     if (window.PointerEvent && view !== 'sentence') {
       root.classList.add('views-wait');
       if (play && !/[?&]static/.test(location.search)) root.classList.add('draws-in');
