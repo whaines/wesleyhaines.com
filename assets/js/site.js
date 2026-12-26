@@ -20,15 +20,23 @@
   /* ---------- Light / dark (7: the new theme fades in over the old) ---------- */
   /* The browser's own bars. Safari's are see-through and take their tint from the page, but it can hold on to the color of the theme before:
      touching the page's own color makes it look again. Browsers with solid bars are told the color outright. */
+  // Any color the browser can name ("rgb(…)", "color(srgb …)", "oklab(…)") as three whole numbers from 0 to 255.
+  function rgb(c) {
+    var k = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    k.canvas.width = k.canvas.height = 1; k.fillStyle = c; k.fillRect(0, 0, 1, 1);
+    return [].slice.call(k.getImageData(0, 0, 1, 1).data, 0, 3);
+  }
   function bars() {
-    var clear = /^(transparent|rgba\(.*, 0\))$/, b = getComputedStyle(document.body).backgroundColor, c = clear.test(b) ? getComputedStyle(root).backgroundColor : b, n = c.match(/[\d.]+/g);
-    if (!n || clear.test(c)) return;
+    if (root.classList.contains('goes-in')) { setTimeout(bars, 200); return; }   // coming from Home, the page still wears that color: once it has landed (arrive.js)
+    var clear = /^(transparent|rgba\(.*, 0\))$/, b = getComputedStyle(document.body).backgroundColor, c = clear.test(b) ? getComputedStyle(root).backgroundColor : b, n;
+    if (clear.test(c)) return;
+    n = rgb(c);
     var m = document.querySelectorAll('meta[name="theme-color"]'), one = m[0] || document.head.appendChild(document.createElement('meta'));
     [].slice.call(m, 1).forEach(function (e) { e.remove(); });
-    one.name = 'theme-color'; one.removeAttribute('media'); one.content = c;
+    one.name = 'theme-color'; one.removeAttribute('media'); one.content = 'rgb(' + n.join(', ') + ')';
     var on = clear.test(b) ? root : document.body, own = on.style.backgroundColor, step;
-    on.style.backgroundColor = step = 'rgb(' + n.slice(0, 3).map(function (v) { return +v > 127 ? v - 1 : +v + 1; }).join() + ')';   // one step off, for two frames
-    raf(function () { raf(function () { if (on.style.backgroundColor.replace(/ /g, '') === step) on.style.backgroundColor = own; }); });
+    on.style.backgroundColor = step = 'rgb(' + n.map(function (v) { return v > 127 ? v - 1 : v + 1; }).join(', ') + ')';   // one step off, for two frames
+    raf(function () { raf(function () { if (on.style.backgroundColor === step) on.style.backgroundColor = own; }); });
   }
   bars();
   addEventListener('film:landed', bars);

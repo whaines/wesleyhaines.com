@@ -3570,3 +3570,72 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
   .km__page .cs-group--words .cs-card__text { width: min(100%, 27em); }
 }
 @media (min-width: 1800px) { .km__page .cs-card { padding: 48px; } .km__page .cs-card__text { width: 100%; } }
+
+/* The cover, and the next project's at the end of the page, without a device ever meeting the words, the two buttons or the bar.
+   On wide screens the big pieces run off the page, beside the words. On everything smaller the device is always the whole picture (.lands,
+   the one that comes along from Home; .whole at the end of the page), as large as the room it has: held upright, that is what the words leave of the height, however tall the
+   browser's bars are; on its side, the right half. */
+
+.next .art:not(.art--own) .whole { display: none; }
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 1250px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art.art.art { aspect-ratio: auto; container-type: size; -webkit-mask: none; mask: none; }
+  .k :is(.cover, .next) .art.art .ly:not(.lands, .whole) { display: none; }
+  .k :is(.cover, .next) .art.art .ly:is(.lands, .whole) {
+    display: block;
+    --fit: min(100cqw - var(--side, 0px), 100cqh * var(--r));   /* the visible part of the picture; --pw, --px and --py are the empty edge around it */
+    inset: auto;
+    left: calc(50cqw - var(--fit) * (0.5 + var(--px, 0)));
+    top: calc(50cqh - var(--fit) * (0.5 / var(--r) + var(--py, 0)));
+    width: calc(var(--fit) * var(--pw, 1));
+    height: auto;
+  }
+  .k .cover .lands img { opacity: 1; transition: none; }
+  .js .k .cover .ly.lands { animation: arrive 1.7s var(--e) both; }
+  .js:is(.goes-in, .went-in, .vt-pair, .cs-in) .k .cover .ly.lands { animation: none; }
+  .art--duolingo { --r: 1.066; }
+  .art--instagram { --r: 1.4657; --pw: 1.0114; --px: 0.0114; --py: 0.0464; }
+  .art--nike { --r: 0.8327; }
+  .art--spotify { --r: 0.8867; --pw: 1.3286; --px: 0.127; --py: 0.2044; }
+}
+@media (max-width: 1100px) and (orientation: portrait) {
+  .k .next { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding: calc(var(--row-y) + var(--row-b) + 6px) 0 clamp(120px, 17svh, 200px); }
+  .k .next .next__t { position: relative; inset: auto; margin: 22px var(--pad) 0; }
+  .k .cover {
+    display: grid;
+    grid-template: minmax(clamp(172px, 25svh, 460px), 1fr) auto auto / minmax(0, 1fr);
+    height: auto;
+    min-height: 100svh;
+    padding: calc(var(--row-y) + var(--row-b) + 24px) 0 clamp(92px, 11svh, 124px);
+  }
+  .k :is(.cover, .next) .art.art.art { --side: 32px; position: relative; inset: auto; width: 100%; height: 100%; }
+  .k .cover .cover__in,
+  .k .cover .facts { position: relative; inset: auto; width: auto; max-width: none; margin: 18px var(--pad) 0; }
+  .k .cover .facts { margin-top: 20px; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .k .km .next.p-google .t1, .k.p-google .km .cover .t1 { font-size: min(var(--display-1), 15.2vw) !important; max-width: none; }   /* two lines, as on every other page */
+  /* the facts run on in one line, which leaves the device their room */
+  .k .cover .facts { display: block; padding-top: 14px !important; }
+  .k .cover .facts :is(div, dd) { display: inline; }
+  .k .cover .facts div:not(:last-child)::after { content: "\00b7"; margin: 0 .4em; color: var(--mut); }
+  .k .cover .facts dt { display: none; }
+}
+@media (max-width: 767px) and (max-height: 690px) and (orientation: portrait) {
+  .k .cover .cover__in > .lab__logos { display: none; }
+  .k .cover .cover__in { margin-top: 12px; }
+}
+@media (max-width: 1250px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art.art.art { inset: calc(var(--row-y) + var(--row-b)) calc(3vw + var(--sar, 0px)) 112px 52vw; width: auto; height: auto; }
+  .k .cover .cover__in { max-width: calc(50vw - var(--pad)); }
+  .k .cover .facts { width: calc(50vw - var(--pad)); }
+  .k .km :is(.cover, .next) .t1 { font-size: min(var(--display-1), 8.6vw) !important; line-height: 0.92; }
+  .k.p-google .km .cover .t1, .k .km .next.p-google .t1 { font-size: min(var(--display-1), 7.3vw) !important; }
+}
+@media (max-height: 540px) and (max-width: 1250px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art.art.art { inset: calc(var(--row-y) - 4px) calc(var(--row-r) + var(--row-b) + 8px) 78px 52vw; }
+  .k .km :is(.cover, .next) .t1 { font-size: min(64px, 7.4vw) !important; }
+  .k.p-google .km .cover .t1, .k .km .next.p-google .t1 { font-size: min(56px, 6.4vw) !important; }
+}
+@media (min-width: 1251px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art--instagram { width: 50vw; }
+}
