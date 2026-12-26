@@ -34,7 +34,7 @@
     // Page-to-page continuity: pair the opened gallery card with the case study's color and first mockup.
     var root = document.documentElement;
     var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
-    var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com' || p === 'vert'; };
+    var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com'; };
     var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
     // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
     var hp = page(location.href);
