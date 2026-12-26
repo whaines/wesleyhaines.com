@@ -12,7 +12,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages: the case studies' cover and ending around a shorter page |
 | `/me` | About |
 | `/cv` | CV |
-| `/working-together` | how working together goes: one card grows through three programs as you scroll. Opened from About, under the service tiles |
+| `/working-together` | how working together goes: one card grows through three programs as you scroll. Opened from the line on Canvas, and from About, under the service tiles |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
@@ -31,7 +31,7 @@ The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brin
 
 On every refresh of Home and every new visit, an intro film plays (`assets/js/film.js`): the logo, the name and an industry on one line, while the light changes through the eight companies' colors, the industry turns with it (Gaming, Shopping, Banking...) and the companies' marks gather underneath. It takes about eight seconds before the light parts, any click, key, scroll or tap skips it, and it ends in the drawing below. The words, colors and timing are at the top of the file. That it has been seen is kept in `localStorage` (`film`).
 
-Home opens on Canvas, on every device. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence, Reeds and Turn.
+Home opens on Canvas, on every device. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. Then the line under Instagram says what the work is about in full, settles into its short form ("I design how people sell."), and Canvas's own selection box goes from project to project with the word for each; its link opens `/working-together`. The box follows whatever is pointed at, stops for good once someone moves, resizes or draws anything, and starts again with Tidy up. With reduced motion the full line simply stays. The button beside the sun/moon deals the same projects into the other layouts: Sentence, Reeds and Turn.
 
 `index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
 

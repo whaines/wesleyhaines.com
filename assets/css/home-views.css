@@ -2373,6 +2373,155 @@ body:not(.is-word) .word__cap > *,
 [data-theme="dark"] .is-canvas:not(.is-open) .card:not(.lst) .face {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
+/* what the work is about, and the way to how it goes. It stands where the other layouts have their greeting */
+.offer {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s,
+    visibility 0s 0.35s;
+}
+.is-canvas:not(.is-open) .offer.on {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.offer.is-under {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.offer__p {
+  margin: 0 0 0 -0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.offer :is(.offer__one, .offer__all) {
+  letter-spacing: -0.04em;
+}
+.offer__one {
+  display: block;
+  font-size: var(--fs);
+  line-height: 0.93;
+}
+.offer__all {
+  display: none;
+  font-size: var(--f2);
+  line-height: 1.02;
+}
+.offer:is(.is-all, .is-still) .offer__one {
+  display: none;
+}
+.offer:is(.is-all, .is-still) .offer__all {
+  display: block;
+}
+.offer :is(.offer__a, .offer__b, .offer__w, .offer__v, .offer__k, .offer__v i) {
+  display: inline-block;
+  transform-origin: 0 0;
+}
+.offer__w {
+  position: relative;
+}
+.offer__v i {
+  opacity: 0.4;
+}
+.offer__k {
+  color: var(--nm);
+}
+.offer__k.c-instagram {
+  background: linear-gradient(90deg, var(--ig1), var(--ig2));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding: 0.1em 0.1em 0.2em 0;
+  margin: -0.1em -0.1em -0.2em 0;
+}
+.offer__k.past {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.offer__go {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 36px;
+  margin-bottom: 3px;
+  padding: 0 14px 0 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  pointer-events: auto;
+  transition: background 0.3s;
+}
+.offer__go::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.offer__go:hover {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.offer__go svg {
+  transition: transform 0.5s var(--ease);
+}
+.offer__go:hover svg {
+  transform: translateX(3px);
+}
+.offer.is-all .offer__go {
+  visibility: hidden;
+}
+.offer.is-under .offer__go {
+  height: 24px;
+  margin: 8px 0 0;
+  padding: 0;
+  background: none;
+  font-size: 13.5px;
+}
+.offer__short,
+.offer.is-tight .offer__long {
+  display: none;
+}
+.offer.is-tight .offer__short {
+  display: inline;
+}
+.offer.is-tiny .offer__short {
+  display: none;
+}
+.offer.is-tiny .offer__go {
+  padding: 0 11px;
+}
+.offer.is-low:not(.is-under) .offer__go {
+  height: 26px;
+  margin: 0 0 6px;
+  padding: 0 10px 0 12px;
+  font-size: 12.5px;
+}
+.offer--probe {
+  display: block;
+  font-size: 100px;
+  white-space: nowrap;
+}
+.offer--probe :is(b, i) {
+  font-weight: 400;
+}
+/* on its round the outline takes each project's color as it goes */
+.pickd.round,
+.pickd.round i {
+  transition: box-shadow 0.5s 0.15s;
+}
+
 /* the place left open: a click starts an inquiry, a drag draws a box anywhere */
 .ghost {
   position: absolute;
@@ -2840,7 +2989,7 @@ html[data-theme="dark"] {
 .focus .btn svg {
   rotate: 45deg; /* it goes on, in the same window */
 }
-.is-going :is(.focus, .badge, .voice, .hello, .sky, .paper, .card .name, .card .meta) {
+.is-going :is(.focus, .badge, .voice, .hello, .offer, .sky, .paper, .card .name, .card .meta) {
   opacity: 0 !important;
   transition: opacity 0.18s ease !important;
 }

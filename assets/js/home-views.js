@@ -241,6 +241,23 @@
     'hello sf',
     '<span class="sr">Hello world</span><span aria-hidden="true"><span class="ty">Hello world</span><span class="caret">|</span></span>',
   );
+  // Canvas has this in the greeting's place: what the work is about, once as the whole line and then one project at a time
+  var ALLOF = 'I design how people sell, share, learn, listen, run, bank, shop, and play.',
+    offer = el(
+      'div',
+      'offer',
+      '<p class="offer__p sf"><span class="sr">' +
+        ALLOF +
+        '</span><span class="offer__all" aria-hidden="true"></span><span class="offer__one" aria-hidden="true"><span class="offer__a">I design how</span><br><span class="offer__b">people</span> <span class="offer__w"></span></span></p><a class="offer__go" href="' +
+        U +
+        'working-together" aria-label="How working together goes"><span class="offer__long">How working together goes</span><span class="offer__short">Working together</span><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12.5M9 1.500 13.500 6 9 10.500"/></svg></a>',
+    ),
+    offerP = $('.offer__p', offer),
+    offerAll = $('.offer__all', offer),
+    offerOne = $('.offer__one', offer),
+    offerW = $('.offer__w', offer),
+    probe10 = el('div', 'offer offer--probe sf');
+  probe10.setAttribute('aria-hidden', 'true');
   var voice = el('div', 'voice off', '<p class="ask" aria-hidden="true"></p>'),
     ask = $('.ask', voice);
   var sent = el('p', 'sent sf'),
@@ -337,7 +354,7 @@
     if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
-  [sent, hello, voice].concat(rows).forEach(function (e) {
+  [sent, hello, offer, voice].concat(rows).forEach(function (e) {
     stage.appendChild(e);
   });
   cards.forEach(function (c) {
@@ -2372,7 +2389,7 @@
                 [186, 557, 172, 119],
                 null,
                 null,
-                [0, 340, 172, 50], // the greeting, with Google beside it
+                [0, 313, 172, 72], // the line, with Google beside it
                 null,
               ]
             : [
@@ -2386,7 +2403,7 @@
                 [894, 360, 498, 366],
                 null,
                 null,
-                [310, short ? 426 : 416, 560, short ? 96 : 114],
+                [310, short ? 420 : 415, 560, short ? 104 : 122], // the line, under Instagram
                 null,
               ];
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
@@ -2419,6 +2436,8 @@
           return o;
         });
         G.home[10][3] *= ph ? 0.94 : 0.9;
+        G.room = ((ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
+        this.wide = null;
         root.style.setProperty('--label', G.n + 'px');
         root.style.setProperty('--tag', F(100 / G.n));
         this.store();
@@ -2446,6 +2465,7 @@
       },
       snap: function () {
         this.past = this.past || [];
+        this.done = true;
         this.past.push(JSON.stringify([this.way, this.set]));
         if (this.past.length > 60) this.past.shift();
       },
@@ -2459,6 +2479,7 @@
       tidy: function () {
         this.snap();
         this.kept[this.way] = null;
+        this.done = false;
         this.settle('Everything is back in its place');
       },
       settle: function (said) {
@@ -2473,7 +2494,7 @@
         var c = i > 11 ? this.set.box[i - 12].c : this.set.at[i] || G.home[i];
         if (!c) return null;
         var b = { l: G.x + c[0] * G.w, t: G.y + c[1] * G.h, w: c[2] * G.w, h: c[3] * G.h };
-        if (i === 10) b.w = (b.h * gauge.fit * gauge.px) / 100;
+        if (i === 10) b.w = this.line(b.h).w;
         return b;
       },
       put: function (i, b) {
@@ -2508,10 +2529,11 @@
           y: g.t,
           s: g.h,
           ax: 0,
-          o: this.draw && !this.draw.hi ? 0 : 1,
+          o: 0, // the greeting itself stays with the other layouts
           max: Math.min(G.x + G.w - g.l, G.home[10][2] * G.w * Math.max(1, g.h / (G.home[10][3] * G.h))),
         };
         VB = { x: g.l, y: g.t, w: 300, h: 0, a: 'left' };
+        this.lay10(g);
         if (cur !== 'canvas' || !ready) return;
         setHello();
         if (!hop && !ease && !RM && this.op && this.op.i === 10)
@@ -2519,6 +2541,166 @@
             HS[k].v = HS[k].t;
             HS[k].u = 0;
           });
+      },
+      /* The line. It says everything once, after the boxes are drawn; then all but its first word goes, and the outline of a picked thing
+         goes from project to project with the word that belongs to each. Pointing at a project brings its word up; moving, sizing or
+         drawing anything ends the round, and Tidy up starts it again. */
+      line: function (h) {
+        var m = this.wide,
+          H = G.home[10][3] * G.h,
+          k = Math.max(1, h / H),
+          W = G.home[10][2] * G.w * k,
+          still = this.says === 'still',
+          o = {};
+        if (!m) {
+          // measured on the page itself, at 100px, since the words stand as pieces with their own spaces
+          var rows = G.tall ? [0, 2, 5] : [2], // after which words the whole line breaks
+            wide = function (q) {
+              return Math.max.apply(
+                null,
+                $$(q, probe10).map(function (e) {
+                  return e.getBoundingClientRect().width;
+                }),
+              );
+            };
+          probe10.innerHTML =
+            '<span>' +
+            this.spelled(rows).split('<br>').join('</span><br><span>') +
+            '</span><br><b>I design how</b>' +
+            D.slice(0, N)
+              .map(function (d) {
+                return '<br><b>people <i class="offer__k c-' + d.k + '">' + d.v + '.</i></b>';
+              })
+              .join('');
+          stage.appendChild(probe10);
+          m = this.wide = { one: wide(':scope > b') + 3, all: wide(':scope > span') + 3, n: rows.length + 1, rows: rows };
+          probe10.textContent = '';
+        }
+        o.fs = Math.min(h / 1.86, ((W - 2) / m.one) * 100);
+        o.f2 = Math.min(o.fs, ((W - 6) / m.all) * 100, (G.room * k - (still ? 34 : 0)) / m.n / 1.02);
+        o.w1 = (o.fs * m.one) / 100;
+        o.cw = k > 1 ? Math.max(W / k, G.tall ? 0 : o.w1 + 236) : W; // however large it's drawn, its link stays close by
+        o.w = still || this.says === 'all' ? (o.f2 * m.all) / 100 : o.w1;
+        o.h = still || this.says === 'all' ? o.f2 * m.n * 1.02 : o.fs * 1.86;
+        return o;
+      },
+      // the whole line, broken after the words in br
+      spelled: function (br) {
+        var t = '<span class="offer__a">I design how</span> <span class="offer__b">people</span>' + (br[0] === 0 ? '<br>' : ' ');
+        D.slice(0, N).forEach(function (d, i) {
+          t += '<span class="offer__v">' + (i === N - 1 ? 'and ' : '') + '<span class="offer__k c-' + d.k + '">' + d.v + '</span><i>' + (i === N - 1 ? '.' : ',') + '</i></span>' + (i && br.indexOf(i) >= 0 ? '<br>' : ' ');
+        });
+        return t;
+      },
+      lay10: function (g) {
+        var o = this.line(g.h),
+          left = o.cw - o.w1 - 22,
+          under = G.tall || this.says === 'still';
+        offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;z-index:' + (6 + this.rank(10));
+        offer.classList.toggle('is-under', under);
+        offer.classList.toggle('is-low', V.H < 500);
+        offer.classList.toggle('is-tight', G.tall ? true : !under && left < 226);
+        offer.classList.toggle('is-tiny', !under && left < 164);
+        if (offerAll.rows !== String(this.wide.rows)) {
+          offerAll.rows = String(this.wide.rows);
+          offerAll.innerHTML = this.spelled(this.wide.rows);
+        }
+      },
+      // which way the line stands: '' not here, 'all' the whole of it, 'one' a word at a time, 'still' the whole of it for good
+      tell: function (how) {
+        clearTimeout(this.tw);
+        this.says = how;
+        offer.className = 'offer' + (how ? ' on is-' + how : '');
+        this.tour = { i: 0, t: performance.now() };
+        this.out = null;
+        if (how === 'one') this.word(0, true);
+        if (G.home) this.lay10(this.box(10));
+      },
+      speak: function () {
+        var self = this;
+        if (RM) return this.tell('still');
+        if (this.told) return this.tell('one');
+        this.told = true;
+        this.tell('all');
+        $$('.offer__a,.offer__b,.offer__v', offerAll).forEach(function (e, i) {
+          e.animate([{ opacity: 0, transform: 'translateY(0.42em)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 90 * i, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+        });
+        this.tw = setTimeout(function () {
+          self.settle10();
+        }, 3700);
+      },
+      // the whole line lets go of its other words, and what is left grows into its place
+      settle10: function () {
+        if (this.says !== 'all' || cur !== 'canvas') return;
+        var get = function (r) {
+            return [$('.offer__a', r), $('.offer__b', r), $('.offer__k', r) || $('.offer__w', r)].map(function (e) {
+              return e.getBoundingClientRect();
+            });
+          },
+          was = get(offerAll),
+          o = this.line(this.box(10).h),
+          self = this;
+        $$('.offer__v', offerAll).forEach(function (e, i) {
+          (i || G.tall ? [e] : [$('i', e)]).forEach(function (q) {
+            q.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-0.18em)' }], { duration: 420, delay: 34 * (N - i), easing: 'ease', fill: 'both' });
+          });
+        });
+        this.tw = setTimeout(function () {
+          self.tell('one');
+          var now = get(offerOne);
+          [$('.offer__a', offerOne), $('.offer__b', offerOne), offerW].forEach(function (e, i) {
+            if (i === 2 && G.tall)
+              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); // it was on a line of its own
+            e.animate(
+              [{ transform: 'translate(' + F(was[i].left - now[i].left) + 'px,' + F(was[i].top - now[i].top) + 'px) scale(' + (o.f2 / o.fs).toFixed(4) + ')' }, { transform: 'none' }],
+              { duration: 900, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'backwards' },
+            );
+          });
+          $('.offer__go', offer).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 640, fill: 'backwards' });
+        }, 640);
+      },
+      word: function (i, cut) {
+        if (this.wi === i && !cut) return;
+        this.wi = i;
+        var old = $$('.offer__k', offerW),
+          e = el('span', 'offer__k c-' + D[i].k);
+        e.textContent = D[i].v + '.';
+        offerW.appendChild(e);
+        old.forEach(function (q, j) {
+          if (cut || j < old.length - 1) return q.remove();
+          q.classList.add('past');
+          q.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-0.34em)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).onfinish = function () {
+            q.remove();
+          };
+        });
+        if (!cut && !RM)
+          e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+      },
+      // whose turn it is: the project pointed at, or the next one round; -1 when the outline has nowhere to be
+      turn: function (now) {
+        var t = this.tour,
+          i = this.on;
+        if (this.says !== 'one' || !t || this.draw || open >= 0 || piled) return -1;
+        if (i >= 0 && i < N) {
+          t.i = i;
+          t.t = now;
+          this.word(i);
+          return -1;
+        }
+        if (this.done || i >= 0 || this.op || this.tool === 'box' || kb || panel || sy > V.H * 0.05) {
+          t.t = now;
+          return -1;
+        }
+        if (offer.matches(':hover, :focus-within')) t.t = Math.max(t.t, now - 1200); // it waits while the line is being read or used
+        if (now - t.t > 2500) {
+          if (now - t.t > 4000) t.t = now; // the page was away
+          else {
+            t.i = (t.i + 1) % N;
+            t.t = now;
+          }
+        }
+        this.word(t.i);
+        return t.i;
       },
       /* the boxes people draw */
       boxes: function () {
@@ -2897,7 +3079,10 @@
         toolB.move.setAttribute('aria-pressed', t === 'move');
         toolB.box.setAttribute('aria-pressed', t === 'box');
         stage.style.cursor = t === 'box' ? this.tip('cross') : '';
-        if (t === 'box') this.pick(-1);
+        if (t === 'box') {
+          this.pick(-1);
+          this.done = true;
+        }
       },
       nudge: function (i) {
         this.stop();
@@ -2977,6 +3162,7 @@
               }),
             };
         body.classList.toggle('is-drawing', !!this.draw);
+        this.tell(RM ? 'still' : '');
       },
       again: function () {
         this.enter();
@@ -2985,6 +3171,7 @@
       },
       leave: function () {
         this.draw = null;
+        this.tell('');
         this.mine = 0;
         this.lay();
         this.whole();
@@ -3022,7 +3209,7 @@
       // the greeting types itself in, and the intro follows
       greet: function () {
         if (this.draw) this.draw.hi = true;
-        HB.o = 1;
+        this.speak();
         gauge(HELLOS[0]);
         for (var k in HS)
           if (k !== 'o') {
@@ -3344,7 +3531,8 @@
           self = this,
           i = open < 0 && !piled && sy < V.H * 0.05 ? this.on : -1,
           // the boxes
-          k = RM ? 1 : 0.3;
+          k = RM ? 1 : 0.3,
+          tour = this.turn(now);
         this.set.box.forEach(function (b, j) {
           var e = self.els[b.n],
             q = self.box(12 + j),
@@ -3387,13 +3575,36 @@
             cn = 'pickd on c-' + (i < ALL ? D[i].k : b ? b.k : 'none') + (tx ? '' : ' bare') + (this.op ? ' busy' : '');
           if (c) q = { l: c.x.v - c.w.v / 2, t: c.y.v - c.h.v / 2, w: c.w.v, h: c.h.v, r: c.r.v };
           else if (b) q = this.els[b.n].s;
-          else if (i === 10) q = { l: HS.x.v - 6, t: HS.y.v, w: (HS.s.v * gauge.px) / 100 + 8, h: HS.s.v * 1.14 };
+          else if (i === 10) {
+            var ln = this.line(q.h);
+            q = { l: q.l - 8, t: q.t - 4, w: ln.w + 16, h: ln.h + 12 };
+          }
           else q = { l: q.l - 8, t: q.t - 6, w: q.w + 16, h: q.h + 12 };
           pickd.style.width = F(q.w) + 'px';
           pickd.style.height = F(q.h) + 'px';
           pickd.style.transform = 'translate(' + F(q.l) + 'px,' + F(q.t) + 'px) rotate(' + F(q.r || 0) + 'deg)';
           if (pickd.tx !== tx) pickd.lastChild.textContent = pickd.tx = tx;
           if (pickd.className !== cn) pickd.className = cn;
+          this.out = i < N ? { l: q.l, t: q.t, w: q.w, h: q.h, i: i, a: 1 } : null;
+        } else if (tour >= 0) {
+          // on its round: it leaves one project and closes on the next
+          var s = cards[tour].s,
+            to = { l: s.x.v - s.w.v / 2, t: s.y.v - s.h.v / 2, w: s.w.v, h: s.h.v },
+            o = this.out,
+            p;
+          if (!o || o.i !== tour) {
+            o = this.out = { l: to.l, t: to.t, w: to.w, h: to.h, i: tour, a: o ? 1 : 0, from: o ? { l: o.l, t: o.t, w: o.w, h: o.h } : { l: to.l + to.w * 0.04, t: to.t + to.h * 0.04, w: to.w * 0.92, h: to.h * 0.92 }, at: now };
+          }
+          p = o.from ? clamp((now - o.at) / 820, 0, 1) : 1;
+          p = p < 0.5 ? 8 * p * p * p * p : 1 - Math.pow(-2 * p + 2, 4) / 2;
+          ['l', 't', 'w', 'h'].forEach(function (k) {
+            o[k] = o.from ? o.from[k] + (to[k] - o.from[k]) * p : to[k];
+          });
+          pickd.style.width = F(o.w) + 'px';
+          pickd.style.height = F(o.h) + 'px';
+          pickd.style.transform = 'translate(' + F(o.l) + 'px,' + F(o.t) + 'px)';
+          var tn = 'pickd on bare round c-' + D[tour].k;
+          if (pickd.className !== tn) pickd.className = tn;
         } else if (/ on/.test(pickd.className)) pickd.classList.remove('on');
       },
     },
@@ -4991,7 +5202,7 @@
     P.cy = e.clientY;
     P.touch = e.pointerType === 'touch';
   }
-  var OUT = '.focus,.lh a,.foot a,.made__x',
+  var OUT = '.focus,.lh a,.foot a,.made__x,.offer__go',
     upT = 0,
     lastTouch = 0;
   stage.addEventListener('pointermove', function (e) {
@@ -5358,6 +5569,10 @@
       body.classList.remove('is-still');
       sent.classList.add('live');
       if (!RM && !drawn) type();
+      if (cur === 'canvas' && !drawn) {
+        LAY.canvas.told = true;
+        LAY.canvas.speak();
+      }
       api.ready = true;
       if (api.onready) api.onready();
     }, 120);
