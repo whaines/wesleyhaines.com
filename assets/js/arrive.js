@@ -53,7 +53,9 @@
     }
     if (b.m && b.m.w && Math.abs(b.m.w - m.width) > 24) menu.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease' });   // or the same size
     root.style.removeProperty('--goes');   // the page's own color, which the one it came with clears into
-    [root, document.body].forEach(function (e) { e.animate([{ backgroundColor: b.c }, { backgroundColor: getComputedStyle(e).backgroundColor }], { duration: 820, easing: 'ease' }); });
+    // (asked of the root, once: the body has a transition of its own on it, which can answer with a color from halfway, close to black)
+    var paper = getComputedStyle(root).backgroundColor;
+    [root, document.body].forEach(function (e) { e.animate([{ backgroundColor: b.c }, { backgroundColor: paper }], { duration: 820, easing: 'ease' }); });
     // it lies on the page, not on the window, so scrolling on the way takes it along
     q = img.getBoundingClientRect();
     var land = function (from, ms) {

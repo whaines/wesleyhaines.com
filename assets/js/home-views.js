@@ -3009,9 +3009,10 @@
     },
 
   };
-  // Reeds is drawn on the graphics chip (assets/js/scenes.js), and works with what is in here
-  if (window.homeScenes) {
-    var scenes = homeScenes({
+  // Reeds and Unroll are drawn on the graphics chip (assets/js/scenes.js and unroll.js), and work with what is in here
+  [window.homeScenes, window.homeUnroll].forEach(function (make) {
+    if (!make) return;
+    var scenes = make({
       D: D,
       N: N,
       RM: RM,
@@ -3054,7 +3055,7 @@
       },
     });
     for (var sn in scenes) LAY[sn] = scenes[sn];
-  }
+  });
   function hitCards(x, y) {
     var b = -1,
       z = -1;
@@ -3469,7 +3470,7 @@
       });
   }
   var going = 0;
-  function leave(href) {
+  function leave(href, least) {
     if (going) return;
     var i = open,
       k = D[i].k,
@@ -3487,7 +3488,7 @@
       var t = performance.now() - t0,
         B = big[k];
       if (!going) return;
-      if (t < 190 || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
+      if (t < (least || 190) || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
       if (B && B.src) {
         var r = cards[i].art.getBoundingClientRect(),
           d = dock.getBoundingClientRect(),
@@ -3517,6 +3518,7 @@
   function stay() {
     going = 0;
     quiet = false;
+    if (LAY[cur].direct && open >= 0) closeNow();
     body.classList.remove('is-going');
     if (api.going) api.going(false);
   }
@@ -4312,6 +4314,13 @@
       pushed = note('push');
     }
   }
+  // straight on to the project's own page, for a layout that has said it all already
+  function enterP(i) {
+    if (!LAY[cur].direct || i < 0 || i >= N || open >= 0 || piled) return openP(i);
+    if (RM) return void (top.location.href = U + D[i].k);
+    openP(i, true);
+    leave(U + D[i].k, 400);
+  }
   function closeNow() {
     if (open < 0) return;
     var i = open,
@@ -4671,7 +4680,7 @@
         flow('word', f, true);
         cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
         live.textContent = D[f].n + ' is in front. Press Return again to open it.';
-      } else openP(f);
+      } else enterP(f);
       return;
     }
     pt(e);
@@ -4687,7 +4696,7 @@
       pick(i);
       return;
     }
-    openP(i);
+    enterP(i);
   });
   stage.addEventListener('focusin', function (e) {
     var a = e.target.closest('[data-i]');

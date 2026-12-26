@@ -7,7 +7,7 @@
   var root = document.documentElement, shuf = document.getElementById('shuf');
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), told = document.getElementById('stold');
-  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['reeds', 'Reeds']];
+  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['reeds', 'Reeds'], ['unroll', 'Unroll']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -52,6 +52,13 @@
     addEventListener('film:landed', function () { if (api && api.landed) api.landed(); }, { once: true });
     w.home(function () { f(true); });
   }
+  // the arrow keys are for the layout from the first press on, also before anything in it was pressed, or right after a shuffle
+  document.addEventListener('keydown', function (e) {
+    var on = document.activeElement;
+    if (!api || !/^Arrow/.test(e.key) || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || !root.classList.contains('has-views') || root.classList.contains('film') || (on && on !== document.body && !shuf.contains(on))) return;
+    var w = frame.contentWindow; e.preventDefault(); w.focus();
+    w.document.body.dispatchEvent(new w.KeyboardEvent('keydown', { key: e.key, code: e.code, bubbles: true, cancelable: true }));
+  });
   function over(v) {   // v: the frame has the page
     if (v && scrollY) scrollTo({ top: 0, behavior: 'instant' });
     if (v && !root.classList.contains('has-views')) {
