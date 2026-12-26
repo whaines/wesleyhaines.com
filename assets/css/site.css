@@ -2219,7 +2219,6 @@ html body .clear.clear > i { position: absolute; inset: 0; visibility: visible !
   @supports (height: 1lvh) { :root { --under: calc(100lvh - 100svh); } }
   :root { --over: 72px; }
   @supports (-webkit-touch-callout: none) { :root { --under: max(100lvh - 100svh, 120px); } }   /* Safari's window goes on to the very end of the glass, below the bar at its smallest */
-  .edge::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--under); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
   body > .sky, .page > .sky { bottom: calc(-1 * var(--under)); height: calc(var(--light-h) + var(--under)); }
 }
 .edge i { position: absolute; inset: 0; }
@@ -2229,6 +2228,25 @@ html body .clear.clear > i { position: absolute; inset: 0; visibility: visible !
   background: linear-gradient(transparent, rgb(255 255 255 / .14)); }
 [data-theme="dark"] .edge i:nth-child(4) { background: linear-gradient(transparent, rgb(255 255 255 / .05)); }
 @media (max-width: 799px) { .edge { height: 88px; } }   /* on phones it stays behind the menu */
+/* One piece of glass from the menu to the end of the screen: it reaches full strength at the window's edge (--rim) and stays so underneath the bars */
+@media (hover: none) {
+  .edge { --rim: 120px; bottom: calc(-1 * var(--under)); height: calc(var(--rim) + var(--under)); }
+  .edge i:nth-child(1) { bottom: var(--under); }
+  .edge i:nth-child(2) { top: calc(var(--rim) * .2); -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .35)); mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .35)); }
+  .edge i:nth-child(3) { top: calc(var(--rim) * .5); -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .32)); mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .32)); }
+  .edge i:nth-child(4) { top: calc(var(--rim) * .74); -webkit-mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .26)); mask-image: linear-gradient(transparent, #000 calc(var(--rim) * .26)); background: linear-gradient(transparent, rgb(255 255 255 / .14) calc(var(--rim) * .26)); }
+  [data-theme="dark"] .edge i:nth-child(4) { background: linear-gradient(transparent, rgb(255 255 255 / .05) calc(var(--rim) * .26)); }
+}
+@media (hover: none) and (max-width: 799px) { .edge { --rim: 88px; } }
+/* Safari on an iPhone or iPad cuts off whatever is fixed where its bars begin, however far it reaches, in two ways (WebKit's viewportConstrainedSublayers
+   and updateCompositedBounds). It leaves alone what is fixed inside another layer of the page, so the page is one: isolated, with something drawn behind it.
+   And it doesn't trim what has a transform. Anything new that goes on underneath the bars needs one too */
+@supports (-webkit-touch-callout: none) {
+  body { isolation: isolate; }
+  body::after { content: ""; position: absolute; z-index: -1; top: 0; left: 0; width: 1px; height: 1px; transform: translateZ(0); pointer-events: none; }
+  .edge, body > .sky, .page > .sky, .vt-wash, .home-light, .bg, .inq__light, .inq-veil, .film-veil canvas,
+  :is(.case, .home, .notfound) .sitenav::before, :is(.case, .home) .sitenav.sitenav::after { transform: translateZ(0); }
+}
 @media (prefers-reduced-transparency: reduce), print { .edge { display: none; } }
 
 /* =====================================================================

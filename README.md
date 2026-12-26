@@ -53,7 +53,7 @@ To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one
 Phone browsers' own bars are see-through everywhere. Safari on iOS 26 covers them with a solid strip as soon as it finds something as wide as the window fixed or stuck to its top or bottom edge, whatever its color. Four things keep that from happening, and any new page needs them:
 
 - `<div class="clear" data-over-inquiry aria-hidden="true"><i></i></div>` comes first in `<body>`. It is an invisible pane in front of everything, which is what Safari finds instead (the reason is written above `.clear` in `site.css`). Nobody can see or press it.
-- Whatever fills the window goes on underneath the bars: `--over` above the top, `--under` below the bottom.
+- Whatever fills the window goes on underneath the bars: `--over` above the top, `--under` below the bottom. It also needs a `transform` there, or Safari trims it where its bars begin: add it to the list at the end of the bottom edge's rules in `site.css`.
 - Behind the clock there is only the page's own color. It follows whatever is at the top of the window: the film's light (`around()` in `film.js`), a project open in a layout (`--around`, set in `shuffle.js`), a project page's light (`edge()` in `study.js`), and the inquiry (`.is-covered` in `inquiry.css`).
 - `bars()` in `site.js` makes the browser look again when the theme changes, and gives browsers with solid bars the same color through `theme-color`.
 
