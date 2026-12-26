@@ -631,7 +631,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 /* strategy, [work] visuals, / [work] code [tools] */
 @media (min-width: 1000px), (min-width: 600px) and (max-height: 520px) {
   .svc-hero { --wide: 7.6; }   /* the widest line, in em */
-  .svc-hero__title { font-size: max(min((100vw - 64px) / var(--wide), (100svh - min(96px, 8svh) - var(--pair, 88px) - var(--rest, 300px)) / 2.04), min(120px, (100vw - 64px) / var(--wide)));
+  .svc-hero__title { font-size: max(min((100vw - 64px) / var(--wide), (100svh - min(96px, 8svh) - var(--pair, 88px) - var(--rest, 300px) - var(--away, 0px)) / 2.04), min(120px, (100vw - 64px) / var(--wide)));
     margin: .12em 0 .06em; }   /* the work stands taller than the type; this keeps it off the portrait and the intro */
   .svc-word--2 { order: 3; } .svc-br--1 { order: 4; } .svc-at-2 { order: 5; } .svc-br--2 { display: none; }
 }

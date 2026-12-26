@@ -2703,3 +2703,10 @@ html[data-theme="dark"] {
     display: none;
   }
 }
+
+/* ---------- Unavailable right now ----------
+   One label for every place a request can start. The words are AWAY in inquiry.js. The same rule is in inquiry.css. */
+.away { display: inline-flex; align-items: center; justify-content: center; gap: .5em; margin: 0; font: 500 15px/20px Inter, system-ui, sans-serif; letter-spacing: -0.03em; color: color-mix(in srgb, var(--ink) 66%, transparent); white-space: nowrap; }
+.away::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #E8A317; }
+.ghost .away { justify-self: center; margin-top: 4px; font-size: 13px; line-height: 18px; color: inherit; }
+.lh .away { margin-right: 6px; }

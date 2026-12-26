@@ -10,6 +10,7 @@
    inbox through FormSubmit (the site has no server). The styles are in inquiry.css. */
 (function () {
   var TO = 'ahaines90@gmail.com';
+  var AWAY = 'Unavailable right now';   // shown everywhere someone can send a request. When you can take work again, make it '' and every label goes
   var BOOKING = '';   // a booking page's address: "Book a call" then appears once a project or a role has been sent
   var root = document.documentElement;
   var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
@@ -45,6 +46,7 @@
     say: { c: 'purple', ghost: 'something', label: 'About', ask: 'What’s on your mind?', need: 'Pick one. Hello is plenty.', of: [
       ['hello', 'Hello'], ['nice work', 'Nice work'], ['thank you', 'Thank you'], ['let’s get a coffee', 'Coffee']] }
   };
+  if (AWAY) F.timing.of.splice(0, 2, ['whenever you’re free', 'When you’re free']);   // nothing can start in the next two weeks
   var we = function (v) { return !!v.company; };
   /* Each clause: the words before the blank, the blank, and the mark that follows it. */
   var KINDS = {
@@ -129,6 +131,16 @@
     }).join('') + '</ul>';
   };
 
+  /* The label. The inquiry shows it first and above each sentence, and so does every link that opens the inquiry. The bottom bar keeps its look and
+     only says it aloud. shuffle.js passes it on to Home's layouts, which are a page of their own. */
+  var away = function (tag) { return AWAY ? '<' + tag + ' class="away">' + AWAY + '</' + tag + '>' : ''; };
+  window.AWAY = AWAY;
+  if (AWAY) document.querySelectorAll('[data-inquiry], main .cta[href^="mailto:"], .gcard--svc .gcard__btn').forEach(function (a) {
+    if (a.closest('.sitenav')) { a.setAttribute('aria-label', (a.getAttribute('aria-label') || a.textContent.trim()) + '. ' + AWAY); return; }
+    var row = a.closest('.svc-hero__ctas, .nf__go') || a;
+    row.insertAdjacentHTML('afterend', away('p'));
+  });
+
   var el = document.createElement('div');
   el.className = 'inq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'inq-heading');
   el.innerHTML = '<div class="inq__light" aria-hidden="true"></div><div class="inq__silk" aria-hidden="true"></div>'
@@ -136,8 +148,8 @@
     + '<fieldset class="inq__kinds"><legend class="sr-only">What is this about?</legend><div>' + ORDER.map(function (id) {
       return '<label class="inq__kind q-' + KINDS[id].c + '"><input type="radio" name="kind" value="' + id + '"><span>' + KINDS[id].label + '</span></label>'; }).join('') + '</div></fieldset>'
     + '<button type="button" class="inq__x" aria-label="Close">' + ICON.x + '</button></div>'
-    + '<div class="inq__stage"><div class="inq__first"><h2 class="inq__hi" id="inq-heading" tabindex="-1">What brings you here?</h2>' + cards() + '</div>'
-    + '<div class="inq__write" hidden><p class="inq__line"></p><div class="inq__gist" data-f></div></div>'
+    + '<div class="inq__stage"><div class="inq__first"><h2 class="inq__hi" id="inq-heading" tabindex="-1">What brings you here?</h2>' + away('p') + cards() + '</div>'
+    + '<div class="inq__write" hidden>' + away('p') + '<p class="inq__line"></p><div class="inq__gist" data-f></div></div>'
     + '<div class="inq__sent" hidden></div></div>'
     + '<div class="inq__foot"><p class="inq__mail">Prefer email? <a class="inq__link" data-mail href="">Write to me directly</a></p>'
     + '<div class="inq__left"><span class="inq__rays" aria-hidden="true"></span><p class="inq__status"><b></b><span></span></p></div><button type="submit" class="inq__send">Send</button></div></form>'
@@ -594,7 +606,7 @@
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ _subject: m.subject, _template: 'basic', _captcha: 'false', name: m.name, email: m.email, message: m.body + '\n\nSent from ' + location.host + location.pathname,
         // The confirmation the sender gets back
-        _autoresponse: 'Hi ' + m.name.split(' ')[0] + ',\n\nThanks for reaching out. Your message came through and I’ll reply within 2 business days.\n\nWes\nwesleyhaines.com' })
+        _autoresponse: 'Hi ' + m.name.split(' ')[0] + ',\n\nThanks for reaching out. Your message came through and I’ll reply within 2 business days.' + (AWAY ? ' A heads-up: I’m unavailable for new work right now.' : '') + '\n\nWes\nwesleyhaines.com' })
     }).then(function (r) { clearTimeout(late); return r.json().then(function (d) { if (!r.ok || String(d.success) === 'false') throw new Error(d.message || r.status); }); });
   }
   function submit() {
@@ -695,7 +707,7 @@
     list.push(item(w[1], '<img src="' + card(see) + '" alt="">', w[0], S.kind === 'project' && help !== 'A bit of everything' ? help + ' work to look at' : 'A project to look at', see));
     if (S.kind !== 'role') list.push(item('orange', '<img src="' + 'assets/img/wes-memoji-27422f.webp' + '" alt="">', 'About me', S.kind === 'project' ? 'Who you’d be working with' : 'The rest of the story', 'me', true));
     copied = m.text + (m.gist ? '\n\n' + m.gist : '');
-    sent.innerHTML = '<span class="inq__sun" aria-hidden="true"></span><h2 tabindex="-1">Thanks, ' + esc(m.name.split(' ')[0]) + '</h2><p>It’s in my inbox. I’ll reply to <b>' + esc(m.email).replace('@', '<wbr>@') + '</b> within 2&nbsp;business days.</p><p class="inq__copy"><button type="button" class="inq__link" data-copy>Copy your message</button></p><ul class="inq-nexts" role="list" data-n="' + list.length + '">' + list.join('') + '</ul>';
+    sent.innerHTML = '<span class="inq__sun" aria-hidden="true"></span><h2 tabindex="-1">Thanks, ' + esc(m.name.split(' ')[0]) + '</h2><p>It’s in my inbox. I’ll reply to <b>' + esc(m.email).replace('@', '<wbr>@') + '</b> within 2&nbsp;business days.</p>' + away('p') + '<p class="inq__copy"><button type="button" class="inq__link" data-copy>Copy your message</button></p><ul class="inq-nexts" role="list" data-n="' + list.length + '">' + list.join('') + '</ul>';
   }
   function copy(b) {
     var good = function () { b.textContent = 'Copied'; say('Copied.'); setTimeout(function () { b.textContent = 'Copy your message'; }, 2000); };

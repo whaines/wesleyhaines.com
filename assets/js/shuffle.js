@@ -28,6 +28,7 @@
       api.down = function (v) { shuf.classList.toggle('is-away', v); };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
+      if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
       w.addEventListener('pointermove', function (e) {   // the glass and the colors behind the page keep leaning toward the pointer
         if (e.pointerType === 'mouse' && !own) frame.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: e.clientX, clientY: e.clientY, pointerType: 'mouse' }));
