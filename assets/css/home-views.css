@@ -431,24 +431,6 @@ body:not(.is-open):not(.is-down) .paper {
   user-select: none;
   -webkit-user-select: none;
 }
-.hello {
-  position: absolute;
-  left: 0;
-  top: 0;
-  font-size: 100px;
-  white-space: nowrap;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-.caret {
-  animation: blink 1.2s ease-in-out infinite;
-  margin-left: 0.06em;
-}
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
 .voice {
   position: absolute;
   text-align: center;
@@ -2067,10 +2049,10 @@ body:not(.is-word) .word__cap > *,
   opacity: 0;
   transition-duration: 0.2s;
 }
-.is-solo :is(.hello, .voice) {
+.is-solo .voice {
   z-index: 41;
 }
-.is-solo.is-open :is(.hello, .voice) {
+.is-solo.is-open .voice {
   z-index: auto;
 }
 .is-solo :is(.lh, .foot, .row) {
@@ -2989,7 +2971,7 @@ html[data-theme="dark"] {
 .focus .btn svg {
   rotate: 45deg; /* it goes on, in the same window */
 }
-.is-going :is(.focus, .badge, .voice, .hello, .offer, .sky, .paper, .card .name, .card .meta) {
+.is-going :is(.focus, .badge, .voice, .offer, .sky, .paper, .card .name, .card .meta) {
   opacity: 0 !important;
   transition: opacity 0.18s ease !important;
 }

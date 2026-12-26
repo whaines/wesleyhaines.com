@@ -83,7 +83,7 @@
   function grow(i, a, keys) {
     var late = 0;
     var now = function () {
-      var peek = document.querySelector('.say-peek.is-on'), hi = document.querySelector('.home-hello'), at = null;
+      var peek = document.querySelector('.say-peek.is-on'), at = null;
       if (peek && peek.getAttribute('href') === a.getAttribute('href')) {   // the card may still be on its way out of the line
         var m = new DOMMatrix(getComputedStyle(peek).transform), q = peek.offsetParent.getBoundingClientRect();
         var c = (getComputedStyle(peek.querySelector('.say-peek__card')).clipPath.match(/-?[\d.]+(?=px)/g) || []).map(Number), t = c[0] || 0;
@@ -93,7 +93,7 @@
       }
       clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
       over(true); frame.contentWindow.focus();   // so that Escape puts the word back
-      api.grow(i, at, keys, hi && [(hi.querySelector('[data-typewriter-text]') || hi).textContent.trim()]);
+      api.grow(i, at, keys);
     };
     if (api && api.ready) { now(); return; }
     next = now; shuf.classList.add('is-busy'); load();
