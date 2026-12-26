@@ -3065,3 +3065,8 @@ html[data-theme="dark"] {
 .away::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #E8A317; }
 .ghost .away { justify-self: center; margin-top: 4px; font-size: 13px; line-height: 18px; color: inherit; }
 .lh .away { margin-right: 6px; }
+/* Room to tap: on a touch screen the small buttons answer over 44 pixels of height, without looking any larger */
+@media (hover: none) {
+  .dots button, .tools button { position: relative; }
+  .dots button::after, .tools button::after { content: ""; position: absolute; inset: -6px 0; }
+}

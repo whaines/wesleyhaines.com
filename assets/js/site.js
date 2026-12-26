@@ -1136,10 +1136,11 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
   }
 
-  // Home: once the page has scrolled, the top row gets its glass
-  var homeNav = document.querySelector('.home .sitenav');
-  if (homeNav) {
-    var past = function () { homeNav.classList.toggle('is-past', scrollY > 72); };
+  // Once the page has scrolled, the top row gets its blur; until then nothing has passed under it
+  var topRow = document.querySelector('.sitenav');
+  if (topRow) {
+    var from = document.querySelector('.home') ? 72 : 16;
+    var past = function () { topRow.classList.toggle('is-past', scrollY > from); };
     addEventListener('scroll', past, { passive: true }); past();
   }
 

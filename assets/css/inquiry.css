@@ -427,3 +427,18 @@ html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB
 .like__how svg { margin-left: .2em; color: var(--neutral-ink); transition: translate .5s var(--ease); }
 .like__how:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 3px; border-radius: 10px; }
 @media (hover: hover) { .like__how:hover svg { translate: 5px 0; } }
+
+/* Room to tap: see the end of site.css */
+.like__how { min-height: 44px; box-sizing: border-box; }
+.inq__link { position: relative; }
+.inq__link::after { content: ""; position: absolute; inset: -12px -8px; }
+.inq__me { padding-block: 8px; margin-block: -8px; }
+/* The smallest phones: a smaller question, so that all three ways in show at once */
+@media (max-width: 799px) and (max-height: 620px) and (orientation: portrait) {
+  .inq__hi { font-size: var(--heading); line-height: var(--heading-lh); letter-spacing: var(--heading-ls); }
+  .inq__first { gap: 10px; }
+  .inq__first .away { margin-top: -6px; }
+  .inq__first .inq-card { height: 82px; }
+  .inq-card__name { font-size: 28px; line-height: 30px; } .inq-card__sub { font-size: var(--caption); line-height: 17px; }
+}
+@media (hover: none) { .inq__chip { height: 44px; } .inq__status button { position: relative; } .inq__status button::after { content: ""; position: absolute; inset: -12px -10px; } }

@@ -78,7 +78,7 @@
 /* On a phone the second title stands in the top row, between the buttons, so that the work has room */
 @media (max-width: 699px) {
   .is-live .step--big { padding-top: var(--row-y); gap: 14px; }
-  .is-live .step--big .step__big { font-size: min(15vw, 72px); line-height: var(--row-b); }
+  .is-live .step--big .step__big { font-size: min(13vw, 72px); line-height: var(--row-b); }
   .is-live .step--big .step__art { height: calc(100% + 24px); margin-top: -14px; }
   .is-live .step--stay .step__box { padding-top: calc(var(--row-y) + var(--row-b) * .7); }
 }
