@@ -3391,8 +3391,8 @@ html:not(.js) .km .cut {
   }
 }
 @media (max-width: 379px) {
-  .k .route.route button {
-    font-size: 12.5px;
+  .k .route.route span {
+    font-size: 12px;
     letter-spacing: -0.03em;
     white-space: nowrap;
   }
