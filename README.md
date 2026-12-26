@@ -126,3 +126,23 @@ Inter and Instrument Serif are self-hosted from `assets/fonts`. Both are license
 1. In **Settings → Pages**, set the custom domain to `wesleyhaines.com`. This adds a `CNAME` file.
 2. At the domain registrar, point the apex domain at GitHub Pages with A records to `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. Point `www` at `whaines.github.io` with a CNAME record.
 3. Once the certificate is issued, turn on **Enforce HTTPS**.
+
+## Text styles
+
+Every page uses one scale, set at the top of `assets/css/site.css`. Each style has a size, a line height (`-lh`) and a tracking (`-ls`), and grows smoothly from phone to desktop.
+
+| Style | Phone to desktop | For |
+| --- | --- | --- |
+| `--numeral` | 120 to 245 | results, counts |
+| `--display-1` | 64 to 124 | page titles, big statements |
+| `--display-2` | 48 to 96 | section titles, closing lines |
+| `--display-3` | 40 to 64 | features, tiles, cards |
+| `--heading` | 34 to 48 | lists of work, CV |
+| `--heading-s` | 26 to 32 | supporting statements |
+| `--lead` | 18 to 20 | the line under a title |
+| `--body` | 16 to 18 | paragraphs, buttons |
+| `--label` | 16 | details, links |
+| `--caption` | 14 | small print, chips |
+| `--tag` | 11 | tags, the bar on phones |
+
+The first six are italic Instrument Serif, always. The rest are Inter. Home's layouts, About's headline, the inquiry's sentence and phones on their side are fitted to the screen instead.
