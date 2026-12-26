@@ -16,7 +16,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
 
-The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page. `/vert`, an older Home, forwards to Home.
+The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page.
 
 The back arrow and the sun/moon stand at the top of every page but Home, and the menu at the bottom of all of them (the last part of `assets/css/site.css`). A press during a page change counts: the last one wins.
 
