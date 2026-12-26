@@ -65,13 +65,16 @@
     addEventListener('pageswap', function (e) {
       if (!e.viewTransition || !e.activation || !root.classList.contains('m-vt')) return;
       var here = page(location.href), dest = page(e.activation.entry.url);
-      if (!isGallery(here) && isGallery(dest)) { root.classList.add('vt-pair'); ss('vtFrom', here); }
+      if (dest === 'vert') { root.classList.add('vt-pair'); ss('vtFrom', here); }
     });
   })();
 </script>
 <link rel="preload" href="assets/fonts/Inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/inquiry.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="expect" href="#ready" blocking="render">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -80,53 +83,176 @@
   gtag('js', new Date());
   gtag('config', 'G-SE8W22F70B');
 </script>
+<script src="assets/js/arrive.js"></script>
+<script src="assets/js/onward.js"></script>
 <script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
 </head>
-<body class="case case--duolingo" style="--brand: var(--brand-duolingo-solid); --brand-ink: var(--ink-duolingo); --tint: var(--brand-duolingo-a12); --tint-strong: var(--brand-duolingo-a24, var(--brand-duolingo-a24)); --brand-a50: var(--brand-duolingo-a50, var(--brand-duolingo-solid)); --vt-card: card-duolingo; --vt-mock: mock-duolingo; --vt-title: title-duolingo" data-slug="duolingo">
+<body class="case case--duolingo k p-duolingo" style="--brand: var(--brand-duolingo-solid); --brand-ink: var(--ink-duolingo); --tint: var(--brand-duolingo-a12); --tint-strong: var(--brand-duolingo-a24, var(--brand-duolingo-a24)); --brand-a50: var(--brand-duolingo-a50, var(--brand-duolingo-solid)); --vt-card: card-duolingo; --vt-mock: mock-duolingo; --vt-title: title-duolingo" data-slug="duolingo">
 <div class="vt-wash" aria-hidden="true"></div>
-<div class="sky" aria-hidden="true"><i></i><i></i></div>
-<div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <nav class="topnav sitenav" aria-label="Site">
   <div class="sitenav__start">
     <a class="sitenav__back" href="./" aria-label="Back to Home"><svg class="sitenav__ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.75" pathLength="1"/></svg><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
     <span class="chip topnav__chip"><img class=" for-light" src="assets/icons/duo-2ab58c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-8a890b.svg" alt="" width="48" height="48" aria-hidden="true"><span class="chip__text">Duolingo<br>Max</span></span>
   </div>
-  <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" aria-current="true" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><img class=" for-light" src="assets/img/group-dd6ff8.webp" alt="" width="38" height="39"><img class=" for-dark" src="assets/img/group-40901b.webp" alt="" width="38" height="39" aria-hidden="true"></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy</span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram</span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo</span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify</span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike</span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="services">Services</a><a class="pill" href="me">About</a></div>
+  <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" aria-current="true" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><span class="navart navart--work" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy</span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram</span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo</span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify</span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike</span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="me"><span>About</span><span class="navart navart--about" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a><a class="pill nav-inq" href="inquiry" data-inquiry aria-label="Start an inquiry"><span>Inquiry</span><span class="navart navart--inquiry" aria-hidden="true"><svg viewBox="0 0 34 34" width="34" height="34"><path class="navart__back" d="M23.5 1.5c5 0 9 3.4 9 7.7 0 2.2-1 4.1-2.700 5.500l.6 3.300-3.500-1.500c-1 .3-2.200.5-3.400.5-5 0-9-3.500-9-7.800s4-7.700 9-7.700Z"/><path class="navart__front" d="M14 9.500c7 0 12.500 4.700 12.500 10.700S21 31 14 31c-1.500 0-3-.2-4.300-.6L4.300 32.700l.9-5C2.900 25.800 1.500 23.200 1.500 20.200 1.500 14.200 7 9.500 14 9.500Z"/><circle cx="8.300" cy="20.300" r="2.200"/><circle cx="14" cy="20.300" r="2.200"/><circle cx="19.700" cy="20.300" r="2.200"/></svg></span><i class="nav-inq__dot" aria-hidden="true"></i></a></div>
   <div class="sitenav__end"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
 </nav>
-<main class="page">
-  <div class="stack">
-    <header class="cs-header">
-      <div class="collab" data-appear style="--appear-scale:.9"><img style="width:56px;height:56px" class="collab__logo" src="assets/icons/icon-ad1fb9.svg" alt="" width="56" height="56"><span class="collab__x"><img class="" src="assets/icons/rectangle-c5d17d.svg" alt="" width="24" height="24"></span><img style="width:64px;height:60px" class="collab__logo" src="assets/icons/duo-ironman-straight-d706d8.svg" alt="" width="64" height="60"></div>
-      <h1 class="cs-header__title" data-appear style="--appear-scale:.9;--appear-delay:.1s">Duolingo<br>Max</h1>
-      <p class="cs-header__question" data-appear style="--appear-scale:.9;--appear-delay:.2s">How can we evolve Duolingo’s premium product offering through AI and personalization?</p>
-      <a class="cta" href="https://www.figma.com/proto/clmcOxZFpdiL2QTlswvXhD/%E2%9C%A8-Wes-Case-Studies?page-id=1077%3A13888&amp;node-id=1317-15384&amp;p=f&amp;viewport=718%2C564%2C0.04&amp;t=SWkrCyLRcYuVa8uS-1&amp;scaling=contain&amp;content-scaling=fixed&amp;starting-point-node-id=1317%3A15384&amp;show-proto-sidebar=1" target="_blank" rel="noopener" style="--cta-fill:var(--brand-duolingo-a24);--cta-ink:var(--ink-duolingo);--appear-delay:.3s" data-appear>View case study<img class="cta__icon" src="assets/icons/union-795547.svg" alt="" style="-webkit-mask:url(assets/icons/union-795547.svg) center / contain no-repeat;mask:url(assets/icons/union-795547.svg) center / contain no-repeat"></a>
-    </header>
-    <section class="cs-body" aria-label="Case study">
-      <div class="caption" style="--caption:var(--brand-duolingo-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Staff Designer</span><span>AI &amp; Learning</span><span>New York, NY</span></p></div>
-      <div class="cs-grid">
-        <div class="cs-group">
-          <figure class="cs-hero" data-vt-first data-appear><img class="" src="assets/img/duolingo-card-1a8abf.webp" srcset="assets/img/duolingo-card-1a8abf-sm.webp 800w, assets/img/duolingo-card-1a8abf.webp 1600w" sizes="1100px" alt="duo_hero 1" style="--w-xl:1100.0px;--w-lg:800.0px;--w-md:750.0px;--w-sm:300.0px"><figcaption class="plate"><span class="plate__name">Explain My Answer, Roleplay</span><span>2021 – 2023</span><span class="plate__status" data-status="shipped">Shipped</span></figcaption></figure>
-          <div class="cs-cards"><article class="cs-card" data-appear style="--appear-delay:0.0s"><div class="cs-card__inner"><p class="cs-card__label">AI in Lessons</p><div class="cs-card__text"><h2 class="cs-card__title">Explain <br class="at-lg at-xl">My Answer</h2><p class="cs-card__body">Personalized feedback on your language courses that explains grammar and language concepts.</p></div></div></article><article class="cs-card" data-appear style="--appear-delay:0.1s"><div class="cs-card__inner"><p class="cs-card__label">AI in Conversations</p><div class="cs-card__text"><h2 class="cs-card__title">Roleplay</h2><p class="cs-card__body">Real-world conversations that supercharge your language learning skills.</p></div></div></article></div>
-        </div>
-        <section class="cs-say" aria-label="Result" data-appear style="--appear-scale:1"><p class="cs-say__line">Led and mentored about seven Monetization designers, and launched Duolingo Max, a generative-AI tier.</p><p class="cs-say__when">Duolingo, Dec 2021 – Nov 2023</p></section>
-        <div class="cs-group cs-group--flip">
-          <figure class="cs-hero" data-appear><img class="" src="assets/img/duo-hero-2-0b87b6.webp" srcset="assets/img/duo-hero-2-0b87b6-sm.webp 800w, assets/img/duo-hero-2-0b87b6.webp 1600w" sizes="1070px" alt="duo_hero_2 1" loading="lazy" decoding="async" style="--w-xl:1070.0px;--w-lg:875.0px;--w-md:699.0px;--w-sm:349.0px"><figcaption class="plate"><span class="plate__name">Video calling, upgrading</span><span>2021 – 2023</span><span class="plate__status" data-status="shipped">Shipped</span></figcaption></figure>
-          <div class="cs-cards"><article class="cs-card" data-appear style="--appear-delay:0.0s"><div class="cs-card__inner"><p class="cs-card__label">Call a Friend</p><div class="cs-card__text"><h2 class="cs-card__title">Video <br class="at-lg at-xl">Calling</h2><p class="cs-card__body">Hone your speaking skills without any text or assistance and converse with characters.</p></div></div></article><article class="cs-card" data-appear style="--appear-delay:0.1s"><div class="cs-card__inner"><p class="cs-card__label">Convert</p><div class="cs-card__text"><h2 class="cs-card__title">Upgrading</h2><p class="cs-card__body">New upgrade flows for going from the free and Super tiers to Max.</p></div></div></article></div>
-        </div>
-      </div>
+<div class="bg" aria-hidden="true"><canvas></canvas></div>
+<main class="km">
+
+  <header class="cover" data-s="cover"><div class="art art--duolingo" aria-hidden="true">
+    <img src="assets/img/study/duo-mid.webp" width="1700" height="2112" alt="" class=ly decoding="sync" data-d="0.1">
+    <img src="assets/img/study/duo-top.webp" width="1700" height="2112" alt="" class=ly decoding="sync" data-d="0.22">
+    <img src="assets/img/study/duo-low.webp" width="1700" height="2112" alt="" class=ly decoding="sync" data-d="0.3">
+    <img src="assets/img/study/duo-bot.webp" width="1700" height="2112" alt="" class=ly decoding="sync" data-d="0.44"><div class="ly lands" data-d=".10" data-vt-first data-soft style="--l:3%;--t:20%;--w:90%"><img src="assets/img/duolingo-card-1a8abf.webp" srcset="assets/img/duolingo-card-1a8abf-sm.webp 800w, assets/img/duolingo-card-1a8abf.webp 1600w" sizes="(min-width: 768px) 66vw, 110vw" width="1650" height="1549" alt="" decoding="sync"></div></div>
+    <div class="cover__in"><span class="lab__logos" aria-hidden="true"><img style="width:56px;height:56px" class="collab__logo" src="assets/icons/icon-ad1fb9.svg" alt="" width="56" height="56"><span class="collab__x"><img class="" src="assets/icons/rectangle-c5d17d.svg" alt="" width="24" height="24"></span><img style="width:64px;height:60px" class="collab__logo" src="assets/icons/duo-ironman-straight-d706d8.svg" alt="" width="64" height="60"></span>
+    <h1 class="t1">Duolingo<br>Max</h1><p class="cover__line">An AI tier that helps serious learners practice real conversations and understand their mistakes.</p><a class="scroll" href="#s0">Scroll <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v11M3.5 9 8 13.5 12.500 9"/></svg></a></div>
+    <dl class="facts"><div><dt>Role</dt><dd>Staff Product Designer</dd></div><div><dt>Team</dt><dd>12 engineers, 2 designers, 3 product</dd></div><div><dt>Timeline</dt><dd>2 years, 2021 to 2023</dd></div></dl></header>
+  <i id="ready" hidden></i>
+
+  <section class="stmt" id="s0" data-s="say">
+    <div class="pin"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:56px;height:56px" class="collab__logo" src="assets/icons/icon-ad1fb9.svg" alt="" width="56" height="56"><span class="collab__x"><img class="" src="assets/icons/rectangle-c5d17d.svg" alt="" width="24" height="24"></span><img style="width:64px;height:60px" class="collab__logo" src="assets/icons/duo-ironman-straight-d706d8.svg" alt="" width="64" height="60"></span><span class="lab__t">Problem</span></div>
+    <h2 class="t2 tint"><span class="w">Serious</span> <span class="w">learners</span> <span class="w">are</span> <span class="w">hitting</span> <span class="w">a</span> <span class="w">learning</span> <span class="w">plateau</span> <span class="w">on</span> <span class="w">the</span> <span class="w">current</span> <span class="w">app.</span></h2></div></section>
+
+  <section class="ask" id="s1" data-s="ask">
+    <h2 class="t2 rv">How might we infuse AI into conversational, <em>speaking-based lessons</em> for serious learners?</h2>
+    <div class="ask__c">
+    <article class="gc rv" style="--i:0"><h3>Company strategy</h3><p>World-class language learning for everyone, free of cost.</p></article>
+    <article class="gc rv" style="--i:1"><h3>Monetization strategy</h3><p>Premium tiers that supercharge learning.</p></article></div></section>
+
+  <section class="stage stage--phone ins v-l" id="s2" data-s="insights" data-v="l" data-n="3">
+    <div class="pin">
+    <div class="stage__t"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:56px;height:56px" class="collab__logo" src="assets/icons/icon-ad1fb9.svg" alt="" width="56" height="56"><span class="collab__x"><img class="" src="assets/icons/rectangle-c5d17d.svg" alt="" width="24" height="24"></span><img style="width:64px;height:60px" class="collab__logo" src="assets/icons/duo-ironman-straight-d706d8.svg" alt="" width="64" height="60"></span><span class="lab__t">Insights</span></div>
+    <h2 class="t2">What serious learners need</h2>
+    <ol class="nums">
+    <li class=on>
+    <button type="button" data-go="0"><b>1</b><span><strong>Real-world practice</strong><em>Less academic content, more of the situations they’ll meet outside the app.</em></span></button></li>
+    <li>
+    <button type="button" data-go="1"><b>2</b><span><strong>Learning from mistakes</strong><em>An immersive lesson that turns a wrong answer into the lesson itself.</em></span></button></li>
+    <li>
+    <button type="button" data-go="2"><b>3</b><span><strong>Speaking and listening</strong><em>Lessons driven by talking, not only by writing.</em></span></button></li></ol></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/rp-2b.webp" width="748" height="1626" alt="Early concept, real-world practice" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/ema-2b.webp" width="748" height="1626" alt="Early concept, learning from mistakes" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/vc-2b.webp" width="375" height="812" alt="Early concept, speaking and listening" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="levels" id="s3" data-s="levels">
+    <h2 class="t2 rv">Designed for every level</h2>
+    <div class="levels__r">
+    <article class="lv rv" style="--i:0"><div><h3>Beginner</h3><small>A1</small></div>
+    <img src="assets/img/study/level-beginner.webp" width="400" height="400" alt="" loading=lazy decoding="async"><p>Fill-in-the-blank conversations that build vocabulary.</p></article>
+    <article class="lv rv" style="--i:1"><div><h3>Intermediate</h3><small>A2 to B1</small></div>
+    <img src="assets/img/study/level-intermediate.webp" width="400" height="400" alt="" loading=lazy decoding="async"><p>Retrieval-based practice, with help when a word won’t come.</p></article>
+    <article class="lv rv" style="--i:2"><div><h3>Fluent</h3><small>B1 to B2</small></div>
+    <img src="assets/img/study/level-fluent.webp" width="400" height="400" alt="" loading=lazy decoding="async"><p>Real scenarios, graded on dialogue and accuracy.</p></article></div></section>
+
+  <section class="stage stage--phone v-l" id="s4" data-s="stage" data-v="l" data-n="3" aria-label="Explain My Answer">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Explain My Answer</span></h2><p class="lead">Right or wrong, ask Duo why, without leaving the lesson.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Explain My Answer: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>A tip inside the lesson, or a full-screen explanation.</p><p aria-hidden=true>On-call tips, tested beside a slide-up answer.</p><p aria-hidden=true>Bite-sized explanations inside everyday exercises.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/ema-1a.webp" width="692" height="1495" alt="Explain My Answer, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/ema-2a.webp" width="748" height="1626" alt="Explain My Answer, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/ema-3a.webp" width="760" height="1651" alt="Explain My Answer, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div>
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/ema-1b.webp" width="692" height="1495" alt="Explain My Answer, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/ema-2b.webp" width="748" height="1626" alt="Explain My Answer, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/ema-3b.webp" width="760" height="1651" alt="Explain My Answer, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--phone v-c" id="s5" data-s="stage" data-v="c" data-n="3" aria-label="Roleplay">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Roleplay</span></h2><p class="lead">Conversations with Duolingo characters, matched to each learner’s level.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Roleplay: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>A scaffolded chat, with a report at the end.</p><p aria-hidden=true>A stop on the learning path, with speaking built in.</p><p aria-hidden=true>Everyday scenarios, and a story-style finish.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/rp-1a.webp" width="692" height="1495" alt="Roleplay, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/rp-2a.webp" width="748" height="1626" alt="Roleplay, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/rp-3a.webp" width="760" height="1651" alt="Roleplay, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div>
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/rp-1b.webp" width="692" height="1495" alt="Roleplay, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/rp-2b.webp" width="748" height="1626" alt="Roleplay, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/rp-3b.webp" width="760" height="1651" alt="Roleplay, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--phone v-r" id="s6" data-s="stage" data-v="r" data-n="3" aria-label="Video Call">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Video Call</span></h2><p class="lead">A one-to-one call with Lily that adapts as the conversation unfolds.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Video Call: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>Calling Lily, and the call itself.</p><p aria-hidden=true>A scenario first, then a spoken reply.</p><p aria-hidden=true>A stop on the path, and a full-screen, face-to-face call.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/vc-1a.webp" width="692" height="1495" alt="Video Call, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/vc-2a.webp" width="375" height="812" alt="Video Call, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/vc-3a.webp" width="760" height="1651" alt="Video Call, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div>
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/vc-1b.webp" width="692" height="1495" alt="Video Call, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/vc-2b.webp" width="375" height="812" alt="Video Call, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/vc-3b.webp" width="760" height="1651" alt="Video Call, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="stage stage--phone v-c" id="s7" data-s="stage" data-v="c" data-n="3" aria-label="Upgrade">
+    <div class="pin">
+    <div class="stage__t"><div class="stage__h">
+    <h2 class="t2"><span class="ti">Upgrade</span></h2><p class="lead">Sell Max on its own value, without pulling people away from Super.</p></div>
+    <div class="stage__c">
+    <div class="steps" role="group" aria-label="Upgrade: choose what to see">
+    <button type="button" data-go="0" aria-current=true><span>Sketch</span><i></i></button>
+    <button type="button" data-go="1"><span>Iteration</span><i></i></button>
+    <button type="button" data-go="2"><span>Final</span><i></i></button></div>
+    <div class="caps"><p class=on>An introduction, and Super beside Max.</p><p aria-hidden=true>A simple switch between the two plans.</p><p aria-hidden=true>The offer, then a walk through each new feature.</p></div></div></div>
+    <div class="devs">
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/pf-1a.webp" width="392" height="850" alt="Upgrade, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/pf-2a.webp" width="748" height="1626" alt="Upgrade, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/pf-3a.webp" width="748" height="1626" alt="Upgrade, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div>
+    <div class="dev dev--phone"><div class="scr">
+    <img src="assets/img/study/pf-1b.webp" width="393" height="850" alt="Upgrade, sketch" class="la on" loading=lazy decoding="async">
+    <img src="assets/img/study/pf-2b.webp" width="748" height="1626" alt="Upgrade, iteration" class="la" loading=lazy decoding="async">
+    <img src="assets/img/study/pf-3b.webp" width="760" height="1651" alt="Upgrade, final" class="la" loading=lazy decoding="async"><i class="beam" aria-hidden="true"></i></div></div></div></div></section>
+
+  <section class="results vivid" id="s8" data-s="results"><i class="vivid__bg" aria-hidden="true"></i>
+    <div class="results__h"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:56px;height:56px" class="collab__logo" src="assets/icons/icon-ad1fb9.svg" alt="" width="56" height="56"><span class="collab__x"><img class="" src="assets/icons/rectangle-c5d17d.svg" alt="" width="24" height="24"></span><img style="width:64px;height:60px" class="collab__logo" src="assets/icons/duo-ironman-straight-d706d8.svg" alt="" width="64" height="60"></span><span class="lab__t">Results</span></div>
+    <h2 class="t2 rv">Both goals, beaten.</h2></div>
+    <div class="results__b">
+    <div class="big rv"><strong class="t0 sg" data-count>+6.2%</strong><p>moved from Super to Max in the US and UK</p><div class="goal" style="--g:0.806"><i></i><u></u><small>Goal +5%</small></div></div>
+    <div class="big rv"><strong class="t0 dg" data-count>27%</strong><p>came back to Roleplay and Video Call every week</p><div class="goal" style="--g:0.926"><i></i><u></u><small>Goal 25%</small></div></div></div>
+    <div class="results__s"><div class="rv"><strong class="sg" data-count>+55k</strong><p>new premium learners</p></div><div class="rv"><strong data-count>41%</strong><p>used Explain My Answer again</p></div></div></section>
+
+  <section class="credits" id="s9" data-s="credits"><p class="t3"><span class="w">I</span> <span class="w">led</span> <span class="w">product</span> <span class="w">design</span> <span class="w">and</span> <span class="w">research</span> <span class="w">end</span> <span class="w">to</span> <span class="w">end,</span> <span class="w">and</span> <span class="w">led</span> <span class="w">two</span> <span class="w">designers:</span> <span class="w">Yi</span> <span class="w">Chen</span> <span class="w">on</span> <span class="w">Roleplay</span> <span class="w">and</span> <span class="w">conversational</span> <span class="w">AI,</span> <span class="w">and</span> <span class="w">Jago</span> <span class="w">Pang</span> <span class="w">on</span> <span class="w">Explain</span> <span class="w">My</span> <span class="w">Answer.</span></p></section>
+
+  <section class="like" aria-labelledby="like-title" data-s="like">
+
+    <h2 class="like__line" id="like-title">Working on something <span class="like__chip"><img src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" width="706" height="663" loading="lazy" decoding="async"></span> like&nbsp;this?</h2>
+      <a class="like__go" href="inquiry?project&amp;from=duolingo" data-inquiry="project" data-from="duolingo">Tell me about it</a>
     </section>
-    <footer class="cs-footer">
-      <div class="caption" style="--caption:var(--brand-instagram-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Staff Designer</span><span>Extended Reality</span><span>New York, NY</span></p></div>
-      <nav class="next" aria-label="More case studies"><a class="next__card next__card--prev" href="instagram" style="--card-tint:linear-gradient(111deg, rgba(255, 214, 0, 0.120) 0.0%, rgba(255, 122, 0, 0.120) 24.6%, rgba(255, 0, 105, 0.120) 49.5%, rgba(211, 0, 197, 0.120) 74.6%, rgba(118, 56, 250, 0.120) 100.0%);--card-ink:var(--brand-instagram-solid)" data-appear><span class="next__label"><img class="next__arrow next__arrow--prev" src="assets/icons/line-dc0bba.svg" alt=""><span>Instagram</span></span><img class="next__art" src="assets/img/instagram-card-593650.webp" srcset="assets/img/instagram-card-593650-sm.webp 800w, assets/img/instagram-card-593650.webp 1600w" sizes="167px" alt="" loading="lazy" decoding="async" style="--ax:-19px;--ay:0px;--aw:167px"></a><a class="next__card next__card--next" href="spotify" style="--card-tint:var(--brand-spotify-a12);--card-ink:var(--brand-spotify-solid)" data-appear><span class="next__label"><span>Spotify</span><img class="next__arrow next__arrow--next" src="assets/icons/line-8a1d15.svg" alt=""></span><img class="next__art" src="assets/img/spotify-card-c0eeb6.webp" srcset="assets/img/spotify-card-c0eeb6-sm.webp 800w, assets/img/spotify-card-c0eeb6.webp 1600w" sizes="177px" alt="" loading="lazy" decoding="async" style="--ax:180px;--ay:-41px;--aw:177px"></a></nav>
-      <div class="caption" style="--caption:var(--brand-spotify-solid);--appear-scale:1" data-appear><span class="caption__line" aria-hidden="true"></span><p class="caption__row"><span>Lead Designer</span><span>Music Personalization</span><span>New York, NY</span></p></div>
-    </footer>
-  </div>
+
+  <a class="next p-spotify" href="spotify" data-s="next"><span class="next__bg" aria-hidden="true"></span><div class="art art--spotify" aria-hidden="true">
+    <img src="assets/img/study/spotify-art.webp" width="1900" height="2074" alt="" class=ly loading=lazy decoding="async" data-d=.18></div><span class="next__t"><small>Next case study</small><strong class="t1">Spotify<br>Home</strong></span></a>
 </main>
 <footer class="sitefoot">
-  <div class="sitefoot__head"><h2>Selected work</h2><a class="sitefoot__go" href="services#inquiry">Start an inquiry <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
-  <nav class="index" aria-label="Projects" data-index><ul role="list"><li><a href="etsy" data-index-row style="--c:var(--brand-etsy-solid)"><span class="index__name">Etsy</span><span class="index__field">Productivity</span><span class="index__role">Sr. Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="instagram" data-index-row style="--c:var(--brand-instagram-solid)"><span class="index__name">Instagram</span><span class="index__field">Extended Reality</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="duolingo" data-index-row style="--c:var(--brand-duolingo-solid)"><span class="index__name">Duolingo</span><span class="index__field">AI &amp; Learning</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="spotify" data-index-row style="--c:var(--brand-spotify-solid)"><span class="index__name">Spotify</span><span class="index__field">Music Personalization</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="nike" data-index-row style="--c:var(--brand-nike-solid)"><span class="index__name">Nike</span><span class="index__field">Sports Personalization</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="capitalone" data-index-row style="--c:var(--brand-capital-one-solid)"><span class="index__name">Capital One</span><span class="index__field">Banking</span><span class="index__role">Senior Designer</span><span class="index__city">McLean, VA</span></a></li><li><a href="google" data-index-row style="--c:var(--brand-google-solid)"><span class="index__name">Google</span><span class="index__field">Shopping</span><span class="index__role">Designer</span><span class="index__city">Mountain View, CA</span></a></li><li><a href="playstation" data-index-row style="--c:var(--brand-playstation-solid)"><span class="index__name">PlayStation</span><span class="index__field">Gaming</span><span class="index__role">Designer</span><span class="index__city">San Francisco, CA</span></a></li></ul><div class="index__art" aria-hidden="true"><span class="index__plate" style="--tint:var(--brand-etsy-a24)"><img data-src="assets/img/etsy-card-ec46f3-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-instagram-a24)"><img data-src="assets/img/instagram-card-593650-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-duolingo-a24)"><img data-src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-spotify-a24);--zoom:1.35"><img data-src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-nike-a24)"><img data-src="assets/img/nike-card-ea07a4-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-capital-one-a24)"><img data-src="assets/img/capitalone-card-fe28b8-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-google-a24)"><img data-src="assets/img/google-card-2b71ca-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-playstation-a24)"><img data-src="assets/img/playstation-card-10b65d-card-sm.webp" alt="" decoding="async"></span></div></nav>
+  <div class="sitefoot__head"><h2>Selected work</h2><a class="sitefoot__go" href="inquiry" data-inquiry>Start an inquiry <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <nav class="index" aria-label="Projects" data-index><ul role="list"><li><a href="etsy" data-index-row style="--c:var(--brand-etsy-solid)"><span class="index__name">Etsy</span><span class="index__field">Productivity</span><span class="index__role">Sr. Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="instagram" data-index-row style="--c:var(--brand-instagram-solid)"><span class="index__name">Instagram</span><span class="index__field">Extended Reality</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="duolingo" data-index-row style="--c:var(--brand-duolingo-solid)"><span class="index__name">Duolingo</span><span class="index__field">Learning</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="spotify" data-index-row style="--c:var(--brand-spotify-solid)"><span class="index__name">Spotify</span><span class="index__field">Music</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="nike" data-index-row style="--c:var(--brand-nike-solid)"><span class="index__name">Nike</span><span class="index__field">Sports</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="capitalone" data-index-row style="--c:var(--brand-capital-one-solid)"><span class="index__name">Capital One</span><span class="index__field">Banking</span><span class="index__role">Senior Designer</span><span class="index__city">McLean, VA</span></a></li><li><a href="google" data-index-row style="--c:var(--brand-google-solid)"><span class="index__name">Google</span><span class="index__field">Shopping</span><span class="index__role">Designer</span><span class="index__city">Mountain View, CA</span></a></li><li><a href="playstation" data-index-row style="--c:var(--brand-playstation-solid)"><span class="index__name">PlayStation</span><span class="index__field">Gaming</span><span class="index__role">Designer</span><span class="index__city">San Francisco, CA</span></a></li></ul><div class="index__art" aria-hidden="true"><span class="index__plate" style="--tint:var(--brand-etsy-a24)"><img data-src="assets/img/etsy-card-ec46f3-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-instagram-a24)"><img data-src="assets/img/instagram-card-593650-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-duolingo-a24)"><img data-src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-spotify-a24);--zoom:1.35"><img data-src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-nike-a24)"><img data-src="assets/img/nike-card-ea07a4-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-capital-one-a24)"><img data-src="assets/img/capitalone-card-fe28b8-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-google-a24)"><img data-src="assets/img/google-card-2b71ca-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-playstation-a24)"><img data-src="assets/img/playstation-card-10b65d-card-sm.webp" alt="" decoding="async"></span></div></nav>
   <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
 </footer>
+<script defer src="assets/js/study.js"></script>
+<script defer src="assets/js/inquiry.js"></script>
+<script defer src="assets/js/cursor.js"></script>
 </body>
 </html>

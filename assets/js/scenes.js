@@ -1,0 +1,982 @@
+/* wesleyhaines.com: Reeds, one of Home's layouts, drawn on the graphics chip. One project fills the page, which is made of fine slats; stroke
+   them and they turn over to another project, at random.
+   home-views.js calls homeScenes(E) and adds what it answers to its layouts (LAY). The wheel, a drag, a swipe, the arrow keys or a press set
+   out, and springs carry the slats to rest at a project. At rest they lie flat, and the page is a plain picture of itself. Without WebGL 2
+   the projects take turns as plain pictures. */
+window.homeScenes = function (E) {
+  'use strict';
+  var D = E.D,
+    N = E.N,
+    RM = E.RM,
+    P = E.P,
+    stage = E.stage,
+    root = document.documentElement,
+    cv = document.createElement('canvas'),
+    line = document.createElement('p'),
+    ring = document.createElement('i');
+  cv.className = 'scene';
+  line.className = 'scene__line sf';
+  ring.className = 'scene__ring';
+  [cv, line, ring].forEach(function (e) {
+    e.setAttribute('aria-hidden', 'true');
+    stage.appendChild(e);
+  });
+
+  // the picture that each project has here, and its size
+  var WORK = {
+    etsy: { f: 'etsy-web-db1f06', w: 2200, h: 1287 },
+    instagram: { f: 'instagram-card-593650', w: 2400, h: 1729 },
+    duolingo: { f: 'duolingo-card-1a8abf', w: 1650, h: 1549 },
+    spotify: { f: 'spotify-hero-2-3bd961', w: 1615, h: 1448 },
+    nike: { f: 'nike-card-ea07a4', w: 1374, h: 1650 },
+    capitalone: { f: 'capitalone-card-fe28b8', w: 1800, h: 1403 },
+    google: { f: 'google-hero-2-12a764', w: 1887, h: 2135 },
+    playstation: { f: 'playstation-card-10b65d', w: 1650, h: 1615 },
+  };
+
+  /* ---------- small things ---------- */
+  function clamp(v, a, b) {
+    return v < a ? a : v > b ? b : v;
+  }
+  function mix(a, b, t) {
+    return a + (b - a) * t;
+  }
+  function ss(a, b, v) {
+    v = clamp((v - a) / (b - a), 0, 1);
+    return v * v * (3 - 2 * v);
+  }
+  function dark() {
+    return root.dataset.theme === 'dark';
+  }
+  function rgb(h) {
+    return [1, 3, 5].map(function (i) {
+      return parseInt(h.slice(i, i + 2), 16) / 255;
+    });
+  }
+  function tint(k) {
+    return rgb(k === 'capitalone' && dark() ? '#5aa9dc' : E.BR[k]);
+  }
+
+  /* ---------- type ---------- */
+  var FONT = '"Instrument Serif", ui-serif, Georgia, serif',
+    tc = document.createElement('canvas').getContext('2d'),
+    SP = -0.04,
+    wide = {};
+  // how far a text reaches, in ems
+  function ems(t) {
+    if (wide[t] == null) {
+      tc.font = 'italic 200px ' + FONT;
+      wide[t] = tc.measureText(t).width / 200 + SP * t.length;
+    }
+    return wide[t];
+  }
+  function type(x, t, X, Y, s) {
+    x.font = 'italic ' + s + 'px ' + FONT;
+    for (var i = 0; i < t.length; i++) x.fillText(t[i], X + ems(t.slice(0, i)) * s, Y);
+  }
+  function word(x, i, X, Y, s) {
+    var k = D[i].k,
+      v = D[i].v + '.';
+    if (k === 'instagram') {
+      var l = x.createLinearGradient(X, 0, X + ems(v) * s, 0);
+      l.addColorStop(0, '#fd8d32');
+      l.addColorStop(1, '#f5017c');
+      x.fillStyle = l;
+    } else x.fillStyle = k === 'capitalone' && dark() ? '#fff' : E.BR[k];
+    type(x, v, X, Y, s);
+  }
+
+  /* ---------- the graphics chip ---------- */
+  var gl = null,
+    PG = {}, // programs
+    TX = {}, // textures, by name
+    IM = {}, // pictures on their way
+    S = 1, // pixels drawn for each pixel of the page
+    slow = 1, // less than 1 on a device that can't keep up
+    g = null, // the page, measured
+    FULL = 'void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}';
+  var PAPER =
+    'uniform vec2 V;uniform float S,K,pa;uniform vec4 y0,y1,y2,dt;uniform vec3 z0,z1,z2;uniform vec2 ym;' +
+    'vec3 wash(vec3 k,vec2 p,vec4 r,vec3 c,float m){return mix(k,c,clamp(1.-length((p-r.xy-r.zw*.5)/(r.zw*.5)),0.,1.)*m);}' +
+    // the page's own paper: its washes of color, and its dots
+    'vec3 paper(vec2 p,float px){vec3 k=mix(vec3(.9647,.9608,.9765),vec3(.0471,.0431,.0627),K);float m=clamp((p.y-ym.x)/ym.y,0.,1.);' +
+    'k=wash(k,p,y0,z0,m);k=wash(k,p,y1,z1,m);k=wash(k,p,y2,z2,m);' +
+    'vec2 d=mod(p-dt.yz+dt.x*.5,dt.x)-dt.x*.5;float a=smoothstep(1.2+px*.6,1.2-px*.6,length(d))*min(1.,2.2/(px+1.2))*(1.-clamp((p.y/dt.w-.82)/.18,0.,1.));' +
+    'return mix(k,mix(vec3(.11,.102,.157),vec3(1.),K),a*mix(.09,.1,K));}' +
+    'vec4 over(vec4 k,vec4 a){return k*(1.-a.a)+a;}' +
+    'float in01(vec2 u){vec2 s=step(vec2(0.),u)*step(u,vec2(1.));return s.x*s.y;}' +
+    'float glow(vec2 p,vec4 b){float q=length((p-b.xy-b.zw*.5)/(b.zw*vec2(.95,.9)));return exp(-q*q*2.4)*mix(.2,.34,K);}';
+  var FS = {
+    reeds:
+      PAPER +
+      'uniform sampler2D pg0,pg1,fd;uniform vec4 b0,b1;uniform vec3 c0,c1,sl;out vec4 O;' +
+      'vec4 side(sampler2D t,vec2 q,vec4 b,vec3 c,float o){vec4 k=vec4(o>0.?paper(q,1./S)*o:vec3(0.),o);k=over(k,vec4(c,1.)*glow(q,b));return over(k,texture(t,q/V));}' +
+      'void main(){vec2 p=vec2(gl_FragCoord.x/S,V.y-gl_FragCoord.y/S);float w=sl.x,i=floor(p.x/w),cx=(i+.5)*w,s=texture(fd,vec2((i+.5)/sl.y,p.y/V.y)).r;' +
+      'float cs=cos(s*3.14159265),sn=sin(s*3.14159265);bool f=s<.5;float n1=f?sn:-sn,as=abs(sn),l=(p.x-cx)/w,o=smoothstep(0.,.05,as),px=1./S;' +
+      'float eg=abs(cs)*.5+.035*as,m=mix(1.,1.-smoothstep(eg-.84/w*px,eg+.84/w*px,abs(l)),smoothstep(.02,.16,as)),u=clamp(l/max(abs(cs),.05),-.5,.5);vec2 q=vec2(cx+u*w,p.y);' +
+      'vec4 x=f?side(pg0,q,b0,c0,o):side(pg1,q,b1,c1,o);' +
+      'if(as>.001){vec3 n=normalize(vec3(n1+u*.35*as,-.12*as,abs(cs)+.12)),L=normalize(vec3(-.55,-.35,.8));float d=dot(n,L)/L.z;vec3 t=mix(c0,c1,smoothstep(.2,.8,s)),k=x.rgb;' +
+      'if(K>.5)k=k*mix(1.,clamp(d,.25,1.6),as)+t*as*(.16+.5*clamp(d,0.,1.3))*o;' +
+      'else{k=mix(k,k*mix(vec3(.66,.64,.82),vec3(1.),clamp(d,0.,1.)),as);k=mix(k,mix(t,vec3(1.),.3+.45*clamp(d,0.,1.2))*o,as*.62);}' +
+      'k+=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),60.)*as*mix(.6,.35,K)*o;' +
+      'vec3 un=K>.5?mix(vec3(.02,.018,.04),c1*.35,.35):mix(vec3(.8,.8,.9),c1,.22)*(1.-.25*as*smoothstep(.5,0.,abs(l)-eg+.3));x=vec4(min(k,vec3(1.)),x.a);x=mix(vec4(un*o,o),x,m);}O=x;}',
+  };
+  function boot() {
+    PG = {};
+    TX = {};
+    gl =
+      gl ||
+      cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+    return !!gl;
+  }
+  function prog(n) {
+    var p = PG[n];
+    if (!p) {
+      var o = gl.createProgram();
+      [
+        [gl.VERTEX_SHADER, '#version 300 es\nprecision highp float;precision highp int;' + FULL],
+        [gl.FRAGMENT_SHADER, '#version 300 es\nprecision highp float;precision highp int;' + FS[n]],
+      ].forEach(function (s) {
+        var e = gl.createShader(s[0]);
+        gl.shaderSource(e, s[1]);
+        gl.compileShader(e);
+        gl.attachShader(o, e);
+        if (!gl.getShaderParameter(e, gl.COMPILE_STATUS) && !gl.isContextLost()) console.warn(n, gl.getShaderInfoLog(e));
+      });
+      gl.linkProgram(o);
+      p = PG[n] = { o: o, u: {} };
+    }
+    gl.useProgram(p.o);
+    unit = 0;
+    return (now.p = p);
+  }
+  var now = {},
+    unit = 0;
+  // a uniform, by what is given: a number, two to four of them, or a texture
+  function set(n, v, m) {
+    var p = now.p,
+      l = p.u[n];
+    if (l === undefined) l = p.u[n] = gl.getUniformLocation(p.o, n);
+    if (!l) return;
+    if (m) gl['uniformMatrix' + m + 'fv'](l, false, v);
+    else if (v && v.tex) {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, v.tex);
+      gl.uniform1i(l, unit++);
+    } else if (v.length) gl['uniform' + v.length + 'fv'](l, v);
+    else gl.uniform1f(l, v);
+  }
+  // o: near (don't smooth between pixels), data and size (numbers instead of a picture), one (it is never seen smaller than it is)
+  function upload(n, src, o) {
+    o = o || {};
+    var t = TX[n] || (TX[n] = { tex: gl.createTexture() });
+    gl.activeTexture(gl.TEXTURE0 + 15);
+    gl.bindTexture(gl.TEXTURE_2D, t.tex);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !o.data);
+    if (o.data) gl.texImage2D(gl.TEXTURE_2D, 0, o.two ? gl.RG16F : gl.R16F, o.w, o.h, 0, o.two ? gl.RG : gl.RED, gl.FLOAT, src);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    if (!o.one && !o.data) gl.generateMipmap(gl.TEXTURE_2D);
+    if (!t.set) {
+      t.set = true;
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, o.one || o.data ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      var a = !o.one && !o.data && gl.getExtension('EXT_texture_filter_anisotropic');
+      if (a) gl.texParameterf(gl.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    }
+    return t;
+  }
+  function pic(f, then) {
+    var i = IM[f];
+    if (!i) {
+      i = IM[f] = { img: new Image(), ok: false };
+      i.img.onload = function () {
+        var d = i.img.decode ? i.img.decode() : Promise.resolve();
+        d.catch(function () {}).then(function () {
+          i.ok = true;
+        });
+      };
+      // tried again a little later, a few times over
+      i.img.onerror = function () {
+        i.no = (i.no || 0) + 1;
+        if (i.no < 5)
+          setTimeout(function () {
+            i.img.src = 'assets/img/' + f + '.webp';
+          }, 700 * i.no);
+      };
+      i.img.src = 'assets/img/' + f + '.webp';
+    }
+    return i.ok ? i.img : null;
+  }
+  function sheet(w, h) {
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+  /* How each texture is made: answers false while its picture is still on the way. What depends on the size of the page or on the theme says
+     so in its stamp, and is made again when that has changed. */
+  function stamp() {
+    return g.id + dark();
+  }
+  var MAKE = {
+    // a whole page, for the slats
+    pg: function (n, i) {
+      var m = pic(WORK[D[i].k].f);
+      if (!m) return false;
+      var c = sheet(g.W * g.S, g.H * g.S),
+        x = c.getContext('2d'),
+        b = g.box[i],
+        l = g.lead;
+      x.scale(g.S, g.S);
+      x.fillStyle = dark() ? '#fff' : '#000';
+      l.t.forEach(function (t, j) {
+        type(x, t, l.x, l.y + j * l.s * 0.888, l.s);
+      });
+      var last = l.t.length - 1;
+      if (l.on) word(x, i, l.x + ems(l.t[last] + ' ') * l.s, l.y + last * l.s * 0.888, l.s);
+      else word(x, i, l.x, l.y + (last + 1) * l.s * 0.888, l.s);
+      x.imageSmoothingQuality = 'high';
+      x.shadowColor = dark() ? 'rgba(0,0,0,.5)' : 'rgba(36,28,80,.28)';
+      x.shadowBlur = 46 * g.S;
+      x.shadowOffsetY = 30 * g.S;
+      x.drawImage(m, b[0], b[1], b[2], b[3]);
+      return upload(n, c, { one: true });
+    },
+  };
+  // are these here? What isn't is made: now, if `must`, or else one of them, as there is time for it
+  function have(names, must) {
+    var all = true,
+      did = false;
+    names.forEach(function (n) {
+      var t = TX[n],
+        st = stamp();
+      if (t && t.st === st) return;
+      if (did && !must) return void (all = false);
+      var r = MAKE[n.slice(0, 2)](n, +n.slice(2));
+      if (r) {
+        r.st = st;
+        did = true;
+      } else all = false;
+    });
+    return all;
+  }
+  function forget(keep) {
+    Object.keys(TX).forEach(function (n) {
+      if (n.slice(0, 2) !== 'pg' || keep.indexOf(n) >= 0) return;
+      gl.deleteTexture(TX[n].tex);
+      delete TX[n];
+    });
+  }
+
+  /* ---------- the page, measured ---------- */
+  function measure() {
+    var V = E.V(),
+      W = V.W,
+      H = V.H,
+      ph = V.phone,
+      low = E.beside(),
+      two = !V.low && (W < 800 || H > W * 1.04),
+      s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
+      ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
+      q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H))),
+      cx = W / 2,
+      cy,
+      rw,
+      room;
+    g = { W: W, H: H, S: q, two: two, box: [] };
+    g.id = [W, H, q.toFixed(3), Math.round(low)].join() + '/';
+    // the line is set large, with the work beside it, or under it
+    if (two) {
+      var a = Math.min(W * 0.223, H * 0.103, 190);
+      g.lead = { t: ['I design how', 'people'], on: true, s: a, x: V.m + 2, y: V.top + (ph ? 54 : 10) + a * 0.84 };
+      var top = g.lead.y + a * 1.16;
+      cy = top + (low - top) / 2;
+      rw = W * 0.93;
+      room = low - top - 8;
+    } else {
+      var b = Math.min(W * 0.1486, H * 0.236);
+      g.lead = { t: ['I design', 'how people'], on: false, s: b, x: W * 0.0264, y: H * 0.5 - b * 0.87 };
+      if (V.low) g.lead.y = V.top + (ph ? 54 : 0) + b * 0.76;
+      cx = W * 0.778;
+      cy = H * 0.485;
+      rw = W * 0.4;
+      room = Math.min(H * 0.66, low - 100);
+      if (V.low) cy = (V.top + low) / 2;
+    }
+    D.slice(0, N).forEach(function (d, i) {
+      var o = WORK[d.k],
+        w = Math.min(rw, (room * o.w) / o.h),
+        h = (w * o.h) / o.w;
+      g.box[i] = [cx - w / 2, cy - h / 2, w, h];
+    });
+    // the sky's three washes of color drift, so they are looked up while the page is being drawn
+    skies = stage.parentNode.querySelectorAll('.sky, .sky i');
+    line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
+    if (gl) forget([]);
+  }
+  var skies = [];
+
+  /* ---------- drawing ---------- */
+  function size(q) {
+    var w = Math.round(g.W * q),
+      h = Math.round(g.H * q);
+    if (cv.width !== w || cv.height !== h) {
+      cv.width = w;
+      cv.height = h;
+      cv.style.width = g.W + 'px';
+      cv.style.height = g.H + 'px';
+    }
+    S = w / g.W;
+    gl.viewport(0, 0, w, h);
+  }
+  function paperIn(pa) {
+    var r0 = stage.getBoundingClientRect(),
+      o = function (e) {
+        var r = e.getBoundingClientRect();
+        return [r.left - r0.left, r.top - r0.top, r.width || 1, r.height || 1];
+      },
+      dk = dark(),
+      m = o(skies[0]);
+    set('V', [g.W, g.H]);
+    set('S', S);
+    set('K', dk ? 1 : 0);
+    set('pa', pa);
+    set('ym', [m[1], m[3] * 0.85]);
+    [
+      ['#d9daff', '#0c0f52'],
+      ['#efe6ff', '#170a38'],
+      ['#ffd6ec', '#3a0a40'],
+    ].forEach(function (c, i) {
+      set('y' + i, o(skies[i + 1]));
+      set('z' + i, rgb(c[dk ? 1 : 0]));
+    });
+    var W = g.W,
+      ph = W < 800,
+      wd = W >= 1000 || (W >= 760 && W > E.V().vh * 1.12); // as in paper.js
+    set('dt', [ph ? 28 : 32, ph ? 16 : wd ? Math.round(clamp(W * 0.018, 18, 34)) : 24, ph ? 76 : W > 1500 ? 94 : 82, g.H]);
+  }
+  function clear() {
+    gl.disable(gl.BLEND);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
+  function tri() {
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function T(n) {
+    return TX[n];
+  }
+
+
+  /* Which project stands where: the pages have no order. Each place is dealt a project when it is first looked at, on either side of the one
+     that is on, so a stroke brings a new one whichever way it goes. All of them come up before any comes back. */
+  var deal = {}, // the project at each place
+    seen = [], // the ones that have been on in this round
+    last = []; // the latest three
+  function who(u) {
+    u = Math.round(u);
+    if (deal[u] === undefined) deal[u] = draw1(u);
+    return deal[u];
+  }
+  function draw1(u) {
+    var all = D.slice(0, N).map(function (d, i) {
+        return i;
+      }),
+      near = [deal[u - 1], deal[u + 1], last[0]],
+      held = Object.keys(deal).map(function (k) {
+        return deal[k];
+      }),
+      no = function (l) {
+        return function (i) {
+          return l.indexOf(i) < 0;
+        };
+      },
+      free = all.filter(no(near)),
+      left = free.filter(no(seen)),
+      tries = [left.filter(no(last)).filter(no(held)), left.filter(no(last)), left, free.filter(no(last)), free];
+    for (var k = 0; k < tries.length; k++) if (tries[k].length) return tries[k][Math.floor(Math.random() * tries[k].length)];
+  }
+  // this one is on now
+  function mark(i) {
+    if (seen.indexOf(i) < 0) seen.push(i);
+    if (seen.length >= N) seen = [i];
+    if (last[0] !== i) last = [i].concat(last).slice(0, 3);
+  }
+  // it has come to rest at u: every other place that holds one of the latest gets another. The page it came from may still be needed for
+  // drawing, so that one changes when the picture of the next is here
+  function redeal(u, from) {
+    var one = seen.length === N - 1; // the last of a round is next, whichever way
+    Object.keys(deal).forEach(function (k) {
+      if (+k !== u && +k !== from && (one || seen.indexOf(deal[k]) >= 0 || last.indexOf(deal[k]) >= 0)) delete deal[k];
+    });
+    var old = u === from ? undefined : deal[from];
+    if (old === undefined || (seen.indexOf(old) < 0 && last.indexOf(old) < 0)) return true;
+    if (F.next === undefined) F.next = draw1(from);
+    if (!have(['pg' + F.next])) return false;
+    deal[from] = F.next;
+    return true;
+  }
+
+  /* Reeds. Every slat is a row of points down the page that can twist, each on a spring and holding on to the ones above and below it.
+     How far they have turned (0 is this page, 1 the next) goes to the graphics chip as it is, on every frame. */
+  var F = null;
+  var REEDS = {
+    needs: function (u) {
+      return ['pg' + who(u), 'pg' + who(u + 1)];
+    },
+    // the page before, too: a stroke can go either way
+    extra: function (u) {
+      return ['pg' + who(u - 1)];
+    },
+    begin: function () {
+      var cw = g.two ? clamp(g.W / 26, 14, 26) : clamp(g.W / 60, 20, 34),
+        cols = Math.ceil(g.W / cw) + 1,
+        rows = Math.ceil(g.H / 12);
+      if (!F || F.cols !== cols || F.rows !== rows) F = { cols: cols, rows: rows, x: new Float32Array(cols * rows), v: new Float32Array(cols * rows), d: new Float32Array(cols * rows), w: new Float32Array(cols * rows) };
+      F.x.fill(0);
+      F.v.fill(0);
+      F.cw = cw;
+      F.R = g.two ? 58 : clamp(g.W / 16, 70, 130);
+      F.b = me.from;
+      F.st = null;
+    },
+    shift: function (n) {
+      F.b += n;
+      for (var i = 0; i < F.x.length; i++) F.x[i] -= n;
+    },
+    // a stroke sets out: dir is 1 for the next page, -1 for the one before
+    stroke: function (dir, how) {
+      if (F.st) return false;
+      var s = trip.p - F.b;
+      if (Math.abs(s - Math.round(s)) > 0.01) return false;
+      if (dir < 0 && s < 0.5) this.shift(-1);
+      if (dir > 0 && s > 0.5) this.shift(1);
+      F.d.fill(1e5);
+      F.w.fill(0);
+      F.st = how || {};
+      F.st.dir = dir;
+      return true;
+    },
+    // from one point to another, along the hand's way
+    brush: function (x0, y0, x1, y1) {
+      var dx = x1 - x0,
+        dy = y1 - y0,
+        l = dx * dx + dy * dy || 1,
+        R = F.R,
+        most = F.w;
+      for (var j = 0, i = 0; j < F.rows; j++)
+        for (var c = 0; c < F.cols; c++, i++) {
+          var x = (c + 0.5) * F.cw,
+            y = (j + 0.5) * 12,
+            t = clamp(((x - x0) * dx + (y - y0) * dy) / l, 0, 1),
+            d = Math.hypot(x - x0 - dx * t, y - y0 - dy * t);
+          if (d < F.d[i]) {
+            F.d[i] = d;
+            var w = 1 - ss(R * 0.55, R * 1.5, d);
+            if (w > most[i]) most[i] = w;
+          }
+        }
+    },
+    free: function (t) {
+      // enough of it has been stroked: the rest follows, outward from there
+      var st = F.st,
+        a = 0;
+      if (!st || st.rel) return;
+      for (var i = 0; i < F.w.length; i++) a += F.w[i];
+      if (st.sure || a / F.w.length > 0.035) st.rel = t;
+      else F.st = null;
+    },
+    // a stroke that nobody makes: from the lower left to the upper right, or back
+    path: function (d, u) {
+      var e = u < 0.5 ? 2 * u * u * (1.5 - u) : 1 - 2 * (1 - u) * (1 - u) * (0.5 + u),
+        x = mix(0.17, 0.86, e),
+        y = mix(0.71, 0.37, e) - Math.sin(e * 6.283) * 0.16;
+      return [(d > 0 ? x : 1 - x) * g.W, y * g.H];
+    },
+    tick: function (dt, t, on) {
+      var st = F.st,
+        s = trip.p - F.b,
+        i,
+        j,
+        c,
+        n = F.x.length,
+        W = g.W;
+      if (!st) {
+        var low = 9,
+          top = -9;
+        for (i = 0; i < n; i++) {
+          if (F.x[i] < low) low = F.x[i];
+          if (F.x[i] > top) top = F.x[i];
+        }
+        // on to the page after that, once every slat has turned
+        if (s > 1.0001) {
+          if (low > 0.55) this.shift(1);
+          else {
+            trip.p = F.b + 1;
+            trip.v = Math.min(trip.v, 0);
+          }
+        } else if (s < -0.0001) {
+          if (top < 0.45) this.shift(-1);
+          else {
+            trip.p = F.b;
+            trip.v = Math.max(trip.v, 0);
+          }
+        }
+        s = trip.p - F.b;
+        // at rest, with nothing left to see of the page it came from
+        if (F.deal && ((s === 0 && top < 0.15) || (s === 1 && low > 0.85)) && redeal(trip.p, s ? F.b : F.b + 1)) F.deal = false;
+      } else {
+        if (st.auto) {
+          var u = clamp((t - st.auto) / (g.two ? 900 : 1150), 0, 1),
+            q = this.path(st.dir, u);
+          if (st.at) this.brush(st.at[0], st.at[1], q[0], q[1]);
+          st.at = q;
+          if (u > 0.82 && !st.rel) st.rel = t;
+        }
+        if (st.rel) {
+          var run = ((t - st.rel) / 1000) * (g.two ? 620 : Math.max(820, W * 0.62)) + F.R,
+            all = true;
+          for (i = 0; i < n; i++) {
+            var w = clamp((run - F.d[i]) / 70, 0, 1);
+            if (w > F.w[i]) F.w[i] = w;
+            if (F.w[i] < 1) all = false;
+          }
+          if (all) {
+            trip.p = trip.to = me.from = F.b + (st.dir > 0 ? 1 : 0);
+            trip.v = 0;
+            F.st = st = null;
+            s = trip.p - F.b;
+            me.arrive(t);
+          }
+        }
+      }
+      var front = s * 1.3,
+        rest = s === 0 || s === 1,
+        px = P.x,
+        py = E.P_y(),
+        lx = on && !st && rest,
+        m = Math.max(1, Math.ceil(dt / 0.0085)),
+        h = dt / m,
+        live = false,
+        R2 = F.R * F.R * 1.6;
+      for (j = 0, i = 0; j < F.rows; j++)
+        for (c = 0; c < F.cols; c++, i++) {
+          var X = (c + 0.5) * F.cw,
+            Y = (j + 0.5) * 12,
+            to = rest ? s : ss(0, 0.16, front - ((X / W) * 0.84 + (Y / g.H) * 0.16));
+          if (st) to = st.dir > 0 ? Math.max(to, F.w[i]) : Math.min(to, 1 - F.w[i]);
+          if (lx) {
+            var d = ((X - px) * (X - px) + (Y - py) * (Y - py)) / R2;
+            if (d < 5) to += (s ? -1 : 1) * 0.075 * Math.exp(-d);
+          }
+          var x = F.x[i],
+            v = F.v[i];
+          for (var k = 0; k < m; k++) {
+            var a = j ? F.x[i - F.cols] : x,
+              b = j < F.rows - 1 ? F.x[i + F.cols] : x;
+            v += ((to - x) * 44 + (a + b - 2 * x) * 60 - v * 7.8) * h;
+            x += v * h;
+          }
+          if (Math.abs(x - to) < 0.0006 && Math.abs(v) < 0.004) {
+            x = to;
+            v = 0;
+          } else live = true;
+          F.x[i] = x;
+          F.v[i] = v;
+        }
+      F.live = live || !!st;
+      return F.live;
+    },
+    draw: function () {
+      var a = who(F.b),
+        b = who(F.b + 1);
+      upload('fd', F.x, { data: true, w: F.cols, h: F.rows });
+      clear();
+      prog('reeds');
+      paperIn(1);
+      set('pg0', T('pg' + a));
+      set('pg1', T('pg' + b));
+      set('fd', T('fd'));
+      set('b0', g.box[a]);
+      set('b1', g.box[b]);
+      set('c0', tint(D[a].k));
+      set('c1', tint(D[b].k));
+      set('sl', [F.cw, F.cols, F.rows]);
+      tri();
+    },
+  };
+
+  /* ---------- travelling ----------
+     Where we are is one number: whole at a place to rest, and in between on the way. `to` is where we are going; a spring follows it, softly
+     when it goes by itself, close behind a hand or a wheel. */
+  var trip = { p: 0, to: 0, v: 0, k: 3 },
+    me = null, // the layout that is on
+    edge = { top: true, bot: true }, // whether the top and the foot of the page can be seen: the wheel belongs to the page until they can
+    lastDraw = '';
+  if (window.IntersectionObserver)
+    ['top', 'bot'].forEach(function (k) {
+      var i = document.createElement('i');
+      i.className = 'scene__edge';
+      i.style[k === 'top' ? 'top' : 'bottom'] = '1px';
+      stage.appendChild(i);
+      new IntersectionObserver(function (e) {
+        edge[k] = e[e.length - 1].isIntersecting;
+      }).observe(i);
+    });
+  addEventListener(
+    'wheel',
+    function (e) {
+      if (!me || !me.lit || e.ctrlKey || E.open() >= 0 || E.panel() || (F && F.st)) return;
+      var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      if (!d || (d > 0 ? !edge.bot : !edge.top)) return;
+      if (e.cancelable) e.preventDefault();
+      if (e.deltaMode) d *= e.deltaMode === 1 ? 30 : 600;
+      var t = performance.now();
+      if (!me.rolling) me.from = Math.round(trip.to);
+      me.rolling = t;
+      me.t = t;
+      if (RM) return void (Math.abs(d) > 3 && t - (me.did || 0) > 500 && ((me.did = t), me.go(d > 0 ? 1 : -1)));
+      trip.to = clamp(trip.to + clamp(d, -160, 160) / 700, trip.p - 1.25, trip.p + 1.25);
+      trip.k = 9;
+    },
+    { passive: false },
+  );
+  // a hand or a wheel has let go: on to the next place, if it had set out for it, or back
+  function settle() {
+    var d = trip.to - me.from,
+      n = Math.floor(Math.abs(d)),
+      f = Math.abs(d) - n;
+    if (f > (n ? 0.35 : 0.04)) n++;
+    trip.to = me.from = me.from + (d < 0 ? -n : n);
+    trip.k = me.pace;
+  }
+
+  function scene(o) {
+    return {
+      scene: 'reeds',
+      solo: true,
+      free: true,
+      swipe: true,
+      pace: o.pace,
+      from: 0,
+      lit: false,
+      at: 0,
+      still: function () {
+        return Math.abs(trip.p - Math.round(trip.p)) < 0.02 && Math.abs(trip.to - trip.p) < 0.02 && !(F && F.st);
+      },
+      put: function (i) {
+        trip.p = trip.to = this.from = i;
+        trip.v = 0;
+        deal = {};
+        deal[i] = i;
+        mark(i);
+        if (g) REEDS.begin();
+      },
+      enter: function () {
+        if (this.ok === undefined || !gl) this.ok = boot2();
+        me = this;
+        this.lit = false;
+        this.aim = -1;
+        this.at = performance.now() + (RM ? 60 : 900);
+        this.put(E.sel());
+        this.quiet = 0;
+        lastDraw = '';
+      },
+      leave: function () {
+        this.dark();
+        me = null;
+        line.classList.remove('on');
+        ring.classList.remove('on');
+      },
+      dark: function () {
+        if (this.lit) E.cards[E.sel()].s.o.v = 1; // the picture itself takes over, where it stands
+        this.lit = false;
+        cv.classList.remove('on');
+      },
+      geo: function () {
+        if (me !== this) this.enter();
+        measure();
+        lastDraw = '';
+        REEDS.begin();
+        if (!gl || !this.ok) line.classList.add('on');
+      },
+      place: function () {
+        var out = [],
+          i,
+          hid = this.lit && performance.now() - this.lit > 300;
+        for (i = 0; i < N; i++) {
+          var b = g.box[i],
+            r = E.ratio(i),
+            w = Math.min(b[2], b[3] * r),
+            is = i === E.sel() || (this.lit && i === this.aim),
+            t = E.T0({ x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, w: w, h: w / r, fa: 0, no: 0, att: 0, rad: 20, z: is ? 9 : 1, o: !is ? 0 : hid || this.hush ? 0.012 : 1 });
+          t.aw = w;
+          t.jam = (hid || this.hush) && this.lit;
+          out.push(t);
+        }
+        return out;
+      },
+      need: function (u, must) {
+        var d = REEDS;
+        return have(d.needs(u), must);
+      },
+      after: function () {
+        var t = performance.now(),
+          dt = clamp((t - (this.l || t)) / 1000, 0, 0.1),
+          open = E.open() >= 0,
+          d = REEDS;
+        this.l = t;
+        if (!this.ok) return this.plain(t);
+        if (gl.isContextLost()) return;
+        if (open) {
+          if (this.lit) this.dark();
+          return;
+        }
+        if (!this.lit) {
+          // the first time: once the picture has come to rest where it is drawn
+          if (!this.need(this.from) || E.piled() || t < this.at) return;
+          this.lit = t;
+          this.t = t;
+          lastDraw = '';
+        }
+        // the hand, the wheel, or nobody
+        if (this.rolling && t - this.rolling > 130) {
+          this.rolling = 0;
+          settle();
+        }
+        if (trip.p !== trip.to) this.t = t; // its rest begins when it has arrived
+        if (E.busy(t) || this.held) this.t = Math.max(this.t, t - o.wait * 0.4);
+        var u = Math.floor(trip.p + 1e-6),
+          calm = this.still();
+        if (calm && !this.rolling && !this.held && !RM && t - this.t > o.wait && document.visibilityState !== 'hidden') this.go(1);
+        // it waits for a picture rather than arrive at nothing
+        var w = Math.floor(clamp(trip.to, trip.p - 0.999, trip.p + 0.999)),
+          fine = calm && trip.to === trip.p ? this.need(u) : this.need(u, true) && this.need(Math.min(u, w), true) && this.need(trip.to > trip.p ? Math.ceil(trip.p) : u, true);
+        if (fine && calm) have(d.extra(u));
+        if (fine && calm && !this.rolling) have(d.needs(u + 1)) && have(d.needs(u - 1));
+        if (calm) forget(['pg' + who(u), 'pg' + who(u + 1), 'pg' + who(u - 1), 'pg' + who(u + 2), 'pg' + (F && F.next)]);
+        var was = trip.p;
+        if (fine || (F && F.st)) {
+          var n = Math.max(1, Math.ceil(dt / 0.006)),
+            h = dt / n,
+            k = trip.k;
+          while (n--) {
+            trip.v += (k * k * (trip.to - trip.p) - 2 * k * trip.v) * h;
+            trip.p += trip.v * h;
+          }
+          if (Math.abs(trip.to - trip.p) < 0.0006 && Math.abs(trip.v) < 0.006 && !this.rolling && !this.held && trip.to === Math.round(trip.to)) {
+            trip.p = trip.to;
+            trip.v = 0;
+            if (was !== trip.p) this.arrive(t);
+          }
+        }
+        var on = P.on && !P.touch && !RM && !E.away(t) && !E.panel(),
+          live = d.tick(dt, t, on),
+          mv = trip.p !== trip.to || trip.v !== 0 || this.held || F.st;
+        if (!this.need(Math.floor(trip.p), true) || !have(d.needs(F.b), true)) return;
+        // who it is now
+        var i = who(trip.p);
+        if (i !== E.sel()) E.sel(i);
+        // drawn only when something has changed: all of it at rest, and less of it on the way where a device can't keep up
+        var q = mv || live ? Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))) * slow : g.S,
+          id = [trip.p.toFixed(5), q.toFixed(3), dark(), live].join();
+        if (id !== lastDraw || live || mv) {
+          lastDraw = live ? '' : id;
+          size(q);
+          d.draw();
+          if (mv && dt < 0.049) this.keep(dt);
+        }
+        if (!cv.classList.contains('on')) cv.classList.add('on');
+        var c = ring.classList.contains('on'),
+          f = E.kb() && calm && document.activeElement === E.cards[i].el;
+        if (f !== c) {
+          ring.classList.toggle('on', f);
+          var b = g.box[i];
+          ring.style.cssText = 'left:' + (b[0] - 8) + 'px;top:' + (b[1] - 8) + 'px;width:' + (b[2] + 16) + 'px;height:' + (b[3] + 16) + 'px';
+        }
+      },
+      // it takes most of a second of slow frames to be sure
+      keep: function (dt) {
+        this.ms = (this.ms || 15) + (dt * 1000 - (this.ms || 15)) * 0.05;
+        this.fr = (this.fr || 0) + 1;
+        if (this.ms > 23 && this.fr > 40 && slow > 0.5) {
+          slow *= 0.8;
+          this.fr = 0;
+          this.ms = 15;
+        }
+      },
+      arrive: function (t) {
+        this.t = t;
+        this.hush = false;
+        var i = who(trip.p);
+        mark(i);
+        F.deal = true;
+        F.next = undefined;
+        E.sel(i);
+        if (E.kb()) this.focus(i);
+        if (this.told) E.live(D[i].n + ' is in front. Press Return to open it.');
+        this.told = false;
+        this.aim = -1;
+        if (P.on && !P.touch && !E.kb()) E.setHov(E.hit()); // the page moved, not the pointer
+      },
+      go: function (n) {
+        var t = performance.now();
+        this.t = t;
+        this.rolling = 0;
+        E.setHov(-1, true);
+        if (!this.ok) return this.turn(n, t);
+        if (RM) {
+          // nothing travels: the next one is simply there
+          var s = this,
+            to = Math.round(trip.to) + n;
+          cv.classList.remove('on');
+          this.hush = true;
+          clearTimeout(this.rm);
+          trip.to = trip.p = this.from = to;
+          mark(who(to));
+          redeal(to, to);
+          REEDS.begin();
+          this.lit = false;
+          this.at = t + 190;
+          this.rm = setTimeout(function () {
+            if (me === s) s.arrive(performance.now());
+          }, 240);
+          return;
+        }
+        if (this.still() && REEDS.stroke(n, { auto: t, sure: true })) return;
+        if (F.st) return;
+        this.from = trip.to = clamp(Math.round(trip.to) + n, Math.round(trip.p) - 2, Math.round(trip.p) + 2);
+        trip.k = this.pace;
+      },
+      hit: function (x, y) {
+        if (!this.ok) return this.over(x, y) ? E.sel() : -1;
+        if (!this.lit || !this.still()) return -1;
+        return this.over(x, y) ? E.sel() : -1;
+      },
+      over: function (x, y) {
+        var b = g.box[E.sel()];
+        return x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3];
+      },
+      // what the pointer says there
+      says: function () {
+        return this.lit ? 'Open' : '';
+      },
+      press: function (e) {
+        return e.pointerType === 'touch' && this.lit && edge.top && edge.bot;
+      },
+      grab: function () {
+        if (!this.lit) return;
+        var x = P.x,
+          y = E.P_y();
+        this.t = performance.now();
+        this.held = { x: x, y: y, dir: false, x0: x, y0: y };
+      },
+      pull: function () {
+        var h = this.held,
+          x = P.x,
+          y = E.P_y();
+        if (!h) return;
+        this.t = performance.now();
+        if (!h.dir) {
+          if (Math.hypot(x - h.x0, y - h.y0) < 10) return;
+          var a = Math.abs(x - h.x0) > Math.abs(y - h.y0) ? x - h.x0 : y - h.y0;
+          if (!REEDS.stroke(a < 0 ? 1 : -1)) return void (this.held = null);
+          h.dir = true;
+        }
+        REEDS.brush(h.x, h.y, x, y);
+        h.x = x;
+        h.y = y;
+      },
+      drop: function () {
+        var h = this.held;
+        this.held = null;
+        if (!h) return;
+        this.t = performance.now();
+        REEDS.free(this.t);
+      },
+      tap: function () {
+        if (!this.ok || !this.lit) return false;
+        if (this.still() && this.hit(P.x, E.P_y()) >= 0) return false;
+        if (!RM && this.still() && REEDS.stroke(1, { sure: true })) {
+          // from where it was pressed, outward
+          REEDS.brush(P.x, E.P_y(), P.x + 1, E.P_y());
+          REEDS.free(performance.now());
+          this.t = performance.now();
+          return true;
+        }
+        this.go(1);
+        return true;
+      },
+      keys: function (d) {
+        this.told = true;
+        this.go(d);
+        if (this.lit) this.focus(who(trip.to)); // so that Return opens it, also on the way there
+      },
+      key: function (e) {
+        var k = e.key,
+          d = k === 'ArrowDown' || k === 'PageDown' ? 1 : k === 'ArrowUp' || k === 'PageUp' ? -1 : 0;
+        if (!d || E.panel() || e.metaKey || e.ctrlKey || e.altKey || (d > 0 ? !edge.bot : !edge.top)) return false;
+        e.preventDefault();
+        E.kb(true);
+        this.keys(d);
+        return true;
+      },
+      focus: function (i) {
+        this.aim = i;
+        E.onto(i);
+        E.cards[i].s.o.v = 0.012;
+      },
+      again: function () {
+        this.go(1);
+      },
+      dyed: function () {
+        lastDraw = '';
+      },
+      // a project was open, or was chosen from somewhere else: its work is on the page
+      picked: function () {
+        this.lit = false;
+        cv.classList.remove('on');
+        this.at = performance.now() + (RM ? 60 : 820);
+        this.put(E.sel());
+        this.t = performance.now();
+        this.hush = false;
+      },
+      // where nothing can be drawn, the projects take turns
+      plain: function (t) {
+        var i = E.sel();
+        if (line.i !== i + '' + dark()) {
+          line.i = i + '' + dark();
+          line.innerHTML = 'I design how people <span class="verb c-' + D[i].k + '"><span>' + D[i].v + '.</span></span>';
+        }
+        if (E.busy(t)) this.t = t;
+        if (!RM && t - (this.t || (this.t = t)) > o.wait) this.turn(1, t);
+      },
+      turn: function (n, t) {
+        this.t = t;
+        deal = {};
+        mark(E.sel());
+        E.sel(draw1(n));
+        if (E.kb()) E.onto(E.sel());
+      },
+    };
+  }
+  var can;
+  function boot2() {
+    if (can === undefined) {
+      can = !/[?&]plain\b/.test(top === self ? location.search : (function () { try { return parent.location.search; } catch (e) { return ''; } })()) && boot();
+      if (can) gl.getExtension('OES_texture_float_linear');
+      cv.addEventListener('webglcontextlost', function (e) {
+        e.preventDefault();
+        if (me) me.dark();
+      });
+      cv.addEventListener('webglcontextrestored', function () {
+        boot();
+        lastDraw = '';
+        if (me) me.at = performance.now() + 100;
+      });
+    }
+    return can;
+  }
+  return { reeds: scene({ pace: 4, wait: 3800 }) };
+};

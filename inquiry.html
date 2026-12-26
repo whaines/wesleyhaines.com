@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start an inquiry — Wesley Haines - Product Designer</title>
+<meta name="description" content="Tell Wesley Haines about a project, a role, or just say hello. It takes one sentence, and Wes replies within 2 business days.">
+<meta property="og:title" content="Start an inquiry — Wesley Haines - Product Designer">
+<meta property="og:description" content="Tell Wesley Haines about a project, a role, or just say hello. It takes one sentence, and Wes replies within 2 business days.">
+<meta property="og:image" content="https://wesleyhaines.com/assets/img/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png" sizes="48x48">
+<link rel="icon" href="assets/icons/wes-memoji-b1b0f7.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+    // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
+    // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'hello', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    try {
+      if (document.documentElement.classList.contains('m-first') && !localStorage.getItem('visited')) document.documentElement.classList.add('first-visit');
+    } catch (e) {}
+    // Page-to-page continuity: pair the opened gallery card with the case study's color and first mockup.
+    var root = document.documentElement;
+    var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
+    var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com' || p === 'vert'; };
+    var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
+    // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
+    var hp = page(location.href);
+    if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
+    // The opening plays on every refresh of Home and every fresh arrival. Moving around inside the site never replays it.
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
+    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);
+    if ((hp === '' || hp === 'wesleyhaines.com') && play && !/[?&]static/.test(location.search)) {
+      // it opens onto the top of the page: undo the browser's jump to where the last look ended, until the opening lifts
+      var top = function () { if (root.classList.contains('arrived')) removeEventListener('scroll', top); else if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
+      addEventListener('scroll', top, { passive: true }); addEventListener('load', top);
+      root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
+    addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
+      if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
+      var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
+      ss('vtTo', null); ss('vtFrom', null);
+      if (to && to === here) { root.classList.add('vt-pair'); }
+      else if (from && isGallery(here)) {
+        var card = document.querySelector('.gcard[href="' + from + '"]');
+        if (card) card.classList.add('vt-active');
+      }
+      var done = function () {
+        root.classList.remove('vt-pair');
+        document.querySelectorAll('.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
+      };
+      e.viewTransition.finished.then(done, done);   // a skipped transition rejects; tidy up either way, quietly
+    });
+    addEventListener('pageswap', function (e) {
+      if (!e.viewTransition || !e.activation || !root.classList.contains('m-vt')) return;
+      var here = page(location.href), dest = page(e.activation.entry.url);
+      if (!isGallery(here) && isGallery(dest)) { root.classList.add('vt-pair'); ss('vtFrom', here); }
+    });
+  })();
+</script>
+<link rel="preload" href="assets/fonts/Inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/inquiry.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-SE8W22F70B');
+</script>
+<script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="inq-page" data-inquiry-page>
+<main class="inq-plain">
+  <h1>What brings you here?</h1>
+  <p>Tell me about a project, a role, or just say hello. It comes straight to my inbox, and I reply within 2 business days.</p>
+  <p><a class="cta cta--solid" href="mailto:ahaines90@gmail.com">Write to me directly</a></p>
+  <p><a href="./">Go to wesleyhaines.com</a></p>
+</main>
+<script defer src="assets/js/inquiry.js" onerror="document.documentElement.classList.remove('js')"></script>
+<script defer src="assets/js/cursor.js"></script>
+</body>
+</html>

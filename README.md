@@ -6,11 +6,14 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 
 | URL | File |
 | --- | --- |
-| `/` | `index.html`: horizontal project gallery |
+| `/` | `index.html`: Canvas, where cursors draw every project in as you arrive; underneath it, one sentence in which every colored word is a project |
+| | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/vert` | `vert.html`: the same projects as a vertical gallery |
-| `/etsy`, `/instagram`, `/duolingo`, `/spotify`, `/nike`, `/capitalone`, `/google`, `/playstation` | case studies |
+| `/instagram`, `/duolingo`, `/spotify`, `/nike` | full case studies, told in scenes |
+| `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages |
 | `/me` | Read.me |
 | `/cv` | CV |
+| `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
 
@@ -20,9 +23,62 @@ The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are 
 
 A single set of pages supports both themes. The site follows the visitor's system setting, and the sun/moon button switches it. The choice is remembered in `localStorage`. Colors are CSS custom properties defined at the top of `assets/css/site.css`, with one value for light and one for dark. Artwork that changes with the theme ships as two images, classed `.for-light` and `.for-dark`.
 
+The pointer is the design tool's arrow on every page. `assets/js/cursor.js` brings it to life over anything that can be clicked, dragged or written in: it lifts, takes the project's color and, where the thing doesn't already say so, carries a small tag with what will happen. It works out what it is over by itself; inside the layouts, `under()` in `home-views.js` tells it. With reduced motion only the color and the tag change, and touch screens never load it into view.
+
+## Shuffle
+
+The very first time someone opens Home, an intro film plays (`assets/js/film.js`): the logo, the name and an industry on one line, while the light changes through the eight companies' colors, the industry turns with it (Gaming, Shopping, Banking...) and the companies' marks gather underneath. It takes about eight seconds before the light parts, any click, key, scroll or tap skips it, and it ends in the drawing below. The words, colors and timing are at the top of the file. That it has been seen is kept in `localStorage` (`film`).
+
+Home opens on Canvas. On every refresh and every new visit its boxes are drawn in by cursors, which then join into the visitor's own; coming back from another page finds everything in place. The button beside the sun/moon deals the same projects into the other layouts: Sentence, Gallery and Reeds.
+
+`index.html` itself is the sentence, a plain page of links. It is what stays if the layouts take longer than five seconds to load, and what people without JavaScript see. The script in its head decides which layout to open and starts fetching it.
+
+- `assets/js/shuffle.js` and `assets/css/shuffle.css` are the button, its menu and the small pictures in it.
+- `home-views.html` opens in a frame over the page, with `assets/js/home-views.js` and `assets/css/home-views.css`. It measures the real sentence so that it starts and ends exactly on top of it.
+- **Gallery** opens as a hand of cards (`hand` in `LAY.gallery`): every project fans out across the page, a wave runs along it, and the hand closes into the row of standing sheets in one move (`glides`). On an upright screen the sheets lie one above another instead (`lie`). Pressing the shuffle button there deals it again.
+- **Reeds** is drawn on the graphics chip (WebGL 2) by `assets/js/scenes.js`, on one canvas over the page. One project fills the page, which is made of fine slats that turn over to another one as they are stroked. The order is random: either way brings a new project, and all of them come up before any comes back (`who` deals them); the wheel, a drag, a swipe, the arrow keys, a press or waiting all do it. `trip` is where you are, and springs carry the slats after it (`pace` in the last lines is how fast, `wait` how long each project stays). `WORK` holds each picture. Where WebGL 2 is missing the projects take turns as plain pictures, and with reduced motion nothing turns.
+- **In and out of a project:** `View project` opens the project's page in the same tab, and the picture never leaves the screen. Home fetches that page and its picture while the project is open, fades the words, takes back the history steps it made and notes where the picture, color and bottom bar are (`leave` in `home-views.js`). The project page starts out with exactly those, then the color clears and the picture settles into its place (`assets/js/arrive.js`). The way back is the reverse: `site.js` notes the picture, `index.html` draws it at once, and `shuffle.js` sends it to its own card. With reduced motion, both simply go.
+- `assets/js/paper.js` is the dotted paper behind Home, the same in every layout, so nothing changes behind the work as people shuffle. The dots are CSS; the script makes them swell under the pointer.
+
+Going back to Home from a project carries its picture home. `site.js` notes where the picture is as the page is left (`homeFrom` in `sessionStorage`), the script in the head of `index.html` puts it on Home in that very spot before the first paint, and `shuffle.js` hands it to the project's own card (`back` and `home` in `home-views.js`), which flies to its place while the rest of the work comes in around it, nearest first. In the plain sentence it flies into the space beside its word. The browser's own Back button does the same. With reduced motion Home is simply there.
+
+The sentence has a second scene: choosing a word grows it until it fills the page, with its work beside it. `THEN` in `home-views.js` pairs the two. There, choosing the project opens it, and Escape or a press on the empty page goes back. The second scene has no tile of its own in the menu.
+
+The sentence is also written with the projects' names first: "I design how people Etsy, Instagram, Duolingo…". After two seconds each name turns into its word where it stands: the letters they share slide into place, the others roll over, and the room a long name gives back goes to its picture. The lines, the commas and the size of the type never change. Pointing at a name turns that one first, choosing it grows its word, and a press on the empty page turns them all. Sentence in the menu plays this from any layout, and from Home as well; a plain visit to Home does not, and nor does anyone who prefers reduced motion see it. It is the `spell` code in `home-views.js`.
+
+To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with a small picture in `MINI`, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Original as a layout of its own and Mosaic were last in `e9c8009`, Orbit and the covers it opened into in `330c713`. Zoom, Inside and Skyline were last in `1c73310`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
+
+The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit opens on Canvas. `/?opening` replays the film and the drawing, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
+
+## Case studies
+
+Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scroll. They share `assets/css/study.css`, `assets/js/study.js` and `assets/js/onward.js`; their pictures are in `assets/img/study`. The other project pages use none of these.
+
+- **A page** is one `<section data-s>` per scene inside `<main class="km">`: the cover, the problem, the question, the work, the results, the credits, the invitation and the next study. Words, figures and pictures are plain HTML, so change them there. A figure that counts up is also written out in full in the page.
+- **Color** comes from the `--brand` values on the page's `<body>`. The same values light the background, the headline and the results.
+- **A scene with steps** (Sketch, Iteration, Final) holds its place while the scroll moves through them. The steps are buttons too.
+- **Arriving from Home:** the project's picture on Home flies to the cover and lands exactly on the same picture there. `.lands` in the cover is where it lands: `--l`, `--t` and `--w` are its place in the cover's art, in percent. Duolingo's cover is a different picture, so its `.lands` has `data-soft` and the one dissolves into the other.
+- **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is Instagram, Duolingo, Spotify, Nike and round again. To change it, change the `a.next` at the end of each page.
+- With reduced motion, or without JavaScript, the scenes stand still, one under another.
+
+## Inquiry
+
+Anything with `data-inquiry` opens the inquiry over the page it is on: the menu, the services, the footer, and the invitation at the end of a page: "Working on something like this?" on each project, "Hiring someone like me?" on the CV and "How about you?" on Read.me. The visitor finishes one sentence, and it goes to the inbox through FormSubmit, since the site has no server. It lives in `assets/js/inquiry.js` and `assets/css/inquiry.css`.
+
+To send someone straight to it, link to `/inquiry`, which asks what it is about first, or to `/inquiry?project`, `/inquiry?role` or `/inquiry?hello`, which open that sentence. Closing it there leads to Home.
+
+At the top of `inquiry.js`:
+
+- The questions, their answers and the budget ranges are in `F`, and the three sentences are in `KINDS`.
+- `BOOKING` is empty. Put a booking page's address there and "Book a call" appears after a project or a role is sent.
+
+Unsent answers are kept in the visitor's own browser (`localStorage`) and cleared once the message goes. To try sending without sending anything, preview locally and add `?pretend` to the URL.
+
 ## Layout
 
 Breakpoints match the original design: phone below 800px, tablet 800–1279px, desktop 1280–1799px and large desktop from 1800px. The CSS is mobile-first.
+
+Home is laid out by the space it has rather than by breakpoints. The sentence fills the area between the top row and the greeting (`.home-say` in `site.css`), and container queries on that area's shape choose between three and nine lines. To change the sentence, edit it in `index.html`, then set the widest line of each version in `--wide` (in em) and place its `<br class="say__br-N">`.
 
 ## Previewing locally
 
