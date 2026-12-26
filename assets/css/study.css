@@ -3547,3 +3547,73 @@ html:not(.js) .km .cut {
     font-weight: 500;
 }
 }
+
+/* ---------- Etsy, Capital One, Google and PlayStation ----------
+   The same opening and the same ending as the case studies, around a shorter page. Their picture on Home is the whole of the cover's art, so it lands
+   here and simply stays. */
+.p-etsy { --c1: #ffb27a; --c2: #f36302; --b1: #ffa25c; --b2: #f0560a; --lo: 0.5; --grad: linear-gradient(105deg, #ffb27a, #f36302); }
+.p-capitalone { --c1: #7db4e6; --c2: #2a78bd; --b1: #5c9fdc; --b2: #0b4f8a; --b3: #d8574f; --lo: 0.6; --grad: linear-gradient(105deg, #7db4e6, #1f6cb0); }
+.p-google { --c1: #f0a9c8; --c2: #b65885; --b1: #ee9cc0; --b2: #a94678; --lo: 0.5; --grad: linear-gradient(105deg, #f0a9c8, #b65885); }
+.p-playstation { --c1: #6fdcff; --c2: #0f9fe0; --b1: #35c8f5; --b2: #2358d8; --lo: 0.55; --grad: linear-gradient(105deg, #6fdcff, #1f6fe0); }
+html[data-theme="light"] :is(.p-etsy, .p-google, .p-playstation) { --lo: 0.32; }
+html[data-theme="light"] .p-capitalone { --lo: 0.28; }
+/* the words on the tiles, dark enough to read */
+html[data-theme="light"] .p-etsy { --brand: #bd4a00; }
+html[data-theme="light"] .p-google { --brand: #984570; }
+html[data-theme="light"] .p-playstation { --brand: #086a86; }
+.p-etsy .cs-card, .p-google .cs-card, .p-playstation .cs-card { color: var(--word); }
+.p-etsy { --word: #f7924e; }
+.p-google { --word: #dc9fbc; }
+.p-playstation { --word: #49cdf4; }
+html[data-theme="light"] .p-etsy { --word: #b04500; }
+html[data-theme="light"] .p-google { --word: #8a4064; }
+html[data-theme="light"] .p-playstation { --word: #086a86; }
+
+.art--etsy { --r: 1.073; }
+.art--capitalone { --r: 1.283; }
+.art--google { --r: 1.3245; }
+.art--playstation { --r: 1.0217; }
+.art--own { --aw: min(50vw, 80svh * var(--r)); width: var(--aw); height: auto; aspect-ratio: var(--r); right: 3vw; top: calc(48svh - var(--aw) / var(--r) / 2); }
+.art--own .ly { width: 100%; height: auto; }
+.lands--own img { opacity: 1; transition: none; }
+.js .cover .ly.lands--own { animation: arrive 1.7s var(--e) both; }
+@media (max-width: 1100px) and (orientation: portrait) {
+  .k :is(.cover, .next) .art--own { --aw: min(84vw, 48svh * var(--r)); height: auto; right: calc((100vw - var(--aw)) / 2); top: calc(35svh - var(--aw) / var(--r) / 2); -webkit-mask: none; mask: none; }
+}
+@media (max-width: 767px) {
+  .k :is(.cover, .next) .art--own { --aw: min(98vw, 40svh * var(--r)); height: auto; top: calc(31svh - var(--aw) / var(--r) / 2); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art--own { --aw: min(44vw, 78svh * var(--r)); right: calc(3vw + var(--sar, 0px)); top: calc(50% - var(--aw) / var(--r) / 2); }
+}
+
+.km__page { padding: 9svh var(--pad) 0; overflow-x: clip; }
+.km__page .stack { gap: 0; }
+@media (max-width: 799px) { .km__page { padding-inline: 12px; } }
+/* the picture has just been seen, whole: the first two tiles stand side by side without it */
+@media (min-width: 800px) {
+  .cs-group--words { height: auto; }
+  .cs-group--words .cs-cards { width: auto; flex: 1; display: grid; grid-template-columns: 1fr 1fr; }
+}
+.k .cs-say__line { color: var(--ink); }
+.k .cs-say__when { color: var(--mut); }
+.art--own.art--google { top: calc(44svh - var(--aw) / var(--r) / 2); }
+@media (max-width: 1100px) and (min-width: 768px) and (orientation: portrait) {
+  .k .cover .art--own { --aw: min(84vw, 40svh * var(--r)); top: calc(28svh - var(--aw) / var(--r) / 2); }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .k .cover .art--google { --aw: min(94vw, 34svh * var(--r)); top: calc(25.5svh - var(--aw) / var(--r) / 2); }   /* its name takes three lines */
+  .next.p-google .t1 { max-width: 80vw; }   /* ...here too, rather than run to the edge of the screen */
+  .k .cover .art--etsy { top: calc(29.5svh - var(--aw) / var(--r) / 2); }
+  .k .cover .art--playstation { --aw: min(80vw, 34svh * var(--r)); top: calc(28svh - var(--aw) / var(--r) / 2); }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .k :is(.cover, .next) .art--google { --aw: min(38vw, 78svh * var(--r)); }
+}
+/* tiles grow with their words instead of holding them to one height */
+@media (min-width: 1280px) {
+  .km__page .cs-card__inner { height: auto; min-height: 360px; gap: 24px; }
+  .km__page .cs-group--words .cs-card { height: auto; min-height: 494px; box-sizing: border-box; }
+  .km__page .cs-group--words .cs-card__text { width: min(100%, 27em); }
+}
+@media (min-width: 1800px) { .km__page .cs-card { padding: 48px; } .km__page .cs-card__text { width: 100%; } }

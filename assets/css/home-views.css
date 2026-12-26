@@ -1795,14 +1795,17 @@ html:not([data-theme="dark"]) .fd {
     right: var(--theme-x, max(20px, 50% - 173px)) !important;
   }
   .badge .sun {
-    box-shadow: none;
-    background: url(../icons/wes-memoji-b1b0f7.svg) center/contain no-repeat;
-  }
-  [data-theme="dark"] .badge .sun {
-    background-image: url(../icons/wes-memoji-0f67a3.svg);
+    background: radial-gradient(60% 90% at var(--lg-x) 0%, var(--spec), transparent 70%), var(--tint), linear-gradient(var(--body), var(--body));
+    -webkit-backdrop-filter: blur(16px) saturate(1.9) brightness(var(--bright));
+    backdrop-filter: blur(16px) saturate(1.9) brightness(var(--bright));
+    box-shadow: var(--rim), var(--drop);
   }
   .badge .sun i {
-    visibility: hidden;
+    width: 34px;
+    height: 34px;
+    background: var(--ink);
+    -webkit-mask-image: url(../icons/sunburst.svg);
+    mask-image: url(../icons/sunburst.svg);
   }
 }
 

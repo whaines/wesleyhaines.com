@@ -15,7 +15,7 @@
   var root = document.documentElement;
   var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var EASE = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.65, 0, .35, 1)', KEY = 'inquiry-draft';
+  var EASE = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.65, 0, .35, 1)', GROW = 'cubic-bezier(.5, 0, .1, 1)', KEY = 'inquiry-draft';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ICON = {
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>',
@@ -483,13 +483,17 @@
 
   /* ---------- Opening and closing: the sheet grows out of whatever was pressed ---------- */
   var source = null, came = null, pushed = false;
-  var tint = function (n) { var c = getComputedStyle(n).backgroundColor; veil.style.background = 'linear-gradient(' + c + ',' + c + '), var(--neutral-paper)'; };
-  var FULL = 'inset(0px 0px 0px 0px round 0px)', hole = function (r) { return 'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, innerWidth - r.right) + 'px ' + Math.max(0, innerHeight - r.bottom) + 'px ' + Math.max(0, r.left) + 'px round ' + Math.min(32, r.height / 2) + 'px)'; };
+  var tint = function (n) { var c = getComputedStyle(n).backgroundColor; veil.style.setProperty('--from', c); };
+  var FULL = 'inset(-40px -40px -40px -40px round 40px)', hole = function (r) { return 'inset(' + Math.max(0, r.top) + 'px ' + Math.max(0, innerWidth - r.right) + 'px ' + Math.max(0, innerHeight - r.bottom) + 'px ' + Math.max(0, r.left) + 'px round ' + Math.min(32, r.height / 2) + 'px)'; };
   var leaving = false;
+  // a page someone was just on their way to: the inquiry was asked for later, so it wins
+  var off = 0;
+  addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href]'); if (a && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && a.target !== '_blank') off = Date.now(); });
   function open(o) {
     o = o || {};
     if (!el.hidden) return;
     leaving = false;
+    if (Date.now() - off < 1500) window.stop();
     var d = load(); if (d) { S.kind = d.kind; S.from = d.from; S.v = d.v; }
     source = o.source || null; came = document.activeElement; if (PAGE) $('.inq__x').setAttribute('aria-label', 'Close, and go to the site');
     if (o.kind) S.kind = o.kind; if (o.from) S.from = o.from; if (o.help) S.v.help = o.help;
@@ -498,10 +502,12 @@
     Array.prototype.forEach.call(document.body.children, function (n) { if (n !== el && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(n.tagName) && !n.hasAttribute('data-over-inquiry')) { n.dataset.wasInert = n.inert ? '1' : ''; n.inert = true; n.classList.add('is-behind'); } });
     root.classList.add('has-inquiry'); var opening;
     if (source) tint(source);
-    if (source && !reduce()) {   // only a flat shape grows; the sheet itself just fades in over it
+    if (source && !reduce()) {   // the bar's own glass grows out of what was pressed, over the blurred page, and the sheet comes up inside it as it goes
       veil.hidden = false; veil.getAnimations().forEach(function (x) { x.cancel(); });
-      play(veil, [{ clipPath: hole(source.getBoundingClientRect()) }, { clipPath: FULL }], { duration: 680, easing: INOUT, fill: 'forwards' });
-      opening = play(el, [{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1 }], { duration: 820, easing: 'linear' });
+      var way = [{ clipPath: hole(source.getBoundingClientRect()) }, { clipPath: FULL }];
+      play(veil, way, { duration: 760, easing: GROW, fill: 'forwards' });
+      play(el, way, { duration: 760, easing: GROW });
+      opening = play(el, [{ opacity: 0 }, { opacity: 0, offset: .12 }, { opacity: 1, offset: .74 }, { opacity: 1 }], { duration: 760, easing: 'linear' });
       opening.finished.then(function () { if (!leaving) veil.hidden = true; }, function () {});
     }
     else opening = PAGE ? { finished: Promise.resolve() } : play(el, [{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease' });
@@ -525,7 +531,8 @@
     el.getAnimations().forEach(function (x) { x.cancel(); });
     if (seen && !reduce()) {
       tint(source); veil.hidden = false; veil.getAnimations().forEach(function (x) { x.cancel(); });
-      play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });
+      play(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease', fill: 'forwards' });
+      play(el, [{ clipPath: FULL }, { clipPath: hole(r) }], { duration: 600, easing: INOUT, fill: 'forwards' });
       play(veil, [{ opacity: 1 }, { opacity: 1, offset: .78 }, { opacity: 0 }], { duration: 600, easing: 'linear', fill: 'forwards' });
       a = play(veil, [{ clipPath: FULL }, { clipPath: hole(r) }], { duration: 600, easing: INOUT, fill: 'forwards' });
     }

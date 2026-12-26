@@ -5,8 +5,8 @@
 <script>document.write('<base href="' + (/\.github\.io$/.test(location.hostname) ? '/wesleyhaines.com/' : '/') + '">');</script>
 <script>if (/\/services(\.html)?\/?$/.test(location.pathname)) location.replace('me#services');   // Services is on About now</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8f7fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09080c" media="(prefers-color-scheme: dark)">
 <title>Page not found — Wesley Haines - Product Designer</title>
 <meta name="description" content="Wesley Haines is a product designer in New York. Case studies from Etsy, Instagram, Duolingo, Spotify, Nike, Capital One, Google and PlayStation.">
 <meta property="og:title" content="Page not found — Wesley Haines - Product Designer">
@@ -51,6 +51,8 @@
       root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
     addEventListener('pagereveal', function (e) {
       if (!e.viewTransition) return;
+      window.turning = e.viewTransition; turning.ready.catch(function () {}); turning.finished.finally(function () { window.turning = null; }).catch(function () {});   // site.js hands presses on while it lasts
+      root.classList.add('moved');   // the page before is still fading: this one's entrance starts under it, not after it
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
       if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
       var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
@@ -77,6 +79,7 @@
 <link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/inquiry.css">
+<link rel="expect" href="#ready" blocking="render">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -95,6 +98,7 @@
   <p class="nf__text">The link may be old or mistyped. Everything lives on the home page.</p>
   <p class="nf__go"><a class="cta cta--solid nf__home" href="./">Back to home</a><a class="cta nf__ask" href="inquiry" data-inquiry>Start an inquiry</a></p>
 </main>
+<i id="ready" hidden></i>
 <div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 <nav class="topnav sitenav" aria-label="Site">
   <div class="sitenav__start">

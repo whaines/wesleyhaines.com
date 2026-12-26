@@ -46,7 +46,16 @@
     radial-gradient(60% 300px at 14% 100%, color-mix(in srgb, var(--inq-light) 26%, transparent), transparent),
     radial-gradient(52% 340px at 86% 100%, color-mix(in srgb, var(--inq-light) 34%, transparent), transparent),
     color-mix(in srgb, var(--inq-light) 8%, var(--neutral-paper)); }
-.inq-veil { position: fixed; z-index: 59; inset: 0; pointer-events: none; }
+.inq-veil {   /* the bar's glass, grown to the whole window: a trace of what was pressed, the page softly behind it, and the sheet's own light along the bottom */
+  position: fixed; z-index: 59; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(60% 300px at 14% 100%, color-mix(in srgb, #A89EEB 26%, transparent), transparent),
+    radial-gradient(52% 340px at 86% 100%, color-mix(in srgb, #A89EEB 34%, transparent), transparent),
+    linear-gradient(color-mix(in srgb, var(--from, transparent) 34%, transparent), color-mix(in srgb, var(--from, transparent) 34%, transparent)),
+    linear-gradient(color-mix(in srgb, var(--neutral-paper) 58%, transparent), color-mix(in srgb, var(--neutral-paper) 58%, transparent));
+  -webkit-backdrop-filter: blur(22px) saturate(1.7); backdrop-filter: blur(22px) saturate(1.7);
+}
+@media (prefers-reduced-transparency: reduce) { .inq-veil { background: linear-gradient(var(--neutral-paper), var(--neutral-paper)); -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .inq-veil[hidden] { display: none; }
 /* The part above an on-screen keyboard (site.js keeps --vvh and --vvt) */
 .inq__form { position: absolute; left: 0; right: 0; top: var(--vvt, 0px); height: var(--vvh, 100dvh); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }

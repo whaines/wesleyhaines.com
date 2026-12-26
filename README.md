@@ -8,16 +8,17 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | --- | --- |
 | `/` | `index.html`: Canvas, where cursors draw every project in as you arrive; underneath it, one sentence in which every colored word is a project |
 | | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
-| `/vert` | `vert.html`: the same projects as a vertical gallery |
 | `/instagram`, `/duolingo`, `/spotify`, `/nike` | full case studies, told in scenes |
-| `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages |
-| `/me` | Read.me |
+| `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages: the case studies' cover and ending around a shorter page |
+| `/me` | About |
 | `/cv` | CV |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
 
-The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page.
+The old dark-mode addresses from the previous site (`/dm`, `/etsy-dm`, …) are small redirect pages. Each one switches the site to dark mode and forwards to the matching page. `/vert`, an older Home, forwards to Home.
+
+The back arrow and the sun/moon stand at the top of every page but Home, and the menu at the bottom of all of them (the last part of `assets/css/site.css`). A press during a page change counts: the last one wins.
 
 ## Light and dark mode
 
@@ -54,13 +55,13 @@ The layout someone is in is kept for the visit (`sessionStorage`), so they come 
 
 ## Case studies
 
-Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scroll. They share `assets/css/study.css`, `assets/js/study.js` and `assets/js/onward.js`; their pictures are in `assets/img/study`. The other project pages use none of these.
+Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scroll. They share `assets/css/study.css`, `assets/js/study.js` and `assets/js/onward.js`; their pictures are in `assets/img/study`. The other four project pages use them for their cover and their ending; their own rules are at the end of `study.css`, and their picture on Home is the cover's picture (`.lands--own`).
 
 - **A page** is one `<section data-s>` per scene inside `<main class="km">`: the cover, the problem, the question, the work, the results, the credits, the invitation and the next study. Words, figures and pictures are plain HTML, so change them there. A figure that counts up is also written out in full in the page.
 - **Color** comes from the `--brand` values on the page's `<body>`. The same values light the background, the headline and the results.
 - **A scene with steps** (Sketch, Iteration, Final) holds its place while the scroll moves through them. The steps are buttons too.
 - **Arriving from Home:** the project's picture on Home flies to the cover and lands exactly on the same picture there. `.lands` in the cover is where it lands: `--l`, `--t` and `--w` are its place in the cover's art, in percent. Duolingo's cover is a different picture, so its `.lands` has `data-soft` and the one dissolves into the other.
-- **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is Instagram, Duolingo, Spotify, Nike and round again. To change it, change the `a.next` at the end of each page.
+- **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is the Work menu's, through all eight: Etsy, Instagram, Duolingo, Spotify, Nike, Capital One, Google, PlayStation and round again. To change it, change the `a.next` at the end of each page.
 - With reduced motion, or without JavaScript, the scenes stand still, one under another.
 
 ## Inquiry
