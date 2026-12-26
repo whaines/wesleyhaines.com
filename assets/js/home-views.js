@@ -4227,6 +4227,7 @@
         return 'color-mix(in srgb,' + (c || cards[i].col) + ' ' + p + '%,' + (dk ? '#000' : '#fff') + ')';
       };
     if (open < 0) root.style.removeProperty('--page');
+    if (api && api.around) api.around(open >= 0 ? m(dk ? 33 : 23, dk && D[i].k === 'capitalone' && '#0a6cab') : '');
     if (i < 0) {
       ['--s1', '--s2', '--s3'].forEach(function (p) {
         st.removeProperty(p);
@@ -4943,6 +4944,7 @@
     onready: null,
     on: null,
     down: null,
+    around: null,
     theme: null,
     inquiry: null,
     away: function (text) {

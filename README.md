@@ -49,7 +49,12 @@ The sentence is also written with the projects' names first: "I design how peopl
 
 To take a layout out, remove its name from `LAYOUTS` in `shuffle.js`. To add one, add it there with its name, and give it an entry in `LAY` in `home-views.js`: `geo()` measures, `place()` says where every card goes. Layouts that were taken out can be found in the history: Original as a layout of its own and Mosaic were last in `e9c8009`, Orbit and the covers it opened into in `330c713`. Zoom, Inside and Skyline were last in `1c73310`. The projects are listed at the top of `home-views.js`, so a change to a project on Home is made there too.
 
-Phone browsers' own bars: Safari on iOS 26 tints its see-through bars with the `background-color` of whatever is fixed to the top or bottom edge, and ignores `theme-color`. So nothing that fills the screen has a plain `background-color` (use a `linear-gradient(c, c)`), the page's own color shows through, and `bars()` in `assets/js/site.js` makes the browser look again when the theme changes. Browsers with solid bars get the same color through `theme-color`.
+Phone browsers' own bars are see-through everywhere. Safari on iOS 26 covers them with a solid strip as soon as it finds something as wide as the window fixed or stuck to its top or bottom edge, whatever its color. Four things keep that from happening, and any new page needs them:
+
+- `<div class="clear" data-over-inquiry aria-hidden="true"><i></i></div>` comes first in `<body>`. It is an invisible pane in front of everything, which is what Safari finds instead (the reason is written above `.clear` in `site.css`). Nobody can see or press it.
+- Whatever fills the window goes on underneath the bars: `--over` above the top, `--under` below the bottom.
+- Behind the clock there is only the page's own color. It follows whatever is at the top of the window: the film's light (`around()` in `film.js`), a project open in a layout (`--around`, set in `shuffle.js`), a project page's light (`edge()` in `study.js`), and the inquiry (`.is-covered` in `inquiry.css`).
+- `bars()` in `site.js` makes the browser look again when the theme changes, and gives browsers with solid bars the same color through `theme-color`.
 
 The layout someone is in is kept for the visit (`sessionStorage`), so they come back to it from a project. A refresh or a new visit starts over. `/?opening` replays the film and the drawing, and `/?static` leaves it out. The older opening, with the sunburst and the name on a field of color, is no longer used on Home; it was last in `index.html` in `e9c8009`.
 

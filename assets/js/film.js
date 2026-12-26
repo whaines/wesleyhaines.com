@@ -43,7 +43,7 @@
   var VERT = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uC0, uC, uPtr; uniform float uT, uOut, uDark, uSize, uFar, uBadge, uAt[8]; uniform vec3 uLight[40]; uniform vec4 uName; uniform sampler2D tLogo, tName;
+uniform vec2 uRes, uC0, uC, uPtr; uniform float uFull, uUp, uT, uOut, uDark, uSize, uFar, uBadge, uAt[8]; uniform vec3 uLight[40]; uniform vec4 uName; uniform sampler2D tLogo, tName;
 out vec4 o;
 #define TAU 6.2831853
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -91,7 +91,7 @@ float soft(sampler2D s, vec2 uv, float lod){
   return a/8.;
 }
 void main(){
-  vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y); float M=min(uRes.x,uRes.y), t=uT;
+  vec2 px=vec2(gl_FragCoord.x,uFull-gl_FragCoord.y-uUp); float M=min(uRes.x,uRes.y), t=uT;
   vec2 p=(px-uRes*.5)/mix(M,max(uRes.x,uRes.y),.55), d0=(px-uC0)/M; float d=length(d0);
 
   // the light blooms outward from the middle over the page's own paper, very gently following the pointer
@@ -146,7 +146,7 @@ void main(){
     if (!gl) throw new Error('no WebGL 2');
     var prog = gl.createProgram(); compile(prog, gl.VERTEX_SHADER, VERT); compile(prog, gl.FRAGMENT_SHADER, FRAG); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    ['uRes', 'uC0', 'uC', 'uPtr', 'uT', 'uOut', 'uDark', 'uSize', 'uFar', 'uBadge', 'uAt', 'uLight', 'uName', 'tLogo', 'tName'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uFull', 'uUp', 'uC0', 'uC', 'uPtr', 'uT', 'uOut', 'uDark', 'uSize', 'uFar', 'uBadge', 'uAt', 'uLight', 'uName', 'tLogo', 'tName'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
     gl.uniform1fv(U.uAt, AT); gl.uniform1i(U.tLogo, 0); gl.uniform1i(U.tName, 1);
     gl.uniform3fv(U.uLight, [].concat.apply([], LIGHT).reduce(function (a, h) { return a.concat([0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; })); }, []));
@@ -175,11 +175,12 @@ void main(){
 
   /* Where things sit, in CSS px. One line across the page, all of it in proportion to the page's width; on a phone the logo, the name and
      the industry stand under one another at the bottom left. */
-  var W, H, S, L = {}, cap = 9e6, LBOX = 2;   // LBOX: the logo fills half of its texture, leaving room for its haze
+  var W, H, S, up = 0, L = {}, cap = 9e6, LBOX = 2;   // LBOX: the logo fills half of its texture, leaving room for its haze
   function size() {
     W = host.clientWidth || innerWidth; H = host.clientHeight || innerHeight;
     S = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(cap / (W * H)));          // the screen's own resolution
-    cv.width = Math.round(W * S); cv.height = Math.round(H * S); S = cv.width / W;
+    var full = cv.clientHeight || H;
+    cv.width = Math.round(W * S); S = cv.width / W; cv.height = Math.round(full * S); up = full > H ? -cv.offsetTop : 0;   // up: how much of the light is above the window, under a phone's clock
     var tall = W < 700 && H > W, k, f, base, s, c, x = sheet(1, 1).getContext('2d'), one, two;   // one, two: how wide the name and the longest industry are, at 1px
     type(x, 100); one = x.measureText('Wesley Haines').width / 100; two = Math.max.apply(null, WORDS.map(function (g) { return x.measureText(g).width / 100; }));
     if (tall) {
@@ -266,11 +267,20 @@ void main(){
     if (to) { x = mix(x, to.x, ex(out)); y = mix(y, to.y, ey(out)); d = mix(d, to.d, es(out)); }
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.uniform2f(U.uRes, cv.width, cv.height); gl.uniform2f(U.uC0, L.cx * S, L.cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
+    gl.uniform2f(U.uRes, cv.width, H * S); gl.uniform1f(U.uFull, cv.height); gl.uniform1f(U.uUp, up * S); gl.uniform2f(U.uC0, L.cx * S, L.cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
     gl.uniform1f(U.uT, t); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, root.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uBadge, to && to.badge ? 1 : 0);
-    gl.uniform1f(U.uSize, d / L.logo * L.tex * S); gl.uniform1f(U.uFar, Math.hypot(Math.max(L.cx, W - L.cx), Math.max(L.cy, H - L.cy)) * S);
+    gl.uniform1f(U.uSize, d / L.logo * L.tex * S); gl.uniform1f(U.uFar, Math.hypot(Math.max(L.cx, W - L.cx), Math.max(L.cy + up, cv.height / S - up - L.cy)) * S);
     gl.uniform4f(U.uName, L.name[0], L.name[1], L.name[2], L.name[3]);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (up && ++tick % 6 === 1) around();
+  }
+  /* On a phone the browser's bars are see-through, and the page's own color is what shows behind the clock. So it follows the light at the top of the window */
+  var tick = 0, px = new Uint8Array(4), tint = '';
+  function around() {
+    gl.readPixels(cv.width >> 1, cv.height - Math.round(up * S) - 2, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    var p = root.dataset.theme === 'dark' ? [12, 11, 16] : [246, 245, 249], a = 1 - px[3] / 255;
+    var c = 'rgb(' + p.map(function (v, i) { return Math.min(255, Math.round(px[i] + v * a)); }).join() + ')'; if (c === tint) return; tint = c;
+    root.style.setProperty('--around', c); [].forEach.call(document.querySelectorAll('meta[name="theme-color"]'), function (m) { m.content = c; });
   }
   // t: where the film is, in seconds. It stands still while nobody is looking at the page
   var t = 0, last = 0, slow = 0, held = null, want = false, leave = null, from = 0;
@@ -296,6 +306,7 @@ void main(){
     setTimeout(function () { host.style.pointerEvents = 'none'; }, 450);   // not at once: the press that skipped it isn't one on Home
   }
   function land() {   // the page's own mark comes up under the one that has just landed on it
+    root.style.removeProperty('--around');
     dispatchEvent(new Event('film:landed'));
     if (cv.animate) cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease', fill: 'forwards' }).finished.then(end, end); else end();
   }
@@ -312,7 +323,7 @@ void main(){
   function hold(at, out) { held = at === null ? null : [at, out || 0]; }   // a still frame, for design review
   function end() {
     if (!live) return;
-    live = film.on = false; root.classList.remove('film'); host.remove();
+    live = film.on = false; root.classList.remove('film'); root.style.removeProperty('--around'); host.remove();
     ways.forEach(function (n) { removeEventListener(n, skip, true); }); removeEventListener('pointermove', move); removeEventListener('resize', resized);
     if (there && !(leave && leave.hands) && !faded) there();
     dispatchEvent(new Event('film:landed'));

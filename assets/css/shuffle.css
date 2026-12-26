@@ -164,19 +164,16 @@
   position: fixed;
   inset: 0;
   z-index: 400;
-  overflow: hidden;
   touch-action: none;
   user-select: none;
 }
 .film-veil canvas {
   position: absolute;
-  inset: 0;
+  top: calc(-1 * var(--over)); /* the light goes on underneath a phone's bars */
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--over) + var(--under));
   pointer-events: none;
-}
-.film-veil .film-words {
-  bottom: auto;
 }
 @media print {
   .film-veil {

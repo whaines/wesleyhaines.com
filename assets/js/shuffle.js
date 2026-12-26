@@ -26,6 +26,9 @@
         clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
       };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
+      api.around = function (c) {   // a project is open: the page around the frame takes its color too, which is what shows through a phone's bars
+        if (c) { root.classList.add('around'); root.style.setProperty('--around', c); } else if (!root.classList.contains('film')) root.style.removeProperty('--around');
+      };
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
