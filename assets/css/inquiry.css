@@ -27,16 +27,19 @@
 
 .inq[hidden] { display: none; }
 .inq {
-  --pad: 16px; position: fixed; z-index: 60; inset: 0; overflow: clip; background: var(--neutral-paper); color: var(--neutral-ink);
+  --pad: 16px; position: fixed; z-index: 60; inset: 0; overflow-x: clip; background: var(--neutral-paper); color: var(--neutral-ink);
   font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls);
   --wait: color-mix(in srgb, var(--neutral-ink) 50%, transparent); --wait-small: color-mix(in srgb, var(--neutral-ink) 62%, transparent); --hair: color-mix(in srgb, var(--neutral-ink) 16%, transparent);
 }
 /* The page underneath holds still while the sheet moves over it, and isn't drawn at all once covered */
 .has-inquiry .is-behind, .has-inquiry .is-behind *, .has-inquiry .is-behind *::before, .has-inquiry .is-behind *::after { animation-play-state: paused !important; }
+/* and what shows through a phone's bars is the sheet's color, not the page's */
+html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB 5%, var(--neutral-paper)) !important; }
+[data-theme="dark"].is-covered, [data-theme="dark"].is-covered body { background-color: color-mix(in srgb, #A89EEB 8%, var(--neutral-paper)) !important; }
 .is-covered .is-behind { visibility: hidden !important; }
 .is-covered .is-behind * { visibility: hidden !important; }
 .inq__light {
-  position: absolute; inset: 0; pointer-events: none; transition: --inq-light .9s var(--ease); --inq-light: var(--l, #A89EEB);
+  position: absolute; inset: calc(-1 * var(--over)) 0 calc(-1 * var(--under)); pointer-events: none; transition: --inq-light .9s var(--ease); --inq-light: var(--l, #A89EEB);
   background:
     radial-gradient(60% 300px at 14% 100%, color-mix(in srgb, var(--inq-light) 26%, transparent), transparent),
     radial-gradient(52% 340px at 86% 100%, color-mix(in srgb, var(--inq-light) 34%, transparent), transparent),
@@ -47,7 +50,7 @@
     radial-gradient(52% 340px at 86% 100%, color-mix(in srgb, var(--inq-light) 34%, transparent), transparent),
     color-mix(in srgb, var(--inq-light) 8%, var(--neutral-paper)); }
 .inq-veil {   /* the bar's glass, grown to the whole window: a trace of what was pressed, the page softly behind it, and the sheet's own light along the bottom */
-  position: fixed; z-index: 59; inset: 0; pointer-events: none;
+  position: fixed; z-index: 59; inset: calc(-1 * var(--over)) 0 calc(-1 * var(--under)); pointer-events: none;
   background:
     radial-gradient(60% 300px at 14% 100%, color-mix(in srgb, #A89EEB 26%, transparent), transparent),
     radial-gradient(52% 340px at 86% 100%, color-mix(in srgb, #A89EEB 34%, transparent), transparent),

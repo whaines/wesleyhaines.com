@@ -26,9 +26,9 @@
     var m = document.querySelectorAll('meta[name="theme-color"]'), one = m[0] || document.head.appendChild(document.createElement('meta'));
     [].slice.call(m, 1).forEach(function (e) { e.remove(); });
     one.name = 'theme-color'; one.removeAttribute('media'); one.content = c;
-    var on = clear.test(b) ? root : document.body;
-    on.style.backgroundColor = 'rgb(' + n.slice(0, 3).map(function (v) { return +v > 127 ? v - 1 : +v + 1; }).join() + ')';   // one step off, for two frames
-    raf(function () { raf(function () { on.style.backgroundColor = ''; }); });
+    var on = clear.test(b) ? root : document.body, own = on.style.backgroundColor, step;
+    on.style.backgroundColor = step = 'rgb(' + n.slice(0, 3).map(function (v) { return +v > 127 ? v - 1 : +v + 1; }).join() + ')';   // one step off, for two frames
+    raf(function () { raf(function () { if (on.style.backgroundColor.replace(/ /g, '') === step) on.style.backgroundColor = own; }); });
   }
   bars();
   addEventListener('film:landed', bars);

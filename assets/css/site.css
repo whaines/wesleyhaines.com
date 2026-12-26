@@ -872,7 +872,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .gcard__vt { position: absolute; inset: 0; z-index: -3; border-radius: inherit; background: inherit; pointer-events: none; }
 .gcard--me .gcard__vt { opacity: 0; }
 .gcard--me.vt-active .gcard__vt { opacity: 1; background: var(--brand-readme-a16); }
-.vt-wash { position: fixed; inset: 0; z-index: -1; background: linear-gradient(var(--tint), var(--tint)); opacity: 0; pointer-events: none; }
+.vt-wash { position: fixed; inset: calc(-1 * var(--over)) 0 calc(-1 * var(--under)); z-index: -1; background: linear-gradient(var(--tint), var(--tint)); opacity: 0; pointer-events: none; }
 .m-vt .gcard.vt-active .gcard__vt, .m-vt.vt-pair .vt-wash { view-transition-name: var(--vt-card); }
 .m-vt .gcard.vt-active .gcard__img, .m-vt.vt-pair [data-vt-first] img { view-transition-name: var(--vt-mock); }
 ::view-transition-group(*) { animation-duration: .8s; animation-timing-function: var(--ease); }
@@ -2203,6 +2203,13 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 .grad-instagram, .gcard__title[class*="grad"] { padding-bottom: .16em; margin-bottom: -.16em; }
 @media (min-width: 1280px) { .case--nike .cs-group .plate, :is(.case--instagram, .case--playstation) .cs-group--flip .plate { left: auto; right: 20px; } }
 @media (max-width: 799px) { .case .cs-group .cs-hero .plate { justify-content: flex-start; } }
+/* Safari's bars are see-through, until it finds something as wide as the window fixed or stuck to its top or bottom edge: then it lays a solid strip of the
+   page's own color over what is behind them (fixedContainerEdges in WebKit). It looks at the one thing in front there, so this is in front of everything on
+   every page, first in it, and is nothing it takes for an edge: hidden and taller than the window, with a pane in it that nobody can see or press.
+   Whatever fills the window goes on underneath the bars, by --over at the top and --under at the bottom */
+.clear { position: fixed; z-index: 2147483647; top: -15vh; left: 0; width: 100%; height: 140vh; visibility: hidden; pointer-events: auto; }
+html body .clear.clear > i { position: absolute; inset: 0; visibility: visible !important; pointer-events: none; }
+@media print { .clear { display: none; } }
 /* The bottom edge of the window is glass, clear at its top, bending (site.js, Chromium) and softening more and more toward the bottom.
    Each layer starts where it begins to show, so none of them reaches up the page where a browser leaves out its fade */
 .edge { position: fixed; z-index: 18; inset: auto 0 0; height: 120px; pointer-events: none; }
@@ -2211,6 +2218,7 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 @media (hover: none) {
   @supports (height: 1lvh) { :root { --under: calc(100lvh - 100svh); } }
   :root { --over: 72px; }
+  @supports (-webkit-touch-callout: none) { :root { --under: max(100lvh - 100svh, 120px); } }   /* Safari's window goes on to the very end of the glass, below the bar at its smallest */
   .edge::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--under); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
   body > .sky, .page > .sky { bottom: calc(-1 * var(--under)); height: calc(var(--light-h) + var(--under)); }
 }
@@ -2229,8 +2237,9 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
    browser itself, which also picks where the lines break. No script is needed to lay it out.
    ===================================================================== */
 /* The dotted paper Home is on, in every layout of it. (paper.js makes the dots near the pointer swell) */
-html:has(> .home), .home { background: #f6f5f9; }
-[data-theme="dark"]:has(> .home), [data-theme="dark"] .home { background: #0c0b10; }
+html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: a project open in a layout, or the film. It shows through Safari's bars (shuffle.js, film.js) */
+[data-theme="dark"]:has(> .home), [data-theme="dark"] .home { background: var(--around, #0c0b10); }
+.around:has(> .home), .around .home { transition: background-color .8s var(--ease); }
 .paper { --dot: rgb(28 26 40 / .09); position: absolute; z-index: -1; inset: 0 0 auto; width: 100%; height: 100vh; pointer-events: none; color: rgb(28 26 40 / .3);
   background: radial-gradient(circle, var(--dot) 1px, transparent 1.4px) 2px 6px / 28px 28px; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 [data-theme="dark"] .paper { --dot: rgb(255 255 255 / .1); color: rgb(255 255 255 / .42); }
@@ -2343,7 +2352,7 @@ html:has(> .home), .home { background: #f6f5f9; }
 @property --light { syntax: '<color>'; inherits: false; initial-value: transparent; }
 .home-light {
   --flat: 10%; --glow: 30%;
-  position: fixed; z-index: -1; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease), --light .7s var(--ease);
+  position: fixed; z-index: -1; inset: calc(-1 * var(--over)) 0 0; pointer-events: none; opacity: 0; transition: opacity .7s var(--ease), --light .7s var(--ease);
   background:
     radial-gradient(60% 260px at 14% 100%, color-mix(in srgb, var(--light) var(--glow), transparent), transparent),
     radial-gradient(52% 300px at 84% 100%, color-mix(in srgb, var(--light) calc(var(--glow) + 8%), transparent), transparent),
@@ -2516,7 +2525,7 @@ html:has(> .home), .home { background: #f6f5f9; }
   :is(.case, .home) .sitenav.sitenav::before { height: calc(var(--over) + var(--sat) + 44px); transition: opacity .6s ease; -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
     -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), transparent); mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
   :is(.case, .home) .sitenav.sitenav::after { height: calc(var(--over) + var(--sat) + 84px); -webkit-backdrop-filter: blur(2px) saturate(1.2); backdrop-filter: blur(2px) saturate(1.2);
-    --t: var(--top-tint, var(--neutral-paper)); background: linear-gradient(color-mix(in srgb, var(--t) 72%, transparent) calc(100% - 84px), color-mix(in srgb, var(--t) 54%, transparent) calc(100% - 56px), color-mix(in srgb, var(--t) 20%, transparent) calc(100% - 27px), transparent);
+    --t: var(--top-tint, var(--neutral-paper)); background: linear-gradient(color-mix(in srgb, var(--t) 30%, transparent) calc(100% - 84px), color-mix(in srgb, var(--t) 22%, transparent) calc(100% - 56px), color-mix(in srgb, var(--t) 8%, transparent) calc(100% - 27px), transparent);
     -webkit-mask-image: linear-gradient(#000 calc(100% - 44px), transparent); mask-image: linear-gradient(#000 calc(100% - 44px), transparent); transition: opacity .6s ease; }
   .home .sitenav.sitenav { --top-tint: #f6f5f9; }
   [data-theme="dark"] .home .sitenav.sitenav { --top-tint: #0c0b10; }

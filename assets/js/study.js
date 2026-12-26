@@ -37,6 +37,10 @@
     pal = null,
     noise = null,
     seen = '';
+  var bare = matchMedia('(hover: none)').matches,
+    tint = '',
+    // how a lamp falls off: how far out, how much of its second color, how strong
+    FALL = [[0, 0, 1], [0.13, 0.18, 0.84], [0.27, 0.42, 0.61], [0.42, 0.72, 0.39], [0.58, 1, 0.2], [0.76, 1, 0.07], [0.9, 1, 0.014], [1, 1, 0]];
   function rgb(c) {
     var n = c.trim().slice(1);
     if (n.length < 5) n = n.replace(/./g, '$&$&');
@@ -85,14 +89,9 @@
               ')',
           );
         };
-      st(0, 0, 1);
-      st(0.13, 0.18, 0.84);
-      st(0.27, 0.42, 0.61);
-      st(0.42, 0.72, 0.39);
-      st(0.58, 1, 0.2);
-      st(0.76, 1, 0.07);
-      st(0.9, 1, 0.014);
-      st(1, 1, 0);
+      FALL.forEach(function (f) {
+        st(f[0], f[1], f[2]);
+      });
       cx.fillStyle = g;
       cx.fillRect(0, 0, W, H);
     }
@@ -101,6 +100,28 @@
       cx.fillStyle = noise;
       cx.fillRect(0, 0, W, H);
     }
+    if (bare) edge(W, R);
+  }
+  // On a phone the browser's bars are see-through, and what shows behind the clock is the page's own color: the light's, at the top of the window
+  function edge(W, R) {
+    var c = rgb(pal.base);
+    for (var i = 0; i < 2; i++) {
+      var k = i * 3,
+        d = Math.hypot(((lit[k] + M.x * (i ? -3 : 4)) / 100 - 0.5) * W, ((lit[k + 1] + M.y * (i ? -3 : 4)) / 100) * cv.height) / R,
+        j = 1;
+      if (d >= 1) continue;
+      while (FALL[j][0] < d) j++;
+      var a = FALL[j - 1],
+        b = FALL[j],
+        u = (d - a[0]) / (b[0] - a[0]),
+        m = mix(a[1], b[1], u),
+        o = mix(a[2], b[2], u) * pal.lo * lit[k + 2];
+      c = c.map(function (v, q) {
+        return mix(v, mix(pal.a[i][q], pal.b[i][q], m), Math.min(1, o));
+      });
+    }
+    c = 'rgb(' + c.map(Math.round).join() + ')';
+    if (c !== tint) root.style.backgroundColor = tint = c; // not the body: that would lie over the light
   }
   if (cx) {
     var gi = new Image();

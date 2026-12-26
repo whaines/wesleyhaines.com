@@ -86,7 +86,7 @@ html[data-theme="light"] .p-nike {
 }
 .bg {
   position: fixed;
-  inset: 0;
+  inset: calc(-1 * var(--over)) 0 calc(-1 * var(--under)); /* on underneath a phone's bars */
   z-index: -1;
   background: linear-gradient(var(--base), var(--base)); /* not a plain color, which would tint Safari's bars */
 }
