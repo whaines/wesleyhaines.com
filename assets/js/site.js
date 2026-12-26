@@ -18,11 +18,27 @@
   var raf = window.requestAnimationFrame.bind(window);
 
   /* ---------- Light / dark (7: the new theme fades in over the old) ---------- */
+  /* The browser's own bars. Safari's are see-through and take their tint from the page, but it can hold on to the color of the theme before:
+     touching the page's own color makes it look again. Browsers with solid bars are told the color outright. */
+  function bars() {
+    var clear = /^(transparent|rgba\(.*, 0\))$/, b = getComputedStyle(document.body).backgroundColor, c = clear.test(b) ? getComputedStyle(root).backgroundColor : b, n = c.match(/[\d.]+/g);
+    if (!n || clear.test(c)) return;
+    var m = document.querySelectorAll('meta[name="theme-color"]'), one = m[0] || document.head.appendChild(document.createElement('meta'));
+    [].slice.call(m, 1).forEach(function (e) { e.remove(); });
+    one.name = 'theme-color'; one.removeAttribute('media'); one.content = c;
+    var on = clear.test(b) ? root : document.body;
+    on.style.backgroundColor = 'rgb(' + n.slice(0, 3).map(function (v) { return +v > 127 ? v - 1 : +v + 1; }).join() + ')';   // one step off, for two frames
+    raf(function () { raf(function () { on.style.backgroundColor = ''; }); });
+  }
+  bars();
+  addEventListener('film:landed', bars);
+  addEventListener('pageshow', function (e) { if (e.persisted) bars(); });
   function setTheme(t) {
     root.classList.add('theme-switching');   // fills follow the new theme at once rather than easing behind the page
     root.dataset.theme = t;
     raf(function () { raf(function () { root.classList.remove('theme-switching'); }); });
     try { localStorage.setItem('theme', t); } catch (e) {}
+    bars();
   }
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-theme-toggle]');
@@ -32,7 +48,7 @@
     var go = function () {
       root.classList.add('theme-dissolve');
       var t = document.startViewTransition(function () { setTheme(next); });
-      var off = function () { root.classList.remove('theme-dissolve'); };
+      var off = function () { root.classList.remove('theme-dissolve'); bars(); };
       t.finished.then(off, off);
     };
     go();
@@ -1028,6 +1044,10 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     Promise.all([document.fonts && document.fonts.ready].concat(chips.map(function (c) { var i = c.querySelector('img'); return i.decode ? i.decode().catch(function () {}) : null; }))),
     new Promise(function (r) { setTimeout(r, 1200); })
   ]);
+  if (root.classList.contains('film')) {   // under the intro film: its words come in as the light parts
+    addEventListener('film:home', function () { ready.then(function () { deal(0); }); }, { once: true });
+    return;
+  }
   ready.then(function () { deal(420); });
 })();
 

@@ -40,6 +40,7 @@
     },
     {
       k: 'instagram',
+      study: 1, // it has a full case study
       v: 'share',
       n: 'Instagram',
       c: 'Extended Reality',
@@ -49,6 +50,7 @@
     },
     {
       k: 'duolingo',
+      study: 1,
       v: 'learn',
       n: 'Duolingo',
       c: 'Learning',
@@ -58,6 +60,7 @@
     },
     {
       k: 'spotify',
+      study: 1,
       v: 'listen',
       n: 'Spotify',
       c: 'Music',
@@ -67,6 +70,7 @@
     },
     {
       k: 'nike',
+      study: 1,
       v: 'run',
       n: 'Nike',
       c: 'Sports',
@@ -172,7 +176,7 @@
     a.href = U + (d.to || d.k);
     a.dataset.i = i;
     a.draggable = false;
-    a.setAttribute('aria-label', d.photo ? d.n + ', ' + d.c : [d.n, d.c, d.r, d.l].join(', '));
+    a.setAttribute('aria-label', d.photo ? d.n + ', ' + d.c : [d.n + (d.study ? ', case study' : ''), d.c, d.r, d.l].join(', '));
     var bg = el('span', 'bg'),
       face = el('span', 'face'),
       art,
@@ -180,7 +184,7 @@
       go = el('span', 'go', ARR),
       bk = el('span', 'back', '<i></i>'),
       ic = el('span', 'ic', d.photo ? '' : '<img src="' + A[d.k + '-i'] + '" alt="">'),
-      nm = el('span', 'name sf', '<span>' + d.n + '</span>'),
+      nm = el('span', 'name sf', '<span>' + d.n + '</span>' + (d.study ? '<small class="tag">Case study</small>' : '')),
       mt = el('span', 'meta', d.c);
     bg.appendChild(face);
     if (d.photo)
@@ -250,7 +254,7 @@
       'inquiry">Start an inquiry<svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12.5M9 1.5 13.5 6 9 10.5"/></svg></a>',
   );
   var rows = D.slice(0, N).map(function (d) {
-    var r = el('div', 'row c-' + d.k, '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>');
+    var r = el('div', 'row c-' + d.k, '<span>' + d.c + '</span><span>' + d.r + (d.study ? '<small class="tag">Case study</small>' : '') + '</span><span>' + d.l + '</span>');
     r.setAttribute('aria-hidden', 'true');
     return r;
   });
@@ -365,6 +369,7 @@
           .join('') +
         '</i><span>' +
         d.n +
+        (d.study ? ' <small class="tag">Case study</small>' : '') +
         '</span>',
     );
     b.type = 'button';
@@ -1314,7 +1319,7 @@
           if (real.hello) HB = { x: real.hello.x, y: real.hello.y, s: real.hello.s, ax: 0, max: HB.max };
           if (real.ask) VB = { x: real.ask.x, y: real.ask.y, w: real.ask.w, h: real.ask.h, a: VB.a, s: real.ask.s };
         }
-        G = { slots: [], words: [], lh: f.s * lh };
+        G = { slots: [], words: [], lh: f.s * lh, pop: (real && real.pop) || 1 };
         slots.forEach(function (s, i) {
           var x = 0,
             y = 0,
@@ -1417,6 +1422,7 @@
             midMeta(t, i);
           } else {
             artIn(t, i, s.w * 0.06, s.h * 0.07, s.w * 0.88, s.h * 0.86);
+            t.aw *= G.pop; // on a phone the pictures lean out of their chips
             if (i === sel && this.home && now - this.home < 560) {
               if (now - this.home < 460) t.fa = 0; // its color comes back once it is clear of the letters
               t.z = 1;
@@ -1966,17 +1972,17 @@
           S = ph ? [358, 676] : [1392, 726],
           L = ph
             ? [
-                [0, 186, 172, 138],
-                [0, 0, 358, 176],
-                [186, 186, 172, 138],
-                [0, 446, 150, 118],
-                [246, 574, 112, 102],
-                [0, 574, 112, 102],
-                [123, 574, 112, 102],
-                [164, 446, 194, 118],
+                [0, 181, 172, 121],
+                [0, 0, 358, 175],
+                [186, 181, 172, 121],
+                [0, 432, 172, 119],
+                [186, 432, 172, 119],
+                [0, 557, 172, 119],
+                [186, 307, 172, 120],
+                [186, 557, 172, 119],
                 null,
                 null,
-                [0, 330, 358, 58],
+                [0, 340, 172, 50], // the greeting, with Google beside it
                 null,
               ]
             : [
@@ -1992,8 +1998,7 @@
                 null,
                 [310, short ? 426 : 416, 560, short ? 96 : 114],
                 null,
-              ],
-          i;
+              ];
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
         G.nh = G.n * 1.24;
@@ -2013,17 +2018,6 @@
             'px'
           : 'display:none';
         this.way = ph ? 'tall' : 'wide';
-        if (ph) {
-          // the frames under the greeting share what is left
-          var b = L[10];
-          for (i = 0; i < N; i++) {
-            if (L[i][1] < b[1]) continue;
-            var y2 = b[1] + b[3] + 6,
-              r = (S[1] - y2) / (S[1] - 446);
-            L[i][1] = y2 + (L[i][1] - 446) * r;
-            L[i][3] *= r;
-          }
-        }
         // where each thing is, as a share of the sheet: the frame itself, without its label
         G.home = L.map(function (c, i) {
           if (!c) return null;
@@ -2036,6 +2030,7 @@
         });
         G.home[10][3] *= ph ? 0.94 : 0.9;
         root.style.setProperty('--label', G.n + 'px');
+        root.style.setProperty('--tag', F(100 / G.n));
         this.store();
         this.text();
       },
@@ -2901,8 +2896,11 @@
             brk: true,
           });
           var up = 1 + 0.035 * near(i, 1 / 60);
-          if (i < N) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (0.54 - 0.525 * up), t.w * up, t.h * 1.05 * up);
+          // small frames: the work stands on the bottom edge and leans out of the top, clear of the names below
+          if (i < N && V.phone) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (1.02 - 1.05 * up), t.w * up, t.h * 1.05 * up);
+          else if (i < N) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (0.54 - 0.525 * up), t.w * up, t.h * 1.05 * up);
           nameAt(t, 1, -G.nh, Math.min(G.n, (b.w - 4) / NW[i]));
+          if (D[i].study) flag('tg' + i, cards[i].el, 'tight', NW[i] * t.ns + (V.phone ? 60 : 74) > b.w); // no room beside its name for the tag
           t.mdy = 0;
           out.push(t);
         }
@@ -3131,6 +3129,7 @@
         qa = qu && at(qu);
       return {
         s: size(say),
+        pop: parseFloat(parent.getComputedStyle(say).getPropertyValue('--pop')) || 1,
         n: br.length,
         br: br,
         lh: br.length > 1 ? (mid(last) - mid(words[0])) / (br.length - 1) : words[0].h,
@@ -4712,6 +4711,7 @@
     var dn = sy > 70 && (sy > dy0 ? true : sy < dy0 - 2 ? false : fc.dn);
     dy0 = sy;
     flag('dn', body, 'is-down', !!dn);
+    flag('ps', body, 'is-past', sy > 72);
     if (api.down) api.down(!!dn && open < 0);
   }
   addEventListener(

@@ -1,10 +1,10 @@
-/* wesleyhaines.com: the intro film, played once, the first time someone opens Home.
+/* wesleyhaines.com: the intro film, played on every refresh and every new visit to Home.
    The opening's own light and sunburst (opening.js), with the logo, the name and an industry in one line across the page. Only the
    industry changes, company by company from 2014 to today; the light changes from the middle into each company's color with it, and the
-   company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
+   company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js), or on a phone the sentence is dealt in (site.js).
    The light, the logo and the name are drawn by the graphics chip; the industry and the marks are drawn on a strip over it, and only when they move.
    A click, a key, a scroll or a tap skips it. With reduced motion it is one still picture. Without WebGL 2 there is no film, and Home opens as
-   it does on every other visit. index.html decides whether it plays (the class `film`), and ?opening plays it again. */
+   it does when someone comes back to it. index.html decides whether it plays (the class `film`), and ?static leaves it out. */
 (function () {
   var root = document.documentElement;
   if (!root.classList.contains('film')) return;
@@ -333,7 +333,7 @@ void main(){
   var began = false;
   function begin() {
     if (began || !live) return;
-    began = true; try { localStorage.setItem('film', '1'); } catch (e) {}   // once is enough
+    began = true;
     size(); addEventListener('resize', resized);
     if (still) { picture(); setTimeout(fade, 2600); } else requestAnimationFrame(frame);
   }

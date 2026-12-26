@@ -1,5 +1,5 @@
 /* wesleyhaines.com: Home's layouts, and the shuffle button that changes between them.
-   Home opens on Canvas, which its cursors draw while you watch. Canvas lives in home-views.html with the other layouts, in a frame over the
+   Home opens on Canvas, which its cursors draw while you watch, and on a phone on the sentence. Canvas lives in home-views.html with the other layouts, in a frame over the
    page. The page itself is the sentence: it is what stays when the frame can't load, and with no frame at all it is a plain page of links.
    The button deals the same projects into another layout, and never says which: it is a surprise. Sentence there is written with the projects' names first, which turn into its
    words where they stand, and then the frame hands the page back. */
@@ -7,7 +7,7 @@
   var root = document.documentElement, shuf = document.getElementById('shuf');
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), told = document.getElementById('stold');
-  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['gallery', 'Gallery'], ['reeds', 'Reeds']];
+  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['reeds', 'Reeds']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -43,7 +43,7 @@
     if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (b) api.begin(); else filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); }); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
   }
-  /* The intro film (film.js) is over Home on the very first visit. The cursors start once its light has parted, and the logo it flies to the
+  /* The intro film (film.js) is over Home on every refresh and every new visit. The cursors start once its light has parted, and the logo it flies to the
      corner turns into the one there. */
   function filmed(f) {
     var w = window.WHFilm;
@@ -168,4 +168,5 @@
   // Home opens on Canvas; back on it within the same visit, in the layout it was left in (the head of index.html has worked out which)
   if (back && !root.classList.contains('views-wait')) comeToSay();
   if (root.classList.contains('views-wait')) { cur = LAYOUTS.some(function (l) { return l[0] === keep(); }) ? keep() : HOME; load(cur, cur === HOME && root.classList.contains('draws-in')); }
+  else if (root.classList.contains('film')) filmed(function () { dispatchEvent(new Event('film:home')); });   // the film ends in the sentence, which site.js then deals in
 })();
