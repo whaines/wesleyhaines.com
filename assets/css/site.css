@@ -915,6 +915,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 }
 
 /* 7 · Switching the theme: the new one fades in over the old, which stays solid beneath it, so nothing blurs or dims on the way */
+.theme-dissolve::view-transition { pointer-events: none; }   /* the page underneath can be pressed while it fades */
 .theme-dissolve::view-transition-old(root) { animation: none; opacity: 1; }
 .theme-dissolve::view-transition-new(root) { animation: theme-in .7s var(--ease-in-out) both; mix-blend-mode: normal; }
 @keyframes theme-in { from { opacity: 0; } }
