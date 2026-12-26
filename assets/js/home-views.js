@@ -4939,6 +4939,14 @@
     down: null,
     theme: null,
     inquiry: null,
+    away: function (text) {
+      // The unavailable label (inquiry.js), on Canvas's open place and beside every link to the inquiry
+      [ghost.firstElementChild].concat([].slice.call(lh.querySelectorAll('a'))).forEach(function (n) {
+        var s = el('small', 'away', '');
+        s.textContent = text;
+        n === ghost.firstElementChild ? n.after(s) : n.prepend(s);
+      });
+    },
     show: function (n, shuffled) {
       kb = false; // the keyboard, if it was in here, is on the menu now
       if (n === 'sentence' && cur !== 'word') {
