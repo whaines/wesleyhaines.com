@@ -2023,7 +2023,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .nav-inq { position: relative; }
 /* Every item has the same room on both sides, measured to what can be seen: --l and --r are how far its cluster reaches past its box */
 @media (min-width: 800px) {
-  html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) { gap: 8px; width: auto; padding: 0 18px; }
+  html .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn) { gap: 8px; width: auto; padding: 0 18px; font-size: 14px; line-height: 16px; letter-spacing: var(--label-ls); }   /* the size of the project's name in the top row */
   .navart { margin: 0 var(--r, 0px) 0 var(--l, 0px); }
 }
 /* Phones: the cluster stands on its label, and the three share the width evenly */
