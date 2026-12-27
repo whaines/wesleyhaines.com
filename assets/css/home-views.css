@@ -1363,14 +1363,15 @@ body:not(.is-open):not(.is-down) .paper {
   transition: transform 0.5s var(--ease);
 }
 .theme:hover {
-  transform: scale(1.06) rotate(12deg);
+  transform: scale(1.06);
 }
 [data-theme="dark"] .theme {
   background: linear-gradient(135deg, #4f6fe8, #8655ea);
 }
-.theme svg {
-  width: 26px;
-  height: 26px;
+.theme :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .theme .mo,
 [data-theme="dark"] .theme .su {

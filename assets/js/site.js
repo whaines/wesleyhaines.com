@@ -53,6 +53,7 @@
   function setTheme(t) {
     root.classList.add('theme-switching');   // fills follow the new theme at once rather than easing behind the page
     root.dataset.theme = t;
+    if (window.WHSunMoon) WHSunMoon.to(t === 'dark');
     raf(function () { raf(function () { root.classList.remove('theme-switching'); }); });
     try { localStorage.setItem('theme', t); } catch (e) {}
     bars();
@@ -65,8 +66,8 @@
     want = (want || root.dataset.theme) === 'dark' ? 'light' : 'dark';
     if (fade) { fade.skipTransition(); arrive(); return; }
     if (!on('wipe') || !document.startViewTransition || document.hidden) { arrive(); return; }
-    root.classList.add('theme-dissolve');
-    var t, late, off = function () { clearTimeout(late); if (fade === t) fade = null; root.classList.remove('theme-dissolve'); arrive(); bars(); };
+    root.classList.add('theme-dissolve'); if (window.WHSunMoon) WHSunMoon.lift();
+    var t, late, off = function () { clearTimeout(late); if (fade === t) fade = null; root.classList.remove('theme-dissolve'); arrive(); bars(); if (window.WHSunMoon) WHSunMoon.drop(); };
     try { t = fade = document.startViewTransition(arrive); } catch (e) { off(); return; }
     late = setTimeout(function () { if (root.dataset.theme !== want) { t.skipTransition(); arrive(); } }, LATE);
     t.ready.catch(function () {});   // skipped: nothing to say
