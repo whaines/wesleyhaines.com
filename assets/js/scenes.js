@@ -773,10 +773,7 @@ window.homeScenes = function (E) {
       },
       enter: function (was) {
         if (was && SAME.indexOf(D[E.sel()].k) < 0) {
-          // from Turn, one that stands next to the one in front; from anywhere else, any of them
-          var at = E.sel(),
-            far = function (i) { var d = Math.abs(i - at); return was === 'turn' ? Math.min(d, N - d) : 0; };
-          E.sel(shuffled([]).filter(function (i) { return SAME.indexOf(D[i].k) >= 0; }).sort(function (a, b) { return far(a) - far(b); })[0]);
+          E.sel(shuffled([]).filter(function (i) { return SAME.indexOf(D[i].k) >= 0; })[0]);
         }
         if (this.ok === undefined || !gl) this.ok = boot2();
         me = this;
