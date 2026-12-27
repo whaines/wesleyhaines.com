@@ -1869,23 +1869,153 @@ html:not([data-theme="dark"]) .fd {
   transition: none; /* it takes over from the layout that was on without a gap */
 }
 /* where Tide can't be drawn: the sentence, with the word of the work that is on */
-.tide__line {
+/* the sentence at the foot of Tide, typed again for every project; open, every word in it is a button (homeTyped, assets/js/tide.js) */
+.typed {
   position: absolute;
-  z-index: 41;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: 124px;
-  margin: 0;
-  font-size: clamp(34px, 6vw, 96px);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  text-align: center;
-  text-wrap: balance;
+  z-index: 42;
+  left: 0;
+  right: 0;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  color: var(--ink);
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0s 0.3s;
+}
+body:not(.is-tide) .typed {
   display: none;
 }
-.is-tide:not(.is-open) .tide__line.on {
+body:not(.is-open, .is-going) .typed.on {
+  opacity: 1;
+  visibility: visible;
+  transition-duration: 0.6s, 0s;
+  transition-delay: 0s;
+}
+/* the blue its big word has, which is only white as text elsewhere */
+[data-theme="dark"] .typed .c-capitalone {
+  --i: #6cb2df;
+}
+.typed__hit {
+  position: absolute;
+  -webkit-tap-highlight-color: transparent;
+}
+.typed.on .typed__hit,
+.typed.on.is-ready.is-open button {
+  pointer-events: auto;
+}
+.typed__w {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a press between two words still lands on one */
+.typed button::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--sp) / -2);
+}
+.typed button > span {
+  display: inline-block;
+  min-width: 0;
+  color: var(--i);
+  transition:
+    color 0.35s,
+    translate 0.45s var(--ease);
+}
+.typed button.is-old > span {
+  color: var(--was);
+  transition: none;
+}
+/* the commas and the period step back, so the words read first (as in .say__dot) */
+.typed em {
+  font-style: inherit;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+/* the line under a word: the project's time under the one that is on, and all of it under the one that is pointed at */
+.typed button > i {
+  position: absolute;
+  left: 0.04em;
+  right: 0.26em;
+  bottom: calc(50% - 0.58em);
+  height: 2px;
+  border-radius: 1px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.typed button > i b {
   display: block;
+  height: 100%;
+  background: var(--i);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.typed.is-open button.on > i {
+  opacity: 1;
+  background: color-mix(in srgb, var(--i) 26%, transparent);
+}
+.typed button:not(.on) > i b {
+  transform: scaleX(0) !important;
+  transition: transform 0.45s var(--ease);
+}
+/* the caret: a glass that fills while the project stays */
+.typed__caret {
+  position: absolute;
+  left: 0;
+  top: var(--ct);
+  width: 0.28em;
+  height: 0.78em;
+  pointer-events: none;
+  will-change: transform;
+}
+.typed__caret::before,
+.typed__caret i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--i);
+}
+.typed__caret::before {
+  opacity: 0.24;
+}
+.typed__caret i {
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.typed button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+@media (hover: hover) {
+  .typed button:hover > span {
+    translate: 0 -2px;
+  }
+  .typed button:not(.on):hover > i {
+    opacity: 1;
+  }
+  .typed button:not(.on):hover > i b {
+    transform: scaleX(1) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .typed,
+  .typed * {
+    transition: none !important;
+  }
 }
 .is-open .scene {
   opacity: 0;
@@ -1942,7 +2072,7 @@ html:not([data-theme="dark"]) .fd {
 .is-open .scene__ring {
   opacity: 0;
 }
-/* all eight words in a row, each with its project: the line over the one that is on fills while it stays (homeRow, assets/js/scenes.js) */
+/* all eight words in a row, each with its project: the line over the one that is on fills while it stays (assets/js/scenes.js) */
 .dots {
   position: absolute;
   z-index: 42;
@@ -1957,12 +2087,11 @@ html:not([data-theme="dark"]) .fd {
     translate 0.6s var(--ease),
     visibility 0s 0.3s;
 }
-/* only Reeds and Tide have a row, each its own: hidden but laid out, it made the other layouts wider than a phone, and Safari scrolled sideways to it */
-body:not(.is-reeds) .of-reeds,
-body:not(.is-tide) .of-tide {
+/* only Reeds has the row: hidden but laid out, it made the other layouts wider than a phone, and Safari scrolled sideways to it */
+body:not(.is-reeds) .dots {
   display: none;
 }
-body:not(.is-open, .is-going) .dots.on {
+.is-reeds:not(.is-open, .is-going) .dots.on {
   translate: 0 0;
   opacity: 1;
   visibility: visible;

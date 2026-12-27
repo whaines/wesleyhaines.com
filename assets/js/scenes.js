@@ -79,7 +79,7 @@ window.homeScenes = function (E) {
   }
   // a project's color, as text
   function tone(i) {
-    var e = dots.at(i);
+    var e = dot[i].el;
     return getComputedStyle(e).getPropertyValue(D[i].k === 'instagram' ? '--i' : '--nm').trim() && getComputedStyle(e.firstChild.nextSibling).color;
   }
   function word(x, i, X, Y, s) {
@@ -478,9 +478,9 @@ window.homeScenes = function (E) {
       });
     var tools = stage.parentNode.querySelector('.tools');
     if (tools) put(tools, 1);
-    // the row, where there is one: the way it is, or on Reeds as it comes in
-    var foot = reeds === true ? dots.el : stage.parentNode.querySelector('.dots.on');
-    if (foot) put(foot, 1);
+    if (reeds === true) put(dots, 1);
+    var typed = stage.parentNode.querySelector('.typed.on'); // Tide's sentence
+    if (typed) put(typed, 1);
     return c;
   }
 
@@ -494,18 +494,25 @@ window.homeScenes = function (E) {
       two = !V.low && (W < 800 || H > W * 1.04),
       s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
       ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
-      q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H)));
-    var rail = dots.lay(V, foot);
-    foot = rail[2];
+      q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H))),
+      bar = H - (ph ? 74 : 76);
+    // just over the menu, which is on the page around this one
+    try {
+      var r = parent.document.querySelector('.sitenav__menu').getBoundingClientRect();
+      if (bar - r.top > 10 && bar - r.top < 60) foot -= bar - r.top; // a phone's own bar has pushed it up
+    } catch (e) {}
     var was = g && g.id;
     g = { W: W, H: H, S: q, two: two, box: [] };
     g.id = [W, H, q.toFixed(3), Math.round(foot)].join() + '/';
     /* The line is small, at the top, and its last word is as large as the page allows, whichever word it is: the work stands beside it and in
        over its end, or under it where the page is tall. Under them all eight words stand in a row. */
     var m = V.m,
+      bare = (W - 2 * m) / N < 96, // no room for the projects' names in the row
+      large = W > 2100,
       y0 = ph ? V.top + 58 : V.top + 2,
       ls = two ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, V.low ? 30 : 44, W * 0.062),
-      rt = rail[0],
+      rh = bare ? 34 : large ? 82 : 66,
+      rt = foot - (ph ? 12 : V.low ? 4 : 20) - rh,
       cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.05, 34, 64),
       yl = y0 + ls * 1.06,
       end = two ? rt - cs * 1.24 - (ph ? 10 : 18) : rt, // the foot of the work
@@ -566,6 +573,8 @@ window.homeScenes = function (E) {
     // the sky's three washes of color drift, so they are looked up while the page is being drawn
     skies = stage.parentNode.querySelectorAll('.sky, .sky i');
     line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
+    dots.className = dots.className.replace(/ bare/g, '') + (bare ? ' bare' : '');
+    dots.style.cssText = 'left:' + m + 'px;width:' + (W - 2 * m) + 'px;top:' + rt + 'px;height:' + rh + 'px;--rs:' + (bare ? clamp(W * 0.043, 14, 20) : large ? 34 : 26) + 'px;--rn:' + (large ? 20 : 16) + 'px';
     if (gl && g.id !== was) forget([]);
   }
   var skies = [];
@@ -689,18 +698,57 @@ window.homeScenes = function (E) {
     return true;
   }
 
-  var dots = window.homeRow(E, 'reeds', function (i, key) {
-    if (!me) return;
-    if (key) me.told = true;
-    var k = row.indexOf(i);
-    want = k === pos && !(F && F.st) ? -1 : k;
+  /* The row: all eight words, each with its project, always in the sentence's order; which comes next is still a surprise. The line over the
+     one that is on fills while its project stays. A press goes to that project. They wait with the page, while someone points at it or at them. */
+  var dots = document.createElement('div'),
+    dot = [],
+    lit = -1,
+    over = -1e4; // when the pointer last moved over them
+  dots.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'touch') over = performance.now();
   });
+  dots.addEventListener('pointerleave', function () {
+    over = -1e4;
+  });
+  dots.className = 'dots';
+  dots.setAttribute('role', 'group');
+  dots.setAttribute('aria-label', 'Choose a project');
+  D.slice(0, N).forEach(function (d, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'c-' + d.k;
+    b.setAttribute('aria-label', d.n);
+    b.innerHTML = '<i><b></b></i><strong class="sf">' + d.v + '</strong><em>' + d.n + '</em>';
+    b.addEventListener('click', function (e) {
+      if (!me || !dots.classList.contains('on')) return;
+      if (!e.detail) me.told = true;
+      over = -1e4;
+      var k = row.indexOf(i);
+      want = k === pos && !(F && F.st) ? -1 : k;
+    });
+    dots.appendChild(b);
+    dot.push({ el: b, bar: b.querySelector('b') });
+  });
+  stage.parentNode.insertBefore(dots, stage.nextSibling);
+  function held() {
+    return performance.now() - over < 2500 || !!dots.querySelector(':focus-visible');
+  }
   // `on` is the place in the round that is on, or is coming; `p` how much of its time has gone by
   function showDots(on, p) {
-    if (dots.show(row[on], p) && me) {
-      me.on = row[on]; // and its question is asked
+    var w = row[on];
+    dot.forEach(function (o, i) {
+      if (lit !== w) {
+        o.el.classList.toggle('on', i === w);
+        if (i === w) o.el.setAttribute('aria-current', 'true');
+        else o.el.removeAttribute('aria-current');
+      }
+      if (i === w) o.bar.style.transform = 'translateX(' + ((RM ? 1 : p) * 100 - 100).toFixed(2) + '%)';
+    });
+    if (lit !== w && me) {
+      me.on = w; // and its question is asked
       E.ask();
     }
+    lit = w;
   }
 
   /* Reeds. Every slat is a row of points down the page that can twist, each on a spring and holding on to the ones above and below it.
@@ -1097,14 +1145,14 @@ window.homeScenes = function (E) {
         lastDraw = '';
       },
       leave: function () {
-        this.on = -1;
+        this.on = lit = -1;
         E.ask();
         if (pour) {
           pourOff();
           this.lit = true;
         }
         this.dark();
-        dots.off();
+        dots.classList.remove('on');
         me = null;
         line.classList.remove('on');
         ring.classList.remove('on');
@@ -1168,13 +1216,13 @@ window.homeScenes = function (E) {
           d = REEDS;
         this.l = t;
         // its time stands still while someone is at it, or while the page is out of sight
-        if (E.busy(t) || dots.held()) this.t = Math.min(t, (this.t || t) + gap);
+        if (E.busy(t) || held()) this.t = Math.min(t, (this.t || t) + gap);
         else if (gap > 200) this.t += gap;
-        dots.on(!open && (this.ok ? !!this.lit || this.hush : t > this.at));
+        dots.classList.toggle('on', !open && (this.ok ? !!this.lit || this.hush : t > this.at));
         if (!this.ok) return this.plain(t);
         if (pour) {
           if (open) pourOff();
-          else return void dots.on(pour.p > 0.74);
+          else return void dots.classList.toggle('on', pour.p > 0.74);
         }
         if (gl.isContextLost()) return;
         if (open) {
@@ -1467,89 +1515,4 @@ window.homeScenes = function (E) {
     return can;
   }
   return { reeds: scene({ pace: 4, wait: 3800 }) };
-};
-
-/* The row of projects at the foot of Reeds and of Tide, the same in both: all eight words, each with its project, always in the sentence's order;
-   which comes next is still a surprise. The line over the one that is on fills while its project stays. A press goes to that project: `pick` is
-   called with it, with whether it was a key, and with the button. The layouts wait while someone points at the row (`held`). */
-window.homeRow = function (E, name, pick) {
-  'use strict';
-  var el = document.createElement('div'),
-    all = [],
-    lit = -1,
-    over = -1e4; // when the pointer last moved over them
-  el.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'touch') over = performance.now();
-  });
-  el.addEventListener('pointerleave', function () {
-    over = -1e4;
-  });
-  el.className = 'dots of-' + name;
-  el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', 'Choose a project');
-  E.D.slice(0, E.N).forEach(function (d, i) {
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'c-' + d.k;
-    b.setAttribute('aria-label', d.n);
-    b.innerHTML = '<i><b></b></i><strong class="sf">' + d.v + '</strong><em>' + d.n + '</em>';
-    b.addEventListener('click', function (e) {
-      if (!el.classList.contains('on')) return;
-      over = -1e4;
-      pick(i, !e.detail, b);
-    });
-    el.appendChild(b);
-    all.push({ el: b, bar: b.querySelector('b') });
-  });
-  E.stage.parentNode.insertBefore(el, E.stage.nextSibling);
-  return {
-    el: el,
-    at: function (i) {
-      return all[i].el;
-    },
-    held: function () {
-      return performance.now() - over < 2500 || !!el.querySelector(':focus-visible');
-    },
-    on: function (is) {
-      el.classList.toggle('on', is);
-    },
-    off: function () {
-      el.classList.remove('on');
-      lit = -1;
-    },
-    // project i is on, or is coming, and `p` of its time has gone by; says whether that is news
-    show: function (i, p) {
-      var news = lit !== i;
-      all.forEach(function (o, k) {
-        if (news) {
-          o.el.classList.toggle('on', k === i);
-          if (k === i) o.el.setAttribute('aria-current', 'true');
-          else o.el.removeAttribute('aria-current');
-        }
-        if (k === i) o.bar.style.transform = 'translateX(' + ((E.RM ? 1 : p) * 100 - 100).toFixed(2) + '%)';
-      });
-      lit = i;
-      return news;
-    },
-    // stands over the menu, whose top is at `foot`; answers with where its own top and its foot are
-    lay: function (V, foot) {
-      var W = V.W,
-        ph = V.phone,
-        m = V.m,
-        bar = V.H - (ph ? 74 : 76),
-        bare = (W - 2 * m) / E.N < 96, // no room for the projects' names
-        large = W > 2100,
-        h = bare ? 34 : large ? 82 : 66,
-        y;
-      // just over the menu, which is on the page around this one
-      try {
-        var r = parent.document.querySelector('.sitenav__menu').getBoundingClientRect();
-        if (bar - r.top > 10 && bar - r.top < 60) foot -= bar - r.top; // a phone's own bar has pushed it up
-      } catch (e) {}
-      y = foot - (ph ? 12 : V.low ? 4 : 20) - h;
-      el.className = el.className.replace(/ bare/g, '') + (bare ? ' bare' : '');
-      el.style.cssText = 'left:' + m + 'px;width:' + (W - 2 * m) + 'px;top:' + y + 'px;height:' + h + 'px;--rs:' + (bare ? Math.min(20, Math.max(14, W * 0.043)) : large ? 34 : 26) + 'px;--rn:' + (large ? 20 : 16) + 'px';
-      return [y, y + h, Math.round(foot)];
-    },
-  };
 };
