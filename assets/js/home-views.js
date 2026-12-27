@@ -3741,6 +3741,7 @@
      grows straight to there, and arrive.js sees to the last few pixels on the page itself. */
   function cover(i) {
     var k = D[i].k,
+      l = Leaf.at(k), // exactly, once its cover is here
       W = V.W,
       H = V.vh,
       own = { etsy: 1.073, capitalone: 1.283, google: 1.3245, playstation: 1.0217 }[k],
@@ -3749,6 +3750,11 @@
       x,
       y,
       w;
+    if (l) {
+      x = l.x + l.w / 2;
+      y = l.y + l.h / 2;
+      return k === 'spotify' ? { x: x - l.w * 0.028, y: y - l.h * 0.0025, w: l.w * 0.7554 } : { x: x, y: y, w: l.w };
+    }
     if (V.low) {
       x = 0.718;
       y = 0.432;
@@ -3850,21 +3856,56 @@
     prep(i);
   }
   /* ---------- Into a project's own page ----------
-     The words leave, and the picture, the color and the bottom bar stay exactly where they are: the next page starts out with them
-     (assets/js/arrive.js). So that it can do that at once, the page and its picture are fetched while the project is open here. */
-  var big = {}; // the picture that each project's page has, ready to be shown
+     The words leave, and the page's own words and light arrive in the card while it grows (assets/js/leaf.js). The next page starts out with
+     all of it exactly where it is (assets/js/arrive.js). So that it can, the page and its picture are fetched as soon as a project is pointed at. */
+  var big = {}, // the picture that each project's page has, ready to be shown
+    read = {}, // and the page itself
+    want = '',
+    asked = {};
+  function fetched(k) {
+    return (
+      asked[k] ||
+      (asked[k] = fetch(U + k)
+        .then(function (r) {
+          return r.ok ? r.text() : '';
+        })
+        .then(function (t) {
+          return (read[k] = t ? new DOMParser().parseFromString(t, 'text/html') : 0);
+        }))
+    );
+  }
+  // Once Home is at rest the eight pages are fetched, one after another (words only, a few kilobytes each), and the first cover is laid out, so that
+  // the first press has everything it needs. Not for someone who saves data.
+  function early() {
+    var n = navigator.connection;
+    if (RM || !window.fetch || (n && (n.saveData || /2g/.test(n.effectiveType)))) return;
+    (function next(i) {
+      if (i >= N || going) return;
+      fetched(D[i].k)
+        .then(function (page) {
+          if (!i && !want && page) Leaf.make(D[i].k, page);
+        })
+        .catch(function () {
+          asked[D[i].k] = 0;
+        })
+        .then(function () {
+          setTimeout(next, 120, i + 1);
+        });
+    })(0);
+  }
   function prep(i) {
     var k = D[i].k;
+    if (going) return;
+    want = k;
+    if (read[k]) Leaf.make(k, read[k]);
     if (big[k] || RM || !window.fetch) return;
     big[k] = { src: '' };
-    fetch(U + k)
-      .then(function (r) {
-        return r.ok ? r.text() : '';
-      })
-      .then(function (t) {
-        var a = t && new DOMParser().parseFromString(t, 'text/html').querySelector('[data-vt-first] img'),
+    fetched(k)
+      .then(function (page) {
+        var a = page && page.querySelector('[data-vt-first] img'),
           p = new Image();
         if (!a) return (big[k] = 0);
+        if (want === k) Leaf.make(k, page);
         p.onload = function () {
           (p.decode ? p.decode() : Promise.resolve()).catch(function () {}).then(function () {
             big[k].src = p.currentSrc || p.src;
@@ -3879,7 +3920,7 @@
         big[k].p = p;
       })
       .catch(function () {
-        big[k] = 0;
+        big[k] = asked[k] = 0;
       });
   }
   // in a layout with one project in front, that one; and a finger has nothing to point with, so what it comes down on
@@ -3892,11 +3933,30 @@
   });
   var going = 0,
     into = false; // a card is on its way into its project's page
+  // where a picture is, as the project's page has it
+  function artBox(i) {
+    var r = cards[i].art.getBoundingClientRect(),
+      w = r.width,
+      h = r.height;
+    if (D[i].k !== 'spotify') return { x: r.left, y: r.top, w: w, h: h };
+    // its picture here is cut closer than the one on its page (trim() in shuffle.js)
+    w = r.width / 0.7554;
+    h = r.height / 0.7326;
+    return { x: r.left + r.width / 2 + w * 0.028 - w / 2, y: r.top + r.height / 2 + h * 0.0025 - h / 2, w: w, h: h };
+  }
   function leave(href, least) {
     if (going) return;
     var i = open,
       k = D[i].k,
-      t0 = performance.now();
+      t0 = performance.now(),
+      full = 0; // when the card is the whole cover
+    function art() {
+      return artBox(i);
+    }
+    function card() {
+      var r = cards[i].bg.getBoundingClientRect();
+      return { x: r.left, y: r.top, w: r.width, h: r.height, r: cards[i].s.rad.v };
+    }
     going = i + 1;
     body.classList.add('is-going');
     if (api.going) api.going(true);
@@ -3910,26 +3970,24 @@
       var t = performance.now() - t0,
         B = big[k];
       if (!going) return;
-      if (t < (least || 190) || (quiet && t < 600) || (B && !B.src && t < 1300)) return void setTimeout(wait, 16);
-      if (B && B.src) {
-        var r = cards[i].art.getBoundingClientRect(),
-          d = dock.getBoundingClientRect(),
-          x = r.left,
-          y = r.top,
-          w = r.width,
-          h = r.height;
-        if (k === 'spotify') {
-          // its picture here is cut closer than the one on its page (trim() in shuffle.js)
-          w = r.width / 0.7554;
-          h = r.height / 0.7326;
-          x = r.left + r.width / 2 + w * 0.028 - w / 2;
-          y = r.top + r.height / 2 + h * 0.0025 - h / 2;
-        }
-        try {
-          sessionStorage.setItem(
-            'homeTo',
-            JSON.stringify({ k: k, t: Date.now(), s: B.src, c: getComputedStyle(root).getPropertyValue('--page'), r: { x: x, y: y, w: w, h: h }, m: { x: d.left + d.width / 2, y: d.top + d.height / 2, w: d.width } }),
+      if (into && !full && t > 30 && B && Leaf.has(k)) {
+        full = t + Leaf.show(
+            function () {
+              return B.src;
+            },
+            { src: cards[i].art.currentSrc || cards[i].art.src, cut: k === 'spotify' },
+            card,
+            art,
           );
+        if (api.around) api.around(Leaf.tint());
+      }
+      if (t < Math.max(least || 190, full) || (quiet && t < 600) || (B && !B.src && t < 1300) || (into && !full && B && Leaf.due(k) && t < 1200)) return void setTimeout(wait, 16);
+      if (B && B.src) {
+        var d = dock.getBoundingClientRect(),
+          n = { k: k, t: Date.now(), s: B.src, c: getComputedStyle(root).getPropertyValue('--page'), r: art(), m: { x: d.left + d.width / 2, y: d.top + d.height / 2, w: d.width } };
+        try {
+          if (full) Object.assign(n, Leaf.note());
+          sessionStorage.setItem('homeTo', JSON.stringify(n));
         } catch (e) {}
       }
       top.location.assign(href);
@@ -3940,6 +3998,7 @@
   function stay() {
     going = 0;
     quiet = false;
+    Leaf.hide();
     if (into && open >= 0) closeNow();
     into = false;
     body.classList.remove('is-going');
@@ -4632,6 +4691,7 @@
       return;
     }
     setHov(-1, true);
+    if (into && api.spot) api.spot(D[i].k, spot(i));
     open = i;
     sel = i;
     soften = performance.now() + 900;
@@ -4655,6 +4715,19 @@
     }
   }
   // A project opens as its own page, in one move: the card grows until it is the page, and its picture goes to its place on the cover
+  // where its card and its picture stand now, for the way back: that page closes into them again (fold() in index.html)
+  function spot(i) {
+    var c = cards[i],
+      r = c.bg.getBoundingClientRect(),
+      a = artBox(i),
+      t = LAY[cur].solo ? null : LAY[cur].place(performance.now())[i], // at rest, without the push of the press
+      k = t ? t.w / r.width : 1;
+    if (t) a = { x: t.x + (a.x - r.left - r.width / 2) * k, y: t.y - sy + (a.y - r.top - r.height / 2) * k, w: a.w * k, h: a.h * k };
+    return {
+      a: { x: a.x + a.w / 2, y: a.y + a.h / 2, w: a.w, h: a.h },
+      c: !t ? null : { x: t.x - t.w / 2, y: t.y - sy - t.h / 2, w: t.w, h: t.h, r: t.rad, c: getComputedStyle(c.face).backgroundColor },
+    };
+  }
   function enterP(i) {
     if (i < 0 || i >= N || open >= 0 || piled) return openP(i);
     if (RM) return void (top.location.href = U + D[i].k);
@@ -5350,6 +5423,7 @@
         LAY.canvas.speak();
       }
       api.ready = true;
+      setTimeout(early, 3500);
       if (api.onready) api.onready();
     }, 120);
   }
@@ -5434,7 +5508,8 @@
       }
     },
     // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
-    back: function (i, r, fresh) {
+    // landed: it has closed into its own card already, so there it is
+    back: function (i, r, fresh, landed) {
       stay();
       if (open >= 0) {
         var had = pushed;
@@ -5449,6 +5524,11 @@
       P.on = kb = false;
       sel = i;
       if (LAY[cur].picked) LAY[cur].picked(true);
+      if (landed && LAY[cur].solo) {
+        // Reeds: its picture is on its way here over the page, and nothing of it shows before it has landed
+        LAY[cur].at = 1e12;
+        cards[i].el.style.visibility = 'hidden';
+      }
       if (cur === 'canvas') {
         LAY.canvas.again();
         LAY.canvas.wait(false, i);
@@ -5463,8 +5543,8 @@
       cards.forEach(function (c) {
         var t = c.T;
         if (c.i === i) {
-          t = T0({ x: r.x, y: r.y + sy, w: r.w, h: r.h, rad: 20, fa: 0, no: 0, z: 60 });
-          t.aw = r.w;
+          t = landed ? Object.assign({}, t, { o: 1, no: 0, z: 60 }) : T0({ x: r.x, y: r.y + sy, w: r.w, h: r.h, rad: 20, fa: 0, no: 0, z: 60 });
+          if (!landed) t.aw = r.w;
           t.nx = c.T.nx;
           t.ny = c.T.ny;
           t.ns = c.T.ns;
@@ -5485,6 +5565,8 @@
         me = cards[sel],
         to = LAY[cur].place(now)[sel];
       soften = now + 1300;
+      me.el.style.visibility = '';
+      if (LAY[cur].solo && LAY[cur].at > now + 1e6) LAY[cur].at = now;
       cards.forEach(function (c) {
         c.far = true;
         c.at = c === me ? now : LAY[cur].draw ? 0 : now + 170 + Math.hypot(c.T.x - to.x, c.T.y - to.y) * 0.26;

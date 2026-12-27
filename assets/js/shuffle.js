@@ -29,6 +29,7 @@
       api.around = function (c) {   // a project is open: the page around the frame takes its color too, which is what shows through a phone's bars
         if (c) { root.classList.add('around'); root.style.setProperty('--around', c); } else if (!root.classList.contains('film')) root.style.removeProperty('--around');
       };
+      api.spot = function (k, p) { noteSpot(k, cur, cur === 'sentence' ? spot(k) : p); };   // where the card stood that a project's page opens out of
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
@@ -122,35 +123,45 @@
   function comeBack() {
     var b = back, i = NAMES.indexOf(b.k), had = root.classList.contains('has-views') && !root.classList.contains('views-wait');
     if (i < 0) { arrive(b); return; }
-    api.back(i, trim(b), !had);
+    api.back(i, trim(b.to ? { k: b.k, r: b.to } : b), !had, !!b.to);
     if (!had) frame.classList.add('is-coming');
     settled(b, had ? 60 : 220, function () { api.home(); arrive(b); frame.classList.remove('is-coming'); root.classList.remove('views-wait'); });
   }
   function settled(b, least, f) {   // once the project's page has faded away, and not sooner than `least`
-    setTimeout(function () { var vt = b.vt; if (vt) vt.finished.then(f, f); else f(); }, Math.max(least, 440 - (performance.now() - b.t0)));
+    setTimeout(function () { var on = Promise.all([b.vt && b.vt.finished, b.to && b.down]); on.then(f, f); }, Math.max(least, 440 - (performance.now() - b.t0)));
   }
-  function arrive(b) { b.el.remove(); if (back === b) back = null; root.classList.remove('say-away'); setTimeout(function () { root.classList.remove('comes-back'); }, 700); }
+  function arrive(b) { b.el.remove(); if (b.card) b.card.remove(); if (back === b) back = null; root.classList.remove('say-away'); setTimeout(function () { root.classList.remove('comes-back'); }, 700); }
   function comeToSay() {   // the same, into the sentence
     var b = back, a = links.filter(function (l) { return l.getAttribute('href') === b.k; })[0], img = a && a.querySelector('.say__chip img');
     if (!img) { arrive(b); return; }
     Promise.race([Promise.all([document.fonts && document.fonts.ready, img.decode ? img.decode().catch(function () {}) : 0]), new Promise(function (r) { setTimeout(r, 900); })]).then(function () {
-      settled(b, 0, function () {
+      var after = function (f) { if (!b.to) return settled(b, 0, f); f(); };   // the page folds into the space beside the word: the words come in meanwhile
+      after(function () {
         var r = b.r, t = trim({ k: b.k, r: { x: 0, y: 0, w: 1, h: 1 } }), q = img.getBoundingClientRect(), words = [].slice.call(say.querySelectorAll('.say__w, .say__unit')), s, x, y;
         if (b.k === 'spotify') t = { x: 0, y: 0, w: 1, h: 1 };   // here it is the same picture as on its page
         s = q.width / (r.w * t.w); x = q.left + q.width / 2 - r.x; y = q.top + q.height / 2 - r.y;
         root.classList.remove('say-away');
         words.forEach(function (w) {
           var c = w.getBoundingClientRect(), d = Math.hypot(c.left + c.width / 2 - q.left, c.top + c.height / 2 - q.top) / Math.hypot(innerWidth, innerHeight);
-          w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: 260 + d * 420, easing: 'ease', fill: 'backwards' });
+          w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 560, delay: (b.to ? 160 : 260) + d * 420, easing: 'ease', fill: 'backwards' });
         });
         img.style.visibility = 'hidden';
         b.el.classList.remove('carry--in');
-        var f = b.el.animate([{ transform: 'none' }, { transform: 'translate(' + F(x) + 'px,' + F(y) + 'px) scale(' + s.toFixed(4) + ')' }], { duration: 980, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'forwards' });
+        var f = b.to ? { finished: new Promise(function (r) { settled(b, 0, r); }) } : b.el.animate([{ transform: 'none' }, { transform: 'translate(' + F(x) + 'px,' + F(y) + 'px) scale(' + s.toFixed(4) + ')' }], { duration: 980, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'forwards' });
         var end = function () { img.style.visibility = ''; arrive(b); };
         f.finished.then(end, end);
       });
     });
   }
+  // Where a project's picture stands in the sentence, for the way back from its page
+  function spot(k) {
+    var c = document.querySelector('.say__link[href="' + k + '"] .say__chip'), i = c && c.querySelector('img'), r = i && c.getBoundingClientRect(), q = i && i.getBoundingClientRect(), s = i && getComputedStyle(c);
+    if (!r || !r.width) return null;
+    return { a: { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width, h: q.height }, c: { x: r.left, y: r.top, w: r.width, h: r.height, r: parseFloat(s.borderTopLeftRadius) || 0, c: s.backgroundColor } };
+  }
+  function noteSpot(k, v, p) { try { if (p) { p.k = k; p.v = v; p.W = innerWidth; p.H = innerHeight; p.th = root.dataset.theme; sessionStorage.setItem('homeSpot', JSON.stringify(p)); } else sessionStorage.removeItem('homeSpot'); } catch (e) {} }
+  window.homeCur = function () { return root.classList.contains('has-views') && !(cur === 'sentence' && !deep) ? cur : root.classList.contains('views-wait') && frame ? frame.dataset.view : 'sentence'; };
+  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.say__link, .say-peek[href]'); if (a && !root.classList.contains('has-views')) noteSpot(a.getAttribute('href'), 'sentence', spot(a.getAttribute('href'))); }, true);
   addEventListener('home:back', function () { back = window.homeBack; if (root.classList.contains('has-views') && api && api.ready) comeBack(); else comeToSay(); });
 
   // back or forward to Home as the browser kept it, with no picture to carry home

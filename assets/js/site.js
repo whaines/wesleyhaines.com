@@ -199,6 +199,15 @@
       } catch (e) {}
     };
     addEventListener('pageswap', save); addEventListener('pagehide', save);
+    // Home draws the picture itself while this page closes (fold() in index.html), so the browser takes it out of its picture of this one
+    var art = img.closest('.art');
+    if (art) {
+      addEventListener('pageswap', function (e) {
+        var to = e.viewTransition && e.activation && e.activation.entry.url, r = img.getBoundingClientRect();
+        if (to && /^\/(index(\.html)?)?$/.test(new URL(to).pathname) && !img.closest('[data-soft]') && r.bottom > 0) art.style.viewTransitionName = 'left';
+      });
+      addEventListener('pageshow', function () { art.style.viewTransitionName = ''; });
+    }
     // Opened from Home: the arrow is the way back to it, just as it was left
     document.querySelector('.sitenav__back').addEventListener('click', function (e) {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button || !window.navigation || !navigation.currentEntry) return;

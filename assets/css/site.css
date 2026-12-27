@@ -893,6 +893,9 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .goes-in .case .cs-header { animation: page-in .55s ease .3s both; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
 .js.goes-in .sitenav .topnav__chip { opacity: 0; transition: none; }   /* the title is on its way in below, so its short form by the back button isn't needed yet */
+/* the whole cover was there already (leaf.js): its words don't arrive again, and its light is there before study.js has painted it */
+.js.in-place :is(.cover__in > *, .cover .facts, .cover .swoosh) { animation: none !important; }
+.in-place .bg { background: var(--lit, linear-gradient(var(--base), var(--base))) 0 0 / 100% 100% no-repeat !important; }
 /* The project's title travels from its card into the case-study heading (and back) */
 .m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-name: var(--vt-title); }
 .m-vt.vt-pair .cs-header__title[data-appear] { opacity: 1 !important; transform: none !important; transition: none !important; }
