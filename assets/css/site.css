@@ -633,7 +633,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .svc-hero__intro { max-width: 360px; font-size: var(--lead); line-height: var(--lead-lh); letter-spacing: var(--lead-ls); text-wrap: balance; }
 .svc-hero__ctas { display: flex; gap: 8px; width: 100%; }
 .svc-cta { justify-content: center; gap: 12px; min-height: 64px; padding: 20px 24px; border-radius: 24px; font: 600 var(--body)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); }
-.svc-cta--inquiry { flex: 1; --cta-fill: var(--brand-readme-a16); --cta-ink: var(--brand-readme-solid); }
+.svc-cta--deck { flex: 1; --cta-fill: var(--brand-readme-a16); --cta-ink: var(--brand-readme-solid); }
 /* Dark: Read.me's color turns lavender, on its lavender tint, like the buttons on Read.me */
 .svc-cta--cv { flex: none; --cta-fill: var(--brand-spotify-a24); --cta-ink: var(--brand-spotify-solid); }
 .svc-cta__icon { width: 1em; height: 1.16em; flex: none; }
@@ -1083,7 +1083,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
    ===================================================================== */
 :root { --cta-readme-24: color-mix(in srgb, var(--brand-readme-solid) 24%, transparent); }
 .gcard--me .gcard__btn, .gcard.gcard--svc .gcard__btn, [data-theme="dark"] .gcard[href="capitalone"] .gcard__btn { background: rgba(255, 255, 255, .24); }
-.cta[style*="--cta-fill:var(--brand-readme-a16)"], .cta[style*="--cta-fill:transparent"], .svc-cta--inquiry { --cta-fill: var(--cta-readme-24) !important; }
+.cta[style*="--cta-fill:var(--brand-readme-a16)"], .cta[style*="--cta-fill:transparent"], .svc-cta--deck { --cta-fill: var(--cta-readme-24) !important; }
 .cta--soon { background: var(--tint-strong); }
 
 /* =====================================================================
@@ -1919,7 +1919,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
    Button lettering: each brand color deepened (or lifted, in dark) just enough to read on its own tint (inks() in lib.py)
    ===================================================================== */
 .gcard:not(.gcard--me) .gcard__btn { color: var(--brand-ink); }
-.svc-cta--inquiry { --cta-ink: var(--ink-readme); }
+.svc-cta--deck { --cta-ink: var(--ink-readme); }
 .svc-cta--cv { --cta-ink: var(--ink-spotify); }
 
 /* =====================================================================

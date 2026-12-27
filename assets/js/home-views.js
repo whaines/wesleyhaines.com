@@ -1289,8 +1289,9 @@
       at: 0,
       goal: 0,
       v: 0,
-      fan: 0,
-      shut: 0, // when the hand closed
+      joins: { len: 780, by: 34 }, // how the work gets here from another layout (join)
+      came: 0, // when it set out
+      wide: 1, // how far the deck has opened into the row
       rest: 4800, // from one turn to the next, when it goes on by itself: about three and a half seconds of them still
       enter: function (was) {
         // the shade that falls on a card as it turns away, and the light that crosses it on the way
@@ -1300,42 +1301,36 @@
           c.ray = c.face.appendChild(el('i', 'turn__ray'));
         });
         this.put(sel);
-        this.fan = 0;
+        this.came = 0;
+        this.wide = 1;
         this.t = this.l = performance.now();
-        if (was && !RM) this.open();
       },
       leave: function () {
-        this.fan = 0;
         this.held = null;
+        this.wide = 1;
         clearTimeout(this.w);
-        body.classList.remove('is-fan');
         cards.slice(0, N).forEach(function (c) {
+          // what was in the shade comes back into the light on the way
+          var a = c.last.ao,
+            d = c.last.dim;
           put(c, 'ao', c.art, 'opacity', '');
           put(c, 'dim', c.dim, 'opacity', '0');
+          if (!RM && a !== undefined && a !== '' && a < 1) c.art.animate([{ opacity: a }, { opacity: 1 }], { duration: 420, easing: 'ease-in-out' });
+          if (!RM && d > 0) c.dim.animate([{ opacity: d }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out' });
           put(c, 'ray', c.ray, 'opacity', '0');
           c.nm.style.removeProperty('--tag');
           c.s.qo.v = c.s.qo.u = c.mw = 0;
         });
       },
-      open: function () {
-        this.put((sel = 0));
-        this.fan = performance.now();
-        body.classList.add('is-fan');
-      },
-      hand: function (now) {
-        return LAY.gallery.hand.call(this, now);
-      },
-      close: function (now) {
-        this.fan = 0;
-        this.shut = this.t = now;
+      // The work slides together, face up, into one deck with the project in front on top. The deck is still closing when it starts to
+      // open, to both sides at once, the way the row itself turns: one move, in which no card is ever out of sight for no reason
+      join: function (now) {
         this.put(sel);
-        body.classList.remove('is-fan');
-        soften = now + 1200;
+        this.came = now;
+        this.wide = 0;
         cards.forEach(function (c) {
-          c.at = 0;
-          c.far = true;
+          c.shy = c.i < N && c.i !== sel && c.s.o.v < 0.3; // not on the page so far
         });
-        glides(now, 980, 26);
       },
       put: function (i) {
         this.at = this.goal = i;
@@ -1443,25 +1438,35 @@
         t.ny = t.y - G.h / 2 + n.y;
         t.ns = n.s;
         t.no = ease2(clamp((near - 0.55) / 0.45, 0, 1));
-        t.qo = G.q && !(performance.now() < this.shut + 760) ? (t.no > 0.02 ? 0.375 + t.no * 0.625 : 0) : 0;
+        t.qo = G.q ? (t.no > 0.02 ? 0.375 + t.no * 0.625 : 0) : 0;
+        if (this.wide < 1) {
+          // still a deck: a little further away, its cards not quite straight, and only the one on top says who it is
+          var c = 1 - this.wide,
+            far = this.off(i, this.at),
+            af = Math.abs(far);
+          t.z = 60 - Math.round(af * 10) - (far < 0 ? 1 : 0);
+          t.tz -= G.w * 0.2 * c;
+          t.r = Math.sign(far) * Math.min(af, 3) * 1.7 * c;
+          t.o = Math.max(t.o, c > 0.6 ? 1 : 0);
+          // one that wasn't on the page is put into the deck unseen, once the card on top hides it
+          if (cards[i].shy) {
+            var top = cards[sel].s;
+            if (top.fa.v * top.o.v > 0.985 || performance.now() - this.came > 900) {
+              cards[i].shy = false;
+              cards[i].s.o.v = t.o;
+            } else t.o = 0;
+          }
+          t.tilt = 0;
+          if (af > 0.5) t.no = t.qo = 0;
+          else if (this.wide < 0.55) t.no = t.qo = 0;
+        }
         return t;
       },
       place: function (now) {
-        if (this.fan) {
-          if (piled) this.fan = now; // the deck is still being shuffled
-          if (open >= 0) this.fan = now - 9000;
-          var age = now - this.fan;
-          if (
-            age < 1480 ||
-            (age < 3000 &&
-              cards.some(function (c) {
-                return c.i < N && (c.far || Math.abs(c.s.fl.v) > 4); // a slow device: everyone gets to be seen all the same
-              }))
-          ) {
-            this.l = now;
-            return this.hand(now);
-          }
-          this.close(now);
+        if (this.wide < 1) {
+          var q = open >= 0 || RM ? 1 : clamp((now - this.came - 500) / 1150, 0, 1);
+          this.wide = q * q * q * (q * (q * 6 - 15) + 10);
+          this.t = now;
         }
         var dt = clamp((now - this.l) / 1000, 0, 0.05),
           n = 4,
@@ -1490,18 +1495,17 @@
           if (P.on && !P.touch && !kb) this.look = true; // the cards moved, not the pointer
         }
         var out = [];
-        for (var i = 0; i < N; i++) out.push(this.stand(i, this.off(i, this.at)));
+        for (var i = 0; i < N; i++) out.push(this.stand(i, this.off(i, this.at) * this.wide));
         return out;
       },
       after: function () {
         var now = performance.now(),
-          me = this,
-          q = this.fan || piled ? 0 : glide ? ease2(clamp((now - this.shut) / 900, 0, 1)) : 1;
+          me = this;
         cards.slice(0, N).forEach(function (c) {
-          var d = me.off(c.i, me.at),
+          var d = me.off(c.i, me.at) * me.wide,
             ad = c.i === open ? 0 : Math.abs(d),
-            e = ease2(Math.min(ad, 1)) * q;
-          put(c, 'ao', c.art, 'opacity', F(1 - ease2(clamp((ad - 0.46) / 0.36, 0, 1)) * q));
+            e = ease2(Math.min(ad, 1));
+          put(c, 'ao', c.art, 'opacity', F(1 - ease2(clamp((ad - 0.46) / 0.36, 0, 1))));
           put(c, 'dim', c.dim, 'opacity', F(e));
           put(c, 'dimf', c.dim, '--from', G.up ? (d < 0 ? '180deg' : '0deg') : d < 0 ? '270deg' : '90deg');
           put(c, 'ray', c.ray, 'opacity', F(4 * e * (1 - e)));
@@ -1531,7 +1535,7 @@
         });
       },
       hit: function (x, y) {
-        if (this.fan || glide || this.held) return -1;
+        if (this.wide < 1 || glide || this.held) return -1;
         var best = -1,
           z = -1;
         for (var i = 0; i < N; i++) {
@@ -1556,7 +1560,7 @@
         return e.pointerType === 'touch';
       },
       grab: function () {
-        if (this.fan || glide) return;
+        if (this.wide < 1 || glide) return;
         this.held = { x: P.x, y: P_y(), at: this.at, m: [[P.x, P_y(), performance.now()]] };
         this.per = G.up ? 210 : G.w * 0.52;
       },
@@ -1594,7 +1598,7 @@
           now = performance.now();
         if (!d || (d > 0 ? r.bottom > innerHeight + 2 : r.top < -2)) return; // the wheel belongs to the page until its end is on screen
         if (e.cancelable) e.preventDefault();
-        if (this.fan || glide) return;
+        if (this.wide < 1 || glide) return;
         if (e.deltaMode) d *= 30;
         this.t = now + 900;
         if (RM) {
@@ -4325,7 +4329,7 @@
       c.s[k].t = T[k];
     });
     if (c.far && now > c.at + 120 && Math.abs(c.s.x.v - T.x) < 24 && Math.abs(c.s.y.v - T.y) < 24) c.far = false; // it has arrived
-    if (!RM && LAY[cur].hand && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || Math.abs(c.s.nq.v - T.nq) > 0.1 || c.far)) {
+    if (!RM && (LAY[cur].hand || LAY[cur].joins) && c.i < N && (Math.abs(c.s.nr.v - T.nr) > 4 || Math.abs(c.s.nq.v - T.nq) > 0.1 || c.far)) {
       // a name goes away before it turns, and comes back where it is going
       c.s.no.t = 0;
       if (c.s.no.v < 0.04)
@@ -4354,8 +4358,11 @@
   /* One eased move, instead of a spring for each card: it leaves slowly, covers most of the way early and takes its time to settle. The
      hand of cards closes into the gallery this way. */
   var glide = null; // since when, for how long, how far apart, and where each card set out from
-  function glides(at, len, by) {
+  function glides(at, len, by, rank) {
     glide = {
+      rank: rank || function (i) {
+        return Math.min(i, N);
+      },
       at: at,
       len: len,
       by: by,
@@ -4482,13 +4489,14 @@
       eye = s.ex.v || s.ey.v,
       whole = !!(c.T && c.T.whole), // the card narrows as one piece, with all that is on it: nothing has to be drawn again
       thin = whole && (s.sx.v !== 1 || s.sq.v !== 1),
+      turn = whole ? s.r.v : 0, // and leans as one piece, too
       face = Math.cos(fl * rad) >= 0;
     put(
       c,
       'el',
       c.el,
       'transform',
-      bob || rx || ry || tz || thin || Math.abs(lean) > 0.01
+      bob || rx || ry || tz || thin || turn || Math.abs(lean) > 0.01
         ? 'translate(' +
             F(x) +
             'px,' +
@@ -4507,7 +4515,7 @@
                 'deg)'
               : '') +
             ' rotate(' +
-            F(lean) +
+            F(lean + turn) +
             'deg)' +
             (thin ? ' scale(' + s.sx.v.toFixed(4) + ',' + s.sq.v.toFixed(4) + ')' : '') +
             ' translate(' +
@@ -4545,7 +4553,7 @@
         (whole || s.sq.v === 1 ? '' : ' scaleY(' + s.sq.v.toFixed(4) + ')') +
         side(whole ? 1 : s.sx.v, s.sk.v) +
         ' rotate(' +
-        F(s.r.v) +
+        F(s.r.v - turn) +
         'deg)',
     );
     put(c, 'sh', c.bg, '--sh', F(Math.max(0, s.sh.v)));
@@ -4702,7 +4710,7 @@
       up = !piled && open < 0;
     if (glide && now - glide.at > glide.len + glide.by * N) glide = null;
     cards.forEach(function (c) {
-      var gp = glide && eased(clamp((now - glide.at - Math.min(c.i, N) * glide.by) / glide.len, 0, 1));
+      var gp = glide && eased(clamp((now - glide.at - glide.rank(c.i) * glide.by) / glide.len, 0, 1));
       if (!RM)
         KEYS.forEach(function (q) {
           if (glide && !FAST[q] && !NAME[q]) {
@@ -4979,6 +4987,7 @@
     spin();
     setHov(-1, true);
     if (sy > V.H * 0.05 && !first) toTop();
+    if (LAY[cur].joins) return cur === 'turn' && !glide ? join(performance.now()) : undefined;
     if (LAY[cur].again && !first) {
       LAY[cur].again();
       return;
@@ -4996,6 +5005,23 @@
     deal.t = setTimeout(function () {
       dealOut(62);
     }, w);
+  }
+  /* From any layout into Turn or Reeds: every project goes straight from where it stands to its new place, face up all the way, so that
+     each one can be followed. The one that will be in front leads, and the rest close in behind it. */
+  function join(now) {
+    var J = LAY[cur].joins,
+      behind = function (i) {
+        var d = Math.abs(i - sel);
+        return i >= N ? 0 : Math.min(d, N - d);
+      };
+    LAY[cur].join(now);
+    soften = now + J.len + 500;
+    cards.forEach(function (c) {
+      c.at = c.back = 0;
+      c.far = c.i < N;
+      if (c.i < N) setZ(c, 60 - behind(c.i) * 10);
+    });
+    glides(now, J.len, J.by, behind);
   }
   function toTop() {
     scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
@@ -5054,6 +5080,8 @@
         c.at = 0;
         c.far = false;
       });
+    } else if (LAY[n].joins && !RM) {
+      join(now);
     } else if (cut && !RM) {
       piled = true;
       cutT = now;
