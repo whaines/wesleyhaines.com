@@ -1619,20 +1619,16 @@ html:not([data-theme="dark"]) .fd {
 .dock .t + .t {
   margin-left: 2px;
 }
-/* The same bar as on every other page, to the pixel: its words are the site's body style (site.css) */
+/* The same bar as on every other page, to the pixel: its words are 14px there too (see .sitenav__menu in site.css) */
 @media (min-width: 800px) {
   .navart {
     margin: 0 var(--r, 0px) 0 var(--l, 0px);
   }
   .dock .t {
     max-width: none;
-    font-size: clamp(16px, 15.26px + 0.19vw, 25px);
+    font-size: 14px;
+    line-height: 16px;
     letter-spacing: -0.03em;
-  }
-}
-@media (min-width: 1800px) {
-  .dock .t {
-    font-size: clamp(20px, 1.1vw, 26px);
   }
 }
 @media (max-width: 799px) {
