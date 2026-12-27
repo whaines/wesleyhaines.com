@@ -411,13 +411,13 @@ window.homeTide = function (E) {
     FV = '#version 300 es\nvoid main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}',
     // under the characters: the project's light, what the tide has not reached yet, the picture where they are gone from it, and the name
     FP =
-      '#version 300 es\nprecision highp float;uniform sampler2D Tw,Tp,Tn,Tr;uniform vec2 V,C,G,o;uniform float S,K,f,hw,r,na,fa,ml;uniform vec2 rp;uniform vec4 b;uniform vec3 c0,c1;out vec4 O;' +
+      '#version 300 es\nprecision highp float;uniform sampler2D Tw,Tp,Tn;uniform vec2 V,C,G,o;uniform float S,K,f,hw,r,na,fa,ml,n0;uniform vec2 rp;uniform vec4 b;uniform vec3 c0,c1;out vec4 O;' +
       'vec4 over(vec4 k,vec4 a){return k*(1.-a.a)+a;}' +
-      'void main(){vec2 p=vec2(gl_FragCoord.x/S,V.y-gl_FragCoord.y/S),i=floor(p/C),m=(i+.5)*C;float n=texelFetch(Tr,ivec2(i),0).r;' +
+      'void main(){vec2 p=vec2(gl_FragCoord.x/S,V.y-gl_FragCoord.y/S),i=floor(p/C),m=(i+.5)*C;' +
       'float d=length(m-o)+sin(m.x*.012+m.y*.02)*26.,ps=f<0.?1.:step(d,f);' +
       'float l=max(0.,1.-length(p-V*vec2(.8,1.15))/(max(V.x,V.y)*.75));vec4 k=vec4(mix(c0,c1,ss(f,d)),1.)*l*mix(.19,.27,K)*fa*(hw>.5?ps:1.);' +
       'if(hw>.5)k=over(k,texture(Tw,p/V)*(1.-ps));' +
-      'vec2 q=(p-b.xy)/b.zw;if(ml>0.&&q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){float w=length(m-rp)+(n-.5)*min(60.,r*.5);k=over(k,texture(Tp,q)*smoothstep(0.,26.,r-w)*ml);}' +
+      'vec2 q=(p-b.xy)/b.zw;if(ml>0.&&q.x>0.&&q.y>0.&&q.x<1.&&q.y<1.){vec2 e=p-rp;float w=length(e)+(sin(p.x*.021+p.y*.013+n0)+sin(p.y*.027-p.x*.011-n0*1.3))*min(13.,r*.09);k=over(k,texture(Tp,q)*smoothstep(0.,min(84.,14.+r*.42),r-w)*ml);}' +
       'if(na>0.)k=over(k,texture(Tn,p/V)*na);O=k;}';
   FP = FP.replace('vec4 over', 'float ss(float f,float d){return f<0.?0.:smoothstep(-160.,160.,f-d);}vec4 over');
   function prog(n, v, f) {
@@ -567,17 +567,6 @@ window.homeTide = function (E) {
     g.crowd = new Float32Array(g.kw * g.kh);
     atlas('sheet', g.ch * 0.92, 560);
     atlas('word', g.th * 1.26, 800);
-    var no = new Uint8Array(g.n);
-    for (i = 0; i < g.n; i++) no[i] = B.rn[i] * 255;
-    drop('rand');
-    TX.rand = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, TX.rand);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, g.cols, g.rows, 0, gl.RED, gl.UNSIGNED_BYTE, no);
-    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     names = pics = -1;
   }
   var names = -1,
@@ -702,6 +691,10 @@ window.homeTide = function (E) {
     cu = (A.u[j] * (1 - tx) + A.u[j + 1] * tx) * (1 - ty) + (A.u[j + A.w] * (1 - tx) + A.u[j + A.w + 1] * tx) * ty;
     cv2 = (A.v[j] * (1 - tx) + A.v[j + 1] * tx) * (1 - ty) + (A.v[j + A.w] * (1 - tx) + A.v[j + A.w + 1] * tx) * ty;
   }
+  // most of them go together, so that a stroke bends like a ribbon; one in nine is light, and flies
+  function loose(rn) {
+    return rn > 0.89 ? 1.3 + (rn - 0.89) * 5 : 0.9 + rn * 0.22;
+  }
   // one step of one character toward (hx, hy), through whatever is in its way
   function move(o, i, hx, hy, k, dt, crowd) {
     var x = o.x[i],
@@ -730,22 +723,20 @@ window.homeTide = function (E) {
       f = Math.sqrt(px * px + py * py) || 1;
       if (f < R) {
         var q = 1 - f / R,
-          push = (5200 + 6200 * o.rn[i]) * q * (0.45 + Math.min(1.5, hand.sp / 900)) * hand.on;
+          push = 7600 * loose(o.rn[i]) * q * (0.45 + Math.min(1.5, hand.sp / 900)) * hand.on;
         ax += (px / f) * push;
         ay += (py / f) * push;
         h = Math.min(1, h + q * dt * 9);
-        o.w[i] += ((px * hand.vy - py * hand.vx) / f) * dt * 0.05 * q;
       }
     }
     if (air.live) {
       current(x, y);
       f = Math.abs(cu) + Math.abs(cv2);
       if (f > 14) {
-        var c = Math.min(1, f / 160) * (4.6 + 4.4 * o.rn[i]);
+        var c = Math.min(1, f / 160) * 6 * loose(o.rn[i]);
         ax += (cu - u) * c;
         ay += (cv2 - v) * c;
         h = Math.min(1, h + Math.min(1, f / 500) * dt * 5);
-        o.w[i] += (cu * 0.006 + cv2 * 0.004) * dt * (o.rn[i] - 0.5) * 16;
       }
     }
     if (crowd && h > 0.04) {
@@ -754,8 +745,8 @@ window.homeTide = function (E) {
         by = clamp((y / (g.ch * 1.5)) | 0, 1, g.kh - 2),
         b = by * g.kw + bx;
       if (g.crowd[b] > 4.6) {
-        ax += clamp(g.crowd[b - 1] - g.crowd[b + 1], -14, 14) * 105 + (o.rn[i] - 0.5) * 700;
-        ay += clamp(g.crowd[b - g.kw] - g.crowd[b + g.kw], -14, 14) * 105 + (o.rn[(i * 7) % o.n] - 0.5) * 700;
+        ax += clamp(g.crowd[b - 1] - g.crowd[b + 1], -14, 14) * 105 + (o.rn[i] - 0.5) * 320;
+        ay += clamp(g.crowd[b - g.kw] - g.crowd[b + g.kw], -14, 14) * 105 + (o.rn[(i * 7) % o.n] - 0.5) * 320;
       }
     }
     k *= 1 - 0.8 * h;
@@ -772,7 +763,10 @@ window.homeTide = function (E) {
     o.v[i] = v;
     o.x[i] = x + u * dt;
     o.y[i] = y + v * dt;
-    o.w[i] = clamp(o.w[i] - (o.r[i] * 26 + o.w[i] * 5) * dt, -14, 14);
+    // under way it lies along the way it goes, and rights itself as it comes to rest
+    f = Math.sqrt(u * u + v * v);
+    var tn = f > 24 ? (Math.atan(v / (Math.abs(u) + 1)) * (u < 0 ? -1 : 1)) * Math.min(1, (f - 24) / 260) : 0;
+    o.w[i] = clamp(o.w[i] + ((tn - o.r[i]) * 90 - o.w[i] * 15) * dt, -14, 14);
     o.r[i] += o.w[i] * dt;
     if (Math.abs(o.r[i]) < 0.004 && Math.abs(o.w[i]) < 0.03) o.r[i] = 0;
     o.h[i] = h * Math.exp(-dt * 1.15);
@@ -909,13 +903,17 @@ window.homeTide = function (E) {
             sp = 260 + 900 * B.rn[(j * 7) % n];
           B.u[j] += (ox / ol) * sp - (oy / ol) * 160;
           B.v[j] += (oy / ol) * sp + (ox / ol) * 160;
-          B.w[j] += (rn - 0.5) * 22;
           B.h[j] = 1;
         }
         ls = Math.min(1, ls + dt * 2.2);
-      } else ls = Math.max(0, ls - dt * 2.6);
+      } else if (ls > 0) {
+        // and quickly home again, ahead of the closing picture
+        ls = Math.max(0, ls - dt * 4.2);
+        B.h[j] *= 1 - Math.min(1, dt * 9);
+        kk = 130;
+      }
       B.ls[j] = ls;
-      if (ls > 0 && art) {
+      if (ls > 0 && art && seen) {
         // loose of the picture they circle it, some close by and some far out
         var r7 = B.rn[(j * 7) % n],
           an = Math.atan2((hy - cy) / ry, (hx - cx) / rx) + sw * (0.5 + r7) + (rn - 0.5) * 0.7,
@@ -970,6 +968,7 @@ window.homeTide = function (E) {
     }
     var many = q / 9;
     // the word, which is the company's name while its work can be seen
+    var shine = ((clock * 0.24) % 1.5) * (g.W * 1.9) - g.W * 0.2;
     var name = see.full && see.r > g.reach * 1.5 && !wave;
     for (j = 0; j < W.n; j++) {
       var T = s,
@@ -986,11 +985,12 @@ window.homeTide = function (E) {
       var id = T.i * 2 + (name ? 1 : 0);
       if (W.to[j] !== id) {
         if (W.to[j] > -9) {
-          // they regroup: a burst first, so that they arrive from all over
-          W.h[j] = 0.5 + 0.35 * W.rn[j];
-          W.u[j] += (W.rn[j] - 0.5) * 620;
-          W.v[j] += (W.rn[(j * 7) % W.n] - 0.62) * 620;
-          W.w[j] += (W.rn[j] - 0.5) * 16;
+          // they regroup
+          var fx = p[0] - W.x[j],
+            fy = p[1] - W.y[j];
+          W.h[j] = 0.3 + 0.55 * W.rn[j];
+          W.u[j] += clamp(fy * 1.5, -520, 520) + (W.rn[j] - 0.5) * 190; // in an arc, one after another
+          W.v[j] += clamp(-fx * 0.85, -520, 520) + (W.rn[(j * 7) % W.n] - 0.6) * 190;
         }
         W.to[j] = id;
       }
@@ -1024,14 +1024,20 @@ window.homeTide = function (E) {
       W.cb[j] += (c2 - W.cb[j]) * ez;
       W.al[j] += (Math.max(p[2], 0.02) * first - W.al[j]) * (RM ? 1 : Math.min(1, dt * 14));
       al = W.al[j] * fa * (1 - na);
+      // away from where it belongs it is smaller and fainter, some much more than others: a mist, with depth in it
+      var fr = RM ? 0 : ss(8, 150, Math.abs(W.x[j] - p[0]) + Math.abs(W.y[j] - p[1])),
+        r3 = W.rn[(j * 11) % W.n],
+        sh = RM || wave ? 9 : (p[0] + p[1] * 0.5 - shine) / (g.W * 0.07);
+      al *= 1 - fr * (0.2 + 0.62 * r3);
+      sh = sh > -2.5 && sh < 2.5 ? Math.exp(-sh * sh) * (dk ? 0.42 : 0.26) * (1 - fr) : 0; // a light passes over the word now and then
       if (al < 0.01) continue;
       data[q++] = W.x[j];
       data[q++] = W.y[j];
-      data[q++] = (W.sc[j] += (p[4] - W.sc[j]) * ez) > 0.995 && W.h[j] < 0.02 ? 1 : W.sc[j] * (1 + W.h[j] * 0.22);
+      data[q++] = (W.sc[j] += (p[4] - W.sc[j]) * ez) > 0.995 && fr === 0 ? 1 : W.sc[j] * (1 - fr * (0.12 + 0.5 * r3));
       data[q++] = W.r[j];
-      data[q++] = W.cr[j];
-      data[q++] = W.cg[j];
-      data[q++] = W.cb[j];
+      data[q++] = W.cr[j] + (dk ? 1 - W.cr[j] : -W.cr[j]) * sh;
+      data[q++] = W.cg[j] + (dk ? 1 - W.cg[j] : -W.cg[j]) * sh;
+      data[q++] = W.cb[j] + (dk ? 1 - W.cb[j] : -W.cb[j]) * sh;
       data[q++] = al;
       data[q++] = p[3];
     }
@@ -1078,7 +1084,6 @@ window.homeTide = function (E) {
     bind('Tw', 1, 'was');
     bind('Tp', 2, see.r > 1 ? 'pic' : 'none');
     bind('Tn', 3, na > 0 ? 'name' : 'none');
-    bind('Tr', 4, 'rand');
     set('V', [g.W, g.H]);
     set('C', [g.cw, g.ch]);
     set('S', g.S);
@@ -1090,6 +1095,7 @@ window.homeTide = function (E) {
     set('rp', [see.x, see.y]);
     set('b', g.box[s.i]);
     set('ml', see.r > 1 ? 1 : 0);
+    set('n0', clock * 1.1);
     set('na', na);
     set('fa', fa);
     set('c0', un(s.hue));
@@ -1344,7 +1350,7 @@ window.homeTide = function (E) {
       far = Math.max(Math.hypot(see.x - box[0], see.y - box[1]), Math.hypot(see.x - box[0] - box[2], see.y - box[1]), Math.hypot(see.x - box[0], see.y - box[1] - box[3]), Math.hypot(see.x - box[0] - box[2], see.y - box[1] - box[3])) + 70;
       if (see.full) see.r = Math.min(far, see.r + (far * 0.16 + see.r * 3.1) * dt * 1.35);
       else if (on) see.r += (g.reach * 1.05 - see.r) * (1 - Math.exp(-dt * 9));
-      else see.r = Math.max(0, Math.min(see.r, far) - (far * 0.35 + see.r * 2.3) * dt);
+      else see.r = Math.max(0, Math.min(see.r, far) - (far * 0.3 + see.r * 1.7) * dt);
       if (RM) see.r = see.full ? far : 0;
       see.un += ((see.full ? 0 : 1) - see.un) * (1 - Math.exp(-dt * 7));
       // the name turns into type once its characters have found their places
