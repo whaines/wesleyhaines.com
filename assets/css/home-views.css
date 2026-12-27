@@ -1865,6 +1865,28 @@ html:not([data-theme="dark"]) .fd {
   z-index: 80;
   transition: none;
 }
+.tide.now {
+  transition: none; /* it takes over from the layout that was on without a gap */
+}
+/* where Tide can't be drawn: the sentence, with the word of the work that is on */
+.tide__line {
+  position: absolute;
+  z-index: 41;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 124px;
+  margin: 0;
+  font-size: clamp(34px, 6vw, 96px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+  display: none;
+}
+.is-tide:not(.is-open) .tide__line.on {
+  display: block;
+}
 .is-open .scene {
   opacity: 0;
   transition-duration: 0.2s;
