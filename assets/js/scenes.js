@@ -295,7 +295,7 @@ window.homeScenes = function (E) {
     m = m[1].split(/[\s/]+/).map(Number);
     return 'rgba(' + m.slice(0, 3).map(function (v) { return Math.round(v * 255); }).join() + ',' + (m[3] === undefined ? 1 : m[3]) + ')';
   }
-  function snap(q) {
+  function snap(q, reeds) {
     var c = sheet(g.W * q, g.H * q),
       x = c.getContext('2d'),
       off = stage.getBoundingClientRect().left,
@@ -306,6 +306,7 @@ window.homeScenes = function (E) {
       };
     x.scale(q, q);
     x.imageSmoothingQuality = 'high';
+    if (reeds) x.drawImage(cv, 0, 0, g.W, g.H); // its slats, which are not part of the page
     function box(r, rad) {
       x.beginPath();
       if (x.roundRect && rad) x.roundRect(r.left - off, r.top, r.width, r.height, Math.min(rad, r.width / 2, r.height / 2));
@@ -464,6 +465,7 @@ window.homeScenes = function (E) {
       });
     var tools = stage.parentNode.querySelector('.tools');
     if (tools) put(tools, 1);
+    if (reeds) put(dots, 1);
     return c;
   }
 
@@ -1029,6 +1031,19 @@ window.homeScenes = function (E) {
         cv.classList.add('on');
         requestAnimationFrame(pourOn);
         return true;
+      },
+      // the page as it stands, whichever layout is on, for Canvas's guides to sweep away. Nothing where it can't be drawn
+      page: function () {
+        if (pour) return null;
+        try {
+          var on = me && me.lit && gl && !gl.isContextLost();
+          if (!on) measure();
+          else REEDS.draw(); // again, since the chip keeps no picture once it has been shown
+          return snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))), on);
+        } catch (e) {
+          console.warn(e);
+          return null;
+        }
       },
       // another layout was asked for before this one had landed
       stop: function () {
