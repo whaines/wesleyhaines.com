@@ -34,6 +34,9 @@ window.homeScenes = function (E) {
     playstation: { f: 'playstation-card-10b65d', w: 1650, h: 1615 },
   };
 
+  // those whose picture here is the one on their card, which can then simply turn into it
+  var SAME = ['instagram', 'duolingo', 'nike', 'capitalone', 'playstation'];
+
   /* ---------- small things ---------- */
   function clamp(v, a, b) {
     return v < a ? a : v > b ? b : v;
@@ -761,13 +764,28 @@ window.homeScenes = function (E) {
         showDots(pos, 0);
         if (g) REEDS.begin();
       },
-      enter: function () {
+      joins: { len: 820, by: 30 }, // how the work gets here from another layout (join, in home-views.js)
+      came: 0,
+      join: function (now) {
+        this.came = now;
+        this.bare = 0;
+        this.at = now + 930;
+      },
+      enter: function (was) {
+        if (was && SAME.indexOf(D[E.sel()].k) < 0) {
+          // from Turn, one that stands next to the one in front; from anywhere else, any of them
+          var at = E.sel(),
+            far = function (i) { var d = Math.abs(i - at); return was === 'turn' ? Math.min(d, N - d) : 0; };
+          E.sel(shuffled([]).filter(function (i) { return SAME.indexOf(D[i].k) >= 0; }).sort(function (a, b) { return far(a) - far(b); })[0]);
+        }
         if (this.ok === undefined || !gl) this.ok = boot2();
         me = this;
         this.lit = false;
+        this.shown = 0;
         this.aim = -1;
         this.at = performance.now() + (RM ? 60 : 900);
         this.put(E.sel());
+        pic(WORK[D[E.sel()].k].f); // on its way while the cards are; it goes onto the canvas once they lie still
         this.quiet = 0;
         lastDraw = '';
       },
@@ -781,6 +799,7 @@ window.homeScenes = function (E) {
       dark: function () {
         if (this.lit) E.cards[E.sel()].s.o.v = 1; // the picture itself takes over, where it stands
         this.lit = false;
+        this.shown = 0;
         cv.classList.remove('on');
       },
       geo: function () {
@@ -793,7 +812,16 @@ window.homeScenes = function (E) {
       place: function () {
         var out = [],
           i,
-          hid = this.lit && performance.now() - this.lit > 300;
+          now = performance.now(),
+          hid = this.lit && this.shown,
+          age = this.came && !RM ? now - this.came : 9e9,
+          f = E.sel(),
+          deck = age < 1700 && E.open() < 0,
+          gone = 1; // how far the ones behind have gone
+        if (deck) {
+          for (i = 0; i < N; i++) if (i !== f && E.cards[i].s) gone = Math.min(gone, 1 - E.cards[i].s.o.v);
+          if (gone > 0.96 && age > 820) this.bare = this.bare || now;
+        }
         for (i = 0; i < N; i++) {
           var b = g.box[i],
             r = E.ratio(i),
@@ -801,6 +829,15 @@ window.homeScenes = function (E) {
             is = i === E.sel() || (this.lit && i === this.aim),
             t = E.T0({ x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, w: w, h: w / r, fa: 0, no: 0, att: 0, rad: 20, z: is ? 9 : 1, o: !is ? 0 : hid || this.hush ? 0.012 : 1 });
           t.aw = w;
+          if (deck) {
+            // The work closes in behind one picture. Once it is there the others are gone, and its own paper goes with them
+            var B = g.box[f];
+            if (!is) {
+              t = E.T0({ x: B[0] + B[2] / 2, y: B[1] + B[3] / 2, w: B[2], h: B[3], r: (i % 2 ? 1 : -1) * 2.4, no: 0, att: 0, rad: 20, z: 1, whole: true, o: age < 740 ? 1 : 0 });
+              t.aw = Math.min(B[2], B[3] * r);
+              if (!E.cards[i].s || E.cards[i].s.o.v < 0.02) t.o = 0;
+            } else t.whole = age < 860, t.fa = this.bare ? 1 - ss(0, 340, now - this.bare) : 1;
+          }
           t.jam = (hid || this.hush) && this.lit;
           out.push(t);
         }
@@ -829,7 +866,7 @@ window.homeScenes = function (E) {
         }
         if (!this.lit) {
           // the first time: once the picture has come to rest where it is drawn
-          if (!this.need(this.from) || E.piled() || t < this.at) return;
+          if (E.piled() || t < this.at || !this.need(this.from)) return;
           this.lit = t;
           this.t = t;
           lastDraw = '';
@@ -888,6 +925,7 @@ window.homeScenes = function (E) {
           if (mv && dt < 0.049) this.keep(dt);
         }
         if (!cv.classList.contains('on')) cv.classList.add('on');
+        if (!this.shown && getComputedStyle(cv).opacity > 0.99) this.shown = t; // now the page hides the card under it
         var c = ring.classList.contains('on'),
           f = E.kb() && calm && document.activeElement === E.cards[i].el;
         if (f !== c) {
