@@ -2574,6 +2574,61 @@ body:not(.is-canvas) .ghost {
   z-index: 71;
   transition: opacity 0.2s;
 }
+/* Shuffled to: guides sweep the layout that was on off the page (LAY.canvas.sweep). The picture of it lies under the cursors and the lines */
+.guides,
+.guides__was {
+  position: absolute;
+  z-index: 70;
+  left: 0;
+  top: 0;
+  width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.guides__was {
+  z-index: 69;
+}
+/* with the old page gone the lines belong to the paper, and the work comes up over them */
+.guides.under {
+  z-index: 3;
+}
+.guides > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 100%;
+  background: var(--guide);
+  opacity: 0;
+}
+.guides > .h {
+  width: 100%;
+  height: 1px;
+}
+.guides > i:not([class]) {
+  width: 1.5px;
+  opacity: 1;
+  transform: translateX(-4px);
+}
+.guides > i:not([class]) + i:not([class]) {
+  width: 100%;
+  height: 1.5px;
+  transform: translateY(-4px);
+}
+.is-swept.is-canvas .tools.tools.tools.tools {
+  opacity: 0;
+  transition: none;
+}
+.hand.pulls {
+  --i: var(--ink);
+}
+.hand.pulls svg {
+  stroke: var(--card);
+}
+.hand.pulls b {
+  background: var(--guide);
+  color: #fff;
+}
 .is-canvas:not(.is-open) :is(.mate, .hand).on {
   opacity: 1;
 }

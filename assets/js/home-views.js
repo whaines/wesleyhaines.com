@@ -2764,6 +2764,7 @@
       },
       leave: function () {
         this.draw = null;
+        this.swept();
         this.tell('');
         this.mine = 0;
         this.lay();
@@ -2791,6 +2792,7 @@
           if (q.i > 11 && self.els[self.set.box[q.i - 12].n]) self.els[self.set.box[q.i - 12].n].classList.remove('raw');
         });
         this.draw = null;
+        this.swept(true);
         this.seen = true;
         this.lay();
         this.whole();
@@ -2860,6 +2862,151 @@
             .concat(0.4),
         );
         d.meet = d.end + 0.72 * d.k;
+        if (d.sw) this.rules(d);
+      },
+      /* Guides. Shuffled to, Canvas opens the way a designer sets up a page: one cursor pulls a guide in from the left, another pulls one down
+         from the top, and the layout that was on is wiped away behind them. They leave a line wherever a frame has an edge, and each frame
+         opens from the crossing at its corner as soon as both have passed it. `pic` is the page as it was (scenes.js). */
+      sweep: function (pic) {
+        var d = this.draw;
+        if (!d) return;
+        var box = el('div', 'guides', '<i></i><i></i>');
+        box.setAttribute('aria-hidden', 'true');
+        d.sw = { el: box, v: box.children[0], h: box.children[1], W: V.W, H: V.H, pic: pic };
+        d.t = 0;
+        d.first = true;
+        d.k = 1;
+        d.list = null;
+        box.style.height = V.H + 'px';
+        body.classList.add('is-swept'); // its tools wait until the page is clear
+        if (pic) {
+          pic.className = 'guides__was';
+          pic.style.height = V.H + 'px';
+          stage.appendChild(pic);
+          // the picture of it stands in for all of it
+          d.from.forEach(function (o) {
+            o.o = o.no = o.mo = 0;
+          });
+          cards.forEach(function (c) {
+            c.s.o.v = c.s.no.v = c.s.mo.v = 0;
+          });
+        }
+        d.sw.a = [0, 1].map(function () {
+          var h = el('div', 'hand pulls', '<svg width="22" height="24" viewBox="0 0 22 24"><path d="' + ARROW + '"/></svg><b></b>');
+          h.last = {};
+          box.appendChild(h);
+          return h;
+        });
+        stage.appendChild(box);
+      },
+      // the guides and what was behind them go; `soft`: they were not done yet
+      swept: function (soft) {
+        body.classList.remove('is-swept');
+        [].forEach.call(stage.querySelectorAll('.guides, .guides__was'), function (e) {
+          if (!soft) return e.remove();
+          e.style.transition = 'opacity 0.2s';
+          e.style.opacity = 0;
+          setTimeout(function () {
+            e.remove();
+          }, 220);
+        });
+      },
+      PULL: { v: 0.26, h: 0.4, len: 0.8 }, // when each guide sets out, and how long it takes across the page
+      // when a guide that set out at `at` is this far (0 to 1) across
+      past: function (at, far) {
+        var a = 0,
+          b = 1;
+        for (var n = 0; n < 24; n++) ease((a + b) / 2) < far ? (a = (a + b) / 2) : (b = (a + b) / 2);
+        return at + a * this.PULL.len;
+      },
+      rules: function (d) {
+        var self = this,
+          s = d.sw,
+          U = this.PULL,
+          xs = [],
+          ys = [],
+          one = function (all, v) {
+            return all.some(function (q) {
+              return Math.abs(q - v) < 9;
+            })
+              ? 0
+              : all.push(v);
+          };
+        d.list.forEach(function (q) {
+          var b = self.box(q.i),
+            hit = Math.max(self.past(U.v, b.l / s.W), self.past(U.h, b.t / s.H));
+          one(xs, b.l), one(xs, b.l + b.w), one(ys, b.t), one(ys, b.t + b.h);
+          // the frame's own cursor is there as the lines cross, and opens it from there
+          q.x = b.l;
+          q.y = b.t;
+          q.go = 0.1;
+          q.at = Math.min(1.06, hit + 0.12) - q.go;
+          q.len = 0.5;
+          q.end = q.at + q.go + q.len;
+        });
+        s.lines = xs.map(function (v) {
+          return [v, 0];
+        });
+        ys.forEach(function (v) {
+          s.lines.push([v, 1]);
+        });
+        s.lines.forEach(function (l) {
+          var e = (l[2] = el('i', l[1] ? 'h' : 'v'));
+          e.style.transform = l[1] ? 'translateY(' + F(l[0]) + 'px)' : 'translateX(' + F(l[0]) + 'px)';
+          s.el.insertBefore(e, s.v);
+        });
+        d.end = Math.max.apply(
+          null,
+          d.list.map(function (q) {
+            return q.end;
+          }),
+        );
+        d.meet = d.end + 0.72;
+      },
+      pull: function (d, T) {
+        var s = d.sw,
+          U = this.PULL,
+          x = -4 + (s.W + 8) * ease(clamp((T - U.v) / U.len, 0, 1)),
+          y = -4 + (s.H + 8) * ease(clamp((T - U.h) / U.len, 0, 1)),
+          off = 1 - ease2(clamp((T - 1.5) / 0.35, 0, 1));
+        if (s.done) return;
+        if (s.pic) {
+          if (x < s.W && y < s.H) s.pic.style.clipPath = 'inset(' + F(Math.max(0, y)) + 'px 0 0 ' + F(Math.max(0, x)) + 'px)';
+          else {
+            s.pic.remove();
+            s.pic = null;
+          }
+        }
+        s.v.style.transform = 'translateX(' + F(x) + 'px)';
+        s.h.style.transform = 'translateY(' + F(y) + 'px)';
+        s.lines.forEach(function (l) {
+          var g = (l[1] ? y : x) - l[0],
+            o = g > 0 ? off * (0.95 - 0.45 * clamp(g / (l[1] ? 200 : 300), 0, 1)) : 0;
+          if (l[3] !== (o = o.toFixed(3))) l[2].style.opacity = l[3] = o;
+        });
+        // the two hands: each comes in to its edge of the page, takes hold and pulls
+        [
+          [0, 0.02, 1, 1 - ease2(clamp((T - 0.02) / 0.22, 0, 1))],
+          [1, 0.16, 1.12, 1 - ease2(clamp((T - 0.16) / 0.22, 0, 1))],
+        ].forEach(function (q) {
+          var h = s.a[q[0]],
+            on = T > q[1] && T < q[2] + 0.02,
+            px = q[0] ? s.W * (V.phone ? 0.5 : 0.56) + 40 * q[3] : x + 60 * q[3],
+            py = q[0] ? y + 70 * q[3] : s.H * 0.42 + 40 * q[3],
+            cn = 'hand pulls' + (on ? ' on' : '') + (on && T > q[1] + 0.26 ? ' sz' : ''),
+            tx = Math.round(clamp(q[0] ? y : x, 0, q[0] ? s.H : s.W)) + '';
+          if (h.className !== cn) h.className = cn;
+          h.style.transform = 'translate(' + F(px) + 'px,' + F(py) + 'px)';
+          if (h.tx !== tx) h.lastChild.textContent = h.tx = tx;
+        });
+        if (T > 1.14) {
+          body.classList.remove('is-swept');
+          s.el.classList.add('under');
+        }
+        if (off === 0) {
+          s.done = true;
+          s.el.remove();
+        }
       },
       // where the one cursor waits: beside the place left open, or else beside the line
       spot: function (now) {
@@ -2888,9 +3035,12 @@
           self = this;
         if (!d) return;
         if (open >= 0 || kb || panel || sy > 4) return this.stop();
+        if (d.sw && (d.sw.W !== V.W || d.sw.H !== V.H)) return this.stop();
+        if (d.first && !d.t) d.t = now; // drawing the page may have taken a moment, and nothing of this should be missed for it
         if (!d.list) this.plan(d);
         var T = (d.T = d.t ? (now - d.t) / 1000 : 0),
           to = P.on && !P.touch ? { x: P.x, y: P_y() } : this.spot(now);
+        if (d.sw) this.pull(d, T);
         d.list.forEach(function (q, n) {
           var b = self.box(q.i),
             h = q.h,
@@ -2928,6 +3078,7 @@
         if (T < d.meet) return;
         // and now there is one
         this.draw = null;
+        this.swept();
         this.seen = true;
         this.lay();
         this.at0 = { x: to.x, y: to.y };
@@ -4776,7 +4927,7 @@
     piled = false;
     order = null;
     var glass = cut === 'glass';
-    cut = cut && !RM && !glass;
+    cut = cut && !RM && !glass && cut !== 'guides';
     if (cut && LAY[n].wait) LAY[n].wait(true);
     lay();
     if (LAY[was].left) LAY[was].left(n, cut);
@@ -5236,6 +5387,12 @@
         )
           return;
       } else if (R && R.stop) R.stop();
+      // into Canvas the page is swept off by guides, and the frames open from where they cross
+      if (n === 'canvas' && cur !== n && shuffled && !RM && open < 0) {
+        var was = !piled && R && R.page ? R.page() : null;
+        setLayout(n, 'guides');
+        return LAY.canvas.sweep(was);
+      }
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
     // A word chosen on Home itself. This page takes over exactly as Home stands: the other words dimmed if one
