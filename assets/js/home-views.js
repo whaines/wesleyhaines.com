@@ -1961,10 +1961,26 @@
       tool: 'move',
       geo: function () {
         var ph = !V.wide, // two columns, on anything taller than it is wide
+          lg = V.phone && ph, // a phone: a few large frames to a screen, and the rest of the sheet below it
           short = V.H < 800,
           // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the line; the last number is free
-          S = ph ? [358, 676] : [1392, 726],
-          L = ph
+          S = lg ? [358, 1626] : ph ? [358, 676] : [1392, 726],
+          L = lg
+            ? [
+                [0, 424, 172, 206],
+                [0, 0, 358, 272],
+                [186, 424, 172, 206],
+                [0, 640, 358, 262], // its top shows at the foot of the first screen: there is more
+                [0, 916, 172, 214],
+                [0, 1144, 358, 234],
+                [186, 916, 172, 214],
+                [0, 1392, 358, 234],
+                null,
+                null,
+                [0, 288, 358, 96], // the line, with a row to itself
+                null,
+              ]
+            : ph
             ? [
                 [0, 181, 172, 121],
                 [0, 0, 358, 175],
@@ -1995,6 +2011,10 @@
               ];
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
+        if (lg) G.h = (clamp(G.h, 500, 860) * S[1]) / 676; // the first screen is 676 of it
+        this.long = lg;
+        if (!lg) this.todo = [];
+        body.classList.toggle('is-long', lg);
         G.nh = G.n * 1.24;
         // a place left open for whoever is looking, where there is room for one
         G.idea = ph ? null : { l: G.x + 1, t: G.y + (594 / 726) * G.h, w: (286 / 1392) * G.w - 2, h: (132 / 726) * G.h - 1 };
@@ -2011,7 +2031,7 @@
             F(Math.min(G.idea.w * 0.135, G.idea.h * 0.34)) +
             'px'
           : 'display:none';
-        this.way = ph ? 'tall' : 'wide';
+        this.way = lg ? 'long' : ph ? 'tall' : 'wide';
         // where each thing is, as a share of the sheet: the frame itself, without its label
         G.home = L.map(function (c, i) {
           if (!c) return null;
@@ -2023,7 +2043,7 @@
           return o;
         });
         G.home[10][3] *= ph ? 0.94 : 0.9;
-        G.room = ((ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
+        G.room = ((lg ? 122 : ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
         this.wide = null;
         root.style.setProperty('--label', G.n + 'px');
         root.style.setProperty('--tag', F(100 / G.n));
@@ -2424,7 +2444,7 @@
       },
       hit: function (x, y) {
         if (this.op) return -1;
-        if (this.draw || sy > V.H * 0.05) {
+        if (this.draw || past()) {
           stage.style.cursor = '';
           return -1;
         }
@@ -2451,7 +2471,9 @@
           was = this.on,
           w = document.activeElement;
         this.ready = null;
-        if (sy > V.H * 0.05 || open >= 0 || y > G.y + G.h + 30) return false;
+        if (past() || open >= 0 || y > G.y + G.h + 30) return false;
+        if (sy > V.H * 0.05) this.use('move'); // its tools are out of sight
+        this.quick();
         if (w && w.isContentEditable && !e.target.closest('.writing')) w.blur();
         if (e.target.closest('.made__x')) return false;
         if (this.tool !== 'box') {
@@ -2712,6 +2734,8 @@
       /* Canvas opens by being drawn. A cursor in each project's color pulls its box out from corner to corner and the work comes in behind it;
          then they all run together into one, and that one is the visitor's. A press, a key or a scroll finishes it at once. */
       draws: true,
+      todo: [],
+      late: [],
       mine: 1, // the one cursor: 0 not here yet (or a touch screen, which has none), 1 waiting for a pointer, 2 on its way to it, 3 theirs
       enter: function () {
         this.use('move');
@@ -2734,6 +2758,9 @@
               }),
             };
         body.classList.toggle('is-drawing', !!this.draw);
+        this.lay();
+        this.late = []; // being drawn as the page scrolls
+        this.todo = [];
         this.tell(RM ? 'still' : '');
       },
       // an empty page, until go(). From the pile the cursors come out of it, each with a card; `skip` is a project that is on its way here already
@@ -2764,6 +2791,10 @@
       },
       leave: function () {
         this.draw = null;
+        this.todo = [];
+        this.late = [];
+        this.long = false;
+        body.classList.remove('is-long');
         this.swept();
         this.tell('');
         this.mine = 0;
@@ -2780,7 +2811,7 @@
       },
       // the cursors go
       lay: function () {
-        hands.forEach(function (h) {
+        hands.concat(Object.values(this.pens || {})).forEach(function (h) {
           h.className = 'hand';
         });
       },
@@ -2816,7 +2847,7 @@
           n = 0;
         d.list = this.ids()
           .filter(function (i) {
-            return i !== 10 && i !== d.skip;
+            return i !== 10 && i !== d.skip && (!self.long || self.seen1(i));
           })
           .map(function (i) {
             var b = self.box(i);
@@ -2825,6 +2856,15 @@
           .sort(function (a, b) {
             return a.o - b.o;
           });
+        this.todo = (this.long ? this.ids() : []).filter(function (i) {
+          return (
+            i < N &&
+            i !== d.skip &&
+            !d.list.some(function (q) {
+              return q.i === i;
+            })
+          );
+        });
         d.list.forEach(function (q) {
           var b = self.box(q.i),
             h = hands[n];
@@ -2840,13 +2880,13 @@
           q.go = 0.42 * d.k;
           q.len = (0.46 + 0.34 * Math.min(1, Math.hypot(b.w / G.w, b.h / G.h) * 1.3)) * d.k;
           q.end = q.at + q.go + q.len;
-          q.in = b.l + b.w > V.W - 120 || b.t + b.h > V.vh - V.bot - 40 ? ' in' : ''; // its size goes inside the box where there is no room beyond it
+          q.in = b.l + b.w > V.W - 120 || b.t + b.h > sy + V.vh - V.bot - 40 ? ' in' : ''; // its size goes inside the box where there is no room beyond it
           // each comes in from the side of the page it is nearest
           var L = b.l,
             T = b.t - V.top,
-            B = V.H - b.t - b.h;
+            B = V.H + sy - b.t - b.h;
           q.x = L <= Math.min(T, B) + 40 ? -30 : b.l + b.w * 0.3;
-          q.y = q.x === -30 ? b.t + b.h * 0.4 : T <= B ? -30 : V.vh + 30;
+          q.y = q.x === -30 ? b.t + b.h * 0.4 : T <= B ? sy - 30 : sy + V.vh + 30;
           if (d.pile) {
             q.x = V.W / 2;
             q.y = V.H * (V.phone ? 0.56 : 0.6);
@@ -3016,25 +3056,97 @@
           fy = RM ? 0 : Math.cos(now / 1300) * 4;
         return g ? { x: g.l + g.w * 0.86 + fx, y: g.t + g.h * 0.58 + fy } : { x: Math.min(b.l + b.w + 26, V.W - 70) + fx, y: b.t + b.h * 0.62 + fy };
       },
+      /* On a phone only the frames on the screen are drawn at first. Each of the others is drawn as it is scrolled to: its cursor comes in
+         from the side it is nearest, pulls it open and is gone. */
+      // is enough of thing i on the screen, clear of the two bars?
+      seen1: function (i) {
+        var b = this.box(i);
+        return b.t + 24 < sy + V.vh - 36 && b.t + b.h * 0.84 > sy + 50;
+      },
+      more: function (now) {
+        var self = this,
+          n = 0;
+        if (this.todo.length && (!this.draw || this.draw.list) && open < 0) {
+          this.todo = this.todo.filter(function (i) {
+            if (!self.seen1(i)) return true;
+            var b = self.box(i),
+              h = (self.pens = self.pens || {})[i];
+            if (!h) {
+              h = self.pens[i] = el('div', 'hand', '<svg width="22" height="24" viewBox="0 0 22 24"><path d="' + ARROW + '"/></svg><b></b>');
+              h.setAttribute('aria-hidden', 'true');
+              h.last = {};
+              stage.appendChild(h);
+            }
+            var side = b.l + b.w / 2 > V.W * 0.6 ? 1 : 0;
+            self.late.push({ i: i, h: h, c: 'c-' + D[i].k, t0: now + 90 * n++, go: 0.26, len: 0.5, side: side, x: side ? V.W + 30 : -30, y: b.t + b.h * 0.5 });
+            return false;
+          });
+        }
+        this.late = this.late.filter(function (q) {
+          var T = (now - q.t0) / 1000,
+            b = self.box(q.i),
+            p = ease2(clamp(T / q.go, 0, 1)),
+            x = q.x + (b.l - q.x) * p,
+            y = q.y + (b.t - q.y) * p,
+            sz = T >= q.go && T < q.go + q.len;
+          q.T = T;
+          if (T >= q.go) {
+            p = clamp((T - q.go) / q.len, 0, 1);
+            x = b.l + b.w * ease2(p);
+            y = b.t + b.h * Math.pow(ease2(p), 1.18);
+          }
+          if (T >= q.go + q.len) {
+            // done: it goes on its way, off the side of the page
+            p = clamp((T - q.go - q.len - 0.06) / 0.5, 0, 1);
+            x += (V.W + 40 - x) * p * p;
+            y += 46 * p * p;
+          }
+          var cn = 'hand ' + q.c + (T > 0 && T < q.go + q.len + 0.56 ? ' on' : '') + (sz && b.w * ease2(p) > 26 ? ' sz in' : '');
+          if (q.h.className !== cn) q.h.className = cn;
+          put(q.h, 't', q.h, 'transform', 'translate(' + F(x) + 'px,' + F(y) + 'px)');
+          if (sz) {
+            var tx = Math.round(x - b.l) + ' × ' + Math.round(y - b.t);
+            if (q.h.tx !== tx) q.h.lastChild.textContent = q.h.tx = tx;
+          }
+          return T < q.go + q.len + 0.6;
+        });
+      },
+      // a press doesn't wait for a frame that is still opening
+      quick: function () {
+        this.late.forEach(function (q) {
+          q.done = true;
+        });
+      },
+      // the way back from a project further down the page: the page is where it was, or else where that project is in the middle
+      down: function (i, y) {
+        if (!this.long) return;
+        var b = this.box(i);
+        if (y == null) y = b.t + b.h / 2 - (V.vh - 20) / 2;
+        y = clamp(Math.round(y), 0, stage.offsetHeight - V.vh);
+        if (y < 40) y = 0;
+        scrollTo({ top: y, behavior: 'instant' });
+        sy = Math.max(0, scrollY);
+        dir();
+      },
       // how much of thing i has been drawn: null once it is done
       part: function (i) {
         var d = this.draw,
-          q =
-            d &&
-            d.list &&
-            d.list.filter(function (q) {
-              return q.i === i;
-            })[0];
+          by = function (q) {
+            return q.i === i;
+          },
+          q = d && d.list && d.list.filter(by)[0],
+          l = this.late.filter(by)[0];
+        if (l && !l.done) q = l;
         if (!q || q.done) return null;
         var b = this.box(i),
-          p = clamp((d.T - q.at - q.go) / q.len, 0, 1);
+          p = clamp((q === l ? l.T - l.go : d.T - q.at - q.go) / q.len, 0, 1);
         return { q: q, p: p, l: b.l, t: b.t, w: b.w * ease2(p), h: b.h * Math.pow(ease2(p), 1.18) };
       },
       play: function (now) {
         var d = this.draw,
           self = this;
         if (!d) return;
-        if (open >= 0 || kb || panel || sy > 4) return this.stop();
+        if (open >= 0 || kb || panel || (sy > 4 && !this.long)) return this.stop();
         if (d.sw && (d.sw.W !== V.W || d.sw.H !== V.H)) return this.stop();
         if (d.first && !d.t) d.t = now; // drawing the page may have taken a moment, and nothing of this should be missed for it
         if (!d.list) this.plan(d);
@@ -3176,6 +3288,7 @@
       },
       place: function (now) {
         this.play(now);
+        this.more(now);
         this.rest(now);
         // what is carried hangs back a little, like a sheet of paper held at the top
         var out = [],
@@ -3191,11 +3304,12 @@
           var b = this.box(i),
             held = this.op && this.op.i === i,
             d = this.draw,
-            q = d && this.part(i),
+            wait = this.todo.indexOf(i) >= 0,
+            q = wait ? { q: {}, p: 0, l: b.l, t: b.t, w: 0, h: 0 } : this.part(i),
             t;
           if (q) {
             // still being drawn: what was here before goes, then the box follows its cursor, exactly
-            out.push(this.sketch(i, q, d));
+            out.push(this.sketch(i, q, wait || !d || !q.q.at ? (d && d.list && d.T < 0.22 ? d : null) : d));
             continue;
           }
           t = T0({
@@ -3224,9 +3338,9 @@
       },
       sketch: function (i, q, d) {
         var b = this.box(i),
-          was = d.from[i],
+          was = d ? d.from[i] : { o: 0 },
           s = cards[i].s,
-          gone = clamp(1 - (d.T - (d.pile ? q.q.at : 0)) / 0.22, 0, 1),
+          gone = d ? clamp(1 - (d.T - (d.pile ? q.q.at || 0 : 0)) / 0.22, 0, 1) : 0,
           t;
         if (gone > 0 && was.o > 0.01) {
           t = T0(was);
@@ -4067,7 +4181,7 @@
     L.geo();
     var lw = W - 2 * m,
       fy;
-    Q = { lh: H + (ph ? 26 : 56) };
+    Q = { lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
     Q.ly = Q.lh + (ph ? 50 : 60);
     Q.rh = ph ? 68 : clamp(H * 0.105, 78, 108);
     Q.ns = ph ? 36 : Math.min(Q.rh * 0.72, W * 0.072);
@@ -4076,6 +4190,8 @@
       rows.forEach(function (r, i) {
         r.style.cssText = 'left:' + m + 'px;width:' + G.lw + 'px;top:' + (G.y0 + i * G.rh) + 'px;height:' + G.rh + 'px';
       });
+    } else if (L.long) {
+      fy = Q.ly + 6; // the work is all there above: no list of it
     } else {
       fy = Q.ly + N * Q.rh;
       rows.forEach(function (r, i) {
@@ -4089,6 +4205,14 @@
     body.classList.toggle('is-solo', !!L.solo);
     if (L.solo) SH = H; // nothing below it
     stage.style.height = SH + 'px';
+    if (L.long && RM) {
+      // with less motion nothing brings the page back to where a project was opened from, so it simply opens there
+      try {
+        var at = +sessionStorage.getItem('homeY');
+        sessionStorage.removeItem('homeY');
+        if (at) scrollTo({ top: at, behavior: 'instant' });
+      } catch (e) {}
+    }
     Q.len = Math.min(V.vh * 0.36, mx * 0.4);
     Q.go = Math.max(24, Q.ly - V.vh * 1.04);
     Q.st = Math.max(4, Math.min(Q.rh * 0.82, (mx - 14 - Q.len - Q.go) / (N - 1)));
@@ -4235,7 +4359,7 @@
   }
   // a card leaves the hand as its own row comes into view, and is home before the row is a third of the way up
   function prog(i) {
-    if (LAY[cur].list || LAY[cur].solo) return 0;
+    if (LAY[cur].list || LAY[cur].solo || LAY[cur].long) return 0;
     var a = Q.go + i * Q.st;
     return RM ? (sy > a + Q.len * 0.5 ? 1 : 0) : clamp((sy - a) / Q.len, 0, 1);
   }
@@ -4659,7 +4783,7 @@
       y = P_y(),
       p = sy / V.H,
       L = LAY[cur];
-    if (!L.list) {
+    if (!L.list && !L.long) {
       if (y > Q.ly && y < Q.ly + Q.rh * N) {
         var ro = Math.floor((y - Q.ly) / Q.rh);
         if (prog(ro) > 0.9) return x > V.m - 10 && x < V.W - V.m + 10 ? ro : -1;
@@ -4724,13 +4848,19 @@
       k = t ? t.w / r.width : 1;
     if (t) a = { x: t.x + (a.x - r.left - r.width / 2) * k, y: t.y - sy + (a.y - r.top - r.height / 2) * k, w: a.w * k, h: a.h * k };
     return {
+      sy: sy, // how far down the page it was
       a: { x: a.x + a.w / 2, y: a.y + a.h / 2, w: a.w, h: a.h },
       c: !t ? null : { x: t.x - t.w / 2, y: t.y - sy - t.h / 2, w: t.w, h: t.h, r: t.rad, c: getComputedStyle(c.face).backgroundColor },
     };
   }
   function enterP(i) {
     if (i < 0 || i >= N || open >= 0 || piled) return openP(i);
-    if (RM) return void (top.location.href = U + D[i].k);
+    if (RM) {
+      try {
+        sessionStorage.setItem('homeY', sy);
+      } catch (e) {}
+      return void (top.location.href = U + D[i].k);
+    }
     into = true;
     openP(i, true);
     leave(U + D[i].k, 480);
@@ -4953,6 +5083,10 @@
     });
     glides(now, J.len, J.by, behind);
   }
+  // the page has left its first screen, where the layouts are; Canvas on a phone is longer than that
+  function past() {
+    return sy > V.H * 0.05 && !LAY[cur].long;
+  }
   function toTop() {
     scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
   }
@@ -5071,7 +5205,7 @@
     if (down) {
       var dx = e.clientX - down.x,
         dy = e.clientY - down.y;
-      if (!down.mode && Math.hypot(dx, dy) > 7 && open < 0 && sy < V.H * 0.05) {
+      if (!down.mode && Math.hypot(dx, dy) > 7 && open < 0 && !past()) {
         if (LAY[cur].grab && (down.i >= 0 || LAY[cur].free) && (mouse || down.hold || (Math.abs(dx) > Math.abs(dy) && (!LAY[cur].press || LAY[cur].swipe)))) {
           down.mode = 'play';
           hov = LAY[cur].free && !LAY[cur].keep ? -1 : down.i;
@@ -5184,7 +5318,7 @@
     var i = hit(),
       touch = performance.now() - lastTouch < 900;
     if (i === -2) i = sel;
-    if (sy < V.H * 0.05 && LAY[cur].tap && LAY[cur].tap(touch)) return;
+    if (!past() && LAY[cur].tap && LAY[cur].tap(touch)) return;
     if (i < 0) {
       if (e.detail && performance.now() > soften - 900 && sy < V.H * 0.05) fold(); // a press on the page itself puts things back
       return;
@@ -5531,6 +5665,7 @@
       }
       if (cur === 'canvas') {
         LAY.canvas.again();
+        LAY.canvas.down(i, landed && landed.sy);
         LAY.canvas.wait(false, i);
       }
       cards.forEach(function (c) {
@@ -5595,7 +5730,7 @@
         i = hit();
         if (stage.style.cursor) return null; // a corner, an edge or the box tool, which have shapes of their own
         if (i >= 0) return k(cards[i].el, D[i].k, 'Open');
-        if (sy > V.H * 0.05) return null;
+        if (past()) return null;
         if (L.on === 10) return k('text' + L.on, '', 'Move me');
         if (L.on > 11) return k('box' + L.on, L.set.box[L.on - 12].k, 'Write');
         return L.idea(P.x, P_y()) ? k(ghost, '', 'Say hi') : null;
@@ -5604,7 +5739,7 @@
       if (i === -2) i = sel;
       if (!(i >= 0)) return null;
       if (L.says) return k(L.scene + i, D[i].k, L.says());
-      return k(cards[i].el, D[i].k, sy > V.H * 0.08 ? '' : cur === 'sentence' ? D[i].n : 'Open');
+      return k(cards[i].el, D[i].k, past() ? '' : cur === 'sentence' ? D[i].n : 'Open');
     },
     // Home has opened on Canvas and is on screen now: the cursors may start
     // flown: the intro film is flying the logo to its corner, so the one that belongs there waits for it (landed)
