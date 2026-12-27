@@ -12,7 +12,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages: the case studies' cover and ending around a shorter page |
 | `/me` | About. Where Wes is from holds still while its words fill in with the scroll, and a picture of each city blooms out of its emoji (`data-cities` in `site.js`) |
 | `/cv` | CV |
-| `/working-together` | how working together goes: one card grows through three programs as you scroll. Opened from the line on Canvas, and from About, under the service tiles |
+| `/working-together` | how working together goes: where are you now, then one Duolingo feature followed through five steps as you scroll, what you keep, and the three programs on that same line of steps. Opened from the line on Canvas, and from About, under the service tiles |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
