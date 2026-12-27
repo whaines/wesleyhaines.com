@@ -1331,19 +1331,6 @@ html[data-theme="light"] .p-instagram {
 .cover__in {
   max-width: 56vw;
 }
-.art .swoosh {
-  position: absolute;
-  right: -6vw;
-  top: 7%;
-  width: 74vw;
-  max-width: none;
-  height: auto;
-  opacity: 0.09;
-}
-html[data-theme="dark"] .swoosh.for-light,
-html[data-theme="light"] .swoosh.for-dark {
-  display: none !important;
-}
 /* statements fill the page */
 .stmt:not(.stmt--person) .t2 {
   font-size: var(--display-1);
@@ -2453,11 +2440,6 @@ html:not(.js) .stage .pin {
     line-height: var(--display-1-lh);
     letter-spacing: var(--display-1-ls);
   }
-  .art .swoosh {
-    width: 100%;
-    right: 0;
-    top: 4%;
-  }
   .stmt--person .who {
     height: 62%;
     -webkit-mask: linear-gradient(#000 82%, transparent);
@@ -3145,9 +3127,6 @@ html:not(.js) .credits .w {
 :is(.goes-in, .vt-pair) .cover .art > .ly:not(.lands) {
   visibility: hidden;
 }
-.js.goes-in .swoosh {
-  animation: page-in 0.9s ease 0.3s backwards;
-}
 .goes-in .cover .ly {
   animation: none !important;
 }
@@ -3341,17 +3320,6 @@ html:not(.js) .km .cut {
   .k .facts {
     right: auto;
     width: 46vw;
-  }
-}
-/* Nike's swoosh is wider than its picture, so there the picture itself fades and not the frame around both */
-@media (max-width: 1250px) and (orientation: landscape) {
-  .k :is(.cover, .next) .art.art--nike.art {
-    -webkit-mask: none;
-    mask: none;
-  }
-  .k .art--nike .ly:not(.swoosh) {
-    -webkit-mask: linear-gradient(#000 80%, transparent);
-    mask: linear-gradient(#000 80%, transparent);
   }
 }
 /* a phone with its browser's bars showing: the picture ends where the logos start */

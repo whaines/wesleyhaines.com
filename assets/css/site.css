@@ -894,7 +894,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
 .js.goes-in .sitenav .topnav__chip { opacity: 0; transition: none; }   /* the title is on its way in below, so its short form by the back button isn't needed yet */
 /* the whole cover was there already (leaf.js): its words don't arrive again, and its light is there before study.js has painted it */
-.js.in-place :is(.cover__in > *, .cover .facts, .cover .swoosh) { animation: none !important; }
+.js.in-place :is(.cover__in > *, .cover .facts) { animation: none !important; }
 .in-place .bg { background: var(--lit, linear-gradient(var(--base), var(--base))) 0 0 / 100% 100% no-repeat !important; }
 /* The project's title travels from its card into the case-study heading (and back) */
 .m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-name: var(--vt-title); }
@@ -2085,6 +2085,9 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 /* About on phones: the three section titles are one size */
 @media (max-width: 799px) { .me-section--interests .section-head { gap: 24px; } .me-section--interests .section-head__title { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); } }
 /* Footer list on tablets: the cities keep inside the page */
+/* An italic capital's foot reaches out to the left of its box, and Safari left that tip behind, still white, when a row dimmed or moved: the row and the name
+   are wide enough to hold it, and start where they did */
+.index a, .index__name { margin-left: -10px; padding-left: 10px; }
 @media (min-width: 800px) and (max-width: 1099px) { .index a { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2.2fr) minmax(max-content, 2fr); column-gap: 12px; } .index__name { font-size: var(--heading); line-height: var(--heading-lh); letter-spacing: var(--heading-ls); } }
 /* Vert: Read.me's white text reads over the palest parts of its picture */
 [data-theme="light"] .vert .gcard--me:not(.gcard--svc) .gcard__holo { filter: brightness(.74) saturate(1.12); }
