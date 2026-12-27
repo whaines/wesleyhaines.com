@@ -2,7 +2,7 @@
    Home opens on Canvas, which its cursors draw while you watch. Canvas lives in home-views.html with the other layouts, in a frame over the
    page. The page itself is the sentence: it is what stays when the frame can't load, and with no frame at all it is a plain page of links.
    The button deals the same projects into another layout, and never says which: it is a surprise. Sentence there is written with the projects' names first, which turn into its
-   words where they stand, and then the frame hands the page back. */
+   words where they stand. The frame keeps it from then on, because that is where its pictures come down into the list as you scroll, as Canvas's do. */
 (function () {
   var root = document.documentElement, shuf = document.getElementById('shuf');
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
@@ -13,7 +13,7 @@
   var F = function (n) { return n.toFixed(2); };
 
   /* ---------- The frame ---------- */
-  var cur = 'sentence', own = false, frame = null, api = null, next = null, landing = 0, slow = 0;
+  var cur = 'sentence', own = false, frame = null, api = null, next = null, taking = 0, slow = 0;
   var under = function () { return [].filter.call(document.querySelectorAll('.home-main, .sitenav, .sitefoot, .skip'), Boolean); };
 
   function load(view, intro) {
@@ -23,13 +23,12 @@
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
       api.on = function (n) {
         cur = n; own = n === 'canvas'; keep(n); tell(n);
-        clearInterval(landing); if (n === 'sentence') landing = setInterval(land, 250);
       };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.around = function (c) {   // a project is open: the page around the frame takes its color too, which is what shows through a phone's bars
         if (c) { root.classList.add('around'); root.style.setProperty('--around', c); } else if (!root.classList.contains('film')) root.style.removeProperty('--around');
       };
-      api.spot = function (k, p) { noteSpot(k, cur, cur === 'sentence' ? spot(k) : p); };   // where the card stood that a project's page opens out of
+      api.spot = function (k, p) { noteSpot(k, cur, cur !== 'sentence' ? p : w.scrollY > 4 ? null : spot(k)); };   // where the card stood that a project's page opens out of
       api.theme = function () { document.querySelector('[data-theme-toggle]').click(); };
       if (window.AWAY) api.away(window.AWAY);   // set in inquiry.js
       api.inquiry = function () { document.querySelector('.sitenav [data-inquiry]').click(); };
@@ -74,7 +73,7 @@
   function go(n, shuffled) {
     if (n === cur && !next && n === 'canvas') return;
     if (!api || !api.ready) { next = [n, shuffled]; shuf.classList.add('is-busy'); load(); return; }
-    clearInterval(landing); frame.classList.remove('is-leaving');
+    clearInterval(taking);
     if (!root.classList.contains('has-views')) over(true);
     api.show(n, shuffled);
   }
@@ -92,7 +91,7 @@
         var r = c.length > 2 ? c[1] : 0, b = c.length > 3 ? c[2] : t, l = c.length > 4 ? c[3] : r, w = peek.offsetWidth - l - r, h = peek.offsetHeight - t - b;
         at = { x: q.left + m.e + (l + w / 2) * m.a, y: q.top + m.f + (t + h / 2) * m.a, w: w * m.a, h: h * m.a };
       }
-      clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
+      clearTimeout(late); clearInterval(taking);
       over(true); frame.contentWindow.focus();
       api.enter(i, at);
     };
@@ -108,9 +107,15 @@
       e.preventDefault(); e.stopPropagation(); noteSpot(a.getAttribute('href'), 'sentence', spot(a.getAttribute('href'))); enter(i, a);
     }, true);   // before site.js, whose own way into a page this isn't
   }
-  function land() {   // the sentence is back in its place and nobody is pointing at it: give the page back
-    if (!api || !api.calm() || root.classList.contains('has-inquiry')) return;
-    clearInterval(landing); frame.classList.add('is-leaving'); over(false); shuf.classList.remove('is-away');
+  /* The page's own sentence (back from a project, say, or while the frame was still on its way) is swapped for the frame's, which lies exactly on it.
+     Nobody sees it, so it waits until nothing moves and no word is open. */
+  function take() {
+    load('sentence'); clearInterval(taking);
+    taking = setInterval(function () {
+      if (!frame || root.classList.contains('has-views')) { clearInterval(taking); return; }
+      if (!api || !api.ready || !api.calm() || back || next || scrollY > 1 || window.turning || say.matches('.is-dealing, .is-away, .is-lit') || document.querySelector('.say-peek.is-up') || /film|has-inquiry|say-away|comes-back/.test(root.className)) return;
+      clearInterval(taking); over(true);
+    }, 120);
   }
   new MutationObserver(function () { if (api && api.ready) api.setTheme(root.dataset.theme); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
@@ -130,7 +135,7 @@
   function settled(b, least, f) {   // once the project's page has faded away, and not sooner than `least`
     setTimeout(function () { var on = Promise.all([b.vt && b.vt.finished, b.to && b.down]); on.then(f, f); }, Math.max(least, 440 - (performance.now() - b.t0)));
   }
-  function arrive(b) { b.el.remove(); if (b.card) b.card.remove(); if (back === b) back = null; root.classList.remove('say-away'); setTimeout(function () { root.classList.remove('comes-back'); }, 700); }
+  function arrive(b) { b.el.remove(); if (b.card) b.card.remove(); if (back === b) back = null; root.classList.remove('say-away'); setTimeout(function () { root.classList.remove('comes-back'); if (say && !root.classList.contains('has-views')) take(); }, 700); }
   function comeToSay() {   // the same, into the sentence
     var b = back, a = links.filter(function (l) { return l.getAttribute('href') === b.k; })[0], img = a && a.querySelector('.say__chip img');
     if (!img) { arrive(b); return; }
@@ -191,4 +196,5 @@
   if (back && !root.classList.contains('views-wait')) comeToSay();
   if (root.classList.contains('views-wait')) { cur = LAYOUTS.some(function (l) { return l[0] === keep(); }) ? keep() : HOME; load(cur, cur === HOME && root.classList.contains('draws-in')); }
   else if (root.classList.contains('film')) filmed(function () { dispatchEvent(new Event('film:home')); });   // the film ends in the sentence, which site.js then deals in
+  else if (say && !back) take();
 })();

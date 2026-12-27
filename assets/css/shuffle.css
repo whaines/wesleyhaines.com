@@ -201,12 +201,6 @@
   opacity: 1;
   visibility: visible;
 }
-.views.is-leaving {
-  opacity: 0;
-  transition:
-    opacity 0.35s ease,
-    visibility 0s 0.35s;
-}
 /* Back from a project: its picture stays solid while that page fades into the paper, then goes home (shuffle.js) */
 .carry {
   position: fixed;

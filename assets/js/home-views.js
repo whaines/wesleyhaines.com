@@ -3853,6 +3853,7 @@
               }
               t.no = no;
               t.z = p > 0.45 ? 2 : t.z;
+              if (cur === 'sentence' && p < 1) t.z = 36; // over the words it passes on its way down
               t.tilt = 0;
               t.mo *= 1 - Math.min(1, p * 4);
               t.qo *= 1 - Math.min(1, p * 4);
