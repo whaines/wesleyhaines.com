@@ -1464,7 +1464,7 @@
       },
       place: function (now) {
         if (this.wide < 1) {
-          var q = open >= 0 || RM ? 1 : clamp((now - this.came - 500) / 1150, 0, 1);
+          var q = open >= 0 || RM ? 1 : clamp((now - this.came - 420) / 1100, 0, 1);
           this.wide = q * q * q * (q * (q * 6 - 15) + 10);
           this.t = now;
         }
@@ -1501,6 +1501,7 @@
       after: function () {
         var now = performance.now(),
           me = this;
+        if (piled) return; // the light falls on them once they stand here
         cards.slice(0, N).forEach(function (c) {
           var d = me.off(c.i, me.at) * me.wide,
             ad = c.i === open ? 0 : Math.abs(d),
@@ -3122,6 +3123,14 @@
         body.classList.toggle('is-drawing', !!this.draw);
         this.tell(RM ? 'still' : '');
       },
+      // from the pile, its boxes are dealt instead of drawn
+      dealt: function () {
+        this.draw = null;
+        this.seen = true;
+        this.mine = MOUSE ? 1 : 0;
+        body.classList.remove('is-drawing');
+        this.tell('');
+      },
       again: function () {
         this.enter();
         this.text();
@@ -3898,28 +3907,27 @@
     t.att = 0;
     return t;
   }
-  var cutT = 0;
+  var order = null; // how far from the top of the pile each project lies, while the layouts change
   function pile(i) {
     var j = i;
-    if (cur === 'sentence') i = N - 1 - i;
-    var w = Math.min(V.W * (cutT ? 0.36 : 0.44), V.H * 0.3, 250),
+    if (order) i = N - 1 - order[i];
+    else if (cur === 'sentence') i = N - 1 - i;
+    var w = Math.min(V.W * 0.44, V.H * 0.3, 250),
       h = w * 1.42,
       t = T0({ x: V.W / 2 + (i - 3.5) * 1.2, y: V.H * (V.phone ? 0.56 : 0.6) - (i - 3.5) * 1.2, w: w, h: h, r: (i - 3.5) * 1.1, z: i + 1, sh: 0.6, fl: 180 });
-    if (cutT && performance.now() - cutT < CUT + i * RIF) {
-      var sd = i % 2 ? 1 : -1;
-      t.x += sd * w * 0.6;
-      t.r += sd * 9;
-      t.y -= (i >> 1) * 2.4;
-      t.sh = 1.1;
-    }
     i = j;
     artIn(t, i, w * 0.07, h * 0.24, w * 0.86, h * 0.6);
     nameAt(t, 16, 14, Math.min(46, (w - 32) / NW[i]));
     t.no = 0; // gone before the card has turned over
+    if (cards[j].shy === 2) {
+      // it wasn't on the page: it joins the others once the card in front has its back turned, and hides it
+      if (Math.abs(cards[gather.top].s.fl.v) > 100) {
+        cards[j].shy = 0;
+        if (glide) glide.from[j].o = 1;
+      } else t.o = 0;
+    }
     return t;
   }
-  var CUT = 330,
-    RIF = 36;
   // where Work's pictures are, in the menu
   function workR() {
     var r = workR.r;
@@ -4983,11 +4991,11 @@
   function deal(first) {
     // gather face down, then deal from the top of the pile
     if (open >= 0 || (piled && !first) || RM) return;
-    cutT = 0;
+    order = null;
     spin();
     setHov(-1, true);
     if (sy > V.H * 0.05 && !first) toTop();
-    if (LAY[cur].joins) return cur === 'turn' && !glide ? join(performance.now()) : undefined;
+    if (LAY[cur].joins) return cur === 'turn' && !glide ? gather(performance.now(), sel, open2) : undefined;
     if (LAY[cur].again && !first) {
       LAY[cur].again();
       return;
@@ -5006,7 +5014,64 @@
       dealOut(62);
     }, w);
   }
-  /* From any layout into Turn or Reeds: every project goes straight from where it stands to its new place, face up all the way, so that
+  /* Shuffle, from any layout into any other: the work flies together, turning over on the way, into one pile of cards, always the same one
+     in the same place. The pile rests for a moment and opens into the layout that comes next. */
+  var GATHER = { len: 700, by: 18, rest: 110 };
+  function gather(now, top, then) {
+    var from = [];
+    piled = true;
+    gather.top = top;
+    order = cards.slice(0, N).map(function (c) {
+      var d = c.i - top;
+      return ((d + N) % N) * 2 <= N ? Math.max(0, ((d + N) % N) * 2 - 1) : (N - ((d + N) % N)) * 2; // the one in front, then its neighbors by turns
+    });
+    glides(now, GATHER.len, GATHER.by, function (i) {
+      return i >= N || cards[i].shy ? 0 : order[i];
+    });
+    cards.forEach(function (c) {
+      c.at = c.back = c.shy = 0;
+      c.far = false;
+      if (c.i >= N) return;
+      if (c.i !== top && c.s.o.v < 0.3 && cards[top].s.o.v > 0.6) {
+        c.shy = 2;
+        KEYS.forEach(function (k) {
+          if (k !== 'o' && !NAME[k] && !/^a[xyw]$/.test(k)) c.s[k].v = glide.from[c.i][k] = cards[top].s[k].v;
+        });
+        c.s.o.v = glide.from[c.i].o = 0;
+      }
+      setZ(c, N - order[c.i]);
+    });
+    soften = now + GATHER.len + N * GATHER.by + GATHER.rest + 1300;
+    voice.classList.add('off');
+    clearTimeout(deal.t);
+    deal.t = setTimeout(function () {
+      // From behind they are all alike, so the pile can be put in the order in which it is dealt
+      glide = null;
+      order = cards.slice(0, N).map(function (c) {
+        var d = Math.abs(c.i - sel);
+        return cur === 'sentence' ? c.i : LAY[cur].joins ? Math.min(d, N - d) * 2 - (c.i > sel === d * 2 < N && d ? 1 : 0) : N - 1 - c.i;
+      });
+      cards.forEach(function (c) {
+        c.shy = 0;
+        if (c.i < N) jump(c, pile(c.i));
+      });
+      order = null;
+      then();
+    }, GATHER.len + (N - 1) * GATHER.by + GATHER.rest + Math.max(0, now - performance.now()));
+  }
+  function open2() {
+    if (cur === 'canvas')
+      deal.t = setTimeout(function () {
+        if (cur === 'canvas') LAY.canvas.greet(); // its line, once the boxes lie where they belong
+      }, 760);
+    if (!LAY[cur].joins) return dealOut(44);
+    piled = false;
+    join(performance.now());
+    setTimeout(function () {
+      if (!piled) voice.classList.remove('off');
+    }, 240);
+  }
+  /* From the pile into Turn or Reeds: every project goes straight from where it stands to its new place, face up all the way, so that
      each one can be followed. The one that will be in front leads, and the rest close in behind it. */
   function join(now) {
     var J = LAY[cur].joins,
@@ -5043,7 +5108,8 @@
     clearTimeout(deal.t);
     show(false);
     var now = performance.now(),
-      was = cur;
+      was = cur,
+      front = sel;
     if (sy > 0) {
       cards.forEach(function (c) {
         ['y', 'ny'].forEach(function (k) {
@@ -5067,14 +5133,17 @@
       sent.classList.add('live');
     }, 1100);
     piled = false;
-    cutT = 0;
+    order = null;
+    cut = cut && !RM;
+    if (cut && LAY[n].dealt) LAY[n].dealt();
     lay();
     if (LAY[was].left) LAY[was].left(n, cut);
     press();
     tab();
     soften = now + 1300;
     var wait = 0;
-    if (LAY[n].draws && !RM) {
+    if (cut) gather(now, front, open2);
+    else if (LAY[n].draws && !RM) {
       // Canvas is drawn, not dealt
       cards.forEach(function (c) {
         c.at = 0;
@@ -5082,16 +5151,6 @@
       });
     } else if (LAY[n].joins && !RM) {
       join(now);
-    } else if (cut && !RM) {
-      piled = true;
-      cutT = now;
-      wait = CUT + N * RIF + 130 + Math.max(0, now - performance.now());
-      soften = now + wait + 1300;
-      voice.classList.add('off');
-      deal.t = setTimeout(function () {
-        dealOut(44);
-      }, wait);
-      wait += N * 44;
     } else if (LAY[n].gather && !RM) {
       piled = true;
       voice.classList.add('off');
