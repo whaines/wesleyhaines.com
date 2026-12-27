@@ -3647,6 +3647,7 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
 /* ---------- What came of it, first ----------
    One result on each case study's cover, the turning point, and why a number matters. */
 .km .cover__win { display: flex; align-items: center; gap: clamp(16px, 1.4vw, 28px); margin: clamp(10px, 2svh, 26px) 0 clamp(4px, 1svh, 12px); }
+.cover .cover__note { max-width: 30em; margin-top: 12px !important; font: 500 var(--label)/var(--label-lh) var(--sans, var(--font-sans)); letter-spacing: var(--label-ls); color: var(--mut); text-wrap: pretty; }
 .cover__win strong { font: italic 400 var(--display-3)/1 var(--serif); letter-spacing: var(--heading-ls); white-space: nowrap; color: var(--ink); font-variant-numeric: lining-nums; }
 .cover__win span { max-width: 17em; font: 500 var(--label)/var(--label-lh) var(--sans, var(--font-sans)); letter-spacing: var(--label-ls); color: var(--mut); text-wrap: pretty; }
 .js .cover__in > :nth-child(5) { animation-delay: .78s; }
