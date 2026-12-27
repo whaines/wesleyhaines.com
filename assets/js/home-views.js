@@ -3584,6 +3584,9 @@
       panel: function () {
         return panel;
       },
+      enter: function (i) {
+        enterP(i);
+      },
       kb: function (v) {
         return v ? (kb = v) : kb;
       },

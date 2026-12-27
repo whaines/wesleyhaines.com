@@ -1010,6 +1010,19 @@ window.homeScenes = function (E) {
       tap: function () {
         if (!this.ok || !this.lit) return false;
         if (this.still() && this.hit(P.x, E.P_y()) >= 0) return false;
+        if (!RM && !this.still() && this.over(P.x, E.P_y())) {
+          // on the work while it is still turning over: it opens as soon as it lies still
+          var s = this,
+            by = performance.now() + 2600;
+          clearInterval(this.soon);
+          this.soon = setInterval(function () {
+            var on = me === s && E.open() < 0 && !E.panel() && !s.held && performance.now() < by;
+            if (on && !(s.lit && s.still())) return;
+            clearInterval(s.soon);
+            if (on) E.enter(E.sel());
+          }, 40);
+          return true;
+        }
         if (!RM && this.still() && REEDS.stroke(1, { sure: true })) {
           // from where it was pressed, outward
           REEDS.brush(P.x, E.P_y(), P.x + 1, E.P_y());
