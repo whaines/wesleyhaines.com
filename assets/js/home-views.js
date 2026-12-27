@@ -1277,393 +1277,6 @@
       },
     },
 
-    /* The same cards standing on their edges, like doors left ajar; the one in front faces you with its work, its name and its question. On
-       an upright screen they lie above and below it instead. It opens with the hand of cards, which sweeps into the stack. One number, `at`,
-       says which card is in front (2.4 is on its way from the third to the fourth), and `goal` is where it is going. A drag, a swipe, the
-       wheel, the arrow keys or a press on an edge turn it, and it goes on by itself. A press on the front card goes to the project. */
-    turn: {
-      scene: 'turn',
-      solo: true,
-      free: true,
-      swipe: true,
-      at: 0,
-      goal: 0,
-      v: 0,
-      joins: { len: 780, by: 34 }, // how the work gets here from another layout (join)
-      came: 0, // when it set out
-      wide: 1, // how far the deck has opened into the row
-      rest: 4800, // from one turn to the next, when it goes on by itself: about three and a half seconds of them still
-      enter: function (was) {
-        // the shade that falls on a card as it turns away, and the light that crosses it on the way
-        cards.slice(0, N).forEach(function (c) {
-          if (c.dim) return;
-          c.dim = c.face.appendChild(el('i', 'turn__dim'));
-          c.ray = c.face.appendChild(el('i', 'turn__ray'));
-        });
-        this.put(sel);
-        this.came = 0;
-        this.wide = 1;
-        this.t = this.l = performance.now();
-      },
-      leave: function () {
-        this.held = null;
-        this.wide = 1;
-        clearTimeout(this.w);
-        cards.slice(0, N).forEach(function (c) {
-          // what was in the shade comes back into the light on the way
-          var a = c.last.ao,
-            d = c.last.dim;
-          put(c, 'ao', c.art, 'opacity', '');
-          put(c, 'dim', c.dim, 'opacity', '0');
-          if (!RM && a !== undefined && a !== '' && a < 1) c.art.animate([{ opacity: a }, { opacity: 1 }], { duration: 420, easing: 'ease-in-out' });
-          if (!RM && d > 0) c.dim.animate([{ opacity: d }, { opacity: 0 }], { duration: 420, easing: 'ease-in-out' });
-          put(c, 'ray', c.ray, 'opacity', '0');
-          c.nm.style.removeProperty('--tag');
-          c.s.qo.v = c.s.qo.u = c.mw = 0;
-        });
-      },
-      // The work slides together, face up, into one deck with the project in front on top. The deck is still closing when it starts to
-      // open, to both sides at once, the way the row itself turns: one move, in which no card is ever out of sight for no reason
-      join: function (now) {
-        this.put(sel);
-        this.came = now;
-        this.wide = 0;
-        cards.forEach(function (c) {
-          c.shy = c.i < N && c.i !== sel && c.s.o.v < 0.3; // not on the page so far
-        });
-      },
-      put: function (i) {
-        this.at = this.goal = i;
-        this.own = null;
-        this.v = 0;
-        this.held = null;
-      },
-      go: function (i) {
-        this.goal = Math.round(this.goal) + this.off(i, Math.round(this.goal));
-        this.t = performance.now() + 900;
-      },
-      // how many cards away, the short way round
-      off: function (i, at) {
-        return ((((i - at + N / 2) % N) + N) % N) - N / 2;
-      },
-      geo: function () {
-        var W = V.W,
-          up = V.H > W * 1.02,
-          pad = W >= 700,
-          low = beside() - (V.low ? 12 : pad ? 14 : 8),
-          top = V.phone ? V.top + (up ? 66 : 54) : V.top + (V.low ? 8 : 10),
-          room = low - top,
-          w,
-          h,
-          g;
-        if (up) {
-          w = Math.min(W - 2 * V.m, room * (pad ? 0.68 : 0.62));
-          h = Math.min(room * (pad ? 0.77 : 0.74), w * 1.36);
-        } else {
-          h = Math.min(room, W * 0.42, V.W > 2100 ? 1100 : 860);
-          w = Math.min(h * 1.56, W * (W < 1100 ? 0.74 : 0.66));
-        }
-        g = G = { up: up, w: w, h: h, cx: W / 2, cy: top + room / 2, P: w * (up ? 3.6 : 2.2), rad: clamp(w * 0.042, 18, 40), art: [], nm: [] };
-        if (up) g.strip = ((room - h) / 2) * 0.62;
-        else g.edge = clamp((W - w) / 2, 40, 420);
-        g.pad = up ? (pad ? 36 : 22) : w * 0.052;
-        g.foot = up ? (pad ? 34 : 22) : h * 0.08;
-        g.ask = up ? clamp(w * 0.036, 15, 21) : clamp(w * 0.0195, 13, 30);
-        g.btn = !up && h > 420;
-        g.q = up || h > 300;
-        stage.style.setProperty('--turn-l', g.pad + 'px');
-        stage.style.setProperty('--turn-b', g.foot + 'px');
-        stage.style.setProperty('--turn-q', g.ask + 'px');
-        body.classList.toggle('turn-up', up);
-        body.classList.toggle('turn-btn', g.btn);
-        for (var i = 0; i < N; i++) {
-          var c = cards[i],
-            study = D[i].study,
-            mh,
-            ns = up ? Math.min(w * 0.165, 104, (w - 2 * g.pad - (study ? 84 : 0)) / NW[i]) : Math.min(h * 0.19, w * 0.125, (w * 0.4) / NW[i]);
-          c.mw = 0;
-          mh = g.q ? moreH(i, up ? w - 2 * g.pad : w * 0.37) : 0;
-          var ny = h - g.foot - mh - ns * (up ? 1.12 : 1.16);
-          g.nm[i] = { x: g.pad - ns * 0.02, y: ny, s: ns };
-          c.nm.style.setProperty('--tag', (100 / ns).toFixed(3));
-          g.art[i] = up ? [w * 0.07, h * 0.045, w * 0.86, ny - h * 0.045 - ns * 0.02] : [w * 0.46, h * 0.05, w * 0.5, h * 0.9];
-        }
-      },
-      // where a card stands, that far from the front
-      stand: function (i, d) {
-        var ad = Math.abs(d),
-          s = d < 0 ? -1 : 1,
-          e = ease2(Math.min(ad, 1)),
-          r = Math.max(0, ad - 1),
-          near = clamp(1 - ad, 0, 1),
-          a = G.art[i],
-          n = G.nm[i],
-          t = T0({
-            x: G.cx,
-            y: G.cy,
-            w: G.w,
-            h: G.h,
-            rad: G.rad,
-            pv: G.P,
-            att: 0,
-            sh: 1,
-            up: 1, // the work keeps its shape while the card narrows
-            whole: true,
-            hard: !glide,
-            tilt: near > 0.98 && !G.up ? 0.55 : 0,
-            z: 60 - Math.round(ad * 10),
-            zn: 1,
-          });
-        if (G.up) {
-          t.y += s * ((G.h + G.strip) * 0.5 * e + G.strip * 0.42 * r);
-          t.fx = s * 66 * e;
-          t.tz = -90 * e - 46 * r;
-          t.sq = 1 - e * (1 - clamp((G.strip / G.h) * 2.3, 0.15, 0.6));
-          t.o = 1 - clamp((ad - 2.15) / 0.7, 0, 1);
-        } else {
-          t.x += s * ((G.w * 0.5 + G.edge * 0.46) * e + r * G.edge * 0.26);
-          t.fl = -s * 72 * e;
-          t.tz = -G.w * 0.1 * e - G.w * 0.035 * r;
-          t.sx = 1 - e * (1 - clamp((G.edge / G.w) * 1.5, 0.2, 0.5));
-          t.o = 1 - clamp((ad - 3.1) / 0.8, 0, 1);
-        }
-        t.ex = G.cx - t.x;
-        t.ey = G.cy - t.y;
-        // the work, the name and the question keep to the middle of the card as it narrows. The work stands off the paper, so it shifts against it
-        artIn(t, i, a[0], a[1], a[2], a[3]);
-        t.aw *= 1 - e * 0.24;
-        t.ax = t.ax * (1 - e) + (G.up ? 0 : s * e * 26);
-        t.ay *= 1 - e * 0.6;
-        t.nx = t.x - G.w / 2 + n.x;
-        t.ny = t.y - G.h / 2 + n.y;
-        t.ns = n.s;
-        t.no = ease2(clamp((near - 0.55) / 0.45, 0, 1));
-        t.qo = G.q ? (t.no > 0.02 ? 0.375 + t.no * 0.625 : 0) : 0;
-        if (this.wide < 1) {
-          // still a deck: a little further away, its cards not quite straight, and only the one on top says who it is
-          var c = 1 - this.wide,
-            far = this.off(i, this.at),
-            af = Math.abs(far);
-          t.z = 60 - Math.round(af * 10) - (far < 0 ? 1 : 0);
-          t.tz -= G.w * 0.2 * c;
-          t.r = Math.sign(far) * Math.min(af, 3) * 1.7 * c;
-          t.o = Math.max(t.o, c > 0.6 ? 1 : 0);
-          // one that wasn't on the page is put into the deck unseen, once the card on top hides it
-          if (cards[i].shy) {
-            var top = cards[sel].s;
-            if (top.fa.v * top.o.v > 0.985 || performance.now() - this.came > 900) {
-              cards[i].shy = false;
-              cards[i].s.o.v = t.o;
-            } else t.o = 0;
-          }
-          t.tilt = 0;
-          if (af > 0.5) t.no = t.qo = 0;
-          else if (this.wide < 0.55) t.no = t.qo = 0;
-        }
-        return t;
-      },
-      place: function (now) {
-        if (this.wide < 1) {
-          var q = open >= 0 || RM ? 1 : clamp((now - this.came - 420) / 1100, 0, 1);
-          this.wide = q * q * q * (q * (q * 6 - 15) + 10);
-          this.t = now;
-        }
-        var dt = clamp((now - this.l) / 1000, 0, 0.05),
-          n = 4,
-          k = this.held ? 420 : this.goal === this.own ? 24 : 62; // by itself it turns without hurry; for a hand it answers at once
-        this.l = now;
-        if (busy(now) || kb || this.held || glide) this.t = Math.max(this.t, now - this.rest * 0.55);
-        if (!RM && open < 0 && !glide && !piled && now - this.t > this.rest && document.visibilityState !== 'hidden') {
-          this.t = now;
-          this.own = this.goal = Math.round(this.goal) + 1;
-        }
-        if (RM || glide) {
-          this.at = this.goal;
-          this.v = 0;
-        } else
-          while (n--) {
-            this.v += ((k * (this.goal - this.at) - 2 * Math.sqrt(k) * this.v) * dt) / 4;
-            this.at += (this.v * dt) / 4;
-          }
-        if (Math.abs(this.goal - this.at) < 2e-4 && Math.abs(this.v) < 2e-3) {
-          this.at = this.goal;
-          this.v = 0;
-        }
-        var front = ((Math.round(this.goal) % N) + N) % N;
-        if (open < 0 && front !== sel) {
-          sel = front;
-          if (P.on && !P.touch && !kb) this.look = true; // the cards moved, not the pointer
-        }
-        var out = [];
-        for (var i = 0; i < N; i++) out.push(this.stand(i, this.off(i, this.at) * this.wide));
-        return out;
-      },
-      after: function () {
-        var now = performance.now(),
-          me = this;
-        if (piled) return; // the light falls on them once they stand here
-        cards.slice(0, N).forEach(function (c) {
-          var d = me.off(c.i, me.at) * me.wide,
-            ad = c.i === open ? 0 : Math.abs(d),
-            e = ease2(Math.min(ad, 1));
-          put(c, 'ao', c.art, 'opacity', F(1 - ease2(clamp((ad - 0.46) / 0.36, 0, 1))));
-          put(c, 'dim', c.dim, 'opacity', F(e));
-          put(c, 'dimf', c.dim, '--from', G.up ? (d < 0 ? '180deg' : '0deg') : d < 0 ? '270deg' : '90deg');
-          put(c, 'ray', c.ray, 'opacity', F(4 * e * (1 - e)));
-        });
-        if (this.look && Math.abs(this.goal - this.at) < 0.02) {
-          this.look = false;
-          if (open < 0 && P.on) setHov(hit());
-        }
-        if (hov === sel && open < 0) prep(sel); // someone is about to go in
-      },
-      // the corners of a card on the page, as they are seen
-      seen: function (i) {
-        var t = cards[i].T,
-          a = t.fl * rad,
-          b = t.fx * rad;
-        return [
-          [-1, -1],
-          [1, -1],
-          [1, 1],
-          [-1, 1],
-        ].map(function (q) {
-          var u = (q[0] * t.w * t.sx) / 2,
-            v = (q[1] * t.h * t.sq) / 2,
-            z = t.tz - u * Math.sin(a) + v * Math.sin(b),
-            m = G.P / (G.P - z);
-          return [G.cx + (t.x - G.cx + u * Math.cos(a)) * m, G.cy + (t.y - G.cy + v * Math.cos(b)) * m];
-        });
-      },
-      hit: function (x, y) {
-        if (this.wide < 1 || glide || this.held) return -1;
-        var best = -1,
-          z = -1;
-        for (var i = 0; i < N; i++) {
-          var t = cards[i].T;
-          if (t.o < 0.3 || t.z <= z) continue;
-          var q = this.seen(i),
-            all = q.every(function (p, j) {
-              var o = q[(j + 1) % 4];
-              return (o[0] - p[0]) * (y - p[1]) - (o[1] - p[1]) * (x - p[0]) >= 0;
-            });
-          if (all) {
-            best = i;
-            z = t.z;
-          }
-        }
-        return best;
-      },
-      says: function () {
-        return hov === sel ? 'Open' : hov >= 0 ? D[hov].n : '';
-      },
-      press: function (e) {
-        return e.pointerType === 'touch';
-      },
-      grab: function () {
-        if (this.wide < 1 || glide) return;
-        this.held = { x: P.x, y: P_y(), at: this.at, m: [[P.x, P_y(), performance.now()]] };
-        this.per = G.up ? 210 : G.w * 0.52;
-      },
-      way: function (x, y, h) {
-        var dx = x - h[0],
-          dy = y - h[1];
-        return G.up ? (Math.abs(dy) > Math.abs(dx) ? dy : dx) : dx;
-      },
-      pull: function () {
-        var h = this.held;
-        if (!h || RM) return;
-        this.goal = h.at - this.way(P.x, P_y(), [h.x, h.y]) / this.per;
-        h.m.push([P.x, P_y(), performance.now()]);
-        while (h.m.length > 2 && h.m[h.m.length - 1][2] - h.m[0][2] > 90) h.m.shift();
-      },
-      drop: function () {
-        var h = this.held,
-          now = performance.now();
-        this.held = null;
-        this.t = now + 700;
-        if (!h) return;
-        var a = h.m[0],
-          d = now - a[2],
-          run = this.way(P.x, P_y(), [h.x, h.y]) / this.per,
-          v = d > 8 && now - h.m[h.m.length - 1][2] < 60 ? this.way(P.x, P_y(), a) / d / this.per : 0,
-          from = Math.round(h.at),
-          to = Math.round(h.at - run - clamp(v * 170, -1.6, 1.6));
-        if (to === from && Math.abs(run) > 0.13) to -= Math.sign(run); // a short pull is enough
-        this.goal = to;
-      },
-      wheel: function (e) {
-        var r = stage.getBoundingClientRect(),
-          d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY,
-          me = this,
-          now = performance.now();
-        if (!d || (d > 0 ? r.bottom > innerHeight + 2 : r.top < -2)) return; // the wheel belongs to the page until its end is on screen
-        if (e.cancelable) e.preventDefault();
-        if (this.wide < 1 || glide) return;
-        if (e.deltaMode) d *= 30;
-        this.t = now + 900;
-        if (RM) {
-          if (Math.abs(d) > 3 && now - (this.did || 0) > 500) {
-            this.did = now;
-            this.goal += d > 0 ? 1 : -1;
-          }
-          return;
-        }
-        this.goal += clamp(d, -120, 120) * 0.0042;
-        clearTimeout(this.w);
-        this.w = setTimeout(function () {
-          me.goal = Math.round(me.goal);
-        }, 130);
-      },
-      tap: function () {
-        var i;
-        if (this.fan) {
-          i = piled ? -1 : hitCards(P.x, P_y());
-          if (i >= 0 && i < N) {
-            sel = i;
-            this.close(performance.now());
-          }
-          return true;
-        }
-        i = hit();
-        if (i < 0) return true;
-        if (Math.abs(this.off(i, this.at)) < 0.75) {
-          // the one in front, or on its way in or out: it is what was pressed, so it opens
-          sel = i;
-          this.goal = Math.round(this.at) + this.off(i, Math.round(this.at));
-          return false;
-        }
-        this.go(i);
-        return true;
-      },
-      keys: function (d) {
-        if (piled) return;
-        if (this.fan) this.close(performance.now());
-        this.go((((Math.round(this.goal) + d) % N) + N) % N);
-        sel = (((Math.round(this.goal) % N) + N) % N);
-        onto(sel);
-        live.textContent = D[sel].n + ' is in front. Press Return to open it.';
-      },
-      key: function (e) {
-        var k = e.key,
-          d = k === 'ArrowDown' || k === 'PageDown' ? 1 : k === 'ArrowUp' || k === 'PageUp' ? -1 : 0;
-        if (!d || panel || e.metaKey || e.ctrlKey || e.altKey) return false;
-        e.preventDefault();
-        kb = true;
-        this.keys(d);
-        return true;
-      },
-      // the keyboard has moved on to a card
-      nudge: function (i) {
-        if (i < N && !this.fan) this.go(i);
-      },
-      // a project was open, or was chosen from the menu: it is the one in front
-      picked: function () {
-        this.put(sel);
-        this.t = performance.now();
-      },
-    },
-
     sentence: {
       q: true,
       enter: function (was) {
@@ -3123,13 +2736,26 @@
         body.classList.toggle('is-drawing', !!this.draw);
         this.tell(RM ? 'still' : '');
       },
-      // from the pile, its boxes are dealt instead of drawn
-      dealt: function () {
-        this.draw = null;
-        this.seen = true;
-        this.mine = MOUSE ? 1 : 0;
-        body.classList.remove('is-drawing');
-        this.tell('');
+      // an empty page, until go(). From the pile the cursors come out of it, each with a card; `skip` is a project that is on its way here already
+      wait: function (pile, skip) {
+        var d = this.draw;
+        if (!d) return;
+        d.t = 0;
+        d.list = null;
+        d.pile = pile;
+        d.skip = skip;
+        mate.className = 'mate';
+      },
+      go: function (now) {
+        var d = this.draw;
+        d.from = cards.map(function (c) {
+          var o = { z: c.z };
+          KEYS.forEach(function (k) {
+            o[k] = c.s ? c.s[k].v : 0;
+          });
+          return o;
+        });
+        d.t = now;
       },
       again: function () {
         this.enter();
@@ -3188,7 +2814,7 @@
           n = 0;
         d.list = this.ids()
           .filter(function (i) {
-            return i !== 10;
+            return i !== 10 && i !== d.skip;
           })
           .map(function (i) {
             var b = self.box(i);
@@ -3219,6 +2845,10 @@
             B = V.H - b.t - b.h;
           q.x = L <= Math.min(T, B) + 40 ? -30 : b.l + b.w * 0.3;
           q.y = q.x === -30 ? b.t + b.h * 0.4 : T <= B ? -30 : V.vh + 30;
+          if (d.pile) {
+            q.x = V.W / 2;
+            q.y = V.H * (V.phone ? 0.56 : 0.6);
+          }
           n++;
         });
         d.end = Math.max.apply(
@@ -3445,7 +3075,7 @@
         var b = this.box(i),
           was = d.from[i],
           s = cards[i].s,
-          gone = clamp(1 - d.T / 0.22, 0, 1),
+          gone = clamp(1 - (d.T - (d.pile ? q.q.at : 0)) / 0.22, 0, 1),
           t;
         if (gone > 0 && was.o > 0.01) {
           t = T0(was);
@@ -4995,7 +4625,7 @@
     spin();
     setHov(-1, true);
     if (sy > V.H * 0.05 && !first) toTop();
-    if (LAY[cur].joins) return cur === 'turn' && !glide ? gather(performance.now(), sel, open2) : undefined;
+    if (LAY[cur].joins) return;
     if (LAY[cur].again && !first) {
       LAY[cur].again();
       return;
@@ -5047,8 +4677,13 @@
     deal.t = setTimeout(function () {
       // From behind they are all alike, so the pile can be put in the order in which it is dealt
       glide = null;
+      var at = function (i) {
+        var b = LAY.canvas.box(i);
+        return b.l + b.t * 0.7;
+      };
       order = cards.slice(0, N).map(function (c) {
         var d = Math.abs(c.i - sel);
+        if (cur === 'canvas') return cards.slice(0, N).filter(function (o) { return at(o.i) < at(c.i) || (at(o.i) === at(c.i) && o.i < c.i); }).length; // as they are drawn
         return cur === 'sentence' ? c.i : LAY[cur].joins ? Math.min(d, N - d) * 2 - (c.i > sel === d * 2 < N && d ? 1 : 0) : N - 1 - c.i;
       });
       cards.forEach(function (c) {
@@ -5060,10 +4695,10 @@
     }, GATHER.len + (N - 1) * GATHER.by + GATHER.rest + Math.max(0, now - performance.now()));
   }
   function open2() {
-    if (cur === 'canvas')
-      deal.t = setTimeout(function () {
-        if (cur === 'canvas') LAY.canvas.greet(); // its line, once the boxes lie where they belong
-      }, 760);
+    if (LAY[cur].draw) {
+      piled = false;
+      return LAY[cur].go(performance.now());
+    }
     if (!LAY[cur].joins) return dealOut(44);
     piled = false;
     join(performance.now());
@@ -5071,7 +4706,7 @@
       if (!piled) voice.classList.remove('off');
     }, 240);
   }
-  /* From the pile into Turn or Reeds: every project goes straight from where it stands to its new place, face up all the way, so that
+  /* From the pile into Reeds: every project goes straight from where it stands to its new place, face up all the way, so that
      each one can be followed. The one that will be in front leads, and the rest close in behind it. */
   function join(now) {
     var J = LAY[cur].joins,
@@ -5135,7 +4770,7 @@
     piled = false;
     order = null;
     cut = cut && !RM;
-    if (cut && LAY[n].dealt) LAY[n].dealt();
+    if (cut && LAY[n].wait) LAY[n].wait(true);
     lay();
     if (LAY[was].left) LAY[was].left(n, cut);
     press();
@@ -5500,8 +5135,9 @@
   function start() {
     var want = (window.frameElement && frameElement.dataset.view) || 'sentence';
     cur = LAY[want] ? want : 'sentence';
-    var drawn = cur === 'canvas' && !RM && frameElement.hasAttribute('data-intro');
-    body.classList.toggle('is-intro', drawn);
+    var intro = frameElement.hasAttribute('data-intro'),
+      drawn = cur === 'canvas' && !RM && (intro || frameElement.hasAttribute('data-draws'));
+    body.classList.toggle('is-intro', drawn && intro);
     oW = innerWidth;
     body.classList.add('is-still');
     piled = false;
@@ -5520,14 +5156,15 @@
     if (LAY[cur].enter && !LAY[cur].draws) LAY[cur].enter();
     lastT = performance.now();
     if (drawn) {
-      // Home's own opening: an empty page, until begin()
+      // Canvas is always drawn: an empty page, until begin(), or home() when someone is back from a project
       cards.forEach(function (c) {
         var t = tuck(c.i);
         t.o = t.no = t.mo = 0;
         jump(c, t);
       });
+      LAY.canvas.told = !intro;
       LAY.canvas.enter();
-      LAY.canvas.draw.t = 0;
+      LAY.canvas.wait();
       LAY.canvas.text();
       voice.classList.add('off');
       requestAnimationFrame(frame);
@@ -5629,6 +5266,10 @@
       P.on = kb = false;
       sel = i;
       if (LAY[cur].picked) LAY[cur].picked(true);
+      if (cur === 'canvas') {
+        LAY.canvas.again();
+        LAY.canvas.wait(false, i);
+      }
       cards.forEach(function (c) {
         c.at = c.back = 0;
       });
@@ -5663,9 +5304,15 @@
       soften = now + 1300;
       cards.forEach(function (c) {
         c.far = true;
-        c.at = c === me ? now : now + 170 + Math.hypot(c.T.x - to.x, c.T.y - to.y) * 0.26;
+        c.at = c === me ? now : LAY[cur].draw ? 0 : now + 170 + Math.hypot(c.T.x - to.x, c.T.y - to.y) * 0.26;
       });
+      if (LAY[cur].draw) LAY[cur].go(now);
       me.zl = 760;
+    },
+    // the browser kept this page and shows it again: Canvas is drawn once more
+    again: function () {
+      if (RM || cur !== 'canvas' || open >= 0) return;
+      LAY.canvas.again();
     },
     setTheme: theme,
     // what is under the pointer in the stage, for the pointer itself (assets/js/cursor.js): undefined where the page's own elements answer
@@ -5697,7 +5344,10 @@
     // Home has opened on Canvas and is on screen now: the cursors may start
     // flown: the intro film is flying the logo to its corner, so the one that belongs there waits for it (landed)
     begin: function (flown) {
-      if (!body.classList.contains('is-intro')) return;
+      if (!body.classList.contains('is-intro')) {
+        if (LAY.canvas.draw) LAY.canvas.go(performance.now() + 200);
+        return;
+      }
       body.classList.toggle('flown', !!flown);
       requestAnimationFrame(function (now) {
         if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + 260;
@@ -5709,7 +5359,7 @@
     },
     // Come to from another page: the boxes rise into place one after another, from the corner Canvas is read from
     rise: function () {
-      if (RM || cur !== 'canvas') return;
+      if (RM || cur !== 'canvas' || LAY.canvas.draw) return;
       cards
         .filter(function (c) {
           return c.el.getClientRects().length;

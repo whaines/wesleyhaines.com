@@ -7,7 +7,7 @@
   var root = document.documentElement, shuf = document.getElementById('shuf');
   if (!shuf || !window.PointerEvent || !document.body.animate) return;
   var btn = document.getElementById('sbtn'), told = document.getElementById('stold');
-  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['reeds', 'Reeds'], ['turn', 'Turn']];
+  var HOME = 'canvas', LAYOUTS = [['canvas', 'Canvas'], ['sentence', 'Sentence'], ['reeds', 'Reeds']];
   var NAMES = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation', 'services', 'me'];
   var keep = function (v) { try { if (v === undefined) return sessionStorage.getItem('homeView'); if (v) sessionStorage.setItem('homeView', v); else sessionStorage.removeItem('homeView'); } catch (e) { return null; } };
   var F = function (n) { return n.toFixed(2); };
@@ -18,7 +18,7 @@
 
   function load(view, intro) {
     if (frame) return;
-    frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence'; if (intro) frame.dataset.intro = '';
+    frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence'; if (intro) frame.dataset.intro = ''; else if (view === HOME && !/[?&]static/.test(location.search)) frame.dataset.draws = '';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
       api.on = function (n, two) {   // two: the layout has gone on into its second scene
@@ -43,7 +43,7 @@
   function drop() { clearTimeout(slow); dispatchEvent(new Event('home:ready')); if (frame) frame.remove(); frame = api = next = null; cur = 'sentence'; shuf.classList.remove('is-busy'); over(false); if (back) { root.classList.remove('views-wait'); comeToSay(); } else filmed(function () { root.classList.remove('views-wait'); }); }
   function ready() {
     clearTimeout(slow); shuf.classList.remove('is-busy');
-    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (b) api.begin(); else filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); if (root.classList.contains('home-late')) { api.rise(); dispatchEvent(new Event('home:ready')); } }); }
+    if (frame.dataset.view !== 'sentence') { var b = back; if (b) comeBack(); over(true); if (!b) filmed(function (f) { root.classList.remove('views-wait'); api.begin(f); if (root.classList.contains('home-late')) { api.rise(); dispatchEvent(new Event('home:ready')); } }); }
     if (next) { var n = next; next = null; if (typeof n === 'function') n(); else go(n[0], n[1]); }
   }
   /* The intro film (film.js) is over Home on every refresh and every new visit. The cursors start once its light has parted, and the logo it flies to the
@@ -152,6 +152,9 @@
     });
   }
   addEventListener('home:back', function () { back = window.homeBack; if (root.classList.contains('has-views') && api && api.ready) comeBack(); else comeToSay(); });
+
+  // back or forward to Home as the browser kept it, with no picture to carry home
+  addEventListener('pageshow', function (e) { if (e.persisted && !window.homeBack && api && api.ready && root.classList.contains('has-views')) api.again(); });
 
   /* ---------- The button ---------- */
   var bag = [], past = '', asked = false;
