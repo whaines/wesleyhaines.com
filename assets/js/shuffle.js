@@ -123,7 +123,7 @@
   function comeBack() {
     var b = back, i = NAMES.indexOf(b.k), had = root.classList.contains('has-views') && !root.classList.contains('views-wait');
     if (i < 0) { arrive(b); return; }
-    api.back(i, trim(b.to ? { k: b.k, r: b.to } : b), !had, !!b.to);
+    api.back(i, trim(b.to ? { k: b.k, r: b.to } : b), !had, b.to && { sy: b.sy });
     if (!had) frame.classList.add('is-coming');
     settled(b, had ? 60 : 220, function () { api.home(); arrive(b); frame.classList.remove('is-coming'); root.classList.remove('views-wait'); });
   }

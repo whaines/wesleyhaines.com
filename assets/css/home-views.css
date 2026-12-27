@@ -1822,6 +1822,24 @@ html:not([data-theme="dark"]) .fd {
   font-size: 26px;
 }
 
+/* Canvas on a phone is longer than the screen: a few large frames at first, the rest drawn as they are scrolled to, and no list of them after */
+.is-long .row {
+  display: none;
+}
+.is-long .lh h2 {
+  display: none;
+}
+.is-long .lh {
+  justify-content: flex-start;
+}
+.is-long .lh .away.away {
+  right: auto;
+  left: 0;
+  white-space: nowrap;
+}
+.is-canvas.is-long:not(.is-open) .made {
+  opacity: 1;
+}
 /* reeds: one drawing the size of the page (assets/js/scenes.js). The greeting and the menu stay in front of it */
 .scene {
   position: absolute;

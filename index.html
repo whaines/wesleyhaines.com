@@ -86,7 +86,7 @@
       }
       all.forEach(function (x) { x.pause(); });
       b.down = Promise.all(all.map(function (x) { return x.finished; }));
-      b.to = a; b.el.style.viewTransitionName = 'carry';
+      b.to = a; b.sy = p.sy || 0; b.el.style.viewTransitionName = 'carry';
       root.classList.add('folds'); root.classList.toggle('folds--in', !!c);
       return function () { all.forEach(function (x) { x.play(); }); dispatchEvent(new Event('home:fold')); };
     };
