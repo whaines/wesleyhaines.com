@@ -77,6 +77,11 @@ window.homeScenes = function (E) {
     x.font = 'italic ' + s + 'px ' + FONT;
     for (var i = 0; i < t.length; i++) x.fillText(t[i], X + ems(t.slice(0, i)) * s, Y);
   }
+  // a project's color, as text
+  function tone(i) {
+    var e = dot[i].el;
+    return getComputedStyle(e).getPropertyValue(D[i].k === 'instagram' ? '--i' : '--nm').trim() && getComputedStyle(e.firstChild.nextSibling).color;
+  }
   function word(x, i, X, Y, s) {
     var k = D[i].k,
       v = D[i].v + '.';
@@ -108,7 +113,9 @@ window.homeScenes = function (E) {
     'return mix(k,mix(vec3(.11,.102,.157),vec3(1.),K),a*mix(.09,.1,K));}' +
     'vec4 over(vec4 k,vec4 a){return k*(1.-a.a)+a;}' +
     'float in01(vec2 u){vec2 s=step(vec2(0.),u)*step(u,vec2(1.));return s.x*s.y;}' +
-    'float glow(vec2 p,vec4 b){float q=length((p-b.xy-b.zw*.5)/(b.zw*vec2(.95,.9)));return exp(-q*q*2.4)*mix(.2,.34,K);}';
+    // the project's light: along the foot of the page, brighter toward its corners, and a little of it behind the work
+    'float glow(vec2 p,vec4 b){float q=length((p-b.xy-b.zw*.5)/(b.zw*vec2(.95,.9))),y=p.y/V.y,l=length((p/V-vec2(.84,1.02))/vec2(.4,.32)),k=length((p/V-vec2(.08,1.04))/vec2(.4,.28));' +
+    'float f=smoothstep(.6,1.04,y)*.26+(exp(-l*l*1.7)+exp(-k*k*1.7)*.8)*.34*smoothstep(.55,.8,y);return min(.62,f*mix(1.,.95,K)+exp(-q*q*3.)*mix(.05,.16,K));}';
   var FS = {
     reeds:
       PAPER +
@@ -247,15 +254,21 @@ window.homeScenes = function (E) {
         b = g.box[i],
         l = g.lead;
       x.scale(g.S, g.S);
+      // the line, small, over its last word, which is as large as the page allows; and the work stands in over the end of that
       x.fillStyle = dark() ? '#fff' : '#000';
-      l.t.forEach(function (t, j) {
-        type(x, t, l.x, l.y + j * l.s * 0.888, l.s);
-      });
-      var last = l.t.length - 1;
-      if (l.on) word(x, i, l.x + ems(l.t[last] + ' ') * l.s, l.y + last * l.s * 0.888, l.s);
-      else word(x, i, l.x, l.y + (last + 1) * l.s * 0.888, l.s);
+      type(x, l.t, l.x, l.y, l.s);
+      word(x, i, g.at[i].x, g.yb, g.at[i].s);
+      if (g.two) {
+        // the row under it has no room for names, so the name is here
+        x.fillStyle = tone(i);
+        type(x, D[i].n, g.m, g.cap, g.cs);
+        x.textAlign = 'right';
+        x.font = '400 ' + (g.W < 800 ? 16 : 20) + 'px Inter, system-ui, sans-serif';
+        x.fillText(D[i].c, g.W - g.m, g.cap);
+        x.textAlign = 'left';
+      }
       x.imageSmoothingQuality = 'high';
-      x.shadowColor = dark() ? 'rgba(0,0,0,.5)' : 'rgba(36,28,80,.28)';
+      x.shadowColor = dark() ? 'rgba(0,0,0,.45)' : 'rgba(36,28,80,.2)';
       x.shadowBlur = 46 * g.S;
       x.shadowOffsetY = 30 * g.S;
       x.drawImage(m, b[0], b[1], b[2], b[3]);
@@ -475,53 +488,91 @@ window.homeScenes = function (E) {
       W = V.W,
       H = V.H,
       ph = V.phone,
-      foot = E.beside(),
-      low = foot - 26, // the dots stand under the work
+      foot = E.beside(true),
       two = !V.low && (W < 800 || H > W * 1.04),
       s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
       ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
       q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(9e6 / (W * H))),
-      cx = W / 2,
-      cy,
-      rw,
-      room;
+      bar = H - (ph ? 74 : 76);
+    // just over the menu, which is on the page around this one
+    try {
+      var r = parent.document.querySelector('.sitenav__menu').getBoundingClientRect();
+      if (bar - r.top > 10 && bar - r.top < 60) foot -= bar - r.top; // a phone's own bar has pushed it up
+    } catch (e) {}
     var was = g && g.id;
     g = { W: W, H: H, S: q, two: two, box: [] };
-    g.id = [W, H, q.toFixed(3), Math.round(low)].join() + '/';
-    // the line is set large, with the work beside it, or under it
-    if (two) {
-      var a = Math.min(W * 0.223, H * 0.103, 190);
-      g.lead = { t: ['I design how', 'people'], on: true, s: a, x: V.m + 2, y: V.top + (ph ? 54 : 10) + a * 0.84 };
-      var top = g.lead.y + a * 1.16;
-      cy = top + (low - top) / 2;
-      rw = W * 0.93;
-      room = low - top - 8;
-    } else {
-      var b = Math.min(W * 0.1486, H * 0.236);
-      g.lead = { t: ['I design', 'how people'], on: false, s: b, x: W * 0.0264, y: H * 0.5 - b * 0.87 };
-      if (V.low) g.lead.y = V.top + (ph ? 54 : 0) + b * 0.76;
-      cx = W * 0.778;
-      cy = H * 0.485;
-      rw = W * 0.4;
-      room = Math.min(H * 0.66, low - 100);
-      if (V.low) cy = (V.top + low) / 2;
-    }
-    D.slice(0, N).forEach(function (d, i) {
+    g.id = [W, H, q.toFixed(3), Math.round(foot)].join() + '/';
+    /* The line is small, at the top, and its last word is as large as the page allows, whichever word it is: the work stands beside it and in
+       over its end, or under it where the page is tall. Under them all eight words stand in a row. */
+    var m = V.m,
+      bare = (W - 2 * m) / N < 96, // no room for the projects' names in the row
+      large = W > 2100,
+      y0 = ph ? V.top + 58 : V.top + 2,
+      ls = two ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, V.low ? 30 : 44, W * 0.062),
+      rh = bare ? 34 : large ? 82 : 66,
+      rt = foot - (ph ? 12 : V.low ? 4 : 20) - rh,
+      cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.05, 34, 64),
+      yl = y0 + ls * 1.06,
+      end = two ? rt - cs * 1.24 - (ph ? 10 : 18) : rt, // the foot of the work
+      gap = clamp(H * 0.012, 6, 18),
+      room = end - yl - gap,
+      top = two ? 0 : y0 + ls * 0.3,
+      most = two ? room * (ph ? 0.44 : 0.46) : (room - 12) / 0.99,
+      tall = end - top - (two ? 0 : 26);
+    g.m = m;
+    g.lead = { t: 'I design how people', s: ls, x: m - ls * 0.03, y: y0 + ls * 0.84 };
+    g.cs = cs;
+    g.cap = end + cs * 0.96;
+    g.at = D.slice(0, N).map(function (d, i) {
       var o = WORK[d.k],
-        w = Math.min(rw, (room * o.w) / o.h),
+        t = d.v + '.',
+        wd = ems(t),
+        a = o.w / o.h,
+        lap = i === 3 ? -0.02 : 0.22, // how far the work may stand in over the end of the word; Spotify's low corner would cover the period
+        aw = two ? 0 : Math.min(W * 0.43, tall * 0.94 * a, tall * 1.25);
+      tc.font = 'italic 200px ' + FONT;
+      return { s: two ? Math.min(most, (W - 2 * m) / wd) : Math.min(most, (W - 2 * m - aw) / (wd - lap)), w: wd, lap: lap, aw: aw, ink: tc.measureText(t[0]).actualBoundingBoxLeft / 200 };
+    });
+    var fm = Math.max.apply(
+      null,
+      g.at.map(function (a) {
+        return a.s;
+      }),
+    );
+    g.yb = yl + gap + fm * 0.75;
+    g.at.forEach(function (a, i) {
+      var o = WORK[D[i].k],
+        w = a.aw,
+        h,
+        cx,
+        cy;
+      a.x = m + Math.max(-0.02, a.ink) * a.s; // the tail of a p stays on the page
+      if (two) {
+        var t0 = g.yb + fm * (ph ? 0.04 : 0.02),
+          t1 = end - (ph ? 8 : 16) - t0;
+        w = Math.min(W * 0.94, (t1 * 1.02 * o.w) / o.h);
         h = (w * o.h) / o.w;
+        cx = W / 2;
+        cy = t0 + t1 / 2;
+      } else {
+        h = (w * o.h) / o.w;
+        cx = W - m - w / 2 - Math.max(0, W - 2 * m - w - (a.w - a.lap) * a.s) * 0.22;
+        cy = Math.min(rt - 34 - h / 2, top + (rt - top) * 0.52);
+        if (V.low) {
+          // a phone on its side: the work has all the height there is, beside the buttons
+          w = Math.min(W * 0.36, ((rt - 26) * o.w) / o.h);
+          h = (w * o.h) / o.w;
+          cx = W - m - 136 - w / 2;
+          cy = 14 + (rt - 26) / 2;
+        }
+      }
       g.box[i] = [cx - w / 2, cy - h / 2, w, h];
     });
     // the sky's three washes of color drift, so they are looked up while the page is being drawn
     skies = stage.parentNode.querySelectorAll('.sky, .sky i');
     line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
-    // just over the menu, which is on the page around this one
-    var bar = H - (ph ? 74 : 76);
-    try {
-      var r = parent.document.querySelector('.sitenav__menu').getBoundingClientRect();
-      if (bar - r.top > 10 && bar - r.top < 60) bar = r.top; // a phone's own bar has pushed it up
-    } catch (e) {}
-    dots.style.top = bar - 42 + 'px';
+    dots.className = dots.className.replace(/ bare/g, '') + (bare ? ' bare' : '');
+    dots.style.cssText = 'left:' + m + 'px;width:' + (W - 2 * m) + 'px;top:' + rt + 'px;height:' + rh + 'px;--rs:' + (bare ? clamp(W * 0.043, 14, 20) : large ? 34 : 26) + 'px;--rn:' + (large ? 20 : 16) + 'px';
     if (gl && g.id !== was) forget([]);
   }
   var skies = [];
@@ -645,8 +696,8 @@ window.homeScenes = function (E) {
     return true;
   }
 
-  /* The dots: one for each project of the round. The one that is on is long, and fills while its project stays; those that have been on keep
-     their project's color. A press goes to that project. They wait with the page, while someone points at it or at them. */
+  /* The row: all eight words, each with its project, always in the sentence's order; which comes next is still a surprise. The line over the
+     one that is on fills while its project stays. A press goes to that project. They wait with the page, while someone points at it or at them. */
   var dots = document.createElement('div'),
     dot = [],
     lit = -1,
@@ -663,46 +714,39 @@ window.homeScenes = function (E) {
   D.slice(0, N).forEach(function (d, i) {
     var b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = '<i><b></b></i><em class="sf" aria-hidden="true"></em>';
+    b.className = 'c-' + d.k;
+    b.setAttribute('aria-label', d.n);
+    b.innerHTML = '<i><b></b></i><strong class="sf">' + d.v + '</strong><em>' + d.n + '</em>';
     b.addEventListener('click', function (e) {
       if (!me || !dots.classList.contains('on')) return;
       if (!e.detail) me.told = true;
       over = -1e4;
-      want = i === pos && !(F && F.st) ? -1 : i;
+      var k = row.indexOf(i);
+      want = k === pos && !(F && F.st) ? -1 : k;
     });
     dots.appendChild(b);
-    dot.push({ el: b, bar: b.querySelector('b'), who: -1, at: '' });
+    dot.push({ el: b, bar: b.querySelector('b') });
   });
   stage.parentNode.insertBefore(dots, stage.nextSibling);
   function held() {
     return performance.now() - over < 2500 || !!dots.querySelector(':focus-visible');
   }
-  // `on` is the place that is on, or is coming; `p` how much of its time has gone by
+  // `on` is the place in the round that is on, or is coming; `p` how much of its time has gone by
   function showDots(on, p) {
-    var next = on >= N,
-      k = next ? on - N : on;
+    var w = row[on];
     dot.forEach(function (o, i) {
-      var w = row[next ? i + N : i],
-        at = i === k ? 'on' : i < k ? 'was' : '';
-      if (o.who !== w) {
-        o.who = w;
-        o.el.className = 'c-' + D[w].k + (at ? ' ' + at : '');
-        o.at = at;
-        o.el.setAttribute('aria-label', D[w].n);
-        o.el.lastChild.textContent = D[w].n;
-      } else if (o.at !== at) {
-        o.at = at;
-        o.el.className = 'c-' + D[w].k + (at ? ' ' + at : '');
+      if (lit !== w) {
+        o.el.classList.toggle('on', i === w);
+        if (i === w) o.el.setAttribute('aria-current', 'true');
+        else o.el.removeAttribute('aria-current');
       }
-      if (i === k) {
-        if (lit !== w) o.el.setAttribute('aria-current', 'true');
-        o.bar.style.transform = 'translateX(' + ((RM ? 1 : p) * 100 - 100).toFixed(2) + '%)';
-      } else {
-        o.el.removeAttribute('aria-current');
-        o.bar.style.transform = '';
-      }
+      if (i === w) o.bar.style.transform = 'translateX(' + ((RM ? 1 : p) * 100 - 100).toFixed(2) + '%)';
     });
-    lit = row[on];
+    if (lit !== w && me) {
+      me.on = w; // and its question is asked
+      E.ask();
+    }
+    lit = w;
   }
 
   /* Reeds. Every slat is a row of points down the page that can twist, each on a spring and holding on to the ones above and below it.
@@ -1001,6 +1045,8 @@ window.homeScenes = function (E) {
   function scene(o) {
     return {
       // Ready before anyone asks for it, so that nothing has to be fetched or made while it moves
+      q: true, // the project's question comes up beside the menu
+      on: -1,
       warm: function () {
         if (this.ok === undefined) this.ok = boot2();
         if (!this.ok || gl.isContextLost()) return;
@@ -1097,6 +1143,8 @@ window.homeScenes = function (E) {
         lastDraw = '';
       },
       leave: function () {
+        this.on = lit = -1;
+        E.ask();
         if (pour) {
           pourOff();
           this.lit = true;
@@ -1323,7 +1371,8 @@ window.homeScenes = function (E) {
       },
       over: function (x, y) {
         var b = g.box[E.sel()];
-        return x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3];
+        var a = g.at[E.sel()];
+        return (x > b[0] && x < b[0] + b[2] && y > b[1] && y < b[1] + b[3]) || (x > a.x && x < a.x + a.w * a.s && y > g.yb - a.s * 0.72 && y < g.yb + a.s * 0.2);
       },
       // what the pointer says there
       says: function () {

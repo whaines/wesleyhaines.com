@@ -271,37 +271,7 @@
     ghost = el('a', 'ghost sf', '<span>Inquire within</span>'), // the place on Canvas left open for whoever is looking
     cov = el('div', 'cov', '<i class="cov__lead"></i><p class="cov__q"></p><p class="cov__m"></p>'), // the lines about the chosen project
     covQ = $('.cov__q', cov),
-    covM = $('.cov__m', cov),
-    // One word: the line from the sentence with its last word on a reel, and what that word was for
-    wordE = el(
-      'div',
-      'word',
-      '<p class="word__line sf">' +
-        ['I', 'design', 'how', 'people']
-          .map(function (w, i) {
-            return '<span style="--d:' + i + '">' + w + '</span>';
-          })
-          .join(' ') +
-        '</p><div class="word__win"><div class="word__in">' +
-        D.slice(0, N)
-          .map(function (d) {
-            return '<span class="verb sf c-' + d.k + '"><span>' + d.v + '.</span></span>';
-          })
-          .join('') +
-        '</div></div><div class="word__cap"><b class="sf"><span></span></b><p></p></div><div class="word__row">' +
-        D.slice(0, N)
-          .map(function (d) {
-            return '<span class="c-' + d.k + '"><i></i><b class="sf">' + d.v + '</b><em>' + d.n + '</em></span>';
-          })
-          .join('') +
-        '</div>',
-    ),
-    wordL = $('.word__line', wordE),
-    wordW = $('.word__win', wordE),
-    wordV = $$('.verb', wordE),
-    wordC = $('.word__cap', wordE),
-    wordR = $('.word__row', wordE), // all eight words in a row, each with its project
-    wordT = $$('.word__row > span', wordE);
+    covM = $('.cov__m', cov);
   function lines(d) {
     covQ.textContent = d.q;
     covM.innerHTML = '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>';
@@ -328,7 +298,7 @@
   mate.last = {};
   var hands = []; // the cursors that draw Canvas when it opens, one for each box
   ghost.href = 'inquiry';
-  [ghost, pickd, ruleV, ruleH, mate, cov, wordE].forEach(function (e) {
+  [ghost, pickd, ruleV, ruleH, mate, cov].forEach(function (e) {
     if (e !== ghost) e.setAttribute('aria-hidden', 'true');
     stage.appendChild(e);
   });
@@ -607,40 +577,11 @@
     return best;
   }
 
-  /* The sentence has a second scene: a word grows out of it until it fills the page. Choosing a project brings its word forward, and
-     choosing it again opens the project. */
-  var THEN = { sentence: 'word' },
-    BACK = { word: 'sentence' },
-    due = null, // the scene that comes next, from the next frame on
-    deep = false; // whether the browser's Back button would fold the word away again
   // is anyone doing anything? then the scenes wait
   function busy(now) {
     return (hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled;
   }
-  function next(a, b) {
-    return THEN[a] === b || BACK[a] === b;
-  }
-  function flow(n, i, told) {
-    if (n === cur || piled || open >= 0) return;
-    if (i >= 0) sel = i;
-    setLayout(n);
-    if (told && n === 'word') deep = note('push');
-  }
-  function fold() {
-    if (!BACK[cur] || open >= 0) return;
-    if (deep) {
-      history.back();
-      setTimeout(function () {
-        if (deep) unfold();
-      }, 120);
-    } else unfold();
-  }
-  function unfold() {
-    var f = kb && stage.contains(document.activeElement);
-    deep = false;
-    if (BACK[cur]) flow(BACK[cur]);
-    if (f) focEl(sel).focus({ preventScroll: true });
-  }
+  var due = null; // what comes next, from the next frame on
   /* The sentence written with the projects' names: "I design how people [ ] Etsy, [ ] Instagram…". Each name then turns into its word, where
      it stands. Letters that the two share slide to their new places and the others roll over between them, and the room that a long name
      gives up goes to its work, which opens out of it. The lines, the commas and the size of the type stay as they are. */
@@ -659,7 +600,7 @@
     spell.t = performance.now();
     spell.wait = 900;
     spellSet();
-    if (api.on) api.on(cur, false);
+    if (api.on) api.on(cur);
   }
   // where every letter starts, in ems, and where the last one ends
   function starts(t) {
@@ -858,7 +799,7 @@
     } else {
       i = S.want;
       spellEnd();
-      if (i >= 0) due = function () { flow('word', i, true); };
+      if (i >= 0) due = function () { enterP(i); };
     }
   }
   // a name turns from left to right: its end, at 1, a little after its beginning, at 0
@@ -931,28 +872,6 @@
     }
     spell = null;
   }
-  // where a word's letters are on the page, whatever they are set in
-  function ink(e) {
-    var r = document.createRange();
-    r.selectNodeContents(e);
-    return r.getBoundingClientRect();
-  }
-  // letters travel to another place, or from one, changing size on the way
-  function carry(e, a, back, ms, mid) {
-    var b = ink(e),
-      q = e.getBoundingClientRect(),
-      to = function (a) {
-        var k = a.height / b.height;
-        return 'translate(' + F(a.left - q.left - k * (b.left - q.left)) + 'px,' + F(a.top - q.top - k * (b.top - q.top)) + 'px) scale(' + k.toFixed(4) + ')';
-      };
-    e.style.transformOrigin = '0 0';
-    return e.animate(back ? [{ transform: mid ? to(mid) : 'none' }, { transform: to(a) }] : [{ transform: to(a) }, { transform: 'none' }], {
-      duration: ms || 980,
-      easing: 'cubic-bezier(.5,0,.1,1)',
-      fill: 'both',
-    });
-  }
-
   var LAY = {
     /* Sheets of color standing in a row, seen a little from the left, with a name up the edge of each. The open one has room in front of
        it for its work to step into. On an upright screen they lie one above another instead, with a name along the edge of each, and the
@@ -1280,7 +1199,7 @@
     sentence: {
       q: true,
       enter: function (was) {
-        if (was && was !== 'word' && !RM) spellOn(); // from another layout, it is written in names first
+        if (was && !RM) spellOn(); // from another layout, it is written in names first
       },
       leave: function () {
         spell = null;
@@ -1417,11 +1336,6 @@
           } else {
             artIn(t, i, s.w * 0.06, s.h * 0.07, s.w * 0.88, s.h * 0.86);
             t.aw *= G.pop; // on a phone the pictures lean out of their chips
-            if (i === sel && this.home && now - this.home < 560) {
-              if (now - this.home < 460) t.fa = 0; // its color comes back once it is clear of the letters
-              t.z = 1;
-              setZ(cards[i], 1);
-            }
             if (i === 3 && spell) t.aw *= 0.88 + 0.12 * s.e;
             if (hov >= 0)
               t.o =
@@ -1445,24 +1359,17 @@
         }
         return -1;
       },
-      // the word itself grows; the card beside it opens the project
       tap: function () {
-        var i;
         if (spell) {
-          // a name turns into its word, and then the word grows; anywhere else, they all turn now
-          i = spellAt(P.x, P_y());
+          // a name turns into its word, and then its project opens; anywhere else, they all turn now
+          var i = spellAt(P.x, P_y());
           if (i >= 0) {
             spell.want = i;
             if (!spell.at[i]) spell.at[i] = performance.now();
           } else if (spell.is === 'names') spellGo(performance.now());
           return true;
         }
-        i = this.word(P.x, P_y());
-        if (i >= 0) flow('word', i, true);
-        return i >= 0;
-      },
-      flow: function (i) {
-        return i === sel ? 0 : 430; // the pictures come back with their words, once the big one has made room
+        return false;
       },
       hit: function (x, y) {
         if (spell) return -1;
@@ -1478,479 +1385,6 @@
     /* ---------- the layouts that move ---------- */
     // These run by their own rules rather than by the springs: place() hands back cards marked "hard", which go exactly where it says once
     // they have landed. grab(), pull() and drop() are what a drag does to them; nudge() is what keyboard focus does.
-
-    /* One word of the sentence, grown big enough to take hold of. Pull it and the next word comes up in its place, bringing its work
-       with it and turning the page its color. The words go round, so there is no end to pull against. */
-    word: {
-      free: true,
-      sticky: true,
-      swipe: true,
-      q: true,
-      on: -1,
-      auto: false, // the words change by themselves, one after another and round again, and wait while someone has hold of one
-      p: 0, // where the reel is, in words
-      v: 0,
-      to: 0,
-      r: null,
-      last: {},
-      flow: function () {
-        return 0;
-      },
-      enter: function (was) {
-        this.auto = !RM;
-        this.wait = this.p != null && was === 'sentence' ? 6000 : 3000; // the word that was chosen stays a little longer than the ones that follow
-        this.from = null;
-        if (was === 'sentence' && !RM && G.words) {
-          // out of the sentence it comes, and the words before it go up to the top of the page
-          var mid = this.run && this.r === sel; // called back before it was home: it turns round where it is
-          this.from = { a: ink(mid ? wordV[sel].firstChild : this.mine()), l: mid ? $$('span', wordL).map(ink) : this.lead().map(ink) };
-          this.stop();
-          this.tidy();
-          sent.classList.remove('homing');
-          wordE.classList.add('grow');
-          this.hide([this.mine()].concat(this.lead()));
-          cards.forEach(function (c) {
-            c.o0 = c.s.o.v;
-            c.lx = c.s.nx.v - c.s.x.v;
-            c.ly = c.s.ny.v - c.s.y.v;
-          });
-        }
-        this.p = this.to = this.r = sel;
-        this.v = 0;
-        this.held = null;
-        this.spun = false;
-        this.t = this.born = performance.now();
-        this.say(sel);
-      },
-      // "I design how people", in the sentence: the part of it on the first line. The rest fades, rather than cross it on the way
-      lead: function () {
-        var l = $$('.w', sent).slice(0, 4);
-        return l.filter(function (e) {
-          return e.parentNode === l[0].parentNode;
-        });
-      },
-      // the words at the top of the page, on their way there or back
-      top: function (at, back, ms, mid) {
-        return $$('span', wordL).map(function (e, i) {
-          return at[i]
-            ? carry(e, at[i], back, ms, mid && mid[i])
-            : e.animate(back ? [{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], {
-                duration: ms,
-                fill: 'both',
-              });
-        });
-      },
-      stop: function () {
-        (this.run || []).forEach(function (a) {
-          a.cancel();
-        });
-        this.run = null;
-        clearTimeout(this.cw);
-      },
-      mine: function () {
-        return $('a', words[sel]);
-      },
-      hide: function (l) {
-        this.hid = l;
-        l.forEach(function (e) {
-          e.classList.add('took');
-        });
-      },
-      // when the letters have arrived
-      tidy: function () {
-        clearTimeout(this.tw);
-        wordE.classList.remove('grow');
-        (this.hid || []).forEach(function (e) {
-          e.style.setProperty('transition', 'none', 'important'); // the same letters in the same place: nothing to see
-          e.classList.remove('took');
-          void e.offsetWidth;
-          e.style.transition = '';
-        });
-        this.hid = null;
-      },
-      still: function (ms) {
-        var self = this;
-        clearTimeout(this.tw);
-        this.tw = setTimeout(function () {
-          self.tidy();
-          clearTimeout(self.cw);
-          self.cw = setTimeout(function () {
-            self.stop();
-          }, 320);
-        }, ms);
-      },
-      // and back into it, to the very place it came from
-      left: function (n) {
-        var self = this,
-          v = wordV[this.r].firstChild;
-        if (n !== 'sentence' || RM) {
-          this.stop();
-          this.tidy();
-          return;
-        }
-        var mid = this.run && ink(v),
-          midL = this.run && $$('span', wordL).map(ink);
-        this.stop();
-        this.tidy();
-        // the rest of the sentence comes in where it stands, once the word has made room for it
-        sent.classList.add('homing', 'primed');
-        void sent.offsetWidth;
-        sent.classList.remove('primed');
-        clearTimeout(this.bw);
-        this.bw = setTimeout(function () {
-          sent.classList.remove('homing');
-        }, 1300);
-        LAY.sentence.home = performance.now();
-        wordE.classList.add('grow');
-        this.hide([this.mine()].concat(this.lead()));
-        wordV.forEach(function (e, i) {
-          if (i !== self.r) e.style.visibility = 'hidden';
-          e.last = {};
-        });
-        this.run = [carry(v, ink(this.mine()), true, 860, mid)].concat(this.top(this.lead().map(ink), true, 860, midL));
-        this.still(880);
-        // its picture goes with it; the others are waiting in the line
-        var T = LAY.sentence.place();
-        cards.forEach(function (c) {
-          if (c.i >= N || c.i === sel) return;
-          jump(c, T[c.i]);
-          c.s.o.v = 0;
-          c.T = Object.assign({}, T[c.i], { o: 0 });
-        });
-      },
-      leave: function (n) {
-        // only the word in front hands its name on
-        cards.forEach(function (c) {
-          if (c.i < N && (c.i !== sel || n === 'sentence')) c.s.no.v = 0;
-        });
-        wordL.classList.remove('h');
-        this.on = -1;
-        say(-1);
-      },
-      geo: function () {
-        var W = V.W,
-          H = V.H,
-          m = V.m,
-          ph = V.phone,
-          mid = !V.wide, // the work goes under the word
-          low = beside(true),
-          y0 = ph ? V.top + 58 : V.top + 2,
-          ls = mid ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, 44, W * 0.062),
-          yl = y0 + ls * 1.06, // the foot of the line
-          cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.05, 34, 64),
-          big = W > 2100,
-          bare = (W - 2 * m) / N < 96, // no room for the projects' names in the row
-          rh = bare ? 34 : big ? 82 : 66,
-          rt = low - (ph ? 12 : 20) - rh, // the row of words
-          ch = mid ? cs * 1.24 : 0,
-          self = this;
-        if (this.r == null) this.enter();
-        gc.font = 'italic 100px "Instrument Serif", ui-serif, Georgia, serif';
-        if ('letterSpacing' in gc) gc.letterSpacing = '-4px';
-        G = { low: low, mid: mid, ls: ls, cs: cs, rt: rt, rh: rh, x: [], w: [], at: [], fs: [] };
-        G.cw = W - 2 * m;
-        wordL.style.cssText = 'left:' + (m - ls * 0.03) + 'px;top:' + y0 + 'px;font-size:' + ls + 'px';
-        wordR.className = 'word__row' + (bare ? ' bare' : '');
-        wordR.style.cssText =
-          'left:' +
-          m +
-          'px;width:' +
-          G.cw +
-          'px;top:' +
-          rt +
-          'px;height:' +
-          rh +
-          'px;--rs:' +
-          (bare ? clamp(W * 0.043, 14, 20) : big ? 34 : 26) +
-          'px;--rn:' +
-          (big ? 20 : 16) +
-          'px';
-        G.cy = mid ? rt - ch - (ph ? 10 : 18) : rt;
-        wordC.className = 'word__cap mid';
-        wordC.style.cssText = mid ? 'left:' + m + 'px;width:' + G.cw + 'px;font-size:' + (ph ? 16 : 20) + 'px;--cs:' + cs + 'px' : 'display:none';
-        G.yl = yl;
-        G.lw = wordL.offsetWidth;
-        this.say(this.r);
-        // the word and its work fill the page between them, whichever word it is
-        var gap = clamp(H * 0.012, 6, 18),
-          room = G.cy - yl - gap,
-          top = mid ? 0 : y0 + ls * 0.3,
-          max = mid ? room * (ph ? 0.44 : 0.46) : (room - 12) / 0.99;
-        D.slice(0, N).forEach(function (d, i) {
-          var b = gc.measureText(d.v + '.'),
-            wd = b.width / 100,
-            lap = i === 3 ? -0.02 : 0.22, // how far the work may stand in over the end of the word; Spotify's low corner would cover the period
-            tall = G.cy - top - (mid ? 0 : 26),
-            aw = mid ? 0 : Math.min(W * 0.43, tall * 0.94 * ratio[i], tall * 1.25);
-          G.fs[i] = mid ? Math.min(max, (W - 2 * m) / wd) : Math.min(max, (W - 2 * m - aw) / (wd - lap));
-          G.w[i] = wd * G.fs[i];
-          G.x[i] = Math.max(m - G.fs[i] * 0.02, (b.actualBoundingBoxLeft / 100) * G.fs[i] + (ph ? 5 : 8)); // the tail of a p stays on the page
-          G.at[i] = { w: aw, h: aw / ratio[i], x: W - m - aw / 2 - Math.max(0, W - 2 * m - aw - (wd - lap) * G.fs[i]) * 0.22 };
-        });
-        G.fm = Math.max.apply(null, G.fs);
-        G.yb = yl + gap + G.fm * 0.75;
-        G.L = G.fm * 0.94; // from one word to the next
-        G.wt = yl - ls * 0.18;
-        G.wh = (mid ? G.yb + G.fm * 0.72 : rt - 4) - G.wt;
-        D.slice(0, N).forEach(function (d, i) {
-          var a = G.at[i];
-          if (mid) {
-            var t0 = G.yb + G.fm * (ph ? 0.02 : 0),
-              tall = G.cy - (ph ? 8 : 16) - t0;
-            a.w = Math.min(W * 0.94, tall * 1.02 * ratio[i]);
-            a.h = a.w / ratio[i];
-            a.x = W / 2;
-            a.y = t0 + tall / 2;
-          } else a.y = Math.min(rt - 34 - a.h / 2, top + (rt - top) * 0.52);
-          wordV[i].style.left = G.x[i] + 'px';
-          wordV[i].style.fontSize = F(G.fs[i]) + 'px';
-        });
-        wordW.style.cssText = 'top:' + G.wt + 'px;height:' + G.wh + 'px;--f1:' + (yl + gap - G.wt) + 'px;--f2:' + (mid ? G.fm * 0.3 : 24) + 'px';
-        self.at = null;
-      },
-      say: function (i) {
-        wordC.firstChild.firstChild.textContent = D[i].n;
-        wordC.lastChild.textContent = D[i].c;
-        wordC.classList.remove(this.sk);
-        wordC.classList.add((this.sk = 'c-' + D[i].k));
-        wordT.forEach(function (e, j) {
-          e.classList.toggle('on', j === i);
-        });
-        this.on = i;
-        say(-1);
-      },
-      // the word in the row that is under a point
-      // the line at the top, which puts the word back in its sentence
-      line: function (x, y) {
-        return y > G.yl - G.ls * 1.1 && y < G.yl + 4 && x > V.m - 6 && x < V.m + G.lw + 10;
-      },
-      cell: function (x, y) {
-        return y > G.rt - 6 && y < G.rt + G.rh + 4 && x > V.m && x < V.W - V.m ? Math.floor(((x - V.m) / G.cw) * N) : -1;
-      },
-      mod: function (i) {
-        return ((Math.round(i) % N) + N) % N;
-      },
-      place: function (now) {
-        var dt = clamp((now - (this.n || now)) / 1000, 0, 0.034),
-          lx = RM ? 0 : P.lx - 0.5,
-          ly = RM ? 0 : P.ly - 0.5,
-          out = [],
-          i;
-        this.n = now;
-        if ((hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled || Math.abs(this.p - this.to) > 0.02) this.t = now;
-        if (this.auto && now - this.t > this.wait) {
-          this.wait = 3000;
-          if (hov >= 0) setHov(-1, true);
-          this.to += 1;
-          this.t = now;
-        }
-        if (!this.held) {
-          if (RM) {
-            this.p = this.to;
-            this.v = 0;
-          } else {
-            var k = this.spun ? 16 : 74,
-              c = this.spun ? 7.6 : 15.8;
-            for (i = 0; i < 4; i++) {
-              this.v += (k * (this.to - this.p) - c * this.v) * (dt / 4);
-              this.p += this.v * (dt / 4);
-            }
-            if (Math.abs(this.to - this.p) < 0.0004 && Math.abs(this.v) < 0.004) {
-              // home; and the count starts again from the first turn of the reel
-              this.p = this.to = this.mod(this.to);
-              this.v = 0;
-              this.spun = false;
-            }
-          }
-        }
-        var r = this.mod(this.p);
-        if (r !== this.r) {
-          this.r = r;
-          this.say(r);
-          if (open < 0) {
-            this.own = true;
-            pick(r);
-            this.own = false;
-            if (!away(now) && !P.touch && !down && !kb) setHov(hit()); // the page moved, not the pointer
-          }
-        }
-        for (i = 0; i < N; i++) {
-          var a = G.at[i],
-            d = i - this.p;
-          d = clamp(d - Math.round(d / N) * N, -1.25, 1.25);
-          var f = Math.abs(d),
-            z = 1 - 0.14 * f,
-            t = T0({
-              x: a.x - lx * 22,
-              y: a.y + d * G.L * (V.phone ? 1.5 : 1.05) - ly * 12 + (RM ? 0 : Math.sin(now / 1100) * 4),
-              w: a.w * z,
-              h: a.h * z,
-              fa: 0,
-              z: 12 - Math.round(f * 4),
-              rad: 20,
-              tilt: 0.7,
-              ar: d * 5,
-              att: 0,
-              o: G.mid ? clamp((1 - f) * 4.4 - 2.1, 0, 1) : clamp((1 - f) * 2.8 - 0.62, 0, 1), // under the word, one leaves before the next arrives
-              hard: true,
-              now: true,
-            });
-          artIn(t, i, 0, 0, t.w, t.h);
-          t.nx = V.m;
-          t.ny = G.cy;
-          t.ns = G.cs;
-          var gone = now - this.born;
-          if (f >= 1 && gone < 700 && cards[i].s && cards[i].T) {
-            // on the way in, the rest are gone at once, where they stand
-            HARD.concat('ar', 'fa').forEach(function (k) {
-              t[k] = cards[i].s[k].v;
-            });
-            t.hard = false;
-            cards[i].s.o.v = t.o = (cards[i].o0 || 0) * (1 - ease2(clamp(gone / 170, 0, 1)));
-          } else if (cards[i].lx != null && gone < 700 && i === sel) {
-            // and the card's label leaves with the card
-            t.nx = cards[i].s.nx.v = cards[i].s.x.v + cards[i].lx;
-            t.ny = cards[i].s.ny.v = cards[i].s.y.v + cards[i].ly;
-            t.hard = gone > 500;
-            if (gone < 640) {
-              t.z = 1; // behind the letters until they have gone by
-              setZ(cards[i], 1);
-            }
-          }
-          out.push(t);
-        }
-        // the open project says its name where it lands; the one under the word just goes
-        if (open >= 0 && this.was !== open && open < N) cards[open].s.no.v = 0;
-        this.was = open;
-        return out;
-      },
-      after: function () {
-        var now = this.n,
-          self = this,
-          near = Math.round(this.p),
-          f = this.p - near;
-        put(this, 'd', wordR, '--p', this.auto ? F(clamp(((now - this.t) / this.wait) * 100, 0, 100)) + '%' : '100%');
-        cards.forEach(function (c) {
-          if (c.i < N) flag('mu' + c.i, c.el, 'mute', c.i !== open);
-        });
-        flag('ow', stage, 'on-word', this.over(P.x, P_y()) && hov >= 0);
-        if (this.at === this.p) return;
-        this.at = this.p;
-        wordV.forEach(function (e, i) {
-          e.last = e.last || {};
-          var d = i - self.p;
-          d -= Math.round(d / N) * N;
-          var a = Math.abs(d);
-          put(e, 'v', e, 'visibility', a < 1 ? 'inherit' : 'hidden');
-          if (a >= 1) return;
-          put(e, 't', e, 'transform', 'translate3d(0,' + F(G.yb - G.wt - G.fs[i] * 0.84 + d * G.L) + 'px,0)');
-          put(e, 'o', e, 'opacity', F(a <= 0.5 ? 1 : clamp(Math.abs(f) * 7, 0, 1) * (d < 0 ? 1.3 - a * 0.6 : 1)));
-        });
-        if (this.from) {
-          var g = this.from,
-            v = wordV[this.r].firstChild;
-          this.from = null;
-          this.run = [carry(v, g.a)].concat(this.top(g.l, false, 980));
-          this.still(1000);
-        }
-        put(this, 'co', wordC, 'opacity', F(clamp(1 - Math.abs(f) * 5, 0, 1)));
-        put(this, 'ct', wordC, 'transform', 'translate3d(0,' + F(G.cy - f * G.L * 0.4) + 'px,0)');
-        if (open < 0) mood();
-      },
-      // is this on the word itself, where a finger pulls rather than scrolls?
-      over: function (x, y) {
-        return this.r != null && G.x && x < G.x[this.r] + G.w[this.r] && y > G.yb - G.fs[this.r] * 0.8 && y < G.yb + G.fs[this.r] * 0.24;
-      },
-      press: function (e) {
-        return e.pointerType === 'touch' && sy < V.H * 0.05 && this.over(P.x, P_y());
-      },
-      hit: function (x, y) {
-        var c = cards[this.r].s,
-          art = Math.abs(x - c.x.v) < c.w.v * 0.46 && Math.abs(y - c.y.v) < c.h.v * 0.46;
-        var k = this.cell(x, y);
-        wordL.classList.toggle('h', this.line(x, y) && !P.touch);
-        if (this.line(x, y)) return -2;
-        wordT.forEach(function (e, j) {
-          e.classList.toggle('h', j === k && !P.touch);
-        });
-        return k >= 0 ? -2 : art || this.over(x, y) || (G.mid && x > V.m && x < V.m + G.cw && y > G.cy && y < G.rt - 6) ? this.r : -1;
-      },
-      tap: function () {
-        if (open < 0 && this.line(P.x, P_y())) {
-          fold();
-          return true;
-        }
-        // a word in the row brings itself up, the short way round
-        var k = open < 0 ? this.cell(P.x, P_y()) : -1,
-          d;
-        if (k < 0) return false;
-        this.spun = false;
-        d = k - this.mod(this.to);
-        this.to = Math.round(this.to) + d - Math.round(d / N) * N;
-        return true;
-      },
-      grab: function () {
-        this.spun = false;
-        this.held = {
-          p: this.p,
-          x: P.x,
-          y: P.cy,
-          side: Math.abs(P.x - down.x) > Math.abs(P.cy - down.y) * 1.2, // a pull to the side turns it too
-          lp: this.p,
-          lt: performance.now(),
-          v: 0,
-        };
-      },
-      pull: function () {
-        var h = this.held,
-          n = performance.now();
-        this.p = h.p - (h.side ? (P.x - h.x) / (V.W * (V.phone ? 0.62 : 0.4)) : (P.cy - h.y) / G.L);
-        if (n > h.lt) h.v = h.v * 0.45 + ((this.p - h.lp) / ((n - h.lt) / 1000)) * 0.55;
-        h.lp = this.p;
-        h.lt = n;
-      },
-      drop: function () {
-        var h = this.held,
-          from = Math.round(h.p),
-          moved = this.p - h.p,
-          v = performance.now() - h.lt > 90 ? 0 : clamp(h.v, -7, 7),
-          to = Math.round(this.p + v * 0.2);
-        if (to === from && Math.abs(moved) > 0.12 && v * moved >= 0) to += moved < 0 ? -1 : 1; // a small pull is enough
-        this.to = clamp(to, from - 3, from + 3);
-        this.v = v;
-        this.held = null;
-      },
-      picked: function (now) {
-        if (this.own) return;
-        var d = sel - this.mod(this.to);
-        this.to = Math.round(this.to) + d - Math.round(d / N) * N;
-        if (now) {
-          this.p = this.to;
-          this.v = 0;
-          this.r = sel;
-          this.say(sel);
-        }
-      },
-      keys: function (d) {
-        this.spun = false;
-        this.to = Math.round(this.to) + d;
-        onto(this.mod(this.to));
-      },
-      key: function (e) {
-        // up and down as well, for someone already going through them by keyboard
-        var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-        if (!d || !kb || panel || e.metaKey || e.ctrlKey || e.altKey || !document.activeElement.classList.contains('card')) return false;
-        e.preventDefault();
-        this.keys(d);
-        return true;
-      },
-      again: function () {
-        // once round, through all eight
-        this.auto = !RM;
-        this.spun = true;
-        this.to = Math.round(this.to) + N;
-      },
-    },
 
     /* A design file to work in. Everything on the paper can be picked up, moved and resized, the line and the intro too, and a drag on
        bare paper draws a new box to write in. Things line up with each other as they pass, stay on the page, and are kept for the visit. */
@@ -3365,6 +2799,9 @@
       busy: busy,
       onto: onto,
       setHov: setHov,
+      ask: function () {
+        say(-1);
+      },
       hit: hit,
       P_y: P_y,
       V: function () {
@@ -3960,11 +3397,10 @@
     going = i + 1;
     body.classList.add('is-going');
     if (api.going) api.going(true);
-    if (pushed || deep) {
-      // first the steps that opening it made (a word of the sentence, then its project) are taken back, so that from its page Back is one step, to Home
+    if (pushed) {
+      // first the step that opening it made is taken back, so that from its page Back is one step, to Home
       quiet = true;
-      history.go(-(+!!pushed + +!!deep));
-      deep = false;
+      history.back();
     }
     (function wait() {
       var t = performance.now() - t0,
@@ -4551,8 +3987,7 @@
     if (due) {
       var d = due;
       due = null;
-      if (typeof d === 'function') d();
-      else if (next(cur, d)) flow(d);
+      d();
     }
     P.lx += ((P.on ? P.x / V.W : 0.5) - P.lx) * e7;
     P.ly += ((P.on ? P.cy / V.vh : 0.5) - P.ly) * e7;
@@ -4581,7 +4016,7 @@
               ? step(c.s.st, dt, 260, 17)
               : q === 'no' && c.s.no.t < 0.5
                 ? step(c.s.no, dt, 640, 50)
-                : step(c.s[q], dt, FAST[q] ? 190 : cur === 'word' && (q === 'fa' || q === 'sh') ? 420 : k, FAST[q] ? 30 : cur === 'word' && (q === 'fa' || q === 'sh') ? 41 : cc);
+                : step(c.s[q], dt, FAST[q] ? 190 : k, FAST[q] ? 30 : cc);
         });
       render(c, now);
       if (c.i >= N) return;
@@ -4773,7 +4208,6 @@
     pushed = false;
     if (quiet) return void (quiet = false);
     if (open >= 0) closeNow();
-    else if (deep) unfold();
   });
   function choose(i) {
     if (i === open || open < 0) return;
@@ -4858,10 +4292,6 @@
     if (LAY[cur].joins) return;
     if (LAY[cur].again && !first) {
       LAY[cur].again();
-      return;
-    }
-    if (BACK[cur] && !first) {
-      fold();
       return;
     }
     piled = true;
@@ -4961,7 +4391,7 @@
       body.classList.toggle('is-' + l, l === cur);
     });
     if (cur !== 'canvas') stage.style.cursor = '';
-    if (api.on) api.on(BACK[cur] || cur, !!BACK[cur]);
+    if (api.on) api.on(cur);
     if (open < 0) mood();
   }
   function setLayout(n, cut) {
@@ -5032,7 +4462,7 @@
         dealOut(50);
       }, 480);
     } else {
-      var to = LAY[n].flow && (next(was, n) || LAY[n].hand),
+      var to = LAY[n].flow && LAY[n].hand,
         by = function (c) {
           return LAY[n].all || c.i < N;
         };
@@ -5173,11 +4603,7 @@
     if (e.detail === 0 && a) {
       kb = true;
       var f = +a.dataset.i;
-      if (cur === 'sentence' && f < N && sy < V.H * 0.05) {
-        flow('word', f, true);
-        cur === 'word' ? onto(f) : cards[f].el.focus({ preventScroll: true });
-        live.textContent = D[f].n + ' is in front. Press Return again to open it.';
-      } else enterP(f);
+      enterP(f);
       return;
     }
     pt(e);
@@ -5185,10 +4611,7 @@
       touch = performance.now() - lastTouch < 900;
     if (i === -2) i = sel;
     if (sy < V.H * 0.05 && LAY[cur].tap && LAY[cur].tap(touch)) return;
-    if (i < 0) {
-      if (e.detail && performance.now() > soften - 900 && sy < V.H * 0.05) fold(); // a press on the page itself puts things back
-      return;
-    }
+    if (i < 0) return;
     if (prog(0) < 0.05 && i < N && i !== sel && LAY[cur].taps && (touch || V.phone)) {
       pick(i);
       return;
@@ -5278,7 +4701,7 @@
       else appB[(appB.indexOf(document.activeElement) + (d || (k === 'ArrowDown' ? 2 : -2)) + N) % N].focus();
     } else if (k === 'Escape') {
       kb = true;
-      open >= 0 ? closeP() : fold();
+      if (open >= 0) closeP();
     } else if (d) {
       e.preventDefault();
       if (open >= 0) choose((open + d + N) % N);
@@ -5445,7 +4868,7 @@
     },
     show: function (n, shuffled) {
       kb = false; // the keyboard, if it was in here, is on the menu now
-      if (n === 'sentence' && cur !== 'word') {
+      if (n === 'sentence') {
         // again, from the beginning: its words are names once more
         if (cur === 'sentence' && open < 0) return spellBack();
       }
@@ -5467,11 +4890,13 @@
         setLayout(n, 'guides');
         return LAY.canvas.sweep(was);
       }
-      BACK[cur] === n ? fold() : setLayout(n, shuffled);
+      setLayout(n, shuffled);
     },
-    // A word chosen on Home itself. This page takes over exactly as Home stands: the other words dimmed if one
+    // a word on Home itself is pointed at, or being pressed: what its project's page needs is fetched
+    prep: prep,
+    // A word chosen on Home itself: its project opens. This page takes over exactly as Home stands: the other words dimmed if one
     // was pointed at, and that one's card (`at`) wherever it had got to on its way out.
-    grow: function (i, at, keys) {
+    enter: function (i, at) {
       if (at && !V.phone && !RM && cur === 'sentence') {
         var shut = LAY.sentence.place()[i],
           T;
@@ -5486,11 +4911,11 @@
           KEYS.forEach(function (k) {
             c.s[k].v = shut[k] + (T[i][k] - shut[k]) * e;
           });
-          ['x', 'y', 'w', 'h'].forEach(function (k) {
-            c.s[k].v = at[k];
-          });
           c.s.no.v = c.s.mo.v = 0;
         }
+        ['x', 'y', 'w', 'h'].forEach(function (k) {
+          c.s[k].v = at[k];
+        });
         sent.classList.add('primed');
         lit(performance.now());
         voice.classList.add('primed');
@@ -5500,12 +4925,7 @@
         void sent.offsetWidth;
         sent.classList.remove('primed');
       }
-      flow('word', i, true);
-      if (keys) {
-        kb = true;
-        onto(i);
-        live.textContent = D[i].n + ' is in front. Press Return again to open it.';
-      }
+      enterP(i);
     },
     // Back from project i, whose picture stands at r in the window: its card waits right there, and nothing else is on the page yet
     // landed: it has closed into its own card already, so there it is
