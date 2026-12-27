@@ -2063,6 +2063,9 @@ body:not(.is-word) .word__cap > *,
   opacity: 0;
   transition-duration: 0.2s;
 }
+.is-going .scene {
+  transition-duration: 0.09s; /* the picture lifts off at once, and must not leave itself behind */
+}
 .is-solo .voice {
   z-index: 41;
 }
@@ -2960,6 +2963,39 @@ html[data-theme="dark"] {
 }
 .is-going :is(.card, .scene) {
   pointer-events: none;
+}
+
+/* The project's own cover, inside its card while that grows (leaf.js): over the card, under the two bars */
+.leaf {
+  position: fixed;
+  z-index: 73;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: none;
+  color-scheme: normal;
+  pointer-events: none;
+  visibility: hidden;
+}
+.leaf.is-on {
+  visibility: visible;
+}
+.leaf-pic {
+  position: fixed;
+  z-index: 74;
+  max-width: none;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.leaf-pic img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
 }
 
 /* A phone on its side: the little height there is goes to the work, so the lines over Gallery wait for a taller screen */

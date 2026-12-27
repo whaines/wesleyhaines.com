@@ -1181,7 +1181,9 @@ window.homeScenes = function (E) {
         }
         if (!this.lit) {
           // the first time: once the picture has come to rest where it is drawn
-          if (E.piled() || t < this.at || !this.need(this.from)) return;
+          if (E.piled()) return;
+          var ready = this.need(this.from); // asked for before it is time, so that it is there when it is
+          if (t < this.at || !ready) return;
           this.lit = t;
           this.t = t;
           lastDraw = '';

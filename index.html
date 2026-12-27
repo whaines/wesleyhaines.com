@@ -63,6 +63,33 @@
       if (!root.classList.contains('has-views') && !root.classList.contains('views-wait')) root.classList.add('say-away');
       b.el = i; b.t0 = performance.now(); return b;
     };
+    // The opening in reverse: the project's page closes into the card it came out of, whose place was noted on the way in (homeSpot; home-views.js and
+    // shuffle.js). The page itself is the browser's picture of it, over this one; the card and the work's picture are here (.folds in shuffle.css).
+    var fold = function (b) {
+      var p = null; try { p = JSON.parse(ss('homeSpot')); } catch (e) {}
+      var here = root.classList.contains('has-views') || root.classList.contains('views-wait') ? view : 'sentence', W = innerWidth, H = innerHeight;
+      if (window.homeCur) here = homeCur();
+      if (!p || p.k !== b.k || p.v !== here || Math.abs(p.W - W) > 2 || Math.abs(p.H - H) > 2) return;
+      b.el.classList.remove('carry--late');
+      var E = 'cubic-bezier(.45,0,.1,1)', ms = p.c ? 680 : 560, r = b.r, a = p.a, c = p.c, end = { transform: 'translate(' + (a.x - r.x) + 'px,' + (a.y - r.y) + 'px) scale(' + a.w / r.w + ')', opacity: 1 }, all = [], cut;
+      if (b.el.classList.contains('carry--in')) {   // its picture wasn't on the page it left: it comes up inside the card
+        b.el.classList.remove('carry--in');
+        all.push(b.el.animate([{ transform: 'translate(' + (a.x - r.x) + 'px,' + (a.y - r.y) + 'px) scale(' + a.w / r.w * 1.18 + ')', opacity: 0, offset: 0 }, { transform: 'translate(' + (a.x - r.x) + 'px,' + (a.y - r.y) + 'px) scale(' + a.w / r.w * 1.12 + ')', opacity: 0, offset: .3 }, end], { duration: ms, easing: 'ease-out', fill: 'both' }));
+      } else all.push(b.el.animate([{ transform: 'none', opacity: 1 }, end], { duration: ms, easing: E, fill: 'both' }));
+      if (c) {
+        var d = b.card = document.createElement('div'), chip = document.querySelector('.say__link[href="' + b.k + '"] .say__chip');
+        cut = 'inset(' + [c.y, W - c.x - c.w, H - c.y - c.h, c.x].map(function (v) { return v.toFixed(1) + 'px'; }).join(' ') + ' round ' + c.r + 'px)';
+        d.className = 'carry carry-card'; d.style.background = p.th !== root.dataset.theme && chip ? getComputedStyle(chip).backgroundColor : c.c;
+        document.body.insertBefore(d, b.el);
+        all.push(d.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: cut }], { duration: ms, easing: E, fill: 'both' }));
+        root.style.setProperty('--fold', cut);
+      }
+      all.forEach(function (x) { x.pause(); });
+      b.down = Promise.all(all.map(function (x) { return x.finished; }));
+      b.to = a; b.el.style.viewTransitionName = 'carry';
+      root.classList.add('folds'); root.classList.toggle('folds--in', !!c);
+      return function () { all.forEach(function (x) { x.play(); }); dispatchEvent(new Event('home:fold')); };
+    };
     if (!play) window.homeBack = carry();
     if (!play) {   // the first look at this page waits until it is all there, with the picture that came along, where the browser can
       var wait = document.createElement('link'); wait.rel = 'expect'; wait.href = '#home-ends'; wait.setAttribute('blocking', 'render'); document.head.appendChild(wait);
@@ -81,9 +108,10 @@
         root.classList.add('home-late'); addEventListener('home:ready', on, { once: true }); setTimeout(on, 700); e.viewTransition.finished.then(off, off);
       }
       else if (window.homeBack) {   // or until the picture that came along and the two bars are drawn, so none of them thins out on the way
-        var go = function () { root.classList.add('home-on'); }, end = function () { root.classList.remove('home-late', 'home-on'); };
+        var still = !root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches, folds = still ? null : fold(window.homeBack), gone = 0;
+        var go = function () { if (gone++) return; root.classList.add('home-on'); if (folds) folds(); }, end = function () { root.classList.remove('home-late', 'home-on', 'folds', 'folds--in'); };
         var need = [window.homeBack.el].concat([].slice.call(document.querySelectorAll('.sitenav img, .home-me img, .home-theme img')).filter(function (i) { return i.getClientRects().length; }));
-        root.classList.add('home-late'); setTimeout(go, 500); e.viewTransition.finished.then(end, end);
+        root.classList.add('home-late'); setTimeout(go, folds ? 320 : 500); e.viewTransition.finished.then(end, end);
         Promise.all(need.map(function (i) { return i.decode ? i.decode().catch(function () {}) : 0; })).then(function () { requestAnimationFrame(function () { requestAnimationFrame(go); }); });
       }
       e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do

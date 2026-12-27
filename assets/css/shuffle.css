@@ -242,6 +242,53 @@
 .comes-back::view-transition-new(root) {
   animation: page-in 0.42s ease both;
 }
+/* Where the card it came out of is known, the opening runs backwards: the project's page closes into that card (fold() in index.html) */
+.carry-card {
+  inset: 0;
+}
+.folds.folds::view-transition-group(root) {
+  animation-duration: 0.68s;
+}
+.folds.folds::view-transition-new(root) {
+  animation: none;
+}
+.folds.folds::view-transition-old(root) {
+  z-index: 1;
+  mix-blend-mode: normal;
+  animation: fold-fade 0.4s ease both paused;
+}
+.folds--in.folds::view-transition-old(root) {
+  animation:
+    fold-in 0.68s cubic-bezier(0.45, 0, 0.1, 1) both paused,
+    fold-fade 0.36s ease 0.06s both paused;
+}
+.folds.home-on::view-transition-old(root) {
+  animation-play-state: running;
+}
+.folds::view-transition-group(carry),
+.folds::view-transition-new(carry) {
+  animation: none;
+}
+.folds::view-transition-group(left),
+.folds::view-transition-old(left) {
+  animation: none;
+}
+.folds.home-on::view-transition-group(left) {
+  display: none; /* the one on this page has taken its place */
+}
+@keyframes fold-in {
+  from {
+    clip-path: inset(0px 0px 0px 0px round 0px);
+  }
+  to {
+    clip-path: var(--fold);
+  }
+}
+@keyframes fold-fade {
+  to {
+    opacity: 0;
+  }
+}
 .comes-back.views-wait .home > .sitenav {
   visibility: visible !important; /* the menu is on both pages, in the same place */
 }
