@@ -196,7 +196,7 @@ window.Leaf = (function () {
       };
       tick();
       f.classList.add('is-on');
-      [].forEach.call(d.querySelectorAll('.bg, .cover .swoosh'), function (e) {
+      [].forEach.call(d.querySelectorAll('.bg'), function (e) {
         e.animate([{ opacity: 0 }, { opacity: getComputedStyle(e).opacity }], { duration: 440, easing: 'ease', fill: 'backwards' });
       });
       words.forEach(function (e, i) {
