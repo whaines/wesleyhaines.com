@@ -10,7 +10,7 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | | `home-views.html`: Home's other layouts, opened over Home by the shuffle button. Not a page to visit |
 | `/instagram`, `/duolingo`, `/spotify`, `/nike` | full case studies, told in scenes |
 | `/etsy`, `/capitalone`, `/google`, `/playstation` | project pages: the case studies' cover and ending around a shorter page |
-| `/me` | About |
+| `/me` | About. Where Wes is from holds still while its words fill in with the scroll, and a picture of each city blooms out of its emoji (`data-cities` in `site.js`) |
 | `/cv` | CV |
 | `/working-together` | how working together goes: one card grows through three programs as you scroll. Opened from the line on Canvas, and from About, under the service tiles |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
