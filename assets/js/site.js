@@ -1266,3 +1266,70 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
   nav.addEventListener('pointermove', function (e) { if (on && e.pointerType !== 'touch') aim(e.clientX, e.clientY); }, { passive: true });
   nav.addEventListener('pointerleave', hide);
 })();
+
+/* About: where Wes is from. The page holds still while the sentence fills in with the scroll, and each city's picture blooms out of its own emoji
+   as its word is reached (and folds back into it on the way up). The pictures go around the sentence, clockwise, wherever there is room */
+(function () {
+  var box = document.querySelector('[data-cities]');
+  if (!box) return;
+  var stage = box.firstElementChild, line = stage.firstElementChild, pics = stage.querySelectorAll('.me-from__pic'), words = box.querySelectorAll('.me-from__w');
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)'), at = [], total = 0, asked = 0, cities = [];
+  words.forEach(function (w, i) {
+    at[i] = total;
+    total += w.dataset.city ? 3.4 : 1;   // a city gets a moment to itself
+    if (w.dataset.city) cities.push([w, stage.querySelector('.me-from__pic--' + w.dataset.city)]);
+  });
+  function place() {
+    box.classList.add('is-set');
+    box.classList.toggle('is-held', !still.matches);
+    var s = stage.getBoundingClientRect(), W = s.width, H = s.height, R = document.createRange();
+    R.selectNodeContents(line);
+    var t = R.getBoundingClientRect(), wide = W >= 800;
+    t = { l: t.left - s.left, r: t.right - s.left, t: t.top - s.top, b: t.bottom - s.top };
+    var edge = wide ? Math.max(32, W * .035) : 18, top = H < 560 ? 56 : wide ? 98 : 88, foot = H < 560 ? 62 : wide ? 102 : 108, gap = 22;
+    var up = t.t - gap - top, down = H - foot - gap - t.b, side = Math.min(t.l, W - t.r) - gap * 1.9 - edge;
+    // the wide pictures go over and under the sentence
+    function land(room) { return Math.max(0, Math.min(room, W * (wide ? .24 : .34), wide ? 460 : 260)); }
+    // the tall ones stand beside it when there is room, and share the row over or under it when there isn't
+    var beside = side > 150, tall = beside ? Math.min(side * 1.5, H * .5, 560) : 0;
+    function put(k, x, y, w, h) {
+      var p = cities[k][1], e = cities[k][0].querySelector('.me-from__e').getBoundingClientRect();
+      p.style.cssText = (h < 56 ? 'visibility:hidden;' : '') + '--x:' + x.toFixed(1) + 'px;--y:' + y.toFixed(1) + 'px;--w:' + w.toFixed(1) + 'px;--h:' + h.toFixed(1) + 'px;--fx:' +
+        (e.left + e.width / 2 - s.left - x - w / 2).toFixed(1) + 'px;--fy:' + (e.top + e.height / 2 - s.top - y - h / 2).toFixed(1) + 'px';
+    }
+    if (H < 560 && W > H) {   // a phone on its side: two on the left, two on the right
+      var c = Math.min(side, 190, (H - 104) / 2.02), d = c * .66, y1 = 66, l = Math.max(edge, (t.l - gap - c) / 2);
+      put(0, l, y1, c, c / 1.5);
+      put(3, l + c * .1, y1 + c / 1.5 + 16, d, d * 1.5);
+      put(1, W - l - c * .1 - d, y1, d, d * 1.5);
+      put(2, W - l - c, y1 + d * 1.5 + 16, c, c / 1.5);
+      return paint();
+    }
+    var a = land(up), b = land(down), ta = beside ? tall : Math.max(0, Math.min(up, W * .52, 360)), tb = beside ? tall : Math.max(0, Math.min(down, W * .52, 360));
+    var sx = beside ? edge + W * .055 : edge;
+    put(0, sx, top + (up - a) * (beside ? .5 : .62), a * 1.5, a);
+    put(1, W - edge - ta / 1.5, beside ? Math.max(top, H * .4 - ta * .62) : top + (up - ta) * .5, ta / 1.5, ta);
+    put(2, W - sx - b * 1.5, H - foot - b - (down - b) * (beside ? .5 : .62), b * 1.5, b);
+    put(3, edge, beside ? Math.min(H - foot - tb, H * .56 - tb * .3) : H - foot - tb - (down - tb) * .5, tb / 1.5, tb);
+    paint();
+  }
+  function paint() {
+    asked = 0;
+    var r = box.getBoundingClientRect(), H = window.innerHeight, run = r.height - stage.offsetHeight;
+    var p = still.matches ? 2 : (H * .22 - r.top) / (H * .22 + run * .9), x = p * (total + 3) - .6;
+    words.forEach(function (w, i) {
+      var d = Math.max(0, Math.min(1, (x - at[i]) / 2.4)), o = (.14 + .86 * d).toFixed(3);
+      if (w.o !== o) w.style.opacity = w.o = o;
+      if (!w.dataset.city) return;
+      var on = w.on ? d > .3 : d > .5;
+      if (on !== w.on) { w.on = on; w.classList.toggle('is-on', on); stage.querySelector('.me-from__pic--' + w.dataset.city).classList.toggle('is-on', on); }
+    });
+  }
+  function ask() { if (!asked) asked = window.requestAnimationFrame(paint); }
+  place();
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', place);
+  still.addEventListener('change', place);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(line);
+  if (document.fonts) document.fonts.ready.then(place);
+})();
