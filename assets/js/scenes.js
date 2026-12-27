@@ -764,12 +764,12 @@ window.homeScenes = function (E) {
         showDots(pos, 0);
         if (g) REEDS.begin();
       },
-      joins: { len: 820, by: 30 }, // how the work gets here from another layout (join, in home-views.js)
+      joins: { len: 740, by: 24 }, // how the work gets here from another layout (join, in home-views.js)
       came: 0,
       join: function (now) {
         this.came = now;
         this.bare = 0;
-        this.at = now + 930;
+        this.at = now + 800;
       },
       enter: function (was) {
         if (was && SAME.indexOf(D[E.sel()].k) < 0) {
@@ -820,7 +820,7 @@ window.homeScenes = function (E) {
           gone = 1; // how far the ones behind have gone
         if (deck) {
           for (i = 0; i < N; i++) if (i !== f && E.cards[i].s) gone = Math.min(gone, 1 - E.cards[i].s.o.v);
-          if (gone > 0.96 && age > 820) this.bare = this.bare || now;
+          if (gone > 0.96 && age > 700) this.bare = this.bare || now;
         }
         for (i = 0; i < N; i++) {
           var b = g.box[i],
@@ -833,10 +833,10 @@ window.homeScenes = function (E) {
             // The work closes in behind one picture. Once it is there the others are gone, and its own paper goes with them
             var B = g.box[f];
             if (!is) {
-              t = E.T0({ x: B[0] + B[2] / 2, y: B[1] + B[3] / 2, w: B[2], h: B[3], r: (i % 2 ? 1 : -1) * 2.4, no: 0, att: 0, rad: 20, z: 1, whole: true, o: age < 740 ? 1 : 0 });
+              t = E.T0({ x: B[0] + B[2] / 2, y: B[1] + B[3] / 2, w: B[2], h: B[3], r: (i % 2 ? 1 : -1) * 2.4, no: 0, att: 0, rad: 20, z: 1, whole: true, o: age < 640 ? 1 : 0 });
               t.aw = Math.min(B[2], B[3] * r);
               if (!E.cards[i].s || E.cards[i].s.o.v < 0.02) t.o = 0;
-            } else t.whole = age < 860, t.fa = this.bare ? 1 - ss(0, 340, now - this.bare) : 1;
+            } else t.whole = age < 800, t.fa = this.bare ? 1 - ss(0, 340, now - this.bare) : 1;
           }
           t.jam = (hid || this.hush) && this.lit;
           out.push(t);
