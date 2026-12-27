@@ -1,6 +1,6 @@
 /* wesleyhaines.com: the intro film, played on every refresh and every new visit to Home.
    The opening's own light and sunburst (opening.js), with the logo, the name and an industry in one line across the page. Only the
-   industry changes, company by company from 2014 to today; the light comes from the top left, and changes from there into each company's color with it, and the
+   industry changes, company by company from 2014 to today; the light comes from the bottom right, and changes from there into each company's color with it, and the
    company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
    The light, the logo and the name are drawn by the graphics chip; the industry and the marks are drawn on a strip over it, and only when they move.
    A click, a key, a scroll or a tap skips it. With reduced motion it is one still picture. Without WebGL 2 there is no film, and Home opens as
@@ -71,7 +71,7 @@ vec3 pool(int k, float H){
   float l=dot(q,vec3(.3,.59,.11)); q=sat(vec3(l)+(q-l)*(1.+.8*b)); return mix(q,vec3(1.,.90,.86),.24*b*b);
 }
 // a few very wide pools of color, leaning into one another and drifting slowly. s is the way from the light, which is in the
-// top left corner: each new color opens outward from there
+// bottom right corner: each new color opens outward from there
 vec3 air(vec2 p, vec2 s, float t){
   float at=t-length(s)*.26, H=0.; for(int i=1;i<8;i++) H+=smoothstep(-.32,.40,at-uAt[i]);
   t+=2.; p+=.20*vec2(sn(p*.55+vec2(t*.07,3.1)),sn(p*.55+vec2(7.4,-t*.06)));
@@ -93,14 +93,14 @@ float soft(sampler2D s, vec2 uv, float lod){
 }
 void main(){
   vec2 px=vec2(gl_FragCoord.x,uFull-gl_FragCoord.y-uUp); float M=min(uRes.x,uRes.y), t=uT;
-  vec2 k0=vec2(0.,-uUp), d0=(px-uC0)/M; float N=mix(M,max(uRes.x,uRes.y),.55), d=length(d0); vec2 p=(px-uRes*.5)/N, k=(k0-uRes*.5)/N;   // k0, k: where the light is
+  vec2 k0=vec2(uRes.x,uFull-uUp), d0=(px-uC0)/M; float N=mix(M,max(uRes.x,uRes.y),.55), d=length(d0); vec2 p=(px-uRes*.5)/N, k=(k0-uRes*.5)/N;   // k0, k: where the light is
 
-  // the light blooms outward from the top left corner over the page's own paper, very gently following the pointer
+  // the light blooms outward from the bottom right corner over the page's own paper, very gently following the pointer
   vec2 pd=(px-uPtr)/M; p+=pd*.05*exp(-dot(pd,pd)*5.);
   vec2 s=p-k; float far=length(s), on=smoothstep(0.,1.,t*.95-far*.24), form=outE((t-.1)/1.6);
   vec3 c=air(p,s,t);
-  float sun=exp(-far*far*5.2)*(.50+.05*sin(t*.8))+exp(-far*far*.9)*.16*(1.-form);      // the light itself, breathing a little, and wider as it comes up
-  c=mix(c,vec3(1.,.975,.94),sat(sun)); c*=1.-.13*smoothstep(.55,1.5,far);              // and the far corner, a little deeper
+  float sun=exp(-far*far*10.)*(.50+.05*sin(t*.8))+exp(-far*far*.9)*.16*(1.-form);      // the light itself, breathing a little, wider as it comes up, and clear of the words beside it
+  c=mix(c,vec3(1.,.975,.94),sat(sun)); c*=1.-.14*smoothstep(.08,.42,far);              // and deeper outside it, so that the white words stand out
 
   // the name comes into focus, left to right
   float nk=log2(2048./float(textureSize(tName,0).x));
