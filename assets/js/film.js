@@ -1,7 +1,7 @@
 /* wesleyhaines.com: the intro film, played on every refresh and every new visit to Home.
    The opening's own light and sunburst (opening.js), with the logo, the name and an industry in one line across the page. Only the
    industry changes, company by company from 2014 to today; the light changes from the middle into each company's color with it, and the
-   company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
+   company's mark joins the line under it. As the last color fades the light parts, the logo flies to its corner, and Canvas's cursors draw Home in: about four seconds, all in all (shuffle.js, home-views.js).
    The light, the logo and the name are drawn by the graphics chip; the industry and the marks are drawn on a strip over it, and only when they move.
    A click, a key, a scroll or a tap skips it. With reduced motion it is one still picture. Without WebGL 2 there is no film, and Home opens as
    it does when someone comes back to it. index.html decides whether it plays (the class `film`), and ?static leaves it out. */
@@ -12,9 +12,10 @@
 
   /* ---------- What it says ---------- */
   var WORDS = ['Gaming', 'Shopping', 'Banking', 'Sports', 'Music', 'Learning', 'Extended Reality', 'Productivity'];   // each company's industry, as the site names it
-  var AT = [0, 2.2, 2.95, 3.7, 4.45, 5.2, 5.95, 6.7];           // when each comes up, in seconds
-  var GO = 7.8;                                                  // when the light may part: the last one has been still for a moment
-  var OUT = 1500, HANDS = 950;                                   // how long the parting takes, and how far into it the cursors start, in ms
+  var AT = [0, 1.02, 1.29, 1.56, 1.83, 2.1, 2.37, 2.64];        // when each comes up, in seconds
+  var IN = 2.7;                                                  // how much quicker the light, the logo and the name gather than in the opening
+  var GO = 3.02;                                                 // when the light may part: the last one has been still for a moment
+  var OUT = 1250, HANDS = 150;                                   // how long the parting takes, and how far into it the cursors start, in ms
   // the light for each company: base, top left, top right, bottom right, bottom left
   var LIGHT = [
     ['0b83e2', '0a5fd6', '17b1ee', '2f6ff0', '0a93d8'],   // PlayStation
@@ -43,7 +44,7 @@
   var VERT = '#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}';
   var FRAG = `#version 300 es
 precision highp float;
-uniform vec2 uRes, uC0, uC, uPtr; uniform float uFull, uUp, uT, uOut, uDark, uSize, uFar, uBadge, uAt[8]; uniform vec3 uLight[40]; uniform vec4 uName; uniform sampler2D tLogo, tName;
+uniform vec2 uRes, uC0, uC, uPtr; uniform float uFull, uUp, uT, uIn, uOut, uDark, uSize, uFar, uBadge, uAt[8]; uniform vec3 uLight[40]; uniform vec4 uName; uniform sampler2D tLogo, tName;
 out vec4 o;
 #define TAU 6.2831853
 mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,-s,s,c); }
@@ -72,7 +73,7 @@ vec3 pool(int k, float H){
 }
 // a few very wide pools of color, leaning into one another and drifting slowly. Each new color opens outward from the middle
 vec3 air(vec2 p, float t){
-  float at=t-length(p)*.42, H=0.; for(int i=1;i<8;i++) H+=smoothstep(-.32,.40,at-uAt[i]);
+  float at=t-length(p)*.16, H=0.; for(int i=1;i<8;i++) H+=smoothstep(-.15,.19,at-uAt[i]);
   t+=2.; p+=.20*vec2(sn(p*.55+vec2(t*.07,3.1)),sn(p*.55+vec2(7.4,-t*.06)));
   vec4 w; vec2 q;
   q=p-vec2(-.62+.10*sin(t*.23),-.34+.06*cos(t*.19)); w.x=exp(-dot(q,q)*1.5);
@@ -96,14 +97,14 @@ void main(){
 
   // the light blooms outward from the middle over the page's own paper, very gently following the pointer
   vec2 pd=(px-uPtr)/M; p+=pd*.05*exp(-dot(pd,pd)*5.);
-  float on=smoothstep(0.,1.,t*.95-length(p)*.35), form=outE((t-.1)/1.6);
+  float on=smoothstep(0.,1.,uIn*.95-length(p)*.35), form=outE((uIn-.1)/1.6);
   vec3 c=air(p,t);
   c=mix(c,vec3(1.),exp(-d*d*9.)*.55*(1.-form)); c*=1.-.10*exp(-d*d*2.2)*form;   // the haze the logo gathers from, and the calm it rests in
 
   // the name comes into focus, left to right
   float nk=log2(2048./float(textureSize(tName,0).x));
-  vec2 nuv=(px-uName.xy)/uName.zw+.5; float nx=sat((nuv.x-.2)/.6), np=outE((t-1.15-nx*.45)/1.15), nq=1.-np, cov=0.;
-  if(t>1.1&&uOut<.4&&abs(nuv.y-.5)<.6) cov=soft(tName,nuv-vec2(0.,nq*.10),nq*5.4-nk)*smoothstep(0.,.6,np)*(1.-smoothstep(.04,.30,uOut));
+  vec2 nuv=(px-uName.xy)/uName.zw+.5; float nx=sat((nuv.x-.2)/.6), np=outE((uIn-1.15-nx*.45)/1.15), nq=1.-np, cov=0.;
+  if(uIn>1.1&&uOut<.4&&abs(nuv.y-.5)<.6) cov=soft(tName,nuv-vec2(0.,nq*.10),nq*5.4-nk)*smoothstep(0.,.6,np)*(1.-smoothstep(.04,.30,uOut));
   c=mix(c,vec3(1.),sat(cov));
 
   // the light parts from the middle in one wide, feathered breath
@@ -113,7 +114,7 @@ void main(){
 
   // the logo: each W arrives in turn, turning a little and coming out of the haze
   float lt=float(textureSize(tLogo,0).x), lk=log2(1024./lt), lm=max(0.,log2(lt/uSize));   // lm: smooth, not jagged, as it shrinks
-  vec2 l=(px-uC)/uSize; float lr=length(l), an=fract(atan(l.y,l.x)/TAU+.25+.0625), lf=outE((t-.25-an*.55)/1.25), lq=1.-lf, lc=0.;
+  vec2 l=(px-uC)/uSize; float lr=length(l), an=fract(atan(l.y,l.x)/TAU+.25+.0625), lf=outE((uIn-.25-an*.55)/1.25), lq=1.-lf, lc=0.;
   float spin=lq*.7+(uOut>0.?-TAU*.125*ioE(uOut*1.02):0.);
   if(lr<.8) lc=soft(tLogo,rot(spin)*l/(1.+lq*.35)+.5,max(lq*6.-lk,0.)+lm)*smoothstep(0.,.5,lf);
   float badge=uBadge*smoothstep(.60,.96,uOut);
@@ -146,7 +147,7 @@ void main(){
     if (!gl) throw new Error('no WebGL 2');
     var prog = gl.createProgram(); compile(prog, gl.VERTEX_SHADER, VERT); compile(prog, gl.FRAGMENT_SHADER, FRAG); gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-    ['uRes', 'uFull', 'uUp', 'uC0', 'uC', 'uPtr', 'uT', 'uOut', 'uDark', 'uSize', 'uFar', 'uBadge', 'uAt', 'uLight', 'uName', 'tLogo', 'tName'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
+    ['uRes', 'uFull', 'uUp', 'uC0', 'uC', 'uPtr', 'uT', 'uIn', 'uOut', 'uDark', 'uSize', 'uFar', 'uBadge', 'uAt', 'uLight', 'uName', 'tLogo', 'tName'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
     gl.useProgram(prog); gl.bindVertexArray(gl.createVertexArray());
     gl.uniform1fv(U.uAt, AT); gl.uniform1i(U.tLogo, 0); gl.uniform1i(U.tName, 1);
     gl.uniform3fv(U.uLight, [].concat.apply([], LIGHT).reduce(function (a, h) { return a.concat([0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16) / 255; })); }, []));
@@ -225,10 +226,10 @@ void main(){
     var dt = i ? t - AT[i] + .05 : 9, word = WORDS[i], x, v;
     type(X, f);
     var left = function (s) { return L.tall ? L.word : L.word - X.measureText(s).width - TRACK * f; };
-    if ((v = out4(dt / .5)) < 1 && i) { X.globalAlpha = al * (1 - ss(0, .55, v)); X.fillText(WORDS[i - 1], left(WORDS[i - 1]), y - f * .34 * v); }
-    x = left(word); if (dt > 1.2) { X.globalAlpha = al; X.fillText(word, x, y); return; }
+    if ((v = out4(dt / .22)) < 1 && i) { X.globalAlpha = al * (1 - ss(0, .55, v)); X.fillText(WORDS[i - 1], left(WORDS[i - 1]), y - f * .34 * v); }
+    x = left(word); if (dt > .6) { X.globalAlpha = al; X.fillText(word, x, y); return; }
     for (var j = 0; j < word.length; j++) {
-      v = out4((dt - .06 - j * .4 / word.length * .7) / .62);
+      v = out4((dt - .02 - j * .12 / word.length) / .34);
       X.globalAlpha = al * ss(.2, .9, v); X.fillText(word[j], x + X.measureText(word.slice(0, j + 1)).width - X.measureText(word[j]).width, y + f * .42 * (1 - v));
     }
   }
@@ -243,8 +244,8 @@ void main(){
     });
   }
   function words(t, out) {
-    var a = ss(0, .6, (t - 1.3) / .8) * (1 - ss(.04, .30, out)), y = (1 - out4((t - 1.3) / 1.1)) * 14 * L.k, P = 0, i, turn = 0;
-    for (i = 1; i < 8; i++) { P += io((t - AT[i] + .24) / .66); if (t > AT[i] - .06 && t < AT[i] + 1.25) turn = t; }
+    var a = ss(0, .6, (t * IN - 1.3) / .8) * (1 - ss(.04, .30, out)), y = (1 - out4((t * IN - 1.3) / 1.1)) * 14 * L.k, P = 0, i, turn = 0;
+    for (i = 1; i < 8; i++) { P += io((t - AT[i] + .1) / .3); if (t > AT[i] - .06 && t < AT[i] + 1.25) turn = t; }
     var now = [a.toFixed(3), y.toFixed(2), P.toFixed(4), turn].join(); if (now === drawn) return; drawn = now;   // nothing has moved
     X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, strip.width, strip.height); if (a < .004) return;
     X.setTransform(S, 0, 0, S, 0, -L.top * S); industry(t, L.base + y, a); marks(P, L.marks + y, a);
@@ -262,13 +263,13 @@ void main(){
 
   /* ---------- Playing it ---------- */
   var ptr = { x: 0, y: 1e5, tx: 0, ty: 1e5 }, there = null;
-  function draw(t, out) {
+  function draw(t, out, inn) {   // inn: how far the light, the logo and the name have gathered
     var x = Math.round(L.cx * S) / S, y = Math.round(L.cy * S) / S, d = L.logo, to = out > 0 && !still ? corner() : null;   // at rest, on whole pixels
     if (to) { x = mix(x, to.x, ex(out)); y = mix(y, to.y, ey(out)); d = mix(d, to.d, es(out)); }
     ptr.x += (ptr.tx - ptr.x) * .06; ptr.y += (ptr.ty - ptr.y) * .06;
     gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.uRes, cv.width, H * S); gl.uniform1f(U.uFull, cv.height); gl.uniform1f(U.uUp, up * S); gl.uniform2f(U.uC0, L.cx * S, L.cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
-    gl.uniform1f(U.uT, t); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, root.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uBadge, to && to.badge ? 1 : 0);
+    gl.uniform1f(U.uT, t); gl.uniform1f(U.uIn, inn === undefined ? t * IN : inn); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, root.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uBadge, to && to.badge ? 1 : 0);
     gl.uniform1f(U.uSize, d / L.logo * L.tex * S); gl.uniform1f(U.uFar, Math.hypot(Math.max(L.cx, W - L.cx), Math.max(L.cy + up, cv.height / S - up - L.cy)) * S);
     gl.uniform4f(U.uName, L.name[0], L.name[1], L.name[2], L.name[3]);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -293,8 +294,8 @@ void main(){
     if (!leave && (there ? want || t > GO : t > GO + 6)) go();   // the last one waits for Home, though not forever
     if (leave) {
       leave.ms += Math.min(dt, 250);
-      var out = Math.min(1, leave.ms / leave.of), at = from < 2.5 ? Math.max(t, from + (2.5 - from) * Math.min(1, out * 3.2)) : t;   // skipped early: the logo hurries to its end
-      draw(at, Math.max(out, .0015)); words(from < 1.3 ? 0 : t, out);
+      var out = Math.min(1, leave.ms / leave.of), f = from * IN, at = f < 2.5 ? Math.max(t * IN, f + (2.5 - f) * Math.min(1, out * 3.2)) : t * IN;   // skipped early: the logo hurries to its end
+      draw(t, Math.max(out, .0015), at); words(f < 1.3 ? 0 : t, out);
       if (!leave.hands && leave.ms >= leave.of * HANDS / OUT) { leave.hands = true; if (there) there(); }
       if (out >= 1) { land(); return; }
     } else { draw(t, 0); words(t, 0); }
@@ -346,7 +347,7 @@ void main(){
     if (began || !live) return;
     began = true;
     size(); addEventListener('resize', resized);
-    if (still) { picture(); setTimeout(fade, 2600); } else requestAnimationFrame(frame);
+    if (still) { picture(); setTimeout(fade, 1600); } else requestAnimationFrame(frame);
   }
   (document.fonts && document.fonts.load ? document.fonts.load(FACE(100), 'Wesley Haines') : Promise.resolve()).then(begin, begin); setTimeout(begin, 1200);
 })();

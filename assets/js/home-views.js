@@ -1286,7 +1286,6 @@
       solo: true,
       free: true,
       swipe: true,
-      direct: true,
       at: 0,
       goal: 0,
       v: 0,
@@ -3026,7 +3025,7 @@
           return true;
         }
         if (r.i > 9) return true;
-        return touch && r.was !== r.i; // on a touch screen the first tap picks a frame up, the second opens it
+        return false; // a project: it opens, with the first press on any screen
       },
       use: function (t) {
         this.tool = t;
@@ -3585,6 +3584,9 @@
       panel: function () {
         return panel;
       },
+      enter: function (i) {
+        enterP(i);
+      },
       kb: function (v) {
         return v ? (kb = v) : kb;
       },
@@ -3934,7 +3936,43 @@
     var t = T0({ x: V.W / 2 + (i === 8 ? 36 : 112) * (V.phone ? 0.8 : 1), y: sy + V.vh - 48, w: 60, h: 40, rad: 20, o: 0, no: 0, z: 0 });
     return nameAt(t, 4, 10, 10);
   }
-  /* ---------- a card that has become the page ---------- */
+  /* ---------- a card that has become the page ----------
+     Where the picture stands on the project's own cover (study.css), as near as can be told from here: its middle, and its width. A card
+     grows straight to there, and arrive.js sees to the last few pixels on the page itself. */
+  function cover(i) {
+    var k = D[i].k,
+      W = V.W,
+      H = V.vh,
+      own = { etsy: 1.073, capitalone: 1.283, google: 1.3245, playstation: 1.0217 }[k],
+      R = own || { instagram: 1.388, duolingo: 1.065, spotify: 0.86, nike: 0.833 }[k],
+      one = { instagram: 0, duolingo: 1, spotify: 2, nike: 3 }[k],
+      x,
+      y,
+      w;
+    if (V.low) {
+      x = 0.718;
+      y = 0.432;
+      w = Math.min(0.4 * W, 0.765 * H * R);
+      if (k === 'spotify') w = 0.416 * W;
+    } else if (W > H && W < 1200) {
+      x = k === 'spotify' ? 0.768 : 0.751;
+      y = 0.485;
+      w = W * (k === 'spotify' ? 0.598 : 0.45);
+    } else if (W > H) {
+      x = own ? 0.73 : [0.717, 0.77, 0.86, 0.785][one];
+      y = own ? (k === 'google' ? 0.462 : 0.497) : [0.42, 0.543, 0.492, 0.555][one];
+      w = own ? Math.min(0.5 * W, 0.8 * H * R) : one ? [0, 0.728, 1.607, 1.103][one] * H * R : 0.506 * W;
+    } else {
+      x = [0.502, 0.506, 0.53, 0.507][one] || 0.506;
+      y = W < 560 ? (own ? 0.334 : [0.285, 0.288, 0.3, 0.3][one]) : own ? 0.3 : [0.257, 0.266, 0.272, 0.27][one];
+      w = Math.min(0.92 * W, (W < 560 ? [0.336, 0.33, 0.5, 0.36][one] || 0.415 : [0.37, 0.345, 0.48, 0.345][one] || 0.415) * H * R);
+    }
+    if (k === 'spotify') {
+      // see leave(): the picture here is cut closer than the one there
+      return { x: W * x - w * 0.028, y: H * y - (w / R) * 0.0025, w: w * 0.7554 };
+    }
+    return { x: W * x, y: H * y, w: w };
+  }
   function full(i, z) {
     var W = V.W,
       H = V.vh,
@@ -3969,9 +4007,22 @@
       t.ax = 0;
       t.ay = a0 + ah / 2 - H / 2;
     }
+    if (into) {
+      var at = cover(i);
+      t.aw = at.w;
+      t.ax = at.x - W / 2;
+      t.ay = at.y - H / 2;
+    }
     t.nx = L;
     t.ny = sy + top;
     t.ns = ns;
+    if (into && cards[i].s) {
+      // the cover has its name in large already, so the one on the card just goes
+      t.no = 0;
+      ['nx', 'ny', 'ns'].forEach(function (q) {
+        t[q] = cards[i].s[q].v;
+      });
+    }
     FY.x = L;
     FY.y = sy + top + ns + (V.phone ? 12 : 22);
     return t;
@@ -4031,7 +4082,16 @@
         big[k] = 0;
       });
   }
-  var going = 0;
+  // in a layout with one project in front, that one; and a finger has nothing to point with, so what it comes down on
+  setInterval(function () {
+    if (ready && LAY[cur].solo && sel >= 0 && sel < N && !document.hidden) prep(sel);
+  }, 700);
+  stage.addEventListener('pointerdown', function (e) {
+    var a = e.target.closest('.card[data-i]');
+    if (a && +a.dataset.i < N) prep(+a.dataset.i);
+  });
+  var going = 0,
+    into = false; // a card is on its way into its project's page
   function leave(href, least) {
     if (going) return;
     var i = open,
@@ -4050,7 +4110,7 @@
       var t = performance.now() - t0,
         B = big[k];
       if (!going) return;
-      if (t < (least || 190) || (quiet && t < 600) || (B && !B.src && t < 900)) return void setTimeout(wait, 16);
+      if (t < (least || 190) || (quiet && t < 600) || (B && !B.src && t < 1300)) return void setTimeout(wait, 16);
       if (B && B.src) {
         var r = cards[i].art.getBoundingClientRect(),
           d = dock.getBoundingClientRect(),
@@ -4080,7 +4140,8 @@
   function stay() {
     going = 0;
     quiet = false;
-    if (LAY[cur].direct && open >= 0) closeNow();
+    if (into && open >= 0) closeNow();
+    into = false;
     body.classList.remove('is-going');
     if (api.going) api.going(false);
   }
@@ -4722,6 +4783,7 @@
     offT = 0;
     if (i === hov) return;
     hov = i;
+    if (i >= 0 && i < N) prep(i); // so that its page is here by the time it is pressed
     if (i >= 0 && i < N && LAY[cur].sticky && !V.phone && prog(0) < 0.05) pick(i);
     stage.classList.toggle('point', i >= 0 || i === -2);
     if (i === -2) hov = -1;
@@ -4788,10 +4850,11 @@
       pushed = note('push');
     }
   }
-  // straight on to the project's own page, for a layout whose cards already say what a project's panel would
+  // A project opens as its own page, in one move: the card grows until it is the page, and its picture goes to its place on the cover
   function enterP(i) {
-    if (!LAY[cur].direct || i < 0 || i >= N || open >= 0 || piled) return openP(i);
+    if (i < 0 || i >= N || open >= 0 || piled) return openP(i);
     if (RM) return void (top.location.href = U + D[i].k);
+    into = true;
     openP(i, true);
     leave(U + D[i].k, 480);
   }
@@ -5218,7 +5281,7 @@
       kb = true;
       workB.focus({ preventScroll: true });
     }
-    open >= 0 ? choose(i) : openP(i);
+    open >= 0 ? choose(i) : enterP(i);
     show(false);
   });
   // it stays until a project is chosen, someone presses elsewhere or tabs past it, or Escape
@@ -5377,6 +5440,7 @@
       });
       LAY.canvas.enter();
       LAY.canvas.draw.t = 0;
+      LAY.canvas.draw.k = 0.76; // the film has just been, so nobody waits long for the work
       LAY.canvas.text();
       voice.classList.add('off');
       requestAnimationFrame(frame);
@@ -5409,12 +5473,11 @@
     theme: null,
     inquiry: null,
     away: function (text) {
-      // The unavailable label (inquiry.js), on Canvas's open place and beside every link to the inquiry
-      [ghost.firstElementChild].concat([].slice.call(lh.querySelectorAll('a'))).forEach(function (n) {
-        var s = el('small', 'away', '');
-        s.textContent = text;
-        n === ghost.firstElementChild ? n.after(s) : n.prepend(s);
-      });
+      // The line about being unavailable (inquiry.js), said once: in the list of work under every layout, beside the link to the inquiry
+      var s = el('small', 'away', ''),
+        a = lh.querySelector('a');
+      s.textContent = text;
+      if (a) a.prepend(s);
     },
     show: function (n, shuffled) {
       kb = false; // the keyboard, if it was in here, is on the menu now
@@ -5550,7 +5613,7 @@
       if (!body.classList.contains('is-intro')) return;
       body.classList.toggle('flown', !!flown);
       requestAnimationFrame(function (now) {
-        if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + 260;
+        if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + (flown ? 40 : 260);
         body.classList.add('begun');
         setTimeout(function () {
           body.classList.remove('is-intro', 'begun');

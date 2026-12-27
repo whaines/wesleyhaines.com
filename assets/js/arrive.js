@@ -69,7 +69,8 @@
         if (ms > 400 && Math.abs(p.left - n.left) + Math.abs(p.top - n.top) + Math.abs(p.width - n.width) > 1.5) land(to, 240); else done();
       }, done);
     };
-    land('none', 960);
+    // it left Home on its way to this very place, so there is little left to go: the less, the sooner
+    land('none', Math.round(Math.min(960, 440 + 1.6 * Math.hypot(q.left + q.width / 2 - r.x - r.w / 2, q.top + q.height / 2 - r.y - r.h / 2) + .8 * Math.abs(q.width - r.w))));
   }
   function go() { requestAnimationFrame(function () { there(start); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
