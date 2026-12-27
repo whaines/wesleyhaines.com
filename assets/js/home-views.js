@@ -1291,7 +1291,7 @@
       v: 0,
       fan: 0,
       shut: 0, // when the hand closed
-      rest: 2000, // how long each project stays in front
+      rest: 4800, // from one turn to the next, when it goes on by itself: about three and a half seconds of them still
       enter: function (was) {
         // the shade that falls on a card as it turns away, and the light that crosses it on the way
         cards.slice(0, N).forEach(function (c) {
@@ -1339,6 +1339,7 @@
       },
       put: function (i) {
         this.at = this.goal = i;
+        this.own = null;
         this.v = 0;
         this.held = null;
       },
@@ -1464,12 +1465,12 @@
         }
         var dt = clamp((now - this.l) / 1000, 0, 0.05),
           n = 4,
-          k = this.held ? 420 : 62;
+          k = this.held ? 420 : this.goal === this.own ? 24 : 62; // by itself it turns without hurry; for a hand it answers at once
         this.l = now;
         if (busy(now) || kb || this.held || glide) this.t = Math.max(this.t, now - this.rest * 0.55);
         if (!RM && open < 0 && !glide && !piled && now - this.t > this.rest && document.visibilityState !== 'hidden') {
           this.t = now;
-          this.goal = Math.round(this.goal) + 1;
+          this.own = this.goal = Math.round(this.goal) + 1;
         }
         if (RM || glide) {
           this.at = this.goal;
