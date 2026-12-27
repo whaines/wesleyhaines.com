@@ -1561,50 +1561,19 @@ window.homeTide = function (E) {
   }
 };
 
-/* Tide's switcher is the sentence itself. At rest it says what the work in front is about, "I design how people sell", and its last word is typed
-   again for every project; the caret after it is a small glass that fills while the project stays. Point at it, tap it or tab into it and it opens:
-   the line glides aside and the other words come in, each one a button (`spot` is where everything stands, shut and open). A press calls `pick`
-   with the project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it
-   (`held`). */
+/* Tide's switcher is the sentence itself, whole at all times: "I design how people sell, share, learn…". Every word of work in it is a button; the
+   line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A press calls `pick` with the
+   project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
   var N = E.N,
-    RM = E.RM,
     el = document.createElement('div'),
-    hit = document.createElement('div'),
-    caret = document.createElement('b'),
     items = [], // "I design how people", the eight words, and the "and" before the last
     words = [],
-    G = null,
-    on = -1, // the word it says
-    next = -1, // the project that is on, which it says as soon as it can
-    was = '',
-    since = -1e6,
-    p = 0,
-    open = 0,
-    want = false,
-    mid = 0, // the width of the line when it is shut, which glides from word to word
-    over = -1e6, // when the pointer last moved over it
-    tapped = 0,
-    timer = 0,
-    raf = 0,
-    last = 0;
-  var clamp = function (v, a, b) {
-      return v < a ? a : v > b ? b : v;
-    },
-    ease = function (v) {
-      v = clamp(v, 0, 1);
-      return v * v * v * (v * (v * 6 - 15) + 10);
-    };
+    on = -1;
   el.className = 'typed of-tide sf';
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', 'Choose a project');
-  hit.className = 'typed__hit';
-  hit.setAttribute('aria-hidden', 'true');
-  caret.className = 'typed__caret';
-  caret.setAttribute('aria-hidden', 'true');
-  caret.innerHTML = '<i></i>';
-  el.appendChild(hit);
   function item(tag, text, i) {
     var e = document.createElement(tag),
       o = { el: e, i: i, text: text };
@@ -1616,15 +1585,10 @@ window.homeTyped = function (E, pick) {
       e.type = 'button';
       e.setAttribute('aria-label', text + ': ' + E.D[i].n);
       e.innerHTML = '<span>' + text + '</span><em>' + (i === N - 1 ? '.' : ',') + '</em><i><b></b></i>';
-      o.say = e.firstChild;
-      o.stop = o.say.nextSibling;
       o.bar = e.lastChild.firstChild;
       words[i] = o;
       e.addEventListener('click', function (ev) {
-        if (!el.classList.contains('on') || open < 0.5) return;
-        over = -1e6;
-        pick(i, !ev.detail, e);
-        if (tapped) shut(620); // long enough to see which one it was
+        if (el.classList.contains('on')) pick(i, !ev.detail, e);
       });
     }
     items.push(o);
@@ -1635,185 +1599,43 @@ window.homeTyped = function (E, pick) {
     if (i === N - 1) item('span', 'and', -1);
     item('button', d.v, i);
   });
-  el.appendChild(caret);
   E.stage.parentNode.insertBefore(el, E.stage.nextSibling);
 
-  function go(is) {
-    clearTimeout(timer);
-    if (is === want) return;
-    want = is;
-    if (is && on !== next) say(next, true);
-    if (is) since = -1e6; // whatever was being typed is there in full
-    if (!is) tapped = 0;
-    el.classList.toggle('is-open', is);
-    // over the line the arrow answers as it does over anything to press; between the open words it doesn't
-    if (is) hit.removeAttribute('role');
-    else hit.setAttribute('role', 'button');
-    wake();
-  }
-  hit.setAttribute('role', 'button');
-  function shut(ms) {
-    clearTimeout(timer);
-    timer = setTimeout(function () {
-      if (el.querySelector(':focus-visible')) return;
-      go(false);
-    }, ms);
-  }
-  el.addEventListener('pointerenter', function (e) {
-    if (e.pointerType === 'touch') return;
-    over = performance.now();
-    clearTimeout(timer);
-    // passing over it on the way to the menu doesn't open it
-    if (!want)
-      timer = setTimeout(function () {
-        go(true);
-      }, 110);
-  });
-  el.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'touch') over = performance.now();
-  });
-  el.addEventListener('pointerleave', function (e) {
-    if (e.pointerType === 'touch') return;
-    over = -1e6;
-    shut(260);
-  });
-  hit.addEventListener('click', function () {
-    if (!el.classList.contains('on')) return;
-    if (!want) {
-      go(true);
-      tapped = performance.now();
-    }
-    if (tapped) shut(6000);
-  });
-  document.addEventListener(
-    'pointerdown',
-    function (e) {
-      if (want && tapped && !el.contains(e.target)) go(false);
-    },
-    true,
-  );
-  el.addEventListener('focusin', function (e) {
-    if (e.target.matches(':focus-visible')) go(true);
-  });
-  el.addEventListener('focusout', function (e) {
-    if (!el.contains(e.relatedTarget) && over < 0) shut(60);
-  });
-
-  // from now on it says project i
-  function say(i, full) {
-    was = on >= 0 && !full && !RM ? words[on].text : '';
-    if (was) words[i].el.style.setProperty('--was', getComputedStyle(words[on].el).getPropertyValue('--i'));
-    words.forEach(function (o, k) {
-      o.el.classList.toggle('on', k === i);
-      if (k === i) o.el.setAttribute('aria-current', 'true');
-      else o.el.removeAttribute('aria-current');
-      write(o, o.text);
-      o.stop.style.opacity = '';
-      o.el.classList.remove('is-old');
-    });
-    caret.className = 'typed__caret c-' + E.D[i].k;
-    since = full || RM ? -1e6 : performance.now();
-    on = i;
-  }
-  function write(o, t) {
-    if (o.now !== t) o.say.textContent = o.now = t;
-  }
-  function move(o, x, y, a) {
-    var k = x.toFixed(2) + ' ' + y.toFixed(2) + ' ' + a.toFixed(3);
-    if (o.k === k) return;
-    o.k = k;
-    o.el.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
-    o.el.style.opacity = a.toFixed(3);
-  }
-  function wake() {
-    if (raf || !G) return;
-    last = performance.now();
-    raf = requestAnimationFrame(tick);
-  }
-  function tick() {
-    raf = 0;
-    if (!G) return;
-    var t = performance.now(),
-      dt = clamp((t - last) / 1000, 0.001, 0.05);
-    last = t;
-    open = RM ? +want : clamp(open + (dt / (want ? 0.78 : 0.6)) * (want ? 1 : -1), 0, 1);
-    // the word changes only while the line stands still, open or shut
-    if (on !== next && (open === 0 || open === 1)) say(next, on < 0 || open === 1);
-    if (on < 0) return;
-    var W = words[on],
-      q = t - since,
-      gone = was ? 60 + was.length * 42 : 0, // taking the old word away, a letter at a time
-      n = was && q < gone ? 0 : clamp(Math.floor((q - gone - (was ? 90 : 0)) / 74) + 1, 0, W.text.length),
-      busy = q < gone + 90 + W.text.length * 74,
-      old = was && q < gone,
-      text = old ? was.slice(0, Math.max(0, was.length - Math.floor(q / 42))) : W.text.slice(0, n),
-      full = G.lead + G.sp + G.wide[on][W.text.length] + G.s * 0.42,
-      e = ease(open / 0.62);
-    mid = !mid || RM ? full : mid + (full - mid) * (1 - Math.exp(-dt * 9));
-    if (Math.abs(full - mid) < 0.05) mid = full;
-    var x0 = (G.W - mid) / 2,
-      xw = x0 + G.lead + G.sp,
-      tip = G.wide[on][text.length];
-    if (old) tip = G.width(text);
-    write(W, text);
-    // what is being taken away keeps the color it had
-    W.el.classList.toggle('is-old', !!old);
-    items.forEach(function (o, k) {
-      var s = G.spot[k];
-      if (!k) return move(o, x0 + (s.x - x0) * e, G.y0 + (s.y - G.y0) * e, 1);
-      if (o === W) {
-        o.stop.style.opacity = ease((open - 0.55) / 0.35);
-        return move(o, xw + (s.x - xw) * e, G.y0 + (s.y - G.y0) * e, 1);
-      }
-      // the others come in after one another, away from the word that was there
-      var d = Math.abs(k - items.indexOf(W)),
-        a = RM ? open : ease((open - 0.48 - d * 0.016) / 0.38);
-      move(o, s.x + (1 - a) * (k < items.indexOf(W) ? 10 : -10), s.y, a);
-    });
-    var c = 1 - ease(open / 0.3),
-      now = xw + (G.spot[items.indexOf(W)].x - xw) * e,
-      low = G.y0 + (G.spot[items.indexOf(W)].y - G.y0) * e;
-    caret.style.transform = 'translate(' + (now + tip + G.s * 0.13).toFixed(2) + 'px,' + low.toFixed(2) + 'px)';
-    caret.style.opacity = c.toFixed(3);
-    // where it answers: the line, or the whole sentence
-    var h = want ? G.all : [x0 - 24, G.y0 - 8, mid + 48, G.lh + 16];
-    hit.style.cssText = 'left:' + h[0].toFixed(1) + 'px;top:' + h[1].toFixed(1) + 'px;width:' + h[2].toFixed(1) + 'px;height:' + h[3].toFixed(1) + 'px';
-    el.classList.toggle('is-ready', open > 0.5);
-    if (busy || on !== next || mid !== full || (want ? open < 1 : open > 0)) wake();
-  }
-  function fill() {
-    var v = (RM ? 1 : p).toFixed(4);
-    caret.firstChild.style.transform = 'scaleY(' + v + ')';
-    if (on >= 0) words[on].bar.style.transform = 'scaleX(' + v + ')';
-  }
   return {
     held: function () {
       return !!el.querySelector(':focus-visible');
     },
     on: function (is) {
       el.classList.toggle('on', is);
-      if (!is && want) go(false);
     },
     off: function () {
       this.on(false);
     },
     // project i is on, or is coming, and `v` of its time has gone by
     show: function (i, v) {
-      p = v;
-      if (next !== i) {
-        next = i;
-        wake();
+      if (on !== i) {
+        if (on >= 0) {
+          words[on].el.classList.remove('on');
+          words[on].el.removeAttribute('aria-current');
+        }
+        on = i;
+        words[i].el.classList.add('on');
+        words[i].el.setAttribute('aria-current', 'true');
       }
-      fill();
+      words[i].bar.style.transform = 'scaleX(' + (E.RM ? 1 : v).toFixed(4) + ')';
     },
     // stands over the menu, whose top is at `foot`; answers with where its own top is
     lay: function (V, foot) {
-      var ph = V.phone,
+      var clamp = function (v, a, b) {
+          return v < a ? a : v > b ? b : v;
+        },
+        ph = V.phone,
         bar = V.H - (ph ? 74 : 76),
         s = ph ? clamp(V.W * 0.069, 22, 30) : V.low ? 28 : clamp(V.W * (V.H > V.W ? 0.034 : 0.026), 28, 56),
         lh = Math.round(ph ? Math.max(44, s * 1.4) : s * 1.3),
         x = document.createElement('canvas').getContext('2d'),
         max = V.W - 2 * V.m,
+        sp = s * 0.2,
         lines = [[]],
         at = 0;
       // just over the menu, which is on the page around this one
@@ -1822,46 +1644,26 @@ window.homeTyped = function (E, pick) {
         if (bar - r.top > 10 && bar - r.top < 60) foot -= bar - r.top; // a phone's own bar has pushed it up
       } catch (e) {}
       x.font = 'italic 400 ' + s + 'px "Instrument Serif"';
-      var width = function (t) {
-          return x.measureText(t).width - t.length * s * 0.02;
-        },
-        sp = s * 0.2;
-      G = { W: V.W, s: s, lh: lh, sp: sp, width: width, lead: width(items[0].text), wide: [], spot: [] };
-      words.forEach(function (o, i) {
-        G.wide[i] = [0];
-        for (var k = 1; k <= o.text.length; k++) G.wide[i][k] = width(o.text.slice(0, k));
-      });
-      items.forEach(function (o, k) {
-        var w = width(o.text) + (o.i < 0 ? 0 : width(o.i === N - 1 ? '.' : ','));
+      items.forEach(function (o) {
+        var t = o.text + (o.i < 0 ? '' : o.i === N - 1 ? '.' : ','),
+          w = x.measureText(t).width - t.length * s * 0.02;
         if (at && at + w > max) {
           lines.push([]);
           at = 0;
         }
-        lines[lines.length - 1].push({ k: k, x: at, w: w });
+        lines[lines.length - 1].push({ el: o.el, x: at, w: w });
         at += w + sp;
       });
       var h = lines.length * lh,
-        top = foot - (ph ? 12 : V.low ? 4 : 24) - h,
-        l0 = 1e6,
-        l1 = 0;
+        top = foot - (ph ? 12 : V.low ? 10 : 24) - h;
       lines.forEach(function (l, j) {
         var z = l[l.length - 1],
           x0 = (V.W - z.x - z.w) / 2;
-        l0 = Math.min(l0, x0);
-        l1 = Math.max(l1, x0 + z.x + z.w);
         l.forEach(function (o) {
-          G.spot[o.k] = { x: x0 + o.x, y: j * lh };
+          o.el.style.transform = 'translate(' + (x0 + o.x).toFixed(2) + 'px,' + j * lh + 'px)';
         });
       });
-      G.y0 = (h - lh) / 2;
-      l0 = Math.max(0, l0 - 28);
-      G.all = [l0, -14, Math.min(V.W, l1 + 28) - l0, h + 28];
-      mid = 0;
-      items.forEach(function (o) {
-        o.k = '';
-      });
-      el.style.cssText = 'top:' + top + 'px;height:' + h + 'px;font-size:' + s + 'px;line-height:' + lh + 'px;--sp:' + sp + 'px;--ct:' + (lh / 2 - s * 0.41).toFixed(1) + 'px';
-      wake();
+      el.style.cssText = 'top:' + top + 'px;height:' + h + 'px;font-size:' + s + 'px;line-height:' + lh + 'px;--sp:' + sp + 'px';
       return [top + (lines.length > 1 ? lh * 0.3 : 0), top + h, Math.round(foot)];
     },
   };
