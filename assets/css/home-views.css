@@ -1937,6 +1937,10 @@ html:not([data-theme="dark"]) .fd {
     translate 0.6s var(--ease),
     visibility 0s 0.3s;
 }
+/* only Reeds has the row: hidden but laid out, it made the other layouts wider than a phone, and Safari scrolled sideways to it */
+body:not(.is-reeds) .dots {
+  display: none;
+}
 .is-reeds:not(.is-open, .is-going) .dots.on {
   translate: 0 0;
   opacity: 1;
