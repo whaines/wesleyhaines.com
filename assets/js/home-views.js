@@ -5440,7 +5440,6 @@
       });
       LAY.canvas.enter();
       LAY.canvas.draw.t = 0;
-      LAY.canvas.draw.k = 0.76; // the film has just been, so nobody waits long for the work
       LAY.canvas.text();
       voice.classList.add('off');
       requestAnimationFrame(frame);
@@ -5613,7 +5612,7 @@
       if (!body.classList.contains('is-intro')) return;
       body.classList.toggle('flown', !!flown);
       requestAnimationFrame(function (now) {
-        if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + (flown ? 40 : 260);
+        if (LAY.canvas.draw && !LAY.canvas.draw.t) LAY.canvas.draw.t = now + 260;
         body.classList.add('begun');
         setTimeout(function () {
           body.classList.remove('is-intro', 'begun');
