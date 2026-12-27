@@ -1928,7 +1928,8 @@ html:not([data-theme="dark"]) .fd {
   position: absolute;
   z-index: 42;
   display: flex;
-  gap: 8px;
+  --gap: clamp(9px, 1.7vw, 40px); /* the same breaks as in the line over a project's facts (.facts in study.css) */
+  gap: var(--gap);
   translate: 0 14px;
   opacity: 0;
   visibility: hidden;
@@ -1949,6 +1950,7 @@ body:not(.is-reeds) .dots {
   transition-delay: 0s;
 }
 .dots button {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   height: 100%;
@@ -1958,6 +1960,12 @@ body:not(.is-reeds) .dots {
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
   transition: color 0.35s;
+}
+/* a press between two words still lands on one */
+.dots button::before {
+  content: "";
+  position: absolute;
+  inset: -8px calc(var(--gap) / -2);
 }
 .dots i {
   display: block;
@@ -2003,9 +2011,6 @@ body:not(.is-reeds) .dots {
 }
 .dots .on i {
   background: color-mix(in srgb, var(--b) 24%, transparent);
-}
-.dots.bare {
-  gap: 5px;
 }
 .dots.bare i {
   margin-bottom: 6px;
