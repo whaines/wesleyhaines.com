@@ -2713,6 +2713,10 @@ html:not(.js) .lv img {
 .stage--win:not(.ins) {
   height: calc(var(--n, 3) * 118svh + 115svh);
 }
+/* its name comes in together with its screen (study.js), so there is no screen of the name alone before it */
+.stage--win[data-with] {
+  height: calc(var(--n, 3) * 110svh + 40svh);
+}
 .stage:not(.ins) .pin {
   overflow: clip;
 }

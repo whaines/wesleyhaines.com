@@ -189,9 +189,10 @@
     s.viv = e.querySelector('.vivid__bg');
     s.cur = -1;
     s.big = s.t === 'stage';
+    s.with = s.big && e.hasAttribute('data-with'); // its name comes in together with its screen, rather than alone before it
     s.ti = e.querySelector('.ti');
     s.pin = e.querySelector('.pin');
-    s.fade = s.big ? $('.stage__h .lead,.stage__h .shipped,.stage__c', e) : [];
+    s.fade = s.big ? $((s.with ? '.stage__h h2,' : '') + '.stage__h .lead,.stage__h .shipped,.stage__c', e) : [];
     s.cam = $('[data-cam]', e).map(function (g) {
       var c = g.dataset.cam.split(',');
       g.style.transformOrigin = c[1] + '% ' + c[2] + '%';
@@ -269,7 +270,7 @@
   }
   // a product scene opens on its name; the name then steps aside for the work
   function intro(s) {
-    return s.big ? innerHeight * 0.75 : 0;
+    return s.big && !s.with ? innerHeight * 0.75 : 0;
   }
   function rest(s) {
     var w = s.ti;
@@ -289,8 +290,8 @@
       v;
     if (s.big) {
       var T = s.r || rest(s),
-        a = 1 - ease(cl((y - 0.04) / 0.54)),
-        f0 = cl((y - 0.62) / 0.34);
+        a = s.with ? 0 : 1 - ease(cl((y - 0.04) / 0.54)),
+        f0 = s.with ? cl((y - 0.42) / 0.5) : cl((y - 0.62) / 0.34);
       s.ti.style.transform =
         a < 0.0005
           ? 'none'
@@ -327,7 +328,7 @@
     // devices turn to face you as they arrive, then lean a little with the pointer
     s.dev.forEach(function (d, k) {
       var q = 1 - ease(s.big ? cl((y - 0.2 - k * 0.06) / 0.74) : cl(y * 1.02)),
-        far = s.big ? (s.dev.length > 1 ? 92 : 86) : 16,
+        far = s.with ? 24 : s.big ? (s.dev.length > 1 ? 92 : 86) : 16,
         o = s.dev.length > 1 ? (k ? 1 : -1) : e.dataset.v === 'r' ? -1 : 1,
         ph = s.dev.length > 1;
       d.el.style.transform =
@@ -424,7 +425,7 @@
       H = innerHeight,
       L = r.height - H;
     var I = intro(s);
-    if (s.big) return { p: cl((-r.top - I) / (L - I)), y: cl(-r.top / I), v: r.bottom > -H * 0.3 && r.top < H * 1.3 };
+    if (s.big) return { p: cl((-r.top - I) / (L - I)), y: s.with ? cl((H - r.top) / H) : cl(-r.top / I), v: r.bottom > -H * 0.3 && r.top < H * 1.3 };
     return {
       p: s.t === 'cover' ? cl(-r.top / r.height) : L > 0 ? cl(-r.top / L) : cl((H - r.top) / (H + r.height)),
       y: cl((H - r.top) / (H * 0.95)),

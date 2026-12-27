@@ -892,6 +892,7 @@ br[class^="at-"], br[class*=" at-"] { display: none; }
 .home-on::view-transition-new(root) { animation-play-state: running; }
 .goes-in .case .cs-header { animation: page-in .55s ease .3s both; }
 .goes-in .case .sky { animation: page-in .9s ease both; }
+.js.goes-in .sitenav .topnav__chip { opacity: 0; transition: none; }   /* the title is on its way in below, so its short form by the back button isn't needed yet */
 /* The project's title travels from its card into the case-study heading (and back) */
 .m-vt .gcard.vt-active .gcard__title, .m-vt.vt-pair .cs-header__title { view-transition-name: var(--vt-title); }
 .m-vt.vt-pair .cs-header__title[data-appear] { opacity: 1 !important; transform: none !important; transition: none !important; }
@@ -2546,18 +2547,35 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
 /* On a phone's side the browser fills the strips next to the camera with the page's plain color: the light fades out before them */
 @media (orientation: landscape) and (max-height: 559px) { body > .sky, .page > .sky { -webkit-mask: linear-gradient(transparent, #000 85%), linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 85%) intersect, linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); } }
 
-/* About: where Wes is from, set large between the work and the people. Its words light up one after another as the page scrolls */
-.me-from { padding: clamp(8px, 4.4vw, 72px) 12px; view-timeline: --me-from block; }
+/* About: where Wes is from, set large, is where the page turns from the work to the person. It has a screen nearly to itself, in a warmer light, and
+   its words light up one after another as the page scrolls. The places it names follow it */
+.me-from { position: relative; display: grid; align-content: center; min-height: min(88svh, 1000px); box-sizing: border-box; padding: clamp(40px, 9svh, 120px) 12px; view-timeline: --me-from block; }
 .me-from__line { max-width: 13.2em; margin: 0 auto; text-align: center; text-wrap: balance; color: var(--neutral-ink); font: italic 400 var(--display-2)/var(--display-2-lh) var(--font-serif); letter-spacing: var(--display-2-ls); }
 .me-from__w { display: inline-block; white-space: nowrap; }
 .me-from__e { display: inline-block; margin: 0 -.05em 0 .04em; font-size: .74em; font-style: normal; letter-spacing: 0; line-height: 1; vertical-align: .04em; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: --me-from) {
-    .me-from__w { animation: me-from linear both; animation-timeline: --me-from; animation-range: cover calc(14% + var(--i) * 1.3%) cover calc(22% + var(--i) * 1.3%); }
+    .me-from__w { animation: me-from linear both; animation-timeline: --me-from; animation-range: cover calc(18% + var(--i) * 1.2%) cover calc(26% + var(--i) * 1.2%); }
     @keyframes me-from { from { opacity: .14; } }
   }
 }
 @media print { .me-from__w { animation: none; } }
+.me-from::before { content: ""; position: absolute; z-index: -1; inset: -30% calc(50% - 50vw); pointer-events: none;
+  background: radial-gradient(46% 38% at 34% 44%, color-mix(in srgb, #F6B24A 26%, transparent), transparent), radial-gradient(44% 40% at 68% 56%, color-mix(in srgb, #EE7E86 20%, transparent), transparent); }
+[data-theme="dark"] .me-from::before { opacity: .62; }
+/* The four places come as one small stack, and are dealt out into their own spots */
+@media (min-width: 800px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: --me-from) {
+    .photo-grid--places { view-timeline: --me-places block; }
+    .js .photo-grid--places .place[data-appear] { opacity: 1; transform: none; animation: me-dealt cubic-bezier(.3, 0, .2, 1) both; animation-timeline: --me-places; animation-range: entry 4% cover 44%; }
+    .place:nth-child(1) { --x: calc(50% + 6px); --y: 0%; --r: -9deg; z-index: 4; }
+    .place:nth-child(2) { --x: calc(-50% - 6px); --y: 0%; --r: 5deg; z-index: 3; }
+    .place:nth-child(3) { --x: calc(50% + 6px); --y: calc(-100% - 12px); --r: -3deg; z-index: 2; }
+    .place:nth-child(4) { --x: calc(-50% - 6px); --y: calc(-100% - 12px); --r: 11deg; z-index: 1; }
+    @keyframes me-dealt { from { translate: var(--x) var(--y); rotate: var(--r); scale: .46; } }
+  }
+}
+@media print { .place { animation: none !important; } }
 
 /* ---------- Start small, then grow: from About to the working together page ---------- */
 .grows {

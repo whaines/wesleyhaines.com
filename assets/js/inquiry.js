@@ -10,7 +10,9 @@
    inbox through FormSubmit (the site has no server). The styles are in inquiry.css. */
 (function () {
   var TO = 'ahaines90@gmail.com';
-  var AWAY = 'Unavailable right now';   // shown everywhere someone can send a request. When you can take work again, make it '' and every label goes
+  // Said inside the inquiry, where a request is really sent. When you can take work again, make it '' and every line about it goes
+  var AWAY = 'Unavailable right now. Be the first to hear.';
+  var FIRST = 'Be the first to hear when I’m free';   // said once on every other page, at its last invitation
   var BOOKING = '';   // a booking page's address: "Book a call" then appears once a project or a role has been sent
   var root = document.documentElement;
   var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
@@ -132,15 +134,12 @@
     }).join('') + '</ul>';
   };
 
-  /* The label. The inquiry shows it first and above each sentence, and so does every link that opens the inquiry. The bottom bar keeps its look and
-     only says it aloud. shuffle.js passes it on to Home's layouts, which are a page of their own. */
+  /* The inquiry says it first and above each sentence. Every other page says it once, at its last invitation, or beside the link in its footer when it
+     has none. Working together has a whole section about it (.later). shuffle.js passes it on to Home's layouts, which are a page of their own. */
   var away = function (tag) { return AWAY ? '<' + tag + ' class="away">' + AWAY + '</' + tag + '>' : ''; };
-  window.AWAY = AWAY;
-  if (AWAY) document.querySelectorAll('[data-inquiry], main .cta[href^="mailto:"], .gcard--svc .gcard__btn').forEach(function (a) {
-    if (a.closest('.sitenav')) { a.setAttribute('aria-label', (a.getAttribute('aria-label') || a.textContent.trim()) + '. ' + AWAY); return; }
-    var row = a.closest('.svc-hero__ctas, .nf__go') || a;
-    row.insertAdjacentHTML('afterend', away('p'));
-  });
+  window.AWAY = AWAY && FIRST;
+  var last = AWAY && !document.querySelector('.later') && (document.querySelector('main .like__go') || document.querySelector('.nf__go') || document.querySelector('.sitefoot__go'));
+  if (last) last.insertAdjacentHTML('afterend', '<p class="away">' + FIRST + '</p>');
 
   var el = document.createElement('div');
   el.className = 'inq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'inq-heading');
