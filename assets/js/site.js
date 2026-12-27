@@ -1128,13 +1128,11 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
       glider.style.width = r.width + 'px'; glider.style.height = r.height + 'px';
       glider.style.transform = 'translate(' + (r.left - m.left) + 'px,' + top(el) + 'px)';
     };
-    var was = keep('navAt'), from = was !== null && things[+was] ? things[+was] : null;
-    if (from && here && from !== here && !reduce) { put(from, true); setTimeout(function () { if (at === from) put(here); }, 160); }
+    var was = keep('navAt'), start = was !== null && things[+was] ? things[+was] : null;
+    if (start && here && start !== here && !reduce) { put(start, true); setTimeout(function () { if (at === start) put(here); }, 160); }
     else put(here, true);
     things.forEach(function (t) {
       t.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') put(t); });
-      t.addEventListener('focus', function () { if (t.matches(':focus-visible')) put(t); });
-      t.addEventListener('blur', function () { put(here); });
     });
     menu.addEventListener('pointerleave', function () { put(here); });
     if (window.ResizeObserver) { var ro = new ResizeObserver(function () { put(at, true); }); ro.observe(menu); things.forEach(function (t) { ro.observe(t); }); }
@@ -1142,14 +1140,16 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (at === here) put(here, true); });
     // an inquiry is open, or closed again: the highlight goes along (inquiry.js)
     menu.addEventListener('nav:here', function () { here = things.filter(function (t) { return t.hasAttribute('aria-current'); })[0] || null; put(here); });
-    addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); });
+    // The browser can bring a page back just as it was left, with the highlight still on what was pressed: it is put right on the way out
+    addEventListener('pagehide', function () { keep('navAt', here ? things.indexOf(here) : -1); put(here, true); });
+    addEventListener('pageshow', function (e) { if (e.persisted) put(here, true); });
   }
 
   // Once the page has scrolled, the top row gets its blur; until then nothing has passed under it
   var topRow = document.querySelector('.sitenav');
   if (topRow) {
-    var from = document.querySelector('.home') ? 72 : 16;
-    var past = function () { topRow.classList.toggle('is-past', scrollY > from); };
+    var under = document.querySelector('.home') ? 72 : 16;
+    var past = function () { topRow.classList.toggle('is-past', scrollY > under); };
     addEventListener('scroll', past, { passive: true }); past();
   }
 
