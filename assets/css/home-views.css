@@ -1869,7 +1869,7 @@ html:not([data-theme="dark"]) .fd {
   transition: none; /* it takes over from the layout that was on without a gap */
 }
 /* where Tide can't be drawn: the sentence, with the word of the work that is on */
-/* the sentence at the foot of Tide, typed again for every project; open, every word in it is a button (homeTyped, assets/js/tide.js) */
+/* the sentence at the foot of Tide, in which every word of work is a button (homeTyped, assets/js/tide.js) */
 .typed {
   position: absolute;
   z-index: 42;
@@ -1898,12 +1898,7 @@ body:not(.is-open, .is-going) .typed.on {
 [data-theme="dark"] .typed .c-capitalone {
   --i: #6cb2df;
 }
-.typed__hit {
-  position: absolute;
-  -webkit-tap-highlight-color: transparent;
-}
-.typed.on .typed__hit,
-.typed.on.is-ready.is-open button {
+.typed.on button {
   pointer-events: auto;
 }
 .typed__w {
@@ -1915,9 +1910,7 @@ body:not(.is-open, .is-going) .typed.on {
   letter-spacing: inherit;
   text-align: left;
   color: inherit;
-  opacity: 0;
   pointer-events: none;
-  will-change: transform, opacity;
   -webkit-tap-highlight-color: transparent;
 }
 /* a press between two words still lands on one */
@@ -1930,13 +1923,7 @@ body:not(.is-open, .is-going) .typed.on {
   display: inline-block;
   min-width: 0;
   color: var(--i);
-  transition:
-    color 0.35s,
-    translate 0.45s var(--ease);
-}
-.typed button.is-old > span {
-  color: var(--was);
-  transition: none;
+  transition: translate 0.45s var(--ease);
 }
 /* the commas and the period step back, so the words read first (as in .say__dot) */
 .typed em {
@@ -1962,38 +1949,14 @@ body:not(.is-open, .is-going) .typed.on {
   transform: scaleX(0);
   transform-origin: 0 50%;
 }
-.typed.is-open button.on > i {
+.typed button.on > i {
   opacity: 1;
   background: color-mix(in srgb, var(--i) 26%, transparent);
 }
 .typed button:not(.on) > i b {
   transform: scaleX(0) !important;
+  transform-origin: 100% 50%; /* it runs out the way it came in */
   transition: transform 0.45s var(--ease);
-}
-/* the caret: a glass that fills while the project stays */
-.typed__caret {
-  position: absolute;
-  left: 0;
-  top: var(--ct);
-  width: 0.28em;
-  height: 0.78em;
-  pointer-events: none;
-  will-change: transform;
-}
-.typed__caret::before,
-.typed__caret i {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 1px;
-  background: var(--i);
-}
-.typed__caret::before {
-  opacity: 0.24;
-}
-.typed__caret i {
-  transform: scaleY(0);
-  transform-origin: 50% 100%;
 }
 .typed button:focus-visible {
   outline: 2px solid var(--ink);
@@ -2009,6 +1972,7 @@ body:not(.is-open, .is-going) .typed.on {
   }
   .typed button:not(.on):hover > i b {
     transform: scaleX(1) !important;
+    transform-origin: 0 50%;
   }
 }
 @media (prefers-reduced-motion: reduce) {
