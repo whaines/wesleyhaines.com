@@ -2472,24 +2472,45 @@
           w = document.activeElement;
         this.ready = null;
         if (past() || open >= 0 || y > G.y + G.h + 30) return false;
-        if (sy > V.H * 0.05) this.use('move'); // its tools are out of sight
         this.quick();
         if (w && w.isContentEditable && !e.target.closest('.writing')) w.blur();
         if (e.target.closest('.made__x')) return false;
         if (this.tool !== 'box') {
-          var g = this.edge(x, y, t),
+          // a finger has hold of what it picked itself; a box that Canvas shows by itself is only scrolled by
+          var g = !t || this.own === this.on ? this.edge(x, y, t) : '',
             i = g ? this.on : this.over(x, y);
           if (e.target.closest('.writing') && !g) return false;
           if (i >= 0) {
             this.ready = { type: g ? 'size' : 'move', i: i, g: g, x: x, y: y, b: this.box(i), was: was };
-            return !t || !!g || i === was;
+            if (t && !g && i !== this.own) this.lift(i);
+            return !t || !!g || i === this.own;
           }
         }
         this.ready = { type: 'draw', x: x, y: y, was: was };
         return !t || this.tool === 'box';
       },
+      // a finger that stays on something picks it up: it can then be moved, or resized by its corners
+      lift: function (i) {
+        var self = this,
+          d;
+        clearTimeout(this.lt);
+        this.lt = setTimeout(function () {
+          d = down;
+          if (!d || d.mode || cur !== 'canvas' || open >= 0 || !self.ready || self.ready.i !== i) return;
+          d.hold = d.lifted = true;
+          self.own = i;
+          self.done = true;
+          self.front(i);
+          self.pick(i);
+          self.ready.was = i;
+          var b = self.box(i);
+          self.ring = { x: b.l + b.w / 2, y: b.t + b.h / 2, r: Math.max(b.w, b.h) / 2, t: performance.now() };
+          if (navigator.vibrate) navigator.vibrate(8);
+        }, 380);
+      },
       grab: function () {
         var r = this.ready;
+        clearTimeout(this.lt);
         if (!r) return;
         this.used = true;
         tools.classList.add('used');
@@ -2510,6 +2531,7 @@
         this.op = r;
         this.front(r.i);
         this.pick(r.i);
+        this.own = r.i;
         this.pull();
       },
       pull: function () {
@@ -2649,6 +2671,9 @@
       tap: function (touch) {
         var r = this.ready;
         this.ready = null;
+        clearTimeout(this.lt);
+        if (this.lifted) return !(this.lifted = false); // it was picked up and put down again
+        this.own = -1;
         if (this.cut) return !(this.cut = false);
         if ((!r || r.type === 'draw') && this.tool !== 'box' && this.idea(P.x, P_y())) {
           this.pick(-1);
@@ -2953,7 +2978,7 @@
       },
       PULL: { v: 0.26, h: 0.4, len: 0.8 }, // when each guide sets out, and how long it takes across the page
       // when a guide that set out at `at` is this far (0 to 1) across
-      past: function (at, far) {
+      beyond: function (at, far) {
         var a = 0,
           b = 1;
         for (var n = 0; n < 24; n++) ease((a + b) / 2) < far ? (a = (a + b) / 2) : (b = (a + b) / 2);
@@ -2974,7 +2999,7 @@
           };
         d.list.forEach(function (q) {
           var b = self.box(q.i),
-            hit = Math.max(self.past(U.v, b.l / s.W), self.past(U.h, b.t / s.H));
+            hit = Math.max(self.beyond(U.v, b.l / s.W), self.beyond(U.h, b.t / s.H));
           one(xs, b.l), one(xs, b.l + b.w), one(ys, b.t), one(ys, b.t + b.h);
           // the frame's own cursor is there as the lines cross, and opens it from there
           q.x = b.l;
@@ -3003,7 +3028,7 @@
         );
         d.meet = d.end + 0.72;
       },
-      pull: function (d, T) {
+      haul: function (d, T) {
         var s = d.sw,
           U = this.PULL,
           x = -4 + (s.W + 8) * ease(clamp((T - U.v) / U.len, 0, 1)),
@@ -3152,7 +3177,7 @@
         if (!d.list) this.plan(d);
         var T = (d.T = d.t ? (now - d.t) / 1000 : 0),
           to = P.on && !P.touch ? { x: P.x, y: P_y() } : this.spot(now);
-        if (d.sw) this.pull(d, T);
+        if (d.sw) this.haul(d, T);
         d.list.forEach(function (q, n) {
           var b = self.box(q.i),
             h = q.h,
@@ -5246,6 +5271,7 @@
     if (!down) return;
     var d = down;
     down = null;
+    LAY.canvas.lifted = !!d.lifted && !d.mode;
     far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9;
     if (d.mode === 'play') {
       LAY[cur].drop();
@@ -5350,7 +5376,7 @@
   function dir() {
     var dn = sy > 70 && (sy > dy0 ? true : sy < dy0 - 2 ? false : fc.dn);
     dy0 = sy;
-    flag('dn', body, 'is-down', !!dn);
+    flag('dn', body, 'is-down', !!dn && !LAY[cur].long); // Canvas on a phone is all one page: its tools stay
     flag('ps', body, 'is-past', sy > 72);
     if (api.down) api.down(!!dn && open < 0);
   }
