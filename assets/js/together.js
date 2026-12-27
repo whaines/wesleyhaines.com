@@ -1,5 +1,5 @@
-/* wesleyhaines.com: the working together page. One card grows from program to program as you scroll (together.css has the three layouts).
-   Between two of them the old words and picture are gone before the new ones come, and only the card's color blends. */
+/* wesleyhaines.com: the working together page. One Duolingo feature goes through every step as you scroll: the same two phones start as a
+   sentence someone said and end as the things you keep. This file only says which step it is (data-n on .idea__pin); together.css does the moving. */
 (function () {
   // Come from the line on Home: the arrow goes back there
   var from = window.navigation && navigation.currentEntry && navigation.entries()[navigation.currentEntry.index - 1], back = document.querySelector('.sitenav__back');
@@ -15,87 +15,113 @@
     if (was && was.url && was.url.split(/[?#]/)[0].replace(/\.html$/, '') === this.href.replace(/\.html$/, '')) { e.preventDefault(); history.back(); }
   });
 
-  var G = document.querySelector('.grow'), root = document.documentElement;
-  var may = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 600px) and (min-width: 340px)');
-  if (!G || !G.animate) return;
-  var pin = G.querySelector('.grow__pin'), card = G.querySelector('.grow__card'), fill = card.firstElementChild, inks = fill.children;
-  var steps = [].map.call(G.querySelectorAll('.step'), function (el) {
-    return { el: el, box: el.querySelector('.step__box'), art: el.querySelector('.step__art'), title: el.querySelector('.step__big'),
-      says: [].filter.call(el.querySelectorAll('.step__name, .step__say > p, .step__facts > div, .step__say > .step__big'), function (e) { return e.offsetParent !== null || 1; }) };
-  });
-  var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; }, mix = function (a, b, t) { return a + (b - a) * t; };
-  var part = function (t, a, b) { t = clamp((t - a) / (b - a)); return t * t * (3 - 2 * t); };          // soft at both ends
-  var out = function (t, a, b) { t = clamp((t - a) / (b - a)); return 1 - Math.pow(1 - t, 3); };        // quick, then settles
-  var glide = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
-  // Where on the way each change happens. The rest of the way, everything stands still to be read
-  var ONE = [.07, .36], TWO = [.52, .83];
-  var live = false, at = -1, want = 0, R = [], over = 0, under = 0, raf = 0, last = 0, fine = matchMedia('(hover: hover) and (pointer: fine)');
+  var root = document.documentElement, each = function (list, fn) { [].forEach.call(list, fn); };
 
-  function put(e, y, s, o) { e.style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0) scale(' + s.toFixed(4) + ')'; e.style.opacity = o.toFixed(3); }
-  function measure() {
-    var css = getComputedStyle(root), p = pin.getBoundingClientRect(), probe = document.createElement('i');
-    probe.style.cssText = 'position:absolute;visibility:hidden;width:0;height:var(--under)'; pin.appendChild(probe); under = probe.offsetHeight; probe.remove();
-    over = parseFloat(css.getPropertyValue('--over')) || 0;
-    R = steps.map(function (s, i) {
-      var b = s.box.getBoundingClientRect();
-      return i === 2 ? { x: 0, y: -over, w: p.width, h: p.height + over + under, r: 0 } : { x: b.left - p.left, y: b.top - p.top, w: b.width, h: b.height, r: parseFloat(getComputedStyle(s.box).borderTopLeftRadius) };
+  /* ---------- Where are you now? ---------- */
+  // Pointing at a situation brings its picture, and lights the step it would start at
+  var open = document.querySelector('.open'), asks = open.querySelectorAll('.sit'), dots = open.querySelectorAll('.ln li');
+  var START = [0, 0, 1, 5], turn = 0, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  function now(i) {
+    open.dataset.w = i;
+    each(dots, function (d, k) { d.classList.toggle('on', k === START[i]); });
+  }
+  now(0);
+  each(asks, function (a, i) {
+    ['pointerenter', 'focus'].forEach(function (e) { a.addEventListener(e, function () { clearInterval(turn); now(i); }); });
+  });
+  // A finger can't point, so there the four take turns until one is touched or the page moves on
+  if (matchMedia('(hover: none)').matches && !calm.matches) {
+    turn = setInterval(function () { if (!document.hidden && scrollY < innerHeight / 3) now((+open.dataset.w + 1) % asks.length); }, 3600);
+  }
+
+  /* ---------- The steps ---------- */
+  var idea = document.querySelector('.idea'), pin = idea.querySelector('.idea__pin'), table = pin.querySelector('.tbl'), far = document.querySelector('.far');
+  var steps = pin.querySelectorAll('.st'), line = pin.querySelectorAll('.ln li'), KEEP = steps.length, BEATS = KEEP + 1;
+  var fits = matchMedia('(min-height: 600px), (min-height: 540px) and (orientation: landscape)'), live = false, at = -1;
+
+  // What you keep: the two phones turn into the four things on the table. Each thing starts exactly over the phone it comes from
+  var FROM = [['.k4 .ph', '.b', 1.14, 2], ['.k3 .ph', '.a', 1.04, -5], ['.k2 > div', '.a', .83, -4], ['.k1c', '.b', .8, 4]];
+  function fan() {
+    table.classList.add('hold');
+    FROM.forEach(function (f) {
+      var thing = table.querySelector(f[0]), phone = pin.querySelector('.set ' + f[1]), a = thing.getBoundingClientRect(), b = phone.getBoundingClientRect();
+      thing.style.setProperty('--f', 'translate(' + (b.left + b.right - a.left - a.right) / 2 + 'px,' + (b.top + b.bottom - a.top - a.bottom) / 2 + 'px) scale(' + phone.offsetWidth * f[2] / thing.offsetWidth + ') rotate(' + f[3] + 'deg)');
     });
+    table.classList.add('aim'); table.classList.remove('hold'); table.querySelector('.k4 .ph').getBoundingClientRect(); table.classList.remove('aim');
   }
-  function draw(y) {
-    var a = clamp((y - ONE[0]) / (ONE[1] - ONE[0])), b = clamp((y - TWO[0]) / (TWO[1] - TWO[0])), t = b > 0 ? b : a, i = b > 0 ? 1 : 0;
-    var A = R[i], B = R[i + 1], g = glide(clamp((t - .12) / .76)), H = pin.clientHeight;
-    // the card
-    var w = mix(A.w, B.w, g), h = mix(A.h, B.h, g), x = mix(A.x, B.x, g), top = mix(A.y, B.y, g);
-    card.style.width = w.toFixed(2) + 'px'; card.style.height = h.toFixed(2) + 'px'; card.style.transform = 'translate3d(' + (x - pin.clientWidth / 2).toFixed(2) + 'px,' + top.toFixed(2) + 'px,0)';
-    card.style.borderRadius = mix(A.r, B.r, i ? part(g, .6, 1) : g).toFixed(1) + 'px';
-    card.style.setProperty('--lift', i ? (1 - part(g, .2, .8)).toFixed(3) : 1);
-    fill.style.setProperty('--melt', i ? (part(g, .45, 1) * (H * .3 + under)).toFixed(1) + 'px' : '0px');
-    inks[1].style.opacity = part(a, .3, .66).toFixed(3); inks[2].style.opacity = part(b, .3, .66).toFixed(3);
-    inks[3].style.opacity = (Math.max(Math.sin(Math.PI * clamp((a - .26) / .44)), Math.sin(Math.PI * clamp((b - .26) / .44))) * .55).toFixed(3);
-    // the words and the pictures
-    steps.forEach(function (s, n) {
-      var inT = n === 0 ? 1 : n === 1 ? a : b, outT = n === 0 ? a : n === 1 ? b : 0, on = inT > .4 && outT < .42;
-      s.el.classList.toggle('is-on', on); if (!on) return;
-      var leave = part(outT, 0, .3), come = out(inT, .56, .98);
-      put(s.art, mix(n ? H * .1 : 0, 0, come) - leave * H * .05, mix(n ? .86 : 1, 1, come) * mix(1, 1.05, leave), (n ? part(inT, .56, .8) : 1) * (1 - part(outT, .06, .38)));
-      var parts = s.title && s.says.indexOf(s.title) < 0 ? [s.title].concat(s.says) : s.says;
-      parts.forEach(function (e, k) {
-        var c = n ? .54 + k * .045 : 0, q = n ? out(inT, c, c + .28) : 1, l = part(outT, k * .012, .24 + k * .012);
-        put(e, (1 - q) * 34 - l * 26, 1, (n ? part(inT, c, c + .2) : 1) * (1 - l));
-      });
+  function show(n) {
+    if (n === KEEP) fan();
+    pin.dataset.n = n;
+    each(steps, function (s, i) { s.classList.toggle('was', i < n); });
+    if (n === 3) crowds.forEach(function (c) { c.fill(); });
+  }
+  function look() {
+    if (far.getBoundingClientRect().top < innerHeight * .55) far.classList.add('is-in');
+    if (!live) return;
+    var r = idea.getBoundingClientRect(), H = pin.clientHeight, p = Math.max(0, Math.min(.9999, -r.top / (r.height - H))) * BEATS, n = Math.floor(p);
+    if (n !== at) show(at = n);
+    each(line, function (l, i) {
+      l.classList.toggle('on', i === n); l.classList.toggle('was', i < n);
+      l.style.setProperty('--p', i < n ? 1 : i === n ? (p - n).toFixed(4) : 0);
     });
-    root.classList.toggle('in-grow', G.getBoundingClientRect().bottom > H * .9);
+    root.classList.toggle('in-grow', r.top <= 0 && r.bottom >= H);   // nothing passes under the top buttons while it stands still
   }
-  function aim() { var r = G.getBoundingClientRect(); want = clamp(-r.top / (r.height - pin.clientHeight)); }
-  function tick(now) {
-    var dt = Math.min(64, now - last || 16); last = now; raf = 0;
-    at = !fine.matches || at < 0 ? want : mix(at, want, 1 - Math.exp(-dt / 90));   // a wheel moves in steps; the card doesn't
-    if (Math.abs(at - want) < .0004) at = want;
-    draw(at); if (at !== want) raf = requestAnimationFrame(tick);
-  }
-  function go() { if (!live) return; aim(); if (!raf) { last = 0; raf = requestAnimationFrame(tick); } }
-  function set() {
-    var was = live; live = may.matches; G.classList.toggle('is-live', live);
-    if (!live) {
-      if (was) steps.forEach(function (s) { s.says.concat(s.art, s.title).forEach(function (e) { e.style.transform = e.style.opacity = ''; }); });
-      root.classList.remove('in-grow'); return;
+
+  // Everyone in the test, one dot for a hundred learners, laid like the seeds of a sunflower
+  var SEEDS = 2000, SIZE = 900;
+  var crowds = [].map.call(pin.querySelectorAll('.crowd canvas'), function (c, k) {
+    var x = c.getContext('2d'), full = 0, raf = 0;
+    c.width = c.height = SIZE;
+    function draw() {
+      var ink = k ? x.createLinearGradient(0, 0, SIZE, SIZE) : root.dataset.theme === 'dark' ? 'rgba(255,255,255,.42)' : 'rgba(30,24,50,.34)';
+      if (k) { ink.addColorStop(0, '#00c8e6'); ink.addColorStop(1, '#1fce55'); }
+      x.clearRect(0, 0, SIZE, SIZE); x.fillStyle = ink;
+      for (var i = 0; i < SEEDS * full; i++) {
+        var a = i * 2.399963, r = Math.sqrt((i + .5) / SEEDS) * (SIZE / 2 - 8);
+        x.beginPath(); x.arc(SIZE / 2 + Math.cos(a) * r, SIZE / 2 + Math.sin(a) * r, 5.6, 0, 7); x.fill();
+      }
     }
-    steps.forEach(function (s) { s.art.style.transform = ''; }); measure(); at = -1; aim(); at = want; draw(at);
+    return { draw: draw, fill: function () {
+      cancelAnimationFrame(raf);
+      if (calm.matches) { full = 1; draw(); return; }
+      var from = performance.now();
+      raf = requestAnimationFrame(function step(t) {
+        var u = Math.min(1, Math.max(0, t - from) / 1500);
+        full = 1 - Math.pow(1 - u, 3); draw();
+        if (u < 1 && at === 3) raf = requestAnimationFrame(step);
+      });
+    } };
+  });
+  new MutationObserver(function () { crowds.forEach(function (c) { c.draw(); }); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  // In a window too low for a step and its picture, the steps simply stand under each other
+  function set() {
+    live = fits.matches; at = -1;
+    idea.classList.toggle('is-live', live);
+    if (!live) { delete pin.dataset.n; root.classList.remove('in-grow'); }
+    look();
   }
-  addEventListener('scroll', go, { passive: true }); addEventListener('resize', set); addEventListener('load', set);
-  if (document.fonts) document.fonts.ready.then(set);
-  // #bet, #launch and #stay: the programs share one window, so a link to one goes to the place on the way where it stands still
-  var REST = { bet: 0, launch: .44, stay: 1 };
+  addEventListener('scroll', look, { passive: true }); addEventListener('resize', look); fits.addEventListener('change', set);
+  set();
+
+  /* ---------- Links into the page ---------- */
+  // #sketch is a moment on the way, not a place. The programs are all on one screen, so a link to one (from a project, say) shows them all
+  function place(id) {
+    if (id === 'bet' || id === 'launch' || id === 'stay') return far.getBoundingClientRect().top + scrollY;
+    var r = idea.getBoundingClientRect(), n = { idea: 0, sketch: 1.12 }[id];
+    if (!live || n === undefined) return null;
+    return r.top + scrollY + n / BEATS * (r.height - pin.clientHeight) + 1;
+  }
   function to(id, smooth) {
-    if (!live || !(id in REST)) return false;
-    var r = G.getBoundingClientRect(); scrollTo({ top: r.top + scrollY + REST[id] * (r.height - pin.clientHeight), behavior: smooth ? 'smooth' : 'instant' }); return true;
+    var y = place(id);
+    if (y === null) return false;
+    scrollTo({ top: y, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+    return true;
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
-    if (a && !e.metaKey && !e.ctrlKey && to(a.hash.slice(1), true)) { e.preventDefault(); if (window.history) history.replaceState(history.state, '', a.hash); }
+    if (a && !e.metaKey && !e.ctrlKey && to(a.hash.slice(1), true)) { e.preventDefault(); history.replaceState(history.state, '', a.hash); }
   });
-  may.addEventListener('change', set);
-  set();
   var asked = location.hash.slice(1), fresh = (performance.getEntriesByType('navigation')[0] || {}).type === 'navigate';
-  if (asked in REST && fresh) { to(asked); at = -1; go(); addEventListener('load', function () { requestAnimationFrame(function () { to(asked); }); }, { once: true }); }
+  if (asked && fresh && to(asked)) addEventListener('load', function () { requestAnimationFrame(function () { to(asked); }); }, { once: true });
 })();
