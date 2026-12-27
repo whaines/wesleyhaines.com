@@ -1392,9 +1392,8 @@ window.homeTide = function (E) {
           if (P.on && !P.touch && !E.kb()) E.setHov(E.hit());
         }
       } else {
-        // its time stands still while someone is at it, and enough is left then for the picture to close
-        if (on || (show && !see.auto) || E.busy(t) || typed.held() || document.visibilityState === 'hidden') this.age = Math.min(this.age, stay() - 900);
-        else if (gap < 200) this.age += gap;
+        // its time goes on whatever is pointed at; it stands still only while something is pressed, for the keyboard, and out of sight
+        if (!(kb || E.busy(t, true) || typed.held() || document.visibilityState === 'hidden') && gap < 200) this.age += gap;
         if (!RM && this.age >= stay()) this.want = this.want || 1;
         if (this.pick >= 0) this.chosen();
         else if (state(near(1)) && this.want && !show) {
@@ -1541,7 +1540,7 @@ window.homeTide = function (E) {
     // where nothing can be drawn, the projects take turns
     plain: function (t) {
       var i = E.sel();
-      if (E.busy(t) || typed.held()) this.t = Math.min(t, (this.t || t) + 17);
+      if (E.busy(t, true) || typed.held()) this.t = Math.min(t, (this.t || t) + 17);
       typed.show(i, clamp((t - (this.t || t)) / stay(), 0, 1));
       if (!RM && t - (this.t || (this.t = t)) > stay()) this.turn(1);
     },
@@ -1565,7 +1564,8 @@ window.homeTide = function (E) {
 /* Tide's switcher is the sentence itself. At rest it says what the work in front is about, "I design how people sell", and its last word is typed
    again for every project; the caret after it is a small glass that fills while the project stays. Point at it, tap it or tab into it and it opens:
    the line glides aside and the other words come in, each one a button (`spot` is where everything stands, shut and open). A press calls `pick`
-   with the project, with whether it was a key, and with the button. The layout waits while someone is at it (`held`). */
+   with the project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it
+   (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
   var N = E.N,
@@ -1788,7 +1788,7 @@ window.homeTyped = function (E, pick) {
   }
   return {
     held: function () {
-      return (want && (performance.now() - over < 4000 || !!tapped)) || !!el.querySelector(':focus-visible');
+      return !!el.querySelector(':focus-visible');
     },
     on: function (is) {
       el.classList.toggle('on', is);

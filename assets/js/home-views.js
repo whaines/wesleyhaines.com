@@ -577,9 +577,9 @@
     return best;
   }
 
-  // is anyone doing anything? then the scenes wait
-  function busy(now) {
-    return (hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled;
+  // is anyone doing anything? then the scenes wait. `free`: one that goes on while it is only pointed at
+  function busy(now, free) {
+    return (!free && hov >= 0 && !away(now)) || down || open >= 0 || kb || panel || sy > 4 || piled;
   }
   var due = null; // what comes next, from the next frame on
   /* The sentence written with the projects' names: "I design how people [ ] Etsy, [ ] Instagram…". Each name then turns into its word, where
