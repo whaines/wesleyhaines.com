@@ -2980,7 +2980,7 @@
         (window.requestIdleCallback || setTimeout)(function () {
           LAY.reeds.warm();
           if (LAY.tide) LAY.tide.warm();
-        });
+        }, { timeout: 1500 }); // Tide never leaves a slower device idle
       }, 1800);
   }
   addEventListener(

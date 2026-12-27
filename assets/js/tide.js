@@ -96,8 +96,9 @@ window.homeTide = function (E) {
       dock = document.getElementById('dock').getBoundingClientRect(),
       off = E.stage.getBoundingClientRect(),
       dt = dock.height ? dock.top - off.top : H - 90,
-      room = dock.width ? dock.left - off.left - V.m * 1.8 : 0;
-    g = { id: id, W: W, H: H, S: S, cw: cw, ch: ch, cols: Math.ceil(W / cw), rows: Math.ceil(H / ch), two: two, ph: ph, m: V.m };
+      rail = dots.lay(V, E.beside(false));
+    dt = Math.min(dt, rail[0]); // the row of projects stands between the work and the menu
+    g = { id: id, W: W, H: H, S: S, cw: cw, ch: ch, cols: Math.ceil(W / cw), rows: Math.ceil(H / ch), two: two, ph: ph, m: V.m, rail: rail };
     g.n = g.cols * g.rows;
     H = Math.min(H, V.vh || H); // a phone on its side: the page is taller than what is seen of it, and all of this is to be seen
     // the work stands in the middle; its word lies over the lower half of it
@@ -115,11 +116,12 @@ window.homeTide = function (E) {
         s = Math.min((W - V.m * 2) / e, H * (two ? 0.36 : V.low ? 0.56 : 0.66));
       return { t: d.v, k: 0.008, s: s, x: (W - e * s) / 2 + o[0] * s, y: two ? H * 0.7 : V.low ? dt - 12 - s * (/[pgy]/.test(d.v) ? 0.22 : 0.06) : Math.min(H * 0.765, dt - 18 - s * (/[pgy]/.test(d.v) ? 0.24 : 0.02)), w: e * s };
     });
-    g.name = D.slice(0, N).map(function (d) {
+    g.name = D.slice(0, N).map(function (d, i) {
       var e = ems(d.n, 0.03),
-        side = room > 230,
-        s = Math.min((side ? room : two ? (W - V.m * 2) * 0.86 : W - V.m * 2) / e, H * (two ? 0.11 : 0.17), 190);
-      return { t: d.n, k: 0.03, s: s, x: V.m - s * 0.01, y: side ? H - 14 - s * 0.25 : dt - 26, w: e * s };
+        b = g.box[i],
+        // on a wide page it stands at the left, just over the row, clear of the work
+        s = Math.min((two ? (W - V.m * 2) * 0.86 : b[0] - V.m + b[2] * 0.03) / e, H * (two ? 0.11 : 0.17), 190);
+      return { t: d.n, k: 0.03, s: s, x: V.m - s * 0.01, y: dt - (V.low ? 14 : 30) - s * (/[pgy]/.test(d.n) ? 0.22 : 0.02), w: e * s };
     });
     if (two)
       // on a tall page the word lies over the foot of the work, and the two stand in the middle together
@@ -132,6 +134,7 @@ window.homeTide = function (E) {
         w.y = b[1] + b[3] + w.s * 0.24;
         g.name[i].y = Math.min(dt - 30, b[1] + b[3] + g.name[i].s * 0.95 + 14);
       });
+    line.style.bottom = V.H - rail[0] + (ph ? 18 : 26) + 'px';
     // the pointer's reach
     g.reach = ph ? 54 : clamp(W * 0.062, 70, 150);
     var cell = snap(clamp(g.word[4].s / 112, ph || V.low ? 3 : 4, 12));
@@ -954,6 +957,8 @@ window.homeTide = function (E) {
       }
       if (RM && seen && art) continue;
       al *= there * fa;
+      // the sheet runs out over the row of projects, and the tide goes faintly under it
+      if (hy > g.rail[0] - 54) al *= 1 - (cr > 0.1 ? 0.72 : 1) * ss(g.rail[0] - 54, g.rail[0] - 8, hy);
       if (!art && cr < 0.1 && hy < 104) al *= 0.35 + 0.65 * ss(56, 104, hy); // quieter behind the row at the top
       if (al < 0.01 || !gly) continue;
       data[q++] = B.x[j];
@@ -1160,7 +1165,24 @@ window.homeTide = function (E) {
     return row[pos + d];
   }
 
-  var WAIT = 4800;
+  // is there nothing to point with? Also before anyone has touched the page
+  function bare() {
+    return P.touch || (!P.on && matchMedia('(hover: none)').matches);
+  }
+  // how long a project stays. On a phone, where nobody can point, it also shows its picture in that time
+  function stay() {
+    return bare() ? 3500 : 2800;
+  }
+  var dots = window.homeRow(E, 'tide', function (i, key, b) {
+    if (!me || (cur && !wave && i === cur.i)) return;
+    var r = b.getBoundingClientRect(),
+      o = E.stage.getBoundingClientRect();
+    me.told = key;
+    me.pick = i;
+    me.ox = r.left - o.left + r.width / 2; // the tide rises from the word that was pressed
+    me.oy = r.top - o.top;
+    if (!ok) me.chosen();
+  });
   return {
     scene: 'tide',
     solo: true,
@@ -1208,7 +1230,9 @@ window.homeTide = function (E) {
     put: function (i) {
       start(i);
       wave = null;
-      this.want = 0;
+      this.want = this.age = 0;
+      this.pick = -1;
+      dots.show(i, 0);
       see.r = 0;
       see.rest = see.by = 0;
       see.full = false;
@@ -1219,6 +1243,7 @@ window.homeTide = function (E) {
       this.dark();
       me = null;
       line.classList.remove('on');
+      dots.off();
       if (TX.was) drop('was');
     },
     dark: function () {
@@ -1267,8 +1292,10 @@ window.homeTide = function (E) {
       this.l = t;
       if (E.open() >= 0) {
         if (this.lit) this.dark();
+        dots.on(false);
         return;
       }
+      dots.on(!ok || (this.lit && !(wave && wave.first && wave.t < 0.4)));
       if (!ok) return this.plain(t);
       if (gl.isContextLost()) return;
       if (!this.lit) {
@@ -1286,7 +1313,7 @@ window.homeTide = function (E) {
         W.to.fill(-9);
         W.al.fill(0);
         this.lit = true;
-        this.t = t;
+        this.age = 0;
         this.done = false;
         B.ls.fill(0);
         see.un = 1;
@@ -1329,16 +1356,15 @@ window.homeTide = function (E) {
         show = t < see.by && !wave,
         box = g.box[cur.i],
         far;
-      if (P.touch && !finger && !RM && !wave && !this.done && t - this.t > 1500) {
+      if (bare() && !finger && !RM && !wave && !this.done && this.age > 500) {
         // nobody can point at it on a phone, so it shows itself once
         this.done = true;
-        see.by = t + 2300;
+        see.by = t + 1800;
         see.x = box[0] + box[2] / 2;
         see.y = box[1] + box[3] / 2;
         see.auto = true;
       }
       see.rest = on ? see.rest + dt * (hand.sp > 500 ? 0.3 : 1) : 0; // passing through quickly only stirs them
-      if (on || show) this.t = t;
       see.full = !!((on && (see.rest > 0.36 || kb || RM)) || show || (see.full && see.r > g.reach * 1.7 && on));
       if (on && !see.full) {
         see.x = see.r < 8 ? hand.x : see.x + (hand.x - see.x) * (1 - Math.exp(-dt * 16));
@@ -1363,7 +1389,7 @@ window.homeTide = function (E) {
         wave.t += dt / wave.len;
         var e = wave.t;
         wave.f = (e < 0.5 ? 2 * e * e * 0.9 + e * 0.1 : 1 - (Math.pow(2 - 2 * e, 2) / 2) * 0.9 - (1 - e) * 0.1) * (wave.far + 320) - 60;
-        this.t = t;
+        this.age = 0;
         if (wave.t > 0.45 && E.sel() !== wave.to.i) this.turned(wave.to.i);
         if (wave.t >= 1) {
           cur = wave.to;
@@ -1373,9 +1399,12 @@ window.homeTide = function (E) {
           if (P.on && !P.touch && !E.kb()) E.setHov(E.hit());
         }
       } else {
-        if (E.busy(t) || document.visibilityState === 'hidden') this.t += gap;
-        if (!RM && t - this.t > (P.touch ? 900 : WAIT) && (!P.touch || (this.done && see.r < 2))) this.want = this.want || 1;
-        if (state(near(1)) && this.want && !show) {
+        // its time stands still while someone is at it, and enough is left then for the picture to close
+        if (on || (show && !see.auto) || E.busy(t) || dots.held() || document.visibilityState === 'hidden') this.age = Math.min(this.age, stay() - 900);
+        else if (gap < 200) this.age += gap;
+        if (!RM && this.age >= stay()) this.want = this.want || 1;
+        if (this.pick >= 0) this.chosen();
+        else if (state(near(1)) && this.want && !show) {
           var w = this.want,
             next = state(near(w));
           if (next) {
@@ -1386,6 +1415,7 @@ window.homeTide = function (E) {
           }
         }
       }
+      dots.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1));
       if (RM) dt = 0.001;
       tick(dt);
       if (RM) rest();
@@ -1399,15 +1429,34 @@ window.homeTide = function (E) {
       if (RM) {
         cur = to;
         this.turned(to.i);
-        this.t = now();
+        this.age = 0;
         return;
       }
       if (x === null || x === undefined) {
         x = -g.W * 0.1;
         y = g.H * 1.1;
       }
-      wave = { to: to, x: x, y: y, t: 0, f: -60, first: !!first, far: Math.hypot(Math.max(x, g.W - x), Math.max(y, g.H - y)), len: first ? 1.7 : 1.9 };
+      wave = { to: to, x: x, y: y, t: 0, f: -60, first: !!first, far: Math.hypot(Math.max(x, g.W - x), Math.max(y, g.H - y)), len: first ? 1.7 : 1.65 };
       see.by = 0;
+    },
+    // the project whose word was pressed in the row, as soon as its picture is here: it comes next, and the round goes on after it
+    chosen: function () {
+      var i = this.pick,
+        s = ok && state(i),
+        k = row.indexOf(i, pos + 1);
+      if (ok && !s) return;
+      this.pick = -1;
+      this.want = 0;
+      if (i === (ok ? cur.i : E.sel())) return;
+      if (k > 0) row.splice(k, 1);
+      row.splice(++pos, 0, i);
+      if (pos >= row.length - 2) deal();
+      if (ok) this.sweep(s, this.ox, this.oy);
+      else {
+        this.t = now();
+        this.turned(i);
+      }
+      this.ox = this.oy = null;
     },
     turned: function (i) {
       E.sel(i);
@@ -1428,7 +1477,7 @@ window.homeTide = function (E) {
       }
     },
     go: function (n) {
-      if (wave) return;
+      // while a tide is on its way, the next one waits for it
       if (!ok) return this.turn(n);
       this.want = n;
     },
@@ -1503,8 +1552,9 @@ window.homeTide = function (E) {
         line.i = i + root.dataset.theme;
         line.innerHTML = 'I design how people <span class="verb c-' + D[i].k + '"><span' + (D[i].k === 'instagram' ? '' : ' style="color: rgb(' + tint(i).join() + ')"') + '>' + D[i].v + '.</span></span>';
       }
-      if (E.busy(t)) this.t = t;
-      if (!RM && t - (this.t || (this.t = t)) > WAIT) this.turn(1);
+      if (E.busy(t) || dots.held()) this.t = Math.min(t, (this.t || t) + 17);
+      dots.show(i, clamp((t - (this.t || t)) / stay(), 0, 1));
+      if (!RM && t - (this.t || (this.t = t)) > stay()) this.turn(1);
     },
     turn: function (n) {
       this.t = now();

@@ -1942,7 +1942,7 @@ html:not([data-theme="dark"]) .fd {
 .is-open .scene__ring {
   opacity: 0;
 }
-/* all eight words in a row, each with its project: the line over the one that is on fills while it stays (assets/js/scenes.js) */
+/* all eight words in a row, each with its project: the line over the one that is on fills while it stays (homeRow, assets/js/scenes.js) */
 .dots {
   position: absolute;
   z-index: 42;
@@ -1957,11 +1957,12 @@ html:not([data-theme="dark"]) .fd {
     translate 0.6s var(--ease),
     visibility 0s 0.3s;
 }
-/* only Reeds has the row: hidden but laid out, it made the other layouts wider than a phone, and Safari scrolled sideways to it */
-body:not(.is-reeds) .dots {
+/* only Reeds and Tide have a row, each its own: hidden but laid out, it made the other layouts wider than a phone, and Safari scrolled sideways to it */
+body:not(.is-reeds) .of-reeds,
+body:not(.is-tide) .of-tide {
   display: none;
 }
-.is-reeds:not(.is-open, .is-going) .dots.on {
+body:not(.is-open, .is-going) .dots.on {
   translate: 0 0;
   opacity: 1;
   visibility: visible;
