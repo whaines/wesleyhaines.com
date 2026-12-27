@@ -299,6 +299,18 @@ html[data-theme="light"] .lab__logos .for-dark {
   letter-spacing: var(--caption-ls);
   font-weight: 500;
 }
+/* each fact under a line of its own, with the breaks of Reeds' row on Home; on a phone they run on under one line */
+@media (min-width: 768px) {
+  .facts {
+    border-top: 0;
+    padding-top: 0 !important;
+    gap: clamp(9px, 1.7vw, 40px);
+  }
+  .facts div {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+}
 .facts dt {
   color: var(--mut);
 }
