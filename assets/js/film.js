@@ -1,6 +1,6 @@
 /* wesleyhaines.com: the intro film, played on every refresh and every new visit to Home.
    The opening's own light and sunburst (opening.js), with the logo, the name and an industry in one line across the page. Only the
-   industry changes, company by company from 2014 to today; the light changes from the middle into each company's color with it, and the
+   industry changes, company by company from 2014 to today; the light comes from the top left, and changes from there into each company's color with it, and the
    company's mark joins the line under it. Then the light parts, the logo flies to its corner, and Canvas's cursors draw Home in (shuffle.js, home-views.js).
    The light, the logo and the name are drawn by the graphics chip; the industry and the marks are drawn on a strip over it, and only when they move.
    A click, a key, a scroll or a tap skips it. With reduced motion it is one still picture. Without WebGL 2 there is no film, and Home opens as
@@ -70,9 +70,10 @@ vec3 pool(int k, float H){
   int i=int(clamp(floor(H),0.,6.)); float f=H-float(i), b=4.*f*(1.-f); vec3 a=uLight[i*5+k], c=uLight[i*5+5+k], q=sqrt(mix(a*a,c*c,f));
   float l=dot(q,vec3(.3,.59,.11)); q=sat(vec3(l)+(q-l)*(1.+.8*b)); return mix(q,vec3(1.,.90,.86),.24*b*b);
 }
-// a few very wide pools of color, leaning into one another and drifting slowly. Each new color opens outward from the middle
-vec3 air(vec2 p, float t){
-  float at=t-length(p)*.42, H=0.; for(int i=1;i<8;i++) H+=smoothstep(-.32,.40,at-uAt[i]);
+// a few very wide pools of color, leaning into one another and drifting slowly. s is the way from the light, which is in the
+// top left corner: each new color opens outward from there
+vec3 air(vec2 p, vec2 s, float t){
+  float at=t-length(s)*.26, H=0.; for(int i=1;i<8;i++) H+=smoothstep(-.32,.40,at-uAt[i]);
   t+=2.; p+=.20*vec2(sn(p*.55+vec2(t*.07,3.1)),sn(p*.55+vec2(7.4,-t*.06)));
   vec4 w; vec2 q;
   q=p-vec2(-.62+.10*sin(t*.23),-.34+.06*cos(t*.19)); w.x=exp(-dot(q,q)*1.5);
@@ -92,13 +93,14 @@ float soft(sampler2D s, vec2 uv, float lod){
 }
 void main(){
   vec2 px=vec2(gl_FragCoord.x,uFull-gl_FragCoord.y-uUp); float M=min(uRes.x,uRes.y), t=uT;
-  vec2 p=(px-uRes*.5)/mix(M,max(uRes.x,uRes.y),.55), d0=(px-uC0)/M; float d=length(d0);
+  vec2 k0=vec2(0.,-uUp), d0=(px-uC0)/M; float N=mix(M,max(uRes.x,uRes.y),.55), d=length(d0); vec2 p=(px-uRes*.5)/N, k=(k0-uRes*.5)/N;   // k0, k: where the light is
 
-  // the light blooms outward from the middle over the page's own paper, very gently following the pointer
+  // the light blooms outward from the top left corner over the page's own paper, very gently following the pointer
   vec2 pd=(px-uPtr)/M; p+=pd*.05*exp(-dot(pd,pd)*5.);
-  float on=smoothstep(0.,1.,t*.95-length(p)*.35), form=outE((t-.1)/1.6);
-  vec3 c=air(p,t);
-  c=mix(c,vec3(1.),exp(-d*d*9.)*.55*(1.-form)); c*=1.-.10*exp(-d*d*2.2)*form;   // the haze the logo gathers from, and the calm it rests in
+  vec2 s=p-k; float far=length(s), on=smoothstep(0.,1.,t*.95-far*.24), form=outE((t-.1)/1.6);
+  vec3 c=air(p,s,t);
+  float sun=exp(-far*far*5.2)*(.50+.05*sin(t*.8))+exp(-far*far*.9)*.16*(1.-form);      // the light itself, breathing a little, and wider as it comes up
+  c=mix(c,vec3(1.,.975,.94),sat(sun)); c*=1.-.13*smoothstep(.55,1.5,far);              // and the far corner, a little deeper
 
   // the name comes into focus, left to right
   float nk=log2(2048./float(textureSize(tName,0).x));
@@ -106,9 +108,9 @@ void main(){
   if(t>1.1&&uOut<.4&&abs(nuv.y-.5)<.6) cov=soft(tName,nuv-vec2(0.,nq*.10),nq*5.4-nk)*smoothstep(0.,.6,np)*(1.-smoothstep(.04,.30,uOut));
   c=mix(c,vec3(1.),sat(cov));
 
-  // the light parts from the middle in one wide, feathered breath
+  // the light parts from the same corner in one wide, feathered breath
   float a=1.;
-  if(uOut>0.){ float go=ioE(uOut), Ro=go*(uFar/M+.75)-.55; a=smoothstep(Ro,Ro+.55,d+.05*sn(d0*1.1+t*.15)); a*=1.-smoothstep(.80,1.,uOut); }
+  if(uOut>0.){ float go=ioE(uOut), Ro=go*(uFar/M+.75)-.55; a=smoothstep(Ro,Ro+.55,length(px-k0)/M+.05*sn(d0*1.1+t*.15)); a*=1.-smoothstep(.80,1.,uOut); }
   vec4 col=vec4(sat(c),1.)*(a*on);
 
   // the logo: each W arrives in turn, turning a little and coming out of the haze
@@ -269,7 +271,7 @@ void main(){
     gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.uRes, cv.width, H * S); gl.uniform1f(U.uFull, cv.height); gl.uniform1f(U.uUp, up * S); gl.uniform2f(U.uC0, L.cx * S, L.cy * S); gl.uniform2f(U.uC, x * S, y * S); gl.uniform2f(U.uPtr, ptr.x * S, ptr.y * S);
     gl.uniform1f(U.uT, t); gl.uniform1f(U.uOut, out); gl.uniform1f(U.uDark, root.dataset.theme === 'dark' ? 1 : 0); gl.uniform1f(U.uBadge, to && to.badge ? 1 : 0);
-    gl.uniform1f(U.uSize, d / L.logo * L.tex * S); gl.uniform1f(U.uFar, Math.hypot(Math.max(L.cx, W - L.cx), Math.max(L.cy + up, cv.height / S - up - L.cy)) * S);
+    gl.uniform1f(U.uSize, d / L.logo * L.tex * S); gl.uniform1f(U.uFar, Math.hypot(cv.width, cv.height));
     gl.uniform4f(U.uName, L.name[0], L.name[1], L.name[2], L.name[3]);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (up && ++tick % 6 === 1) around();
