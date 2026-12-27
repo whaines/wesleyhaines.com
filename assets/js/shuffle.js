@@ -13,7 +13,7 @@
   var F = function (n) { return n.toFixed(2); };
 
   /* ---------- The frame ---------- */
-  var cur = 'sentence', deep = false, own = false, frame = null, api = null, next = null, landing = 0, slow = 0;
+  var cur = 'sentence', own = false, frame = null, api = null, next = null, landing = 0, slow = 0;
   var under = function () { return [].filter.call(document.querySelectorAll('.home-main, .sitenav, .sitefoot, .skip'), Boolean); };
 
   function load(view, intro) {
@@ -21,9 +21,9 @@
     frame = document.createElement('iframe'); frame.className = 'views'; frame.title = 'Selected work, in another layout'; frame.dataset.view = view || 'sentence'; if (intro) frame.dataset.intro = ''; else if (view === HOME && !/[?&]static/.test(location.search)) frame.dataset.draws = '';
     frame.addEventListener('load', function () {
       var w = frame.contentWindow; api = w.homeViews; if (!api) { drop(); return; }
-      api.on = function (n, two) {   // two: the layout has gone on into its second scene
-        cur = n; deep = two; own = n === 'canvas'; keep(n); tell(n);
-        clearInterval(landing); if (n === 'sentence' && !two) landing = setInterval(land, 250);
+      api.on = function (n) {
+        cur = n; own = n === 'canvas'; keep(n); tell(n);
+        clearInterval(landing); if (n === 'sentence') landing = setInterval(land, 250);
       };
       api.going = function (v) { shuf.classList.toggle('is-away', v); };   // a project's own page is about to open
       api.around = function (c) {   // a project is open: the page around the frame takes its color too, which is what shows through a phone's bars
@@ -72,16 +72,16 @@
     root.classList.toggle('has-views', v); under().forEach(function (e) { e.inert = v; });
   }
   function go(n, shuffled) {
-    if (n === cur && !next && !deep && n === 'canvas') return;
+    if (n === cur && !next && n === 'canvas') return;
     if (!api || !api.ready) { next = [n, shuffled]; shuf.classList.add('is-busy'); load(); return; }
     clearInterval(landing); frame.classList.remove('is-leaving');
     if (!root.classList.contains('has-views')) over(true);
     api.show(n, shuffled);
   }
-  /* A word chosen in the sentence grows out of it until it fills the page, with its work beside it. The frame starts out exactly like
-     this page, so the word leaves from its own place. */
+  /* A word chosen in the sentence opens its project, as a press on a card does in the other layouts. The frame starts out exactly like this
+     page, so the card grows from its own place beside the word. */
   var say = document.querySelector('.say'), links = [].slice.call(document.querySelectorAll('.say__link'));
-  function grow(i, a, keys) {
+  function enter(i, a) {
     var late = 0;
     var now = function () {
       var peek = document.querySelector('.say-peek.is-on'), at = null;
@@ -93,20 +93,20 @@
         at = { x: q.left + m.e + (l + w / 2) * m.a, y: q.top + m.f + (t + h / 2) * m.a, w: w * m.a, h: h * m.a };
       }
       clearTimeout(late); clearInterval(landing); frame.classList.remove('is-leaving');
-      over(true); frame.contentWindow.focus();   // so that Escape puts the word back
-      api.grow(i, at, keys);
+      over(true); frame.contentWindow.focus();
+      api.enter(i, at);
     };
     if (api && api.ready) { now(); return; }
     next = now; shuf.classList.add('is-busy'); load();
     late = setTimeout(function () { next = null; location.href = a.href; }, 4000);   // a slow connection: straight to the project
   }
   if (say) {
-    ['pointerover', 'pointerdown', 'focusin'].forEach(function (t) { say.addEventListener(t, function (e) { if (e.target.closest('.say__link')) load(); }, { passive: true }); });
-    say.addEventListener('click', function (e) {
-      var a = e.target.closest('.say__link');
-      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
-      e.preventDefault(); e.stopPropagation(); grow(links.indexOf(a), a, e.detail === 0);
-    });
+    ['pointerover', 'pointerdown', 'focusin'].forEach(function (t) { say.addEventListener(t, function (e) { var a = e.target.closest('.say__link'); if (!a) return; load(); if (api && api.ready) api.prep(links.indexOf(a)); }, { passive: true }); });
+    document.addEventListener('click', function (e) {   // the word, or the card it has opened
+      var a = e.target.closest('.say__link, .say-peek[href]'), i = a ? links.findIndex(function (l) { return l.getAttribute('href') === a.getAttribute('href'); }) : -1;
+      if (i < 0 || root.classList.contains('has-views') || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); e.stopPropagation(); noteSpot(a.getAttribute('href'), 'sentence', spot(a.getAttribute('href'))); enter(i, a);
+    }, true);   // before site.js, whose own way into a page this isn't
   }
   function land() {   // the sentence is back in its place and nobody is pointing at it: give the page back
     if (!api || !api.calm() || root.classList.contains('has-inquiry')) return;
@@ -123,7 +123,7 @@
   function comeBack() {
     var b = back, i = NAMES.indexOf(b.k), had = root.classList.contains('has-views') && !root.classList.contains('views-wait');
     if (i < 0) { arrive(b); return; }
-    api.back(i, trim(b.to ? { k: b.k, r: b.to } : b), !had, !!b.to);
+    api.back(i, trim(b.to ? { k: b.k, r: b.to } : b), !had, b.to && { sy: b.sy });
     if (!had) frame.classList.add('is-coming');
     settled(b, had ? 60 : 220, function () { api.home(); arrive(b); frame.classList.remove('is-coming'); root.classList.remove('views-wait'); });
   }
@@ -160,8 +160,7 @@
     return { a: { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width, h: q.height }, c: { x: r.left, y: r.top, w: r.width, h: r.height, r: parseFloat(s.borderTopLeftRadius) || 0, c: s.backgroundColor } };
   }
   function noteSpot(k, v, p) { try { if (p) { p.k = k; p.v = v; p.W = innerWidth; p.H = innerHeight; p.th = root.dataset.theme; sessionStorage.setItem('homeSpot', JSON.stringify(p)); } else sessionStorage.removeItem('homeSpot'); } catch (e) {} }
-  window.homeCur = function () { return root.classList.contains('has-views') && !(cur === 'sentence' && !deep) ? cur : root.classList.contains('views-wait') && frame ? frame.dataset.view : 'sentence'; };
-  document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.say__link, .say-peek[href]'); if (a && !root.classList.contains('has-views')) noteSpot(a.getAttribute('href'), 'sentence', spot(a.getAttribute('href'))); }, true);
+  window.homeCur = function () { return root.classList.contains('has-views') && cur !== 'sentence' ? cur : root.classList.contains('views-wait') && frame ? frame.dataset.view : 'sentence'; };
   addEventListener('home:back', function () { back = window.homeBack; if (root.classList.contains('has-views') && api && api.ready) comeBack(); else comeToSay(); });
 
   // back or forward to Home as the browser kept it, with no picture to carry home
