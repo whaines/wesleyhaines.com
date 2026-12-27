@@ -124,6 +124,21 @@ window.homeScenes = function (E) {
       'k+=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.),60.)*as*mix(.6,.35,K)*o;' +
       'vec3 un=K>.5?mix(vec3(.02,.018,.04),c1*.35,.35):mix(vec3(.8,.8,.9),c1,.22)*(1.-.25*as*smoothstep(.5,0.,abs(l)-eg+.3));x=vec4(min(k,vec3(1.)),x.a);x=mix(vec4(un*o,o),x,m);}O=x;}',
   };
+  /* Flutes: the glass that Reeds comes in through. Ribs rise across the page from the left, the layout that was on slides away behind them
+     with Reeds after it, and they flatten into Reeds. Where no rib stands yet nothing is drawn, so the page itself shows. */
+  FS.flutes =
+    PAPER +
+    'uniform sampler2D ta,tb;uniform vec4 b1;uniform vec3 c1;uniform float t,rb;out vec4 O;' +
+    'void main(){vec2 p=vec2(gl_FragCoord.x/S,V.y-gl_FragCoord.y/S);float f=p.x/rb,q=fract(f)*2.-1.,u=p.x/V.x,y=p.y/V.y,wd=rb/V.x;' +
+    'float r=t-min((floor(f)+.5)*wd,1.)*.16;if(r<=0.){O=vec4(0.);return;}' +
+    'float a=smoothstep(0.,.14,r)*(1.-smoothstep(.6,.83,r)),e=clamp((t-.13)/.66,0.,1.),s=e<.5?4.*e*e*e:1.-pow(2.-2.*e,3.)*.5,m=s*(1.-s)*4.;' +
+    'float k=a*wd*(.55+1.25*m)*q*(.35+.65*q*q),ca=a*(.05+.07*m),bl=a*(.0015+.004*m+.006*q*q),o=smoothstep(0.,.05,a);' +
+    'vec3 C=vec3(0.),A=vec3(0.),n=vec3(0.);' +
+    'for(int i=-3;i<4;i++){float j=float(i)/3.,X=u+k*(1.+ca*j)+bl*j+s;vec3 w=max(vec3(0.),1.-abs(j+vec3(.5,0.,-.5))*1.4);' +
+    'vec4 x=vec4(c1,1.)*glow(vec2((X-1.)*V.x,p.y),b1);x=over(x,X<1.?texture(ta,vec2(X,y)):texture(tb,vec2(X-1.,y)));C+=x.rgb*w;A+=x.a*w;n+=w;}' +
+    'C/=n;A/=n;float h=t<.5?o:1.;C*=h;A*=h;vec3 c=paper(vec2((u+k)*V.x,p.y),1./S)*(o-(t<.5?A:A*o))+C;float al=t<.5?o:o+A.g*(1.-o);' +
+    'float hi=exp(-pow((q+.52)*7.,2.)),lo=exp(-pow((q-.62)*5.,2.)),ed=pow(abs(q),14.);' +
+    'c+=a*hi*(.55+.45*sin(u*5.+y*1.6-t*7.))*mix(.34,.17,K);c*=(1.-a*lo*mix(.1,.2,K))*(1.-a*ed*mix(.1,.26,K));O=vec4(min(c,vec3(al)),al);}';
   function boot() {
     PG = {};
     TX = {};
@@ -272,6 +287,186 @@ window.homeScenes = function (E) {
     });
   }
 
+  /* ---------- the page as it stands, as a picture ----------
+     Whatever layout is on, drawn as the browser shows it: its shapes, pictures and words, without the paper behind them. */
+  function rgba(c) {
+    var m = /^color\(srgb ([^)]+)\)/.exec(c);
+    if (!m) return c;
+    m = m[1].split(/[\s/]+/).map(Number);
+    return 'rgba(' + m.slice(0, 3).map(function (v) { return Math.round(v * 255); }).join() + ',' + (m[3] === undefined ? 1 : m[3]) + ')';
+  }
+  function snap(q) {
+    var c = sheet(g.W * q, g.H * q),
+      x = c.getContext('2d'),
+      off = stage.getBoundingClientRect().left,
+      col = /rgba?\([^)]+\)|color\([^)]+\)/g,
+      range = document.createRange(),
+      z = function (e) {
+        return +getComputedStyle(e).zIndex || 0;
+      };
+    x.scale(q, q);
+    x.imageSmoothingQuality = 'high';
+    function box(r, rad) {
+      x.beginPath();
+      if (x.roundRect && rad) x.roundRect(r.left - off, r.top, r.width, r.height, Math.min(rad, r.width / 2, r.height / 2));
+      else x.rect(r.left - off, r.top, r.width, r.height);
+    }
+    function words(n, s, r0) {
+      var cl = s.webkitBackgroundClip === 'text' || s.backgroundClip === 'text' ? s.backgroundImage.match(col) : null,
+        re = /\S+/g,
+        m;
+      x.font = s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily;
+      while ((m = re.exec(n.data))) {
+        range.setStart(n, m.index);
+        range.setEnd(n, m.index + m[0].length);
+        var r = range.getBoundingClientRect(),
+          me = x.measureText('x'),
+          up = me.fontBoundingBoxAscent,
+          k = r.height / (up + me.fontBoundingBoxDescent),
+          sp = parseFloat(s.letterSpacing) || 0;
+        if (!r.width || !(k > 0)) continue;
+        x.save();
+        x.translate(r.left - off, r.top);
+        x.scale(k, k);
+        x.fillStyle = rgba(s.color);
+        if (cl) {
+          var l = x.createLinearGradient((r0.left - r.left) / k, 0, (r0.right - r.left) / k, 0);
+          cl.forEach(function (v, i) {
+            l.addColorStop(i / Math.max(1, cl.length - 1), rgba(v));
+          });
+          x.fillStyle = l;
+        }
+        for (var i = 0; i < m[0].length; i++) x.fillText(m[0][i], x.measureText(m[0].slice(0, i)).width + sp * i, up);
+        x.restore();
+      }
+    }
+    function put(e, al) {
+      var s = getComputedStyle(e),
+        r = e.getBoundingClientRect();
+      if (s.display === 'none' || s.visibility === 'hidden' || (al *= +s.opacity) < 0.02) return;
+      if (r.width && (r.top > g.H || r.bottom < 0 || r.left - off > g.W || r.right - off < 0)) return;
+      x.globalAlpha = al;
+      var rad = Math.max(parseFloat(s.borderTopLeftRadius) || 0, parseFloat(s.borderBottomRightRadius) || 0),
+        bg = rgba(s.backgroundColor),
+        solid = !/^rgba.*,\s*0\)$|transparent/.test(bg);
+      if (/%$/.test(s.borderTopLeftRadius)) rad = r.height / 2;
+      if (r.width > 1 && s.boxShadow !== 'none') {
+        // the shadows it casts, and the lines that are drawn as shadows
+        s.boxShadow.split(/,(?![^(]*\))/).forEach(function (h) {
+          var v = (h.replace(col, '').match(/-?[\d.]+(?=px)/g) || []).map(Number),
+            k = rgba((h.match(col) || ['transparent'])[0]);
+          if (!v[2] && v[3] && !v[0] && !v[1]) {
+            var d = (/inset/.test(h) ? -v[3] : v[3]) / 2;
+            box({ left: r.left - d, top: r.top - d, width: r.width + 2 * d, height: r.height + 2 * d }, rad + d);
+            x.strokeStyle = k;
+            x.lineWidth = v[3];
+            x.stroke();
+          } else if (!/inset/.test(h) && v[2]) {
+            // only the shadow: the shape itself is drawn off the sheet
+            x.save();
+            x.shadowColor = k;
+            x.shadowBlur = v[2] * q;
+            x.shadowOffsetX = (v[0] + 4000) * q;
+            x.shadowOffsetY = v[1] * q;
+            box({ left: r.left - 4000 - v[3], top: r.top - v[3], width: Math.max(0, r.width + 2 * v[3]), height: Math.max(0, r.height + 2 * v[3]) }, rad);
+            x.fillStyle = '#000';
+            x.fill();
+            x.restore();
+          }
+        });
+      }
+      if (s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) && e.classList.contains('pickd')) {
+        box(r, rad);
+        x.strokeStyle = rgba(s.outlineColor);
+        x.lineWidth = parseFloat(s.outlineWidth);
+        x.stroke();
+      }
+      var line = getComputedStyle(e, '::before');
+      if (line.borderTopStyle === 'dashed' && line.content !== 'none') {
+        var lw = parseFloat(line.borderTopWidth);
+        x.globalAlpha = al * line.opacity;
+        box({ left: r.left + lw / 2, top: r.top + lw / 2, width: r.width - lw, height: r.height - lw }, parseFloat(line.borderTopLeftRadius));
+        x.strokeStyle = rgba(line.borderTopColor);
+        x.lineWidth = lw;
+        x.setLineDash([lw * 2, lw * 2]);
+        x.stroke();
+        x.setLineDash([]);
+        x.globalAlpha = al;
+      }
+      if (e.classList.contains('glass')) {
+        box(r, r.height / 2);
+        x.fillStyle = dark() ? 'rgba(255,255,255,.12)' : 'rgba(226,226,230,.9)';
+        x.fill();
+      } else if (solid) {
+        box(r, rad);
+        x.fillStyle = bg;
+        x.fill();
+      }
+      if (e.tagName === 'IMG') {
+        if (e.complete && e.naturalWidth) {
+          var f = (s.objectFit === 'cover' ? Math.max : Math.min)(r.width / e.naturalWidth, r.height / e.naturalHeight),
+            w = s.objectFit === 'fill' ? r.width : e.naturalWidth * f,
+            h = s.objectFit === 'fill' ? r.height : e.naturalHeight * f;
+          x.save();
+          if (s.objectFit === 'cover') {
+            box(r, rad);
+            x.clip();
+          }
+          x.drawImage(e, r.left - off + (r.width - w) / 2, r.top + (r.height - h) / 2, w, h);
+          x.restore();
+        }
+        return;
+      }
+      if (e.tagName === 'svg') {
+        var vb = e.viewBox.baseVal;
+        [].forEach.call(e.querySelectorAll('path'), function (d) {
+          var y = getComputedStyle(d),
+            m = d.getScreenCTM();
+          if (!m || !window.Path2D || !vb) return;
+          x.save();
+          x.transform(m.a, m.b, m.c, m.d, m.e - off, m.f);
+          var way = new Path2D(d.getAttribute('d'));
+          if (y.fill !== 'none') {
+            x.fillStyle = rgba(y.fill);
+            x.fill(way);
+          }
+          if (y.stroke !== 'none') {
+            x.strokeStyle = rgba(y.stroke);
+            x.lineWidth = parseFloat(y.strokeWidth);
+            x.lineCap = y.strokeLinecap;
+            x.lineJoin = y.strokeLinejoin;
+            x.stroke(way);
+          }
+          x.restore();
+        });
+        return;
+      }
+      [].forEach.call(e.childNodes, function (n) {
+        if (n.nodeType === 3 && n.data.trim()) {
+          x.globalAlpha = al;
+          words(n, s, r);
+        } else if (n.nodeType === 1 && !n.classList.contains('sr')) put(n, al);
+      });
+    }
+    [].slice
+      .call(stage.children)
+      .filter(function (e) {
+        return !/^(row|foot|scene)/.test(e.getAttribute('class') || '');
+      })
+      .map(function (e, i) {
+        return [z(e), i, e];
+      })
+      .sort(function (a, b) {
+        return a[0] - b[0] || a[1] - b[1];
+      })
+      .forEach(function (e) {
+        put(e[2], 1);
+      });
+    var tools = stage.parentNode.querySelector('.tools');
+    if (tools) put(tools, 1);
+    return c;
+  }
+
   /* ---------- the page, measured ---------- */
   function measure() {
     var V = E.V(),
@@ -288,6 +483,7 @@ window.homeScenes = function (E) {
       cy,
       rw,
       room;
+    var was = g && g.id;
     g = { W: W, H: H, S: q, two: two, box: [] };
     g.id = [W, H, q.toFixed(3), Math.round(low)].join() + '/';
     // the line is set large, with the work beside it, or under it
@@ -324,7 +520,7 @@ window.homeScenes = function (E) {
       if (bar - r.top > 10 && bar - r.top < 60) bar = r.top; // a phone's own bar has pushed it up
     } catch (e) {}
     dots.style.top = bar - 42 + 'px';
-    if (gl) forget([]);
+    if (gl && g.id !== was) forget([]);
   }
   var skies = [];
 
@@ -741,8 +937,106 @@ window.homeScenes = function (E) {
     trip.k = me.pace;
   }
 
+  /* Flutes (see FS.flutes). For the first part the layout that was on is still there, under what has been drawn; once the ribs stand all across
+     the page, `land` puts Reeds there instead. */
+  var pour = null,
+    GLASS = { len: 2100, at: 0.18 };
+  function pourOn(ts) {
+    if (!pour) return;
+    var s = pour;
+    var d = ts - (s.l || ts);
+    s.n++;
+    s.t += Math.min(d, s.n < 5 ? 34 : 120); // the first frames may be late, and nothing should be missed for it
+    s.l = ts;
+    s.late = d > 24 ? s.late + 1 : 0;
+    if (s.n > 4 && s.late > 2 && s.q > 0.3) {
+      // this device can't keep up: fewer pixels, which the ribs hide
+      s.q *= 0.7;
+      s.late = 0;
+    }
+    s.p = s.t / GLASS.len;
+    if (s.p >= GLASS.at && s.land) {
+      var f = s.land;
+      s.land = null;
+      f();
+      if (pour !== s) return;
+    }
+    if (gl.isContextLost() || s.id !== g.id || s.dk !== dark() || s.p >= 1) return pourOff();
+    size(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))) * slow * (s.p > 0.8 ? Math.max(s.q, 0.5) : s.q));
+    clear();
+    prog('flutes');
+    paperIn(1);
+    set('ta', T('was'));
+    set('tb', T('pg' + s.i));
+    set('b1', g.box[s.i]);
+    set('c1', tint(D[s.i].k));
+    set('t', s.p);
+    set('rb', s.rb);
+    tri();
+    requestAnimationFrame(pourOn);
+  }
+  // it is over, or something else begins
+  function pourOff() {
+    var s = pour;
+    if (!s) return;
+    pour = null;
+    document.body.classList.remove('is-glass');
+    if (TX.was) {
+      gl.deleteTexture(TX.was.tex);
+      delete TX.was;
+    }
+    if (s.land) {
+      cv.classList.remove('on');
+      if (s.p > 0.02) s.land();
+    }
+    if (me) {
+      me.at = 0;
+      me.t = performance.now();
+      lastDraw = '';
+    }
+  }
+
   function scene(o) {
     return {
+      // Ready before anyone asks for it, so that nothing has to be fetched or made while it moves
+      warm: function () {
+        if (this.ok === undefined) this.ok = boot2();
+        if (!this.ok || gl.isContextLost()) return;
+        SAME.forEach(function (k) {
+          pic(WORK[k].f);
+        });
+        prog('flutes');
+        prog('reeds');
+      },
+      // from the layout that is on into this one, through the glass. Answers false where that can't be drawn: then the work comes in as cards
+      pour: function (land) {
+        if (pour) return true;
+        if (!this.ok || !gl || gl.isContextLost()) return false;
+        var i = shuffled([E.sel()]).filter(function (i) {
+          return SAME.indexOf(D[i].k) >= 0 && pic(WORK[D[i].k].f);
+        })[0];
+        if (i === undefined) return false;
+        measure();
+        try {
+          if (!have(['pg' + i], true)) return false;
+          upload('was', snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H)))), { one: true });
+        } catch (e) {
+          console.warn(e);
+          return false;
+        }
+        pour = { t: 0, p: 0, n: 0, late: 0, q: 1, i: i, land: land, id: g.id, dk: dark(), rb: 2 * (g.two ? clamp(g.W / 26, 14, 26) : clamp(g.W / 60, 20, 34)) };
+        document.body.classList.add('is-glass');
+        cv.classList.add('on');
+        requestAnimationFrame(pourOn);
+        return true;
+      },
+      // another layout was asked for before this one had landed
+      stop: function () {
+        if (!pour || !pour.land) return;
+        pour.land = null;
+        cv.classList.remove('on');
+        pourOff();
+      },
       scene: 'reeds',
       solo: true,
       free: true,
@@ -772,7 +1066,8 @@ window.homeScenes = function (E) {
         this.at = now + 800;
       },
       enter: function (was) {
-        if (was && SAME.indexOf(D[E.sel()].k) < 0) {
+        if (pour) E.sel(pour.i);
+        else if (was && SAME.indexOf(D[E.sel()].k) < 0) {
           E.sel(shuffled([]).filter(function (i) { return SAME.indexOf(D[i].k) >= 0; })[0]);
         }
         if (this.ok === undefined || !gl) this.ok = boot2();
@@ -787,6 +1082,10 @@ window.homeScenes = function (E) {
         lastDraw = '';
       },
       leave: function () {
+        if (pour) {
+          pourOff();
+          this.lit = true;
+        }
         this.dark();
         dots.classList.remove('on');
         me = null;
@@ -810,7 +1109,7 @@ window.homeScenes = function (E) {
         var out = [],
           i,
           now = performance.now(),
-          hid = this.lit && this.shown,
+          hid = (this.lit && this.shown) || !!pour,
           age = this.came && !RM ? now - this.came : 9e9,
           f = E.sel(),
           deck = age < 1700 && E.open() < 0,
@@ -835,7 +1134,7 @@ window.homeScenes = function (E) {
               if (!E.cards[i].s || E.cards[i].s.o.v < 0.02) t.o = 0;
             } else t.whole = age < 800, t.fa = this.bare ? 1 - ss(0, 340, now - this.bare) : 1;
           }
-          t.jam = (hid || this.hush) && this.lit;
+          t.jam = (hid || this.hush) && (this.lit || !!pour);
           out.push(t);
         }
         return out;
@@ -856,6 +1155,10 @@ window.homeScenes = function (E) {
         else if (gap > 200) this.t += gap;
         dots.classList.toggle('on', !open && (this.ok ? !!this.lit || this.hush : t > this.at));
         if (!this.ok) return this.plain(t);
+        if (pour) {
+          if (open) pourOff();
+          else return void dots.classList.toggle('on', pour.p > 0.74);
+        }
         if (gl.isContextLost()) return;
         if (open) {
           if (this.lit) this.dark();

@@ -3246,6 +3246,12 @@
       },
     });
     for (var sn in scenes) LAY[sn] = scenes[sn];
+    if (!RM)
+      setTimeout(function () {
+        (window.requestIdleCallback || setTimeout)(function () {
+          LAY.reeds.warm();
+        });
+      }, 1800);
   }
   addEventListener(
     'wheel',
@@ -4769,7 +4775,8 @@
     }, 1100);
     piled = false;
     order = null;
-    cut = cut && !RM;
+    var glass = cut === 'glass';
+    cut = cut && !RM && !glass;
     if (cut && LAY[n].wait) LAY[n].wait(true);
     lay();
     if (LAY[was].left) LAY[was].left(n, cut);
@@ -4777,7 +4784,15 @@
     tab();
     soften = now + 1300;
     var wait = 0;
-    if (cut) gather(now, front, open2);
+    if (glass) {
+      // under the glass: it is simply there
+      var to = LAY[n].place();
+      cards.forEach(function (c) {
+        c.at = c.back = 0;
+        c.far = false;
+        if (c.i < N) jump(c, to[c.i]);
+      });
+    } else if (cut) gather(now, front, open2);
     else if (LAY[n].draws && !RM) {
       // Canvas is drawn, not dealt
       cards.forEach(function (c) {
@@ -5210,6 +5225,17 @@
         if (cur === 'sentence' && open < 0) return spellBack();
       }
       if (n === 'gallery' && cur === n) return LAY[n].fan ? 0 : deal();
+      // into Reeds the whole page goes through glass (assets/js/scenes.js); everywhere else the work goes through the pile
+      var R = LAY.reeds;
+      if (n === 'reeds' && cur !== n && shuffled && !RM && open < 0 && !piled && sy < 4 && R && R.pour) {
+        setHov(-1, true);
+        if (
+          R.pour(function () {
+            setLayout(n, 'glass');
+          })
+        )
+          return;
+      } else if (R && R.stop) R.stop();
       BACK[cur] === n ? fold() : setLayout(n, shuffled);
     },
     // A word chosen on Home itself. This page takes over exactly as Home stands: the other words dimmed if one

@@ -2045,6 +2045,20 @@ body:not(.is-word) .word__cap > *,
   opacity: 1;
   transition-duration: 0.4s;
 }
+.is-glass .stage {
+  z-index: 2;
+}
+/* once Reeds is under it, a press is for Reeds */
+.is-glass:not(.is-solo) .stage {
+  pointer-events: none;
+}
+.is-glass .tools {
+  z-index: 1;
+}
+.is-glass .scene {
+  z-index: 80;
+  transition: none;
+}
 .is-open .scene {
   opacity: 0;
   transition-duration: 0.2s;
