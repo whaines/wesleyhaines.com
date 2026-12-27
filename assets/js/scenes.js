@@ -319,7 +319,7 @@ window.homeScenes = function (E) {
       };
     x.scale(q, q);
     x.imageSmoothingQuality = 'high';
-    if (reeds) x.drawImage(cv, 0, 0, g.W, g.H); // its slats, which are not part of the page
+    if (reeds) x.drawImage(reeds === true ? cv : reeds, 0, 0, g.W, g.H); // its slats, or Tide's characters, which are not part of the page
     function box(r, rad) {
       x.beginPath();
       if (x.roundRect && rad) x.roundRect(r.left - off, r.top, r.width, r.height, Math.min(rad, r.width / 2, r.height / 2));
@@ -478,7 +478,9 @@ window.homeScenes = function (E) {
       });
     var tools = stage.parentNode.querySelector('.tools');
     if (tools) put(tools, 1);
-    if (reeds) put(dots, 1);
+    if (reeds === true) put(dots, 1);
+    var typed = stage.parentNode.querySelector('.typed.on'); // Tide's sentence
+    if (typed) put(typed, 1);
     return c;
   }
 
@@ -1057,7 +1059,7 @@ window.homeScenes = function (E) {
         prog('reeds');
       },
       // from the layout that is on into this one, through the glass. Answers false where that can't be drawn: then the work comes in as cards
-      pour: function (land) {
+      pour: function (land, sheet) {
         if (pour) return true;
         if (!this.ok || !gl || gl.isContextLost()) return false;
         var i = shuffled([E.sel()]).filter(function (i) {
@@ -1067,7 +1069,7 @@ window.homeScenes = function (E) {
         measure();
         try {
           if (!have(['pg' + i], true)) return false;
-          upload('was', snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H)))), { one: true });
+          upload('was', snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))), sheet), { one: true });
         } catch (e) {
           console.warn(e);
           return false;
@@ -1079,13 +1081,13 @@ window.homeScenes = function (E) {
         return true;
       },
       // the page as it stands, whichever layout is on, for Canvas's guides to sweep away. Nothing where it can't be drawn
-      page: function () {
+      page: function (sheet) {
         if (pour) return null;
         try {
-          var on = me && me.lit && gl && !gl.isContextLost();
+          var on = !sheet && me && me.lit && gl && !gl.isContextLost();
           if (!on) measure();
           else REEDS.draw(); // again, since the chip keeps no picture once it has been shown
-          return snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))), on);
+          return snap(Math.min(g.S, Math.sqrt(5.2e6 / (g.W * g.H))), on || sheet);
         } catch (e) {
           console.warn(e);
           return null;

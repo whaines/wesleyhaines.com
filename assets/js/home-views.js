@@ -2924,7 +2924,7 @@
   };
   // Reeds is drawn on the graphics chip (assets/js/scenes.js), and works with what is in here
   if (window.homeScenes) {
-    var scenes = homeScenes({
+    var kit = {
       D: D,
       N: N,
       RM: RM,
@@ -2971,13 +2971,16 @@
       live: function (t) {
         live.textContent = t;
       },
-    });
+    };
+    var scenes = homeScenes(kit);
     for (var sn in scenes) LAY[sn] = scenes[sn];
+    if (window.homeTide) LAY.tide = homeTide(kit); // made of characters (assets/js/tide.js)
     if (!RM)
       setTimeout(function () {
         (window.requestIdleCallback || setTimeout)(function () {
           LAY.reeds.warm();
-        });
+          if (LAY.tide) LAY.tide.warm();
+        }, { timeout: 1500 }); // Tide never leaves a slower device idle
       }, 1800);
   }
   addEventListener(
@@ -5035,19 +5038,29 @@
       }
       if (n === 'gallery' && cur === n) return LAY[n].fan ? 0 : deal();
       // into Reeds the whole page goes through glass (assets/js/scenes.js); everywhere else the work goes through the pile
-      var R = LAY.reeds;
+      var R = LAY.reeds,
+        chars = LAY[cur].sheet ? LAY[cur].sheet() : null; // Tide, as it is drawn right now
       if (n === 'reeds' && cur !== n && shuffled && !RM && open < 0 && !piled && sy < 4 && R && R.pour) {
         setHov(-1, true);
         if (
           R.pour(function () {
             setLayout(n, 'glass');
-          })
+          }, chars)
         )
           return;
       } else if (R && R.stop) R.stop();
+      // into Tide the page goes under, as the first tide of characters comes in over it
+      if (n === 'tide' && cur !== n && shuffled && !RM && open < 0) {
+        var i = piled || sy > 4 ? -1 : LAY.tide.comes(sel),
+          page = i >= 0 && R && R.page ? R.page() : null;
+        if (i >= 0) sel = i;
+        setLayout(n, 'glass');
+        if (page) LAY.tide.wash(page);
+        return;
+      }
       // into Canvas the page is swept off by guides, and the frames open from where they cross
       if (n === 'canvas' && cur !== n && shuffled && !RM && open < 0) {
-        var was = !piled && R && R.page ? R.page() : null;
+        var was = !piled && R && R.page ? R.page(chars) : null;
         setLayout(n, 'guides');
         return LAY.canvas.sweep(was);
       }
