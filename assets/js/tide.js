@@ -65,10 +65,18 @@ window.homeTide = function (E) {
 
   /* ---------- the page, measured ---------- */
   var g = null;
-  function ems(t) {
+  function ems(t, k) {
     var x = sheet(1, 1).getContext('2d');
     x.font = 'italic 200px ' + SERIF;
-    return x.measureText(t).width / 200 - 0.03 * t.length;
+    return x.measureText(t).width / 200 - k * t.length;
+  }
+  // how far the ink itself reaches, for a line that is to stand between two margins: [left of where it starts, all of it]
+  function reach(t, k) {
+    var x = sheet(1, 1).getContext('2d'),
+      m;
+    x.font = 'italic 200px ' + SERIF;
+    m = x.measureText(t);
+    return [m.actualBoundingBoxLeft / 200, (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) / 200 - k * (t.length - 1)];
   }
   function measure() {
     var V = E.V(),
@@ -82,7 +90,7 @@ window.homeTide = function (E) {
     var snap = function (v) {
         return Math.max(1, Math.round(v * S)) / S;
       },
-      cw = snap(ph || V.low ? 5.2 : Math.max(7.2, Math.sqrt((W * H) / 30000))),
+      cw = snap(ph || V.low ? 5.2 : Math.max(6.2, Math.sqrt((W * H) / 38000))),
       ch = snap(cw * 1.66),
       two = H > W * 1.04,
       dock = document.getElementById('dock').getBoundingClientRect(),
@@ -102,15 +110,16 @@ window.homeTide = function (E) {
       return [a[0] + (a[2] - w) / 2, a[1] + (a[3] - h) / 2, w, h];
     });
     g.word = D.slice(0, N).map(function (d) {
-      var e = ems(d.v),
+      var o = reach(d.v, 0.008),
+        e = o[1],
         s = Math.min((W - V.m * 2) / e, H * (two ? 0.36 : V.low ? 0.56 : 0.66));
-      return { t: d.v, s: s, x: (W - e * s) / 2, y: two ? H * 0.7 : V.low ? dt - 12 - s * (/[pgy]/.test(d.v) ? 0.22 : 0.06) : H * 0.765, w: e * s };
+      return { t: d.v, k: 0.008, s: s, x: (W - e * s) / 2 + o[0] * s, y: two ? H * 0.7 : V.low ? dt - 12 - s * (/[pgy]/.test(d.v) ? 0.22 : 0.06) : Math.min(H * 0.765, dt - 18 - s * (/[pgy]/.test(d.v) ? 0.24 : 0.02)), w: e * s };
     });
     g.name = D.slice(0, N).map(function (d) {
-      var e = ems(d.n),
+      var e = ems(d.n, 0.03),
         side = room > 230,
         s = Math.min((side ? room : two ? (W - V.m * 2) * 0.86 : W - V.m * 2) / e, H * (two ? 0.11 : 0.17), 190);
-      return { t: d.n, s: s, x: V.m - s * 0.01, y: side ? H - 14 - s * 0.25 : dt - 26, w: e * s };
+      return { t: d.n, k: 0.03, s: s, x: V.m - s * 0.01, y: side ? H - 14 - s * 0.25 : dt - 26, w: e * s };
     });
     if (two)
       // on a tall page the word lies over the foot of the work, and the two stand in the middle together
@@ -125,7 +134,7 @@ window.homeTide = function (E) {
       });
     // the pointer's reach
     g.reach = ph ? 54 : clamp(W * 0.062, 70, 150);
-    var cell = snap(clamp(g.word[4].s / 100, ph || V.low ? 3 : 4, 12));
+    var cell = snap(clamp(g.word[4].s / 112, ph || V.low ? 3 : 4, 12));
     g.tw = cell;
     g.th = snap(cell * 1.42);
     states = {};
@@ -221,35 +230,61 @@ window.homeTide = function (E) {
     out[o + 1] = G / 255;
     out[o + 2] = b / 255;
   }
-  // the cells that a text covers, left to right, each with how much of it is covered
+  /* A text as rows of characters, left to right. Each row is fitted between the true edges of the letters it crosses, so a slanted stem stays a
+     clean slant, and where a stroke thins out its characters get smaller with it. Each is [x, y, how strong, which, how large]. */
   function letters(t) {
-    var c = sheet(g.W / g.tw, g.H / g.th),
+    var F = 6, // looked at this much finer than the characters are wide
+      c = sheet((g.W / g.tw) * F, (g.H / g.th) * 3),
       x = c.getContext('2d', { willReadFrequently: true }),
       v = t.t.toLowerCase().replace(/\s/g, ''), // what it is written with: itself
+      w = c.width,
+      px = g.W / w,
       out = [],
       d;
-    x.setTransform(c.width / g.W, 0, 0, c.height / g.H, 0, 0);
+    x.setTransform(w / g.W, 0, 0, c.height / g.H, 0, 0);
     x.fillStyle = '#000';
     script(x, t);
-    d = x.getImageData(0, 0, c.width, c.height).data;
-    for (var q = 0; q < c.width; q++)
-      for (var y = 0; y < c.height; y++) {
-        var a = d[(y * c.width + q) * 4 + 3] / 255;
-        if (a > 0.2) out.push([(q + 0.5) * g.tw, (y + 0.5) * g.th, ss(0.1, 0.75, a), v.charCodeAt((q + y * 3) % v.length) - 32]);
+    d = x.getImageData(0, 0, w, c.height).data;
+    for (var y = 0; y * 3 + 2 < c.height; y++) {
+      var from = -1,
+        many = 0;
+      for (var q = 0; q <= w; q++) {
+        var k = (y * 3 * w + q) * 4 + 3,
+          a = q < w ? (d[k] + d[k + w * 4] + d[k + w * 8]) / 765 : 0;
+        if (a > 0.36) {
+          if (from < 0) from = q;
+        } else if (from >= 0) {
+          var L = (q - from) * px;
+          if (L > g.tw * 0.24) {
+            var n = Math.max(1, Math.round(L / g.tw)),
+              st = L / n;
+            for (var e = 0; e < n; e++) out.push([from * px + (e + 0.5) * st, (y + 0.5) * g.th, 1, v.charCodeAt((many++ + y * 2) % v.length) - 32, clamp(st / g.tw, 0.5, 1)]);
+          }
+          from = -1;
+        }
       }
-    return out;
+    }
+    return out.sort(function (a, b) {
+      return a[0] - b[0];
+    });
   }
-  function script(x, t) {
+  function script(x, t, wide) {
     x.font = 'italic ' + t.s + 'px ' + SERIF;
     x.textBaseline = 'alphabetic';
     var at = t.x;
     for (var i = 0; i < t.t.length; i++) {
       x.fillText(t.t[i], at, t.y);
-      at = t.x + x.measureText(t.t.slice(0, i + 1)).width - 0.03 * t.s * (i + 1);
+      if (wide) x.strokeText(t.t[i], at, t.y);
+      at = t.x + x.measureText(t.t.slice(0, i + 1)).width - t.k * t.s * (i + 1);
     }
   }
   // everything a project is made of here, worked out once for each size and theme
   var states = {};
+  function slant(x, y) {
+    var a = Math.abs(Math.atan2(y / 1.66, x)); // across the outline
+    if (a > Math.PI / 2) a = Math.PI - a;
+    return (a < 0.36 ? '|' : a > 1.25 ? '-' : x * y > 0 ? '/' : '\\').charCodeAt(0) - 32;
+  }
   function state(i) {
     var id = i + (dark() ? 'd' : 'l'),
       s = states[id],
@@ -278,7 +313,8 @@ window.homeTide = function (E) {
     x.setTransform(S / g.cw, 0, 0, S / g.ch, 0, 0);
     x.drawImage(img, b[0], b[1], b[2], b[3]);
     d = x.getImageData(0, 0, C * S, R * S).data;
-    var ed = new Float32Array(n);
+    var ed = new Float32Array(n),
+      way4 = new Uint8Array(n);
     for (var y = 0; y < R; y++)
       for (var q = 0; q < C; q++) {
         var r = 0,
@@ -286,7 +322,11 @@ window.homeTide = function (E) {
           B = 0,
           a = 0,
           mn = 9,
-          mx = 0;
+          mx = 0,
+          ex = 0, // which way the outline runs through here
+          ey = 0,
+          lx = 0,
+          ly = 0;
         for (var v = 0; v < S; v++)
           for (var u = 0; u < S; u++) {
             var p = ((y * S + v) * C * S + q * S + u) * 4,
@@ -296,6 +336,10 @@ window.homeTide = function (E) {
             G += d[p + 1] * A;
             B += d[p + 2] * A;
             a += A;
+            ex += (u - 1) * A;
+            ey += (v - 1) * A;
+            lx += (u - 1) * l * A;
+            ly += (v - 1) * l * A;
             if (A > 0.5) {
               mn = Math.min(mn, l);
               mx = Math.max(mx, l);
@@ -308,6 +352,9 @@ window.homeTide = function (E) {
         raw[j * 3 + 1] = G / a;
         raw[j * 3 + 2] = B / a;
         ed[j] = mx > mn ? mx - mn : 0;
+        // outlines are drawn with strokes that run along them: its own, and the strong ones inside it
+        if (a < 8.2 && Math.hypot(ex, ey) > 1.1) way4[j] = slant(ex, ey);
+        else if (a > 8.5 && Math.hypot(lx, ly) > 1.7) way4[j] = slant(lx, ly);
         lum[j] = (raw[j * 3] * 0.3 + raw[j * 3 + 1] * 0.59 + raw[j * 3 + 2] * 0.11) / 255;
         if (s.a[j] > 0.5) {
           hist[(lum[j] * 255) | 0]++;
@@ -319,8 +366,17 @@ window.homeTide = function (E) {
     var m = sheet(C, R),
       mc = m.getContext('2d', { willReadFrequently: true });
     mc.setTransform(1 / g.cw, 0, 0, 1 / g.ch, 0, 0);
-    script(mc, g.word[i]);
+    mc.lineJoin = 'round';
+    mc.lineWidth = g.cw * 2.1;
+    script(mc, g.word[i], true);
     var cover = mc.getImageData(0, 0, C, R).data;
+    // and it is a little quieter all around it
+    var m2 = sheet(C / 7, R / 4),
+      hush = sheet(C, R).getContext('2d', { willReadFrequently: true });
+    m2.getContext('2d').drawImage(m, 0, 0, m2.width, m2.height);
+    hush.imageSmoothingQuality = 'high';
+    hush.drawImage(m2, 0, 0, C, R);
+    hush = hush.getImageData(0, 0, C, R).data;
     for (j = 0; j < n; j++) {
       var row = (j / C) | 0,
         col = j % C,
@@ -330,14 +386,15 @@ window.homeTide = function (E) {
       if (on) {
         w = dk ? 0.2 + e * 0.8 + ed[j] * 0.25 : 1 - e * 0.82 + ed[j] * 0.22;
         ink(s.col, j * 3, raw[j * 3], raw[j * 3 + 1], raw[j * 3 + 2], hue, dk);
-        s.gl[j] = RK[clamp(Math.floor(w * RK.length), 0, RK.length - 1)];
-        s.al[j] = 1;
+        w = w * (0.35 + 0.65 * s.a[j]) + ((Math.sin(col * 12.9898 + row * 78.233) * 43758.5453) % 1) * 0.035; // never quite flat
+        s.gl[j] = way4[j] || RK[clamp(Math.floor(w * RK.length), 0, RK.length - 1)];
+        s.al[j] = 1 - (dk ? 0.36 : 0.54) * ss(0.05, 0.75, hush[j * 4 + 3] / 255);
       } else {
         s.col.set(dk ? [0.745, 0.725, 0.824] : [0.353, 0.329, 0.431], j * 3);
         s.gl[j] = TXT.charCodeAt((col + row * 17) % TXT.length) - 32;
         s.al[j] = dk ? 0.15 : 0.19;
       }
-      s.un[j] = ss(0.02, 0.4, cover[j * 4 + 3] / 255);
+      s.un[j] = ss(0.1, 0.55, cover[j * 4 + 3] / 255);
     }
     s.word = letters(g.word[i]);
     s.name = letters(g.name[i]);
@@ -484,7 +541,7 @@ window.homeTide = function (E) {
      slackens its spring. `ls` is how far one has come loose of the picture, to drift around it. */
   function flock(n) {
     var o = { n: n };
-    ['x', 'y', 'u', 'v', 'r', 'w', 'h', 'ls', 'rn', 'al', 'cr', 'cg', 'cb'].forEach(function (k) {
+    ['x', 'y', 'u', 'v', 'r', 'w', 'h', 'ls', 'rn', 'al', 'cr', 'cg', 'cb', 'sc'].forEach(function (k) {
       o[k] = new Float32Array(n);
     });
     o.to = new Int16Array(n).fill(-9);
@@ -534,7 +591,7 @@ window.homeTide = function (E) {
     for (i = 0; i < n; i++) {
       if (W) {
         var j = Math.floor((i * W.n) / n);
-        ['x', 'y', 'u', 'v', 'h', 'cr', 'cg', 'cb', 'al'].forEach(function (k) {
+        ['x', 'y', 'u', 'v', 'h', 'cr', 'cg', 'cb', 'al', 'sc'].forEach(function (k) {
           o[k][i] = W[k][j];
         });
       } else {
@@ -885,7 +942,7 @@ window.homeTide = function (E) {
       if (!art) al += 0.05 * Math.sin(hx * 0.01 + clock * 1.2 + hy * 0.017) + B.h[j] * 0.34;
       else if (ls > 0) al *= 1 - ls * (rn < 0.5 ? 1 : 0.25 + 0.55 * rn);
       if (seen && !art) al *= 0.15;
-      al *= 1 - U.un[j] * (art ? 0.9 : 0.8) * (1 - na) * (1 - B.h[j] * 0.6) * (U === s ? see.un : 1);
+      al *= 1 - U.un[j] * (1 - na) * (1 - B.h[j] * 0.6) * (U === s ? see.un : 1);
       if (cr > 0.1) {
         var c = (cr > 0.12 && z <= 0 ? s : to).hue,
           w = D[(z <= 0 && !wave.first ? s : to).i].v;
@@ -970,7 +1027,7 @@ window.homeTide = function (E) {
       if (al < 0.01) continue;
       data[q++] = W.x[j];
       data[q++] = W.y[j];
-      data[q++] = 1;
+      data[q++] = (W.sc[j] += (p[4] - W.sc[j]) * ez) > 0.995 && W.h[j] < 0.02 ? 1 : W.sc[j] * (1 + W.h[j] * 0.22);
       data[q++] = W.r[j];
       data[q++] = W.cr[j];
       data[q++] = W.cg[j];
@@ -1172,6 +1229,12 @@ window.homeTide = function (E) {
       if (!g) measure();
       var hid = this.lit && ok;
       return g.box.map(function (b, i) {
+        if (!ok) {
+          // plain pictures: room for the line under them
+          var r = b[2] / b[3],
+            h = Math.min(b[3], (line.offsetTop || g.H) - 24 - g.area[1]);
+          b = [g.W / 2 - (h * r) / 2, g.area[1] + (g.two ? Math.max(0, (line.offsetTop - 24 - g.area[1] - h) / 2) : 0), h * r, h];
+        }
         var is = i === E.sel(),
           t = E.T0({ x: b[0] + b[2] / 2, y: b[1] + b[3] / 2, w: b[2], h: b[3], fa: 0, no: 0, att: 0, rad: 20, z: is ? 9 : 1, o: !is ? 0 : hid || me.first ? 0.012 : 1 });
         t.aw = b[2];
@@ -1430,9 +1493,9 @@ window.homeTide = function (E) {
     // where nothing can be drawn, the projects take turns
     plain: function (t) {
       var i = E.sel();
-      if (line.i !== i) {
-        line.i = i;
-        line.innerHTML = 'I design how people <span class="verb c-' + D[i].k + '"><span>' + D[i].v + '.</span></span>';
+      if (line.i !== i + root.dataset.theme) {
+        line.i = i + root.dataset.theme;
+        line.innerHTML = 'I design how people <span class="verb c-' + D[i].k + '"><span' + (D[i].k === 'instagram' ? '' : ' style="color: rgb(' + tint(i).join() + ')"') + '>' + D[i].v + '.</span></span>';
       }
       if (E.busy(t)) this.t = t;
       if (!RM && t - (this.t || (this.t = t)) > WAIT) this.turn(1);
