@@ -3692,5 +3692,6 @@ html:not(.js) .carry { display: none; }
 @media (max-width: 767px) and (orientation: portrait) {
   .k .km .next { height: auto; min-height: 0; grid-template: auto auto / minmax(0, 1fr); padding: 40px 0 44px; }
   .k .next .art.art.art { height: min((100vw - 2 * var(--gutter) - 32px) / var(--r), 44svh); }
+  .k .next .art.art .ly.ly { margin: 0; }
   .k .km .next .next__t { gap: 12px; margin-top: 32px; }
 }
