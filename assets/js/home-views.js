@@ -1396,22 +1396,32 @@
       geo: function () {
         var ph = !V.wide, // two columns, on anything taller than it is wide
           lg = V.phone && ph, // a phone: a few large frames to a screen, and the rest of the sheet below it
-          short = V.H < 800,
+          short = V.H < 800;
+        G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
+        G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
+        G.rows = lg ? [0, 4] : ph ? [-1, 2, 5] : [2]; // after which words the whole line breaks; -1 is before the first
+        this.wide = null;
+        // On a phone the line is as wide as the page, and has the row it needs for that, whole and a word at a time
+        var u = lg ? clamp(G.h, 500, 860) / 676 : 1, // the first screen is 676 of the sheet
+          m = lg && this.measure(),
+          one = lg ? (1.86 * 100 * (G.w - 2)) / m.one + 1 : 0,
+          row = lg ? Math.max(one + 34, (m.n * 102 * (G.w - 6)) / m.all) / u : 0,
+          low = 300 + row - 424, // how much further down that puts everything under it
           // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the line; the last number is free
-          S = lg ? [358, 1626] : ph ? [358, 676] : [1392, 726],
+          S = lg ? [358, 1626 + low] : ph ? [358, 676] : [1392, 726],
           L = lg
             ? [
-                [0, 424, 172, 206],
+                [0, 424 + low, 172, 206],
                 [0, 0, 358, 272],
-                [186, 424, 172, 206],
-                [0, 640, 358, 262], // its top shows at the foot of the first screen: there is more
-                [0, 916, 172, 214],
-                [0, 1144, 358, 234],
-                [186, 916, 172, 214],
-                [0, 1392, 358, 234],
+                [186, 424 + low, 172, 206],
+                [0, 640 + low, 358, 262], // its top shows at the foot of the first screen: there is more
+                [0, 916 + low, 172, 214],
+                [0, 1144 + low, 358, 234],
+                [186, 916 + low, 172, 214],
+                [0, 1392 + low, 358, 234],
                 null,
                 null,
-                [0, 288, 358, 96], // the line, with a row to itself
+                [0, 288, 358, one / u / 0.94], // the line, with a row to itself
                 null,
               ]
             : ph
@@ -1443,9 +1453,7 @@
                 [310, short ? 420 : 415, 560, short ? 104 : 122], // the line, under Instagram
                 null,
               ];
-        G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
-        G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
-        if (lg) G.h = (clamp(G.h, 500, 860) * S[1]) / 676; // the first screen is 676 of it
+        if (lg) G.h = u * S[1];
         this.long = lg;
         if (!lg) this.todo = [];
         body.classList.toggle('is-long', lg);
@@ -1477,8 +1485,7 @@
           return o;
         });
         G.home[10][3] *= ph ? 0.94 : 0.9;
-        G.room = ((lg ? 122 : ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
-        this.wide = null;
+        G.room = ((lg ? row : ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
         root.style.setProperty('--label', G.n + 'px');
         root.style.setProperty('--tag', F(100 / G.n));
         this.store();
@@ -1568,40 +1575,40 @@
         VB = { x: g.l, y: g.t, w: 300, h: 0, a: 'left' };
         this.lay10(g);
       },
+      // how wide the line is, measured on the page itself, at 100px, since the words stand as pieces with their own spaces
+      measure: function () {
+        if (this.wide) return this.wide;
+        var rows = G.rows,
+          wide = function (q) {
+            return $$(q, probe10).map(function (e) {
+              return e.getBoundingClientRect().width;
+            });
+          };
+        probe10.innerHTML =
+          '<span>' +
+          this.spelled(rows).split('<br>').join('</span><br><span>') +
+          '</span><br><b>I design how</b>' +
+          D.slice(0, N)
+            .map(function (d) {
+              return '<br><b>people <i class="offer__k c-' + d.k + '">' + d.v + '.</i></b>';
+            })
+            .join('');
+        stage.appendChild(probe10);
+        var all = wide(':scope > span'),
+          m = { one: Math.max.apply(null, wide(':scope > b')) + 3, all: Math.max.apply(null, all) + 3, last: all[rows.length], n: rows.length + 1, rows: rows };
+        probe10.textContent = '';
+        return (this.wide = m);
+      },
       /* The line. It says everything once, after the boxes are drawn; then all but its first word goes, and the outline of a picked thing
          goes from project to project with the word that belongs to each. Pointing at a project brings its word up; moving, sizing or
          drawing anything ends the round, and Tidy up starts it again. */
       line: function (h) {
-        var m = this.wide,
+        var m = this.measure(),
           H = G.home[10][3] * G.h,
           k = Math.max(1, h / H),
           W = G.home[10][2] * G.w * k,
           still = this.says === 'still',
           o = {};
-        if (!m) {
-          // measured on the page itself, at 100px, since the words stand as pieces with their own spaces
-          var rows = G.tall ? [0, 2, 5] : [2], // after which words the whole line breaks
-            wide = function (q) {
-              return Math.max.apply(
-                null,
-                $$(q, probe10).map(function (e) {
-                  return e.getBoundingClientRect().width;
-                }),
-              );
-            };
-          probe10.innerHTML =
-            '<span>' +
-            this.spelled(rows).split('<br>').join('</span><br><span>') +
-            '</span><br><b>I design how</b>' +
-            D.slice(0, N)
-              .map(function (d) {
-                return '<br><b>people <i class="offer__k c-' + d.k + '">' + d.v + '.</i></b>';
-              })
-              .join('');
-          stage.appendChild(probe10);
-          m = this.wide = { one: wide(':scope > b') + 3, all: wide(':scope > span') + 3, n: rows.length + 1, rows: rows };
-          probe10.textContent = '';
-        }
         o.fs = Math.min(h / 1.86, ((W - 2) / m.one) * 100);
         o.f2 = Math.min(o.fs, ((W - 6) / m.all) * 100, (G.room * k - (still ? 34 : 0)) / m.n / 1.02);
         o.w1 = (o.fs * m.one) / 100;
@@ -1612,9 +1619,9 @@
       },
       // the whole line, broken after the words in br
       spelled: function (br) {
-        var t = '<span class="offer__a">I design how</span> <span class="offer__b">people</span>' + (br[0] === 0 ? '<br>' : ' ');
+        var t = '<span class="offer__a">I design how</span> <span class="offer__b">people</span>' + (br[0] < 0 ? '<br>' : ' ');
         D.slice(0, N).forEach(function (d, i) {
-          t += '<span class="offer__v">' + (i === N - 1 ? 'and ' : '') + '<span class="offer__k c-' + d.k + '">' + d.v + '</span><i>' + (i === N - 1 ? '.' : ',') + '</i></span>' + (i && br.indexOf(i) >= 0 ? '<br>' : ' ');
+          t += '<span class="offer__v">' + (i === N - 1 ? 'and ' : '') + '<span class="offer__k c-' + d.k + '">' + d.v + '</span><i>' + (i === N - 1 ? '.' : ',') + '</i></span>' + (br.indexOf(i) >= 0 ? '<br>' : ' ');
         });
         return t;
       },
@@ -1666,6 +1673,8 @@
           was = get(offerAll),
           o = this.line(this.box(10).h),
           self = this;
+        // on a phone "people" goes down a line: it lifts off with the verbs, and comes up again there
+        if (this.long) $('.offer__b', offerAll).animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-0.18em)' }], { duration: 420, delay: 34 * (N + 1), easing: 'ease', fill: 'both' });
         $$('.offer__v', offerAll).forEach(function (e, i) {
           (i || G.tall ? [e] : [$('i', e)]).forEach(function (q) {
             q.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateY(-0.18em)' }], { duration: 420, delay: 34 * (N - i), easing: 'ease', fill: 'both' });
@@ -1675,8 +1684,8 @@
           self.tell('one');
           var now = get(offerOne);
           [$('.offer__a', offerOne), $('.offer__b', offerOne), offerW].forEach(function (e, i) {
-            if (i === 2 && G.tall)
-              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); // it was on a line of its own
+            if ((i === 2 && G.tall) || (i && self.long))
+              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: i === 1 ? 440 : 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); // it was on a line of its own
             e.animate(
               [{ transform: 'translate(' + F(was[i].left - now[i].left) + 'px,' + F(was[i].top - now[i].top) + 'px) scale(' + (o.f2 / o.fs).toFixed(4) + ')' }, { transform: 'none' }],
               { duration: 900, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'backwards' },
@@ -2513,6 +2522,11 @@
           b = this.box(10),
           fx = RM ? 0 : Math.sin(now / 1700) * 5,
           fy = RM ? 0 : Math.cos(now / 1300) * 4;
+        if (this.long) {
+          // the line is as wide as the page: right after its last word
+          var o = this.line(b.h);
+          return { x: Math.min(b.l + (this.wide.last * o.f2) / 100 + 12, V.W - 44) + fx, y: b.t + o.f2 * 2.5 + fy };
+        }
         return g ? { x: g.l + g.w * 0.86 + fx, y: g.t + g.h * 0.58 + fy } : { x: Math.min(b.l + b.w + 26, V.W - 70) + fx, y: b.t + b.h * 0.62 + fy };
       },
       /* On a phone only the frames on the screen are drawn at first. Each of the others is drawn as it is scrolled to: its cursor comes in
