@@ -786,8 +786,8 @@ window.homeTide = function (E) {
       if (e.pointerType === 'touch') finger = stroke = false;
     });
   });
-  function feel(dt, t) {
-    var on = (P.touch ? finger : P.on && !E.away(t)) && !E.panel(),
+  function feel(dt) {
+    var on = (P.touch ? finger : P.on) && !E.panel(), // a pointer that lies still on the work is looking at it
       x = P.x,
       y = E.P_y();
     hand.lx = hand.x;
@@ -1168,6 +1168,7 @@ window.homeTide = function (E) {
   function stay() {
     return bare() ? 3500 : 2800;
   }
+  var LOOK = 5000; // and how long while the pointer is on it, counted from when it got there
   var typed = window.homeTyped(E, function (i, key, b) {
     if (!me || (cur && !wave && i === cur.i)) return;
     var r = b.getBoundingClientRect(),
@@ -1225,7 +1226,8 @@ window.homeTide = function (E) {
     put: function (i) {
       start(i);
       wave = null;
-      this.want = this.age = 0;
+      this.want = this.age = this.run = 0;
+      this.look = false;
       this.pick = -1;
       typed.show(i, 0);
       see.r = 0;
@@ -1341,7 +1343,7 @@ window.homeTide = function (E) {
           wave.to = state(wave.to.i) || n;
         }
       }
-      feel(dt, t);
+      feel(dt);
       // the pointer rests on the work, or a finger swipes across it, or the keyboard is there
       var kb = E.kb() && document.activeElement === E.cards[E.sel()].el,
         swipe = P.touch && stroke,
@@ -1393,7 +1395,17 @@ window.homeTide = function (E) {
       } else {
         // its time goes on whatever is pointed at; it stands still only while something is pressed, for the keyboard, and out of sight
         if (!(kb || E.busy(t, true) || typed.held() || document.visibilityState === 'hidden') && gap < 200) this.age += gap;
-        if (!RM && this.age >= stay()) this.want = this.want || 1;
+        // the pointer comes to the work: its line runs back, and there are five seconds from here. When it goes, what is left goes by at the usual pace
+        var looks = hand.has && !P.touch && this.over(hand.x, hand.y);
+        if (looks) {
+          if (!this.look) this.age = 0;
+          this.look = true;
+          this.off = t;
+        } else if (this.look && t - this.off > 250) {
+          this.look = false;
+          this.age *= stay() / LOOK;
+        }
+        if (!RM && this.age >= (this.look ? LOOK : stay())) this.want = this.want || 1;
         if (this.pick >= 0) this.chosen();
         else if (state(near(1)) && this.want && !show) {
           var w = this.want,
@@ -1406,7 +1418,9 @@ window.homeTide = function (E) {
           }
         }
       }
-      typed.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1), !!wave);
+      var run = wave ? 0 : clamp(this.age / (this.look ? LOOK : stay()), 0, 1);
+      this.run = wave || run > this.run ? run : run + (this.run - run) * Math.exp(-dt * 11);
+      typed.show(wave ? wave.to.i : cur.i, this.run, !!wave);
       if (RM) dt = 0.001;
       tick(dt);
       if (RM) rest();
@@ -1556,8 +1570,13 @@ window.homeTide = function (E) {
     plain: function (t) {
       var i = E.sel();
       if (E.busy(t, true) || typed.held()) this.t = Math.min(t, (this.t || t) + 17);
-      typed.show(i, clamp((t - (this.t || t)) / stay(), 0, 1));
-      if (!RM && t - (this.t || (this.t = t)) > stay()) this.turn(1);
+      var looks = P.on && !P.touch && E.hit() >= 0,
+        w = looks ? LOOK : stay();
+      if (looks && !this.look) this.t = t;
+      else if (this.look && !looks) this.t = t - ((t - this.t) * w) / LOOK;
+      this.look = looks;
+      typed.show(i, clamp((t - (this.t || t)) / w, 0, 1));
+      if (!RM && t - (this.t || (this.t = t)) > w) this.turn(1);
     },
     turn: function (n) {
       this.t = now();
@@ -1578,7 +1597,7 @@ window.homeTide = function (E) {
 
 /* Tide's switcher is the sentence itself, whole at all times: "I design how people sell, share, learn…". Every word of work in it is a button; the
    line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A word is underlined the moment it is pressed, until its project is here. A press calls `pick` with the
-   project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it (`held`). */
+   project, with whether it was a key, and with the button. Its time goes on while the work is pointed at, only slower, and waits only while the keyboard is in it (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
   var N = E.N,
