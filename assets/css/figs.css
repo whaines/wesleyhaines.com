@@ -1,0 +1,31 @@
+/* The numbers on the case studies, drawn as charts (assets/js/figs.js) */
+.fig { position: relative; padding: clamp(96px, 16svh, 200px) 0; }
+.fig + .results { margin-top: 0; }
+.fig__h { display: grid; gap: 18px; padding: 0 var(--pad); }
+.km .fig__h .t2 { max-width: 15em; }
+.km .fig__h .lead { max-width: 34em; }
+.fig__c { position: relative; box-sizing: border-box; padding: 0 var(--pad); font: 500 clamp(13px, 0.95vw, 18px)/1.4 var(--font-sans); cursor: pointer; }
+.fig__c canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fig > .fig__c { height: clamp(340px, 64svh, 900px); margin-top: clamp(36px, 6svh, 72px); }
+.km .results .fig__k { margin-top: 20px; color: var(--ink); }
+.km .fig .fig__n { margin: 24px 0 0; padding: 0 var(--pad); font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
+/* in a card of the project's own color */
+.fig.vivid { padding-block: clamp(72px, 12svh, 140px); }
+.fig.vivid > .vivid__bg { inset-block: 0; }
+.vivid .fig__h .lead { color: var(--ink); }
+/* inside Results */
+.results .fig__c { padding: 0; margin-top: clamp(28px, 5svh, 64px); }
+.results .fig__c[data-fig="past"] { height: clamp(260px, 46svh, 620px); }
+.results .fig__c[data-fig="lanes"] { height: clamp(440px, 70svh, 860px); }
+.results--fig .results__s { grid-template-columns: repeat(3, 1fr); }
+.results--fig .results__s.is-none { display: none; }
+@media (max-width: 767px) {
+  .fig { padding-block: 88px; }
+  .fig > .fig__c { height: clamp(340px, 54svh, 520px); }
+  .results .fig__c[data-fig="past"] { height: 300px; }
+  .results .fig__c[data-fig="lanes"] { height: 520px; }
+  .results--fig .results__s { grid-template-columns: 1fr; }
+}
+@media (max-height: 540px) and (orientation: landscape) { .fig > .fig__c { height: max(300px, 86svh); } .results .fig__c[data-fig] { height: max(300px, 86svh); } }
+html:not(.js) .fig > .fig__c, html:not(.js) .results .fig__c { display: none; }
+html:not(.js) .results--fig .sr-only, html:not(.js) .results:has([data-fig]) .sr-only { position: static; width: auto; height: auto; clip: auto; clip-path: none; white-space: normal; }
