@@ -2987,6 +2987,16 @@ html[data-theme="light"] .fp:not(.fp--pile)::before {
 :is(.vt-from, .vt-to) :is(.t1, strong.t2) {
   view-transition-name: cs-name;
 }
+/* on phones and tablets the two boxes differ in shape but hold the same picture, so the picture itself is what's carried */
+@media (max-width: 1100px) and (orientation: portrait), (max-width: 1250px) and (orientation: landscape) {
+  :is(.vt-from, .vt-to) .art {
+    view-transition-name: none;
+  }
+  .vt-from .art .whole,
+  .vt-to .art .lands {
+    view-transition-name: cs-art;
+  }
+}
 ::view-transition-group(cs-page),
 ::view-transition-group(cs-art),
 ::view-transition-group(cs-name) {
@@ -3234,8 +3244,24 @@ html:not(.js) .km .cut {
 .k .sitefoot {
   margin-inline: var(--pad);
 }
+/* the outcome slide and the next project are cards: 24px of the page shows on either side of them, at every size */
+.km {
+  --gutter: 24px;
+  --inside: max(var(--pad), calc(var(--gutter) + 24px));   /* their words keep to the page's own margin, and never come closer than 24px to the card's side */
+}
+.km .vivid {
+  padding-inline: var(--inside);
+}
+.km .vivid__bg {
+  inset-inline: var(--gutter);
+  overflow: clip;   /* a picture in the card (Spotify's iMac) is trimmed by its edge */
+}
 .km .next {
+  margin-inline: var(--gutter);
   border-radius: 40px;
+}
+.km .next .next__t {
+  left: calc(var(--inside) - var(--gutter));
 }
 @media (max-width: 767px) {
   .km .next {
@@ -3539,7 +3565,7 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
 }
 @media (max-width: 1100px) and (orientation: portrait) {
   .k .next { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); padding: calc(var(--row-y) + var(--row-b) + 6px) 0 clamp(120px, 17svh, 200px); }
-  .k .next .next__t { position: relative; inset: auto; margin: 22px var(--pad) 0; }
+  .k .km .next .next__t { position: relative; inset: auto; margin: 22px calc(var(--inside) - var(--gutter)) 0; }
   .k .cover {
     display: grid;
     grid-template: minmax(clamp(172px, 25svh, 460px), 1fr) auto auto / minmax(0, 1fr);
@@ -3554,6 +3580,8 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
 }
 @media (max-width: 767px) and (orientation: portrait) {
   .k .km .next.p-google .t1, .k.p-google .km .cover .t1 { font-size: min(var(--display-1), 15.2vw) !important; max-width: none; }   /* two lines, as on every other page */
+  .k .km .next.p-playstation .t1 { font-size: min(var(--display-1), 15.2vw) !important; }
+  .km .vivid .lab { flex-wrap: wrap; row-gap: 12px; }   /* three logos and a word are wider than the smallest phone's card */
   /* the facts run on in one line, which leaves the device their room */
   .k .cover .facts { display: block; padding-top: 14px !important; }
   .k .cover .facts :is(div, dd) { display: inline; }
@@ -3629,4 +3657,12 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
   .reel { --s: 30vw; bottom: 84px; }
   .path .pin { padding-top: calc(76px + var(--sat)); }
   .path ol { margin: 14px 0 !important; }
+}
+
+/* On a phone the next project is as tall as its picture and its name, not a whole screen */
+@media (max-width: 767px) and (orientation: portrait) {
+  .k .km .next { height: auto; min-height: 0; grid-template: auto auto / minmax(0, 1fr); padding: 40px 0 44px; }
+  .k .next .art.art.art { height: min((100vw - 2 * var(--gutter) - 32px) / var(--r), 44svh); }
+  .k .next .art.art .ly.ly { margin: 0; }
+  .k .km .next .next__t { gap: 12px; margin-top: 32px; }
 }
