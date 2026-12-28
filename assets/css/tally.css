@@ -9,7 +9,7 @@
 .tally {
   position: relative;
   height: 330svh;
-  margin: 0 calc(var(--pad) * -1);
+  margin: 0 calc((var(--inside) - var(--gutter)) * -1);
 }
 .tally__pin {
   position: sticky;
@@ -32,7 +32,7 @@
   align-items: end;
   gap: 4vw;
   height: calc(clamp(210px, 33svh, 400px) + var(--sat));
-  padding: calc(92px + var(--sat)) var(--pad) 0;
+  padding: calc(92px + var(--sat)) calc(var(--inside) - var(--gutter)) 0;
   pointer-events: none;
 }
 .tally__say {
