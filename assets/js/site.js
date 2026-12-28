@@ -49,29 +49,40 @@
   }
   bars();
   addEventListener('film:landed', bars);
-  addEventListener('pageshow', function (e) { if (e.persisted) bars(); });
   function setTheme(t) {
     root.classList.add('theme-switching');   // fills follow the new theme at once rather than easing behind the page
     root.dataset.theme = t;
     if (window.WHSunMoon) WHSunMoon.to(t === 'dark');
     raf(function () { raf(function () { root.classList.remove('theme-switching'); }); });
-    try { localStorage.setItem('theme', t); } catch (e) {}
     bars();
   }
   /* Every press counts: `want` is the theme asked for last. The fade is a picture of the page before, taken by the browser and laid over the new one.
      It can be slow to take and it covers the button, so a press during a fade ends it, and the theme never waits longer than LATE for it. */
   var want = null, fade = null, LATE = 350;
   function arrive() { if (root.dataset.theme !== want) setTheme(want); }
+  /* The site wears the device's theme. A press of the switch holds for this visit only (the tab's own storage), and pressing back to the device's
+     theme lets go of it: from then on the site follows the device again, also when that changes while the page is open. */
+  var device = matchMedia('(prefers-color-scheme: dark)');
+  function theirs() { return device.matches ? 'dark' : 'light'; }
+  function chosen() { var t = null; try { t = sessionStorage.getItem('theme'); } catch (e) {} return t === 'light' || t === 'dark' ? t : null; }
   function flip() {
-    want = (want || root.dataset.theme) === 'dark' ? 'light' : 'dark';
+    var t = (want || root.dataset.theme) === 'dark' ? 'light' : 'dark';
+    try { if (t === theirs()) sessionStorage.removeItem('theme'); else sessionStorage.setItem('theme', t); } catch (e) {}
+    go(t);
+  }
+  function follow() { if ((want || root.dataset.theme) !== (chosen() || theirs())) go(chosen() || theirs()); }
+  if (device.addEventListener) device.addEventListener('change', follow); else if (device.addListener) device.addListener(follow);
+  addEventListener('pageshow', function (e) { if (e.persisted) { bars(); follow(); } });
+  function go(t) {
+    want = t;
     if (fade) { fade.skipTransition(); arrive(); return; }
     if (!on('wipe') || !document.startViewTransition || document.hidden) { arrive(); return; }
     root.classList.add('theme-dissolve'); if (window.WHSunMoon) WHSunMoon.lift();
-    var t, late, off = function () { clearTimeout(late); if (fade === t) fade = null; root.classList.remove('theme-dissolve'); arrive(); bars(); if (window.WHSunMoon) WHSunMoon.drop(); };
-    try { t = fade = document.startViewTransition(arrive); } catch (e) { off(); return; }
-    late = setTimeout(function () { if (root.dataset.theme !== want) { t.skipTransition(); arrive(); } }, LATE);
-    t.ready.catch(function () {});   // skipped: nothing to say
-    t.finished.then(off, off);
+    var f, late, off = function () { clearTimeout(late); if (fade === f) fade = null; root.classList.remove('theme-dissolve'); arrive(); bars(); if (window.WHSunMoon) WHSunMoon.drop(); };
+    try { f = fade = document.startViewTransition(arrive); } catch (e) { off(); return; }
+    late = setTimeout(function () { if (root.dataset.theme !== want) { f.skipTransition(); arrive(); } }, LATE);
+    f.ready.catch(function () {});   // skipped: nothing to say
+    f.finished.then(off, off);
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('[data-theme-toggle]')) { flip(); return; }
