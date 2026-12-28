@@ -37,7 +37,8 @@
     pal = null,
     noise = null,
     seen = '';
-  var bare = matchMedia('(hover: none)').matches,
+  var turn = 0, // how far the light has gone over to the next project's
+    bare = matchMedia('(hover: none)').matches,
     tint = '',
     // how a lamp falls off: how far out, how much of its second color, how strong
     FALL = [[0, 0, 1], [0.13, 0.18, 0.84], [0.27, 0.42, 0.61], [0.42, 0.72, 0.39], [0.58, 1, 0.2], [0.76, 1, 0.07], [0.9, 1, 0.014], [1, 1, 0]];
@@ -58,7 +59,21 @@
         };
       pal = { base: cs.getPropertyValue('--base').trim(), lo: +cs.getPropertyValue('--lo'), a: [g('--b1'), g('--b2')] };
       pal.b = [g('--b3', pal.a[0]), g('--b4', pal.a[1])];
+      if (end) {
+        cs = getComputedStyle(end); // the next project's light, for the sentence that carries over to it
+        pal.next = { lo: +cs.getPropertyValue('--lo'), a: [g('--b1', pal.a[0]), g('--b2', pal.a[1])] };
+        pal.next.b = [g('--b3', pal.next.a[0]), g('--b4', pal.next.a[1])];
+      }
     }
+    var to = turn > 0 && pal.next,
+      lo = to ? mix(pal.lo, to.lo, turn) : pal.lo,
+      hue = function (k, i) {
+        return to
+          ? pal[k][i].map(function (c, q) {
+              return mix(c, to[k][i][q], turn);
+            })
+          : pal[k][i];
+      };
     var W = Math.round(innerWidth / 2.6),
       H = Math.round(innerHeight / 2.6);
     if (cv.width !== W || cv.height !== H) {
@@ -73,9 +88,9 @@
       var k = i * 3,
         x = ((lit[k] + M.x * (i ? -3 : 4)) / 100) * W,
         y = ((lit[k + 1] + M.y * (i ? -3 : 4)) / 100) * H,
-        o = pal.lo * lit[k + 2],
-        A = pal.a[i],
-        B = pal.b[i],
+        o = lo * lit[k + 2],
+        A = hue('a', i),
+        B = hue('b', i),
         g = cx.createRadialGradient(x, y, 0, x, y, R),
         st = function (p, m, al) {
           g.addColorStop(
@@ -100,10 +115,10 @@
       cx.fillStyle = noise;
       cx.fillRect(0, 0, W, H);
     }
-    if (bare) edge(W, R);
+    if (bare) edge(W, R, lo, hue);
   }
   // On a phone the browser's bars are see-through, and what shows behind the clock is the page's own color: the light's, at the top of the window
-  function edge(W, R) {
+  function edge(W, R, lo, hue) {
     var c = rgb(pal.base);
     for (var i = 0; i < 2; i++) {
       var k = i * 3,
@@ -115,9 +130,11 @@
         b = FALL[j],
         u = (d - a[0]) / (b[0] - a[0]),
         m = mix(a[1], b[1], u),
-        o = mix(a[2], b[2], u) * pal.lo * lit[k + 2];
+        o = mix(a[2], b[2], u) * lo * lit[k + 2],
+        A = hue('a', i),
+        B = hue('b', i);
       c = c.map(function (v, q) {
-        return mix(v, mix(pal.a[i][q], pal.b[i][q], m), Math.min(1, o));
+        return mix(v, mix(A[q], B[q], m), Math.min(1, o));
       });
     }
     c = 'rgb(' + c.map(Math.round).join() + ')';
@@ -159,6 +176,7 @@
     if (t === 'path') return [78, 40, 0.85, 92, 84, 0.95];
     if (t === 'journey') return [mix(40, 84, p), 30, 0.9, mix(70, 96, p), 96, 0.95];
     if (t === 'float') return [mix(20, 34, p), 30, 0.9, mix(92, 76, p), 90, 1];
+    if (t === 'carry') return [mix(12, 78, p), mix(104, 26, p), 1.05, mix(88, 34, p), mix(20, 108, p), 1];
     if (t === 'credits') return [14, 112, 0.8, 80, 122, 0.8];
     return [24, 4, 0.75, 82, 96, 0.9];
   }
@@ -219,6 +237,20 @@
       };
     });
     s.inn = s.t === 'cover' ? e.querySelector('.cover__in') : null;
+    s.say = s.t === 'carry' ? e.querySelector('.carry__p') : null;
+    // the word of this project and the word of the next, letter by letter, each letter keeping its part of the word's color
+    s.vb = $('.carry__v b', e).map(function (b) {
+      var L = b.textContent.split('').map(function (c) {
+        var l = document.createElement('i');
+        l.textContent = c;
+        return l;
+      });
+      b.textContent = '';
+      L.forEach(function (l) {
+        b.appendChild(l);
+      });
+      return { el: b, l: L };
+    });
     s.nart = s.t === 'next' ? e.querySelector('.art') : null;
     s.btn.forEach(function (b) {
       b.addEventListener('click', function () {
@@ -323,6 +355,32 @@
     if (s.inn) {
       s.inn.style.transform = 'translate3d(0,' + (p * 26).toFixed(2) + 'vh,0)';
       s.inn.style.opacity = cl(1.08 - p * 1.9).toFixed(3);
+    }
+    if (s.say) {
+      if (!s.vw) {
+        s.vw = 1;
+        s.vb.forEach(function (b) {
+          b.el.style.setProperty('--w', b.el.offsetWidth + 'px');
+          b.l.forEach(function (l) {
+            l.style.setProperty('--x', -l.offsetLeft + 'px');
+          });
+        });
+      }
+      var q = cl((p - 0.07) / 0.4), // the word turns, and the light with it
+        c = cl((p - 0.375) / 0.625), // then the next cover comes up over the sentence
+        r0 = 1 - ease(cl((y - 0.3) / 0.66));
+      turn = ease(cl((q - 0.1) / 0.8));
+      s.vb.forEach(function (b, k) {
+        var N = b.l.length;
+        b.l.forEach(function (l, i) {
+          var t = ease(cl((q - (k ? 0.16 : 0) - (i / N) * 0.34) / 0.5)),
+            h = k ? 1 - t : t;
+          l.style.opacity = cl(1 - h * 1.25).toFixed(3);
+          l.style.transform = h < 0.0005 ? 'none' : 'translate3d(0,' + ((k ? 0.74 : -0.74) * h).toFixed(4) + 'em,0) rotate(' + ((k ? 5 : -5) * h).toFixed(2) + 'deg)';
+        });
+      });
+      s.say.style.opacity = (1 - r0).toFixed(3);
+      s.say.style.transform = 'translate3d(0,' + (r0 * 9 - c * 13).toFixed(2) + 'svh,0) scale(' + (1 - c * 0.05).toFixed(4) + ')';
     }
     if (s.nart) s.nart.style.transform = 'translate3d(0,' + ((1 - ease(cl(y))) * 9).toFixed(2) + '%,0) scale(' + (0.86 + 0.14 * ease(cl(y))).toFixed(4) + ')';
     // devices turn to face you as they arrive, then lean a little with the pointer
@@ -499,7 +557,7 @@
           }
         });
       if (k) busy = true;
-      var key = M.x.toFixed(3) + M.y.toFixed(3);
+      var key = M.x.toFixed(3) + M.y.toFixed(3) + turn.toFixed(3);
       if (k || key !== seen) {
         seen = key;
         paint();
@@ -531,6 +589,7 @@
       first = true;
       S.forEach(function (s) {
         s.w = 0;
+        s.vw = 0;
         s.r = null;
       });
       kick();
@@ -539,6 +598,7 @@
       document.fonts.ready.then(function () {
         S.forEach(function (s) {
           s.r = null;
+          s.vw = 0;
         });
         kick();
       });

@@ -3630,3 +3630,33 @@ html[data-theme="light"] .p-playstation { --word: #086a86; }
   .path .pin { padding-top: calc(76px + var(--sat)); }
   .path ol { margin: 14px 0 !important; }
 }
+
+/* ---------- One sentence, all the way through ---------- */
+/* Home's sentence, between one project and the next: its verb turns into the next one's, the light goes with it, and the next cover comes up over it */
+.p-etsy { --say: linear-gradient(97deg, #ffa766, #f36302); }
+.p-capitalone { --say: linear-gradient(97deg, #a9d2f7, #559fe0); }
+.p-google { --say: linear-gradient(97deg, #f3b3cf, #d27ea8); }
+.p-playstation { --say: linear-gradient(97deg, #6fdcff, #4c97f3); }
+html[data-theme="light"] .p-etsy { --say: linear-gradient(97deg, #b84700, #ea5c00); }
+html[data-theme="light"] .p-capitalone { --say: linear-gradient(97deg, #004977, #1f6cb0); }
+html[data-theme="light"] .p-google { --say: linear-gradient(97deg, #854061, #bb5b89); }
+html[data-theme="light"] .p-playstation { --say: linear-gradient(97deg, #086a86, #1f6fe0); }
+.carry { position: relative; height: 260svh; margin-bottom: -100svh; pointer-events: none; }
+.carry__pin { position: sticky; top: 0; display: grid; align-items: center; height: 100svh; box-sizing: border-box; padding: 0 var(--pad) 40px; }
+.km .carry__p { margin: 0; font: italic 400 min(15.6vw, 30svh)/.92 var(--serif); letter-spacing: -.035em; white-space: nowrap; color: var(--ink); transform-origin: 0 50%; will-change: transform; }
+.carry__p .m { display: none; }
+.carry__v { display: inline-grid; justify-items: start; vertical-align: baseline; }
+.carry__v b { grid-area: 1 / 1; position: relative; font: inherit; }
+.carry__v b + b { opacity: 0; }
+.js .carry__v b + b { opacity: 1; }
+.carry__v i { display: inline-block; margin: -.2em -.16em; padding: .2em .16em; background: var(--say) var(--x, 0) 0 / var(--w, 100%) 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; will-change: transform, opacity; }
+@media (max-width: 767px), (orientation: portrait) {
+  .km .carry__p { font-size: min(24vw, 17svh); }
+  .carry__p .m { display: inline; } .carry__p .d { display: none; }
+}
+@media (max-height: 540px) and (orientation: landscape) { .carry__pin { padding-bottom: 60px; } .km .carry__p { font-size: min(14vw, 31svh); } }
+@media (prefers-reduced-motion: reduce) {
+  .carry { height: auto; margin-bottom: 0; } .carry__pin { position: static; height: 92svh; }
+  .carry__v b:first-child { display: none; }
+}
+html:not(.js) .carry { display: none; }
