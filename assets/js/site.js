@@ -1292,10 +1292,10 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     // the wide pictures go over and under the sentence
     function land(room) { return Math.max(0, Math.min(room, W * (wide ? .24 : .34), wide ? 460 : 260)); }
     // the tall ones stand beside it when there is room, and share the row over or under it when there isn't
-    var beside = side > 150, tall = beside ? Math.min(side * 1.5, H * .5, 560) : 0;
+    var beside = side > 110, tall = beside ? Math.min(side * 1.5, H * .5, 560) : 0;
     function put(k, x, y, w, h) {
       var p = cities[k][1], e = cities[k][0].querySelector('.me-from__e').getBoundingClientRect();
-      p.style.cssText = (h < 56 ? 'visibility:hidden;' : '') + '--x:' + x.toFixed(1) + 'px;--y:' + y.toFixed(1) + 'px;--w:' + w.toFixed(1) + 'px;--h:' + h.toFixed(1) + 'px;--fx:' +
+      p.style.cssText = (h < 44 ? 'visibility:hidden;' : '') + '--x:' + x.toFixed(1) + 'px;--y:' + y.toFixed(1) + 'px;--w:' + w.toFixed(1) + 'px;--h:' + h.toFixed(1) + 'px;--fx:' +
         (e.left + e.width / 2 - s.left - x - w / 2).toFixed(1) + 'px;--fy:' + (e.top + e.height / 2 - s.top - y - h / 2).toFixed(1) + 'px';
     }
     if (H < 560 && W > H) {   // a phone on its side: two on the left, two on the right
@@ -1306,12 +1306,15 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
       put(2, W - l - c, y1 + d * 1.5 + 16, c, c / 1.5);
       return paint();
     }
-    var a = land(up), b = land(down), ta = beside ? tall : Math.max(0, Math.min(up, W * .52, 360)), tb = beside ? tall : Math.max(0, Math.min(down, W * .52, 360));
-    var sx = beside ? edge + W * .055 : edge;
-    put(0, sx, top + (up - a) * (beside ? .5 : .62), a * 1.5, a);
-    put(1, W - edge - ta / 1.5, beside ? Math.max(top, H * .4 - ta * .62) : top + (up - ta) * .5, ta / 1.5, ta);
-    put(2, W - sx - b * 1.5, H - foot - b - (down - b) * (beside ? .5 : .62), b * 1.5, b);
-    put(3, edge, beside ? Math.min(H - foot - tb, H * .56 - tb * .3) : H - foot - tb - (down - tb) * .5, tb / 1.5, tb);
+    // all four are the same size: as much picture in a tall one as in a wide one. Sharing a row, they are nearer to square, to fill it
+    var wr = beside ? 1.5 : 1.25, tr = beside ? 1 / 1.5 : .88, k = Math.sqrt(tr / wr);   // width by height of each, and how high a wide one is beside a tall one
+    var row = Math.min(land(up), land(down)), nook = beside ? (Math.min(t.l, W - t.r) - gap - edge) / wr : 0;   // over and under the sentence, or in the corners beside it, whichever is larger
+    var t1 = beside ? Math.min(tall, Math.max(row, nook) / k) : Math.max(0, Math.min(up, down, (W - edge * 2 - 20) / (k * wr + tr), 360)), a = t1 * k;
+    var sx = beside ? a > row ? edge : edge + W * .055 : edge;
+    put(0, sx, top + Math.max(0, up - a) * (beside ? .5 : .62), a * wr, a);
+    put(1, W - edge - t1 * tr, beside ? Math.max(top, H * .4 - t1 * .62) : top + (up - t1) * .5, t1 * tr, t1);
+    put(2, W - sx - a * wr, H - foot - a - Math.max(0, down - a) * (beside ? .5 : .62), a * wr, a);
+    put(3, edge, beside ? Math.min(H - foot - t1, H * .56 - t1 * .3) : H - foot - t1 - (down - t1) * .5, t1 * tr, t1);
     paint();
   }
   function paint() {
