@@ -1407,7 +1407,7 @@ window.homeTide = function (E) {
           }
         }
       }
-      typed.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1));
+      typed.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1), !!wave);
       if (RM) dt = 0.001;
       tick(dt);
       if (RM) rest();
@@ -1562,7 +1562,7 @@ window.homeTide = function (E) {
 };
 
 /* Tide's switcher is the sentence itself, whole at all times: "I design how people sell, share, learn…". Every word of work in it is a button; the
-   line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A press calls `pick` with the
+   line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A word is underlined the moment it is pressed, until its project is here. A press calls `pick` with the
    project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
@@ -1570,7 +1570,9 @@ window.homeTyped = function (E, pick) {
     el = document.createElement('div'),
     items = [], // "I design how people", the eight words, and the "and" before the last
     words = [],
-    on = -1;
+    on = -1,
+    down = -1, // the word that is being pressed
+    picked = -1; // the one that was, while its project is on its way
   el.className = 'typed of-tide sf';
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', 'Choose a project');
@@ -1588,7 +1590,22 @@ window.homeTyped = function (E, pick) {
       o.bar = e.lastChild.firstChild;
       words[i] = o;
       e.addEventListener('click', function (ev) {
-        if (el.classList.contains('on')) pick(i, !ev.detail, e);
+        if (!el.classList.contains('on')) return;
+        picked = i;
+        mark();
+        pick(i, !ev.detail, e);
+      });
+      e.addEventListener('pointerdown', function (ev) {
+        if (ev.button) return;
+        down = i;
+        mark();
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) {
+        e.addEventListener(n, function () {
+          if (down !== i) return;
+          down = -1;
+          mark();
+        });
       });
     }
     items.push(o);
@@ -1600,6 +1617,13 @@ window.homeTyped = function (E, pick) {
     item('button', d.v, i);
   });
   E.stage.parentNode.insertBefore(el, E.stage.nextSibling);
+  function mark() {
+    var m = down >= 0 ? down : picked;
+    el.classList.toggle('is-picked', m >= 0);
+    words.forEach(function (o, i) {
+      o.el.classList.toggle('pick', i === m);
+    });
+  }
 
   return {
     held: function () {
@@ -1607,12 +1631,19 @@ window.homeTyped = function (E, pick) {
     },
     on: function (is) {
       el.classList.toggle('on', is);
+      if (is || (down < 0 && picked < 0)) return;
+      down = picked = -1;
+      mark();
     },
     off: function () {
       this.on(false);
     },
-    // project i is on, or is coming, and `v` of its time has gone by
-    show: function (i, v) {
+    // project i is on, or still `coming`, and `v` of its time has gone by
+    show: function (i, v, coming) {
+      if (picked === i && !coming) {
+        picked = -1;
+        mark();
+      }
       if (on !== i) {
         if (on >= 0) {
           words[on].el.classList.remove('on');
