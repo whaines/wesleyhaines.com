@@ -1399,13 +1399,14 @@
           short = V.H < 800;
         G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
-        G.rows = lg ? [0, 4] : ph ? [-1, 2, 5] : [2]; // after which words the whole line breaks; -1 is before the first
+        G.rows = ph ? [-1, 2, 5] : [2]; // after which words the whole line breaks; -1 is before the first
+        G.lh = lg ? 0.95 : 1.02; // the leading of the whole line
         this.wide = null;
         // On a phone the line is as wide as the page, and has the row it needs for that, whole and a word at a time
         var u = lg ? clamp(G.h, 500, 860) / 676 : 1, // the first screen is 676 of the sheet
           m = lg && this.measure(),
           one = lg ? (1.86 * 100 * (G.w - 2)) / m.one + 1 : 0,
-          row = lg ? Math.max(one + 34, (m.n * 102 * (G.w - 6)) / m.all) / u : 0,
+          row = lg ? Math.max(one + 34, (m.n * G.lh * 100 * (G.w - 6)) / m.all + (RM ? 34 : 0)) / u : 0,
           low = 300 + row - 424, // how much further down that puts everything under it
           // x, y, w, h on a 1392 by 726 sheet (358 by 676 in two columns): the projects in order, Services, Read.me, the line; the last number is free
           S = lg ? [358, 1626 + low] : ph ? [358, 676] : [1392, 726],
@@ -1610,11 +1611,11 @@
           still = this.says === 'still',
           o = {};
         o.fs = Math.min(h / 1.86, ((W - 2) / m.one) * 100);
-        o.f2 = Math.min(o.fs, ((W - 6) / m.all) * 100, (G.room * k - (still ? 34 : 0)) / m.n / 1.02);
+        o.f2 = Math.min(o.fs, ((W - 6) / m.all) * 100, (G.room * k - (still ? 34 : 0)) / m.n / G.lh);
         o.w1 = (o.fs * m.one) / 100;
         o.cw = k > 1 ? Math.max(W / k, G.tall ? 0 : o.w1 + 236) : W; // however large it's drawn, its link stays close by
         o.w = still || this.says === 'all' ? (o.f2 * m.all) / 100 : o.w1;
-        o.h = still || this.says === 'all' ? o.f2 * m.n * 1.02 : o.fs * 1.86;
+        o.h = still || this.says === 'all' ? o.f2 * m.n * G.lh : o.fs * 1.86;
         return o;
       },
       // the whole line, broken after the words in br
@@ -1629,7 +1630,7 @@
         var o = this.line(g.h),
           left = o.cw - o.w1 - 22,
           under = G.tall || this.says === 'still';
-        offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;z-index:' + (6 + this.rank(10));
+        offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;--lh:' + G.lh + ';z-index:' + (6 + this.rank(10));
         offer.classList.toggle('is-under', under);
         offer.classList.toggle('is-low', V.H < 500);
         offer.classList.toggle('is-tight', G.tall ? true : !under && left < 226);
@@ -2525,7 +2526,7 @@
         if (this.long) {
           // the line is as wide as the page: right after its last word
           var o = this.line(b.h);
-          return { x: Math.min(b.l + (this.wide.last * o.f2) / 100 + 12, V.W - 44) + fx, y: b.t + o.f2 * 2.5 + fy };
+          return { x: Math.min(b.l + (this.wide.last * o.f2) / 100 + 12, V.W - 44) + fx, y: b.t + o.f2 * (this.wide.n - 0.55) * G.lh + fy };
         }
         return g ? { x: g.l + g.w * 0.86 + fx, y: g.t + g.h * 0.58 + fy } : { x: Math.min(b.l + b.w + 26, V.W - 70) + fx, y: b.t + b.h * 0.62 + fy };
       },

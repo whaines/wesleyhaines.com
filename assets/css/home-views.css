@@ -2269,7 +2269,7 @@ body:not(.is-reeds) .dots {
 .offer__all {
   display: none;
   font-size: var(--f2);
-  line-height: 1.02;
+  line-height: var(--lh, 1.02);
 }
 .offer:is(.is-all, .is-still) .offer__one {
   display: none;
