@@ -72,6 +72,7 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/inquiry.css">
 <link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/tally.css">
 <link rel="expect" href="#ready" blocking="render">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
 <script>
@@ -148,7 +149,11 @@
     <button type="button" data-go="2"><i></i><span>Race goal</span></button>
     <button type="button" data-go="3"><i></i><span>Healthy habits</span></button></div></div></section>
 
-  <section class="results vivid" id="s4" data-s="results"><i class="vivid__bg" aria-hidden="true"></i>
+  <section class="results vivid has-tally" id="s4" data-s="results"><i class="vivid__bg" aria-hidden="true"></i>
+    <div class="tally" data-tally="run" data-end="15" data-sign="+" data-from="0.4"><div class="tally__pin"><canvas aria-hidden="true"></canvas>
+    <div class="tally__t"><div class="tally__say"><p class="t2">100 races joined.</p><p class="t2" data-at="0.15">They’re off.</p><p class="t2" data-at="0.39">And 15 more joined.</p></div>
+    <div class="tally__n"><strong class="t0" aria-hidden="true">+15</strong><p>for every 100 before</p></div></div></div></div>
+    
     <div class="results__h"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:100px;height:33px" class="collab__logo for-light" src="assets/icons/gsx-448d1d.svg" alt="" width="100" height="33"><img style="width:100px;height:33px" class="collab__logo for-dark" src="assets/icons/gsx-5b020b.svg" alt="" width="100" height="33" aria-hidden="true"><span class="collab__x"><img class="" src="assets/icons/rectangle-5ff382.svg" alt="" width="24" height="24"></span><img class="collab__logo" src="assets/img/image-fedd72.webp" srcset="assets/img/image-fedd72-sm.webp 800w, assets/img/image-fedd72.webp 1600w" sizes="48px" alt="" loading="lazy" decoding="async" style="width:48px;height:48px;object-fit:cover"><img class="collab__logo" src="assets/img/image-2ff141.webp" srcset="assets/img/image-2ff141-sm.webp 800w, assets/img/image-2ff141.webp 1600w" sizes="48px" alt="" loading="lazy" decoding="async" style="width:48px;height:48px;object-fit:cover"></span><span class="lab__t">Results</span></div>
     <h2 class="t2 rv">More runs finished, more races joined.</h2></div>
     <div class="results__b">
@@ -178,6 +183,7 @@
   <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
 </footer>
 <script defer src="assets/js/study.js"></script>
+<script defer src="assets/js/tally.js"></script>
 <script defer src="assets/js/quotes.js"></script>
 <script defer src="assets/js/inquiry.js"></script>
 <script defer src="assets/js/cursor.js"></script>
