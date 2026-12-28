@@ -136,6 +136,9 @@
     max-width: none;
   }
   .tally__n {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
     align-self: start;
   }
   .km .vivid .tally__n .t0 {
