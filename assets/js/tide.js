@@ -451,7 +451,7 @@ window.homeTide = function (E) {
     var l = gl.getUniformLocation(prog.on.p, n);
     if (l) gl.uniform1i(l, u);
   }
-  function tex(n, src, mips) {
+  function tex(n, src) {
     if (TX[n]) gl.deleteTexture(TX[n]);
     TX[n] = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
@@ -462,8 +462,31 @@ window.homeTide = function (E) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  }
+  /* The picture, drawn flat first at the size it is shown. Some graphics cards don't take a picture file as it is, or the smaller copies made of it,
+     and show solid black in its place. True once it has arrived: until then its characters stay, and nothing is opened onto it. */
+  function here(i) {
+    if (pics !== i && tries[i] !== 3) {
+      pics = plate(i) ? i : -1;
+      if (pics < 0) tries[i] = (tries[i] || 0) + 1;
+    }
+    return pics === i;
+  }
+  function plate(i) {
+    var m = pic(i),
+      b = g.box[i];
+    if (!m) return false;
+    var k = Math.min(1, (b[2] * g.S) / m.naturalWidth, (b[3] * g.S) / m.naturalHeight),
+      c = sheet(m.naturalWidth * k, m.naturalHeight * k),
+      x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(m, 0, 0, c.width, c.height);
+    while (gl.getError() && !gl.isContextLost());
+    tex('pic', c);
+    if (!gl.getError()) return true;
+    drop('pic');
+    return false;
   }
   function drop(n) {
     if (TX[n]) gl.deleteTexture(TX[n]);
@@ -566,9 +589,11 @@ window.homeTide = function (E) {
     atlas('sheet', g.ch * 0.92, 560);
     atlas('word', g.th * 1.26, 800);
     names = pics = -1;
+    tries = {};
   }
   var names = -1,
-    pics = -1;
+    pics = -1, // the project whose picture the graphics card holds
+    tries = {};
   function cast(s) {
     // as many as the longest word that will come needs; a shorter one has some of them stacked
     var n = Math.ceil(Math.max(s.word.length, s.name.length, W ? W.n : 0, g.ph ? 2600 : 4200) * 1.02);
@@ -1057,10 +1082,6 @@ window.homeTide = function (E) {
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (see.r > 1 && pics !== s.i) {
-      tex('pic', pic(s.i), true);
-      pics = s.i;
-    }
     if (na > 0 && names !== s.i + '' + dark()) {
       var c = sheet(w, h),
         x = c.getContext('2d'),
@@ -1365,6 +1386,10 @@ window.homeTide = function (E) {
       else if (on) see.r += (g.reach * 1.05 - see.r) * (1 - Math.exp(-dt * 9));
       else see.r = Math.max(0, Math.min(see.r, far) - (far * 0.3 + see.r * 1.7) * dt);
       if (RM) see.r = see.full ? far : 0;
+      if (see.r > 1 && !here(cur.i)) {
+        see.r = 0;
+        see.full = false;
+      }
       see.un += ((see.full ? 0 : 1) - see.un) * (1 - Math.exp(-dt * 7));
       // the name turns into type once its characters have found their places
       see.nm = see.full && see.r > g.reach * 1.5 ? (see.nm || 0) + dt : 0;
