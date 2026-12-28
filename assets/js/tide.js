@@ -1160,15 +1160,7 @@ window.homeTide = function (E) {
     return row[pos + d];
   }
 
-  // is there nothing to point with? Also before anyone has touched the page
-  function bare() {
-    return P.touch || (!P.on && matchMedia('(hover: none)').matches);
-  }
-  // how long a project stays. On a phone, where nobody can point, it also shows its picture in that time
-  function stay() {
-    return bare() ? 3500 : 2800;
-  }
-  var LOOK = 5000; // and how long while the pointer is on it, counted from when it got there
+  var STAY = 7000; // how long a project stays, counted anew from when the pointer comes to it
   var typed = window.homeTyped(E, function (i, key, b) {
     if (!me || (cur && !wave && i === cur.i)) return;
     var r = b.getBoundingClientRect(),
@@ -1395,17 +1387,14 @@ window.homeTide = function (E) {
       } else {
         // its time goes on whatever is pointed at; it stands still only while something is pressed, for the keyboard, and out of sight
         if (!(kb || E.busy(t, true) || typed.held() || document.visibilityState === 'hidden') && gap < 200) this.age += gap;
-        // the pointer comes to the work: its line runs back, and there are five seconds from here. When it goes, what is left goes by at the usual pace
+        // the pointer comes to the work: its line runs back, and it has all its time again from here
         var looks = hand.has && !P.touch && this.over(hand.x, hand.y);
         if (looks) {
           if (!this.look) this.age = 0;
           this.look = true;
           this.off = t;
-        } else if (this.look && t - this.off > 250) {
-          this.look = false;
-          this.age *= stay() / LOOK;
-        }
-        if (!RM && this.age >= (this.look ? LOOK : stay())) this.want = this.want || 1;
+        } else if (this.look && t - this.off > 250) this.look = false;
+        if (!RM && this.age >= STAY) this.want = this.want || 1;
         if (this.pick >= 0) this.chosen();
         else if (state(near(1)) && this.want && !show) {
           var w = this.want,
@@ -1418,7 +1407,7 @@ window.homeTide = function (E) {
           }
         }
       }
-      var run = wave ? 0 : clamp(this.age / (this.look ? LOOK : stay()), 0, 1);
+      var run = wave ? 0 : clamp(this.age / STAY, 0, 1);
       this.run = wave || run > this.run ? run : run + (this.run - run) * Math.exp(-dt * 11);
       typed.show(wave ? wave.to.i : cur.i, this.run, !!wave);
       if (RM) dt = 0.001;
@@ -1570,13 +1559,11 @@ window.homeTide = function (E) {
     plain: function (t) {
       var i = E.sel();
       if (E.busy(t, true) || typed.held()) this.t = Math.min(t, (this.t || t) + 17);
-      var looks = P.on && !P.touch && E.hit() >= 0,
-        w = looks ? LOOK : stay();
+      var looks = P.on && !P.touch && E.hit() >= 0;
       if (looks && !this.look) this.t = t;
-      else if (this.look && !looks) this.t = t - ((t - this.t) * w) / LOOK;
       this.look = looks;
-      typed.show(i, clamp((t - (this.t || t)) / w, 0, 1));
-      if (!RM && t - (this.t || (this.t = t)) > w) this.turn(1);
+      typed.show(i, clamp((t - (this.t || t)) / STAY, 0, 1));
+      if (!RM && t - (this.t || (this.t = t)) > STAY) this.turn(1);
     },
     turn: function (n) {
       this.t = now();
@@ -1597,7 +1584,7 @@ window.homeTide = function (E) {
 
 /* Tide's switcher is the sentence itself, whole at all times: "I design how people sell, share, learn…". Every word of work in it is a button; the
    line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A word is underlined the moment it is pressed, until its project is here. A press calls `pick` with the
-   project, with whether it was a key, and with the button. Its time goes on while the work is pointed at, only slower, and waits only while the keyboard is in it (`held`). */
+   project, with whether it was a key, and with the button. Its time goes on while the work is pointed at, and waits only while the keyboard is in it (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
   var N = E.N,
