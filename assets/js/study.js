@@ -379,7 +379,7 @@
           l.style.transform = h < 0.0005 ? 'none' : 'translate3d(0,' + ((k ? 0.74 : -0.74) * h).toFixed(4) + 'em,0) rotate(' + ((k ? 5 : -5) * h).toFixed(2) + 'deg)';
         });
       });
-      s.say.style.opacity = (1 - r0).toFixed(3);
+      s.say.style.opacity = ((1 - r0) * (1 - ease(cl((c - (innerWidth < 768 && innerHeight > innerWidth ? 0.16 : 0.3)) / 0.36)))).toFixed(3); // it has faded before the card, which has a margin, can leave a sliver of it in sight
       s.say.style.transform = 'translate3d(0,' + (r0 * 9 - c * 13).toFixed(2) + 'svh,0) scale(' + (1 - c * 0.05).toFixed(4) + ')';
     }
     if (s.nart) s.nart.style.transform = 'translate3d(0,' + ((1 - ease(cl(y))) * 9).toFixed(2) + '%,0) scale(' + (0.86 + 0.14 * ease(cl(y))).toFixed(4) + ')';
