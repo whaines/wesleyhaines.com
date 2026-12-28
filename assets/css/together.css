@@ -93,6 +93,8 @@
 .ask__row { display: grid; gap: 10px 40px; padding: clamp(22px, 2.2vw, 40px) 0; border-top: 1px solid var(--neutral-ink-a12); }
 .ask__row h3 { margin: 0; font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); }
 .ask__row p { margin: 0; max-width: 32em; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); text-wrap: pretty; color: color-mix(in srgb, var(--neutral-ink) 78%, transparent); }
+.ask__row a { color: inherit; white-space: nowrap; padding-block: 12px; margin-block: -12px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .3s; }
+@media (hover: hover) { .ask__row a:hover { text-decoration-color: currentColor; } }
 @media (min-width: 800px) { .ask__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
 .later { display: grid; justify-items: center; gap: 24px; text-align: center; padding-block: clamp(96px, 14vw, 220px) clamp(64px, 9vw, 150px); }
 .later__title { margin: 0; font: italic 400 var(--display-1)/var(--display-1-lh) var(--font-serif); letter-spacing: var(--display-1-ls); text-wrap: balance; }

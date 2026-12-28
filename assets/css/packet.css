@@ -312,6 +312,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  container-type: inline-size;
 }
 .pdoc__nums li {
   display: grid;
@@ -322,7 +323,7 @@
   text-wrap: pretty;
 }
 .pdoc__nums b {
-  font: italic 400 clamp(38px, 4.4vw, 84px) / 0.9 var(--font-serif);
+  font: italic 400 min(84px, 14.2cqi) / 0.9 var(--font-serif);
   letter-spacing: -0.045em;
 }
 .pdoc__sign {

@@ -13,7 +13,10 @@ Portfolio site for Wesley Haines, product designer. Plain HTML, CSS and a little
 | `/me` | About. Where Wes is from holds still while its words fill in with the scroll, and a picture of each city blooms out of its emoji (`data-cities` in `site.js`), then every job on one line at its true length (`years.js`) |
 | `/cv` | CV |
 | `/working-together` | how working together goes: one card grows from the smallest program to the largest as you scroll, then where are you now, then one Duolingo feature in five steps as a hand of cards (`#listen`, `#sketch`, `#choose`, `#test` and `#launching` lift one out), then the questions people ask first. Opened from the line on Canvas, and from About, under the service tiles |
+| `/packet` | five documents a client can forward to their legal team: a fan of sheets, then the sheets, and the same five as a PDF (`assets/wesley-haines-packet.pdf`, printed from this page with its own print rules in `packet.css`: print it again after any change to the words). Linked from Working together |
 | `/inquiry` | the inquiry as a page of its own, to link to from anywhere |
+
+Each page has its own picture for links shared in messages and posts: `assets/img/share-<page>.jpg`, 1200×630, and `social.jpg` for Home. Their addresses and descriptions are the `og:image` lines in the page's head.
 
 GitHub Pages serves `name.html` at `/name`, so links are written without the extension.
 
