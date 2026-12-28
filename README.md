@@ -69,6 +69,7 @@ Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scro
 - **A scene with steps** (Sketch, Iteration, Final) holds its place while the scroll moves through them. The steps are buttons too.
 - **Arriving from Home:** the project's picture on Home flies to the cover and lands exactly on the same picture there. `.lands` in the cover is where it lands: `--l`, `--t` and `--w` are its place in the cover's art, in percent. Duolingo's cover is a different picture, so its `.lands` has `data-soft` and the one dissolves into the other.
 - **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is the Work menu's, through all eight: Etsy, Instagram, Duolingo, Spotify, Nike, Capital One, Google, PlayStation and round again. To change it, change the `a.next` at the end of each page.
+- **Explain My Answer** on Duolingo (`#try`) is the feature itself, to use: `why.css` and `why.js`. The words are in `duolingo.html`.
 - With reduced motion, or without JavaScript, the scenes stand still, one under another.
 
 ## Inquiry

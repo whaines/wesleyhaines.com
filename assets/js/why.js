@@ -24,6 +24,7 @@
     'Both words mean “her” here. The verb decides which one you need.',
     '<b lang="fr">Voir</b> goes straight to the person: you see her. So it’s <b lang="fr">la</b>.',
     '<b lang="fr">Sourire</b> needs “to”: you smile <em>at</em> her, <span lang="fr">à elle</span>. So it’s <b lang="fr">lui</b>.',
+    '<span lang="fr">voir quelqu’un</span><b lang="fr">la</b><span lang="fr">sourire à quelqu’un</span><b lang="fr">lui</b>',
   ];
   function say(k) {
     all('.why__now p').forEach(function (p) {
@@ -45,9 +46,15 @@
   function home(t) {
     move(t, homes[tiles.indexOf(t)]);
   }
+  // on a phone, the whole exercise comes into view with the first word
+  function lift() {
+    var d = $('.dev').getBoundingClientRect().bottom + 14 - (innerHeight - 84);
+    if (d > 4 && innerWidth < 768) scrollTo({ top: scrollY + d, behavior: calm.matches ? 'instant' : 'smooth' });
+  }
   tiles.forEach(function (t) {
     t.addEventListener('click', function () {
       if (el.classList.contains('is-checked')) return;
+      lift();
       if (t.parentNode.classList.contains('lsn__slot')) return home(t);
       var s = slots.filter(function (x) {
         return !x.firstChild;
@@ -101,6 +108,7 @@
     var me = ++run,
       right = el.classList.contains('is-right');
     asked = true;
+    say('asked');
     chat.textContent = '';
     duo.classList.remove('is-said');
     $('[data-again]').textContent = right ? 'Got it' : 'Try it again';
@@ -124,6 +132,7 @@
           if (me !== run) return;
           var p = document.createElement('p');
           p.innerHTML = WHY[i];
+          if (i === WHY.length - 1) p.className = 'lsn__rule';
           d.replaceWith(p);
           setTimeout(next, calm.matches ? 0 : 420, i + 1);
         },
