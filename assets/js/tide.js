@@ -1,6 +1,6 @@
 /* wesleyhaines.com: Tide, one of Home's layouts, made of characters. The page is a sheet of them, written with the sentence; the work is drawn in
    it, and its word lies over both, as tall as the page allows. Every character is a particle on a spring: the pointer stirs the air between them,
-   pushes them aside, and they jostle one another and drift home. Rest on the work and they burst away from it: there is the picture itself, and the
+   pushes them aside, and they jostle one another and drift home. Rest on the work, or swipe across it, and they burst away from it: there is the picture itself, and the
    word has regrouped into the company's name. A tide of the next word brings in the next project.
    home-views.js calls homeTide(E) and has what it answers as LAY.tide. Drawn with WebGL 2; without it the projects take turns as plain pictures. */
 window.homeTide = function (E) {
@@ -773,17 +773,17 @@ window.homeTide = function (E) {
   /* ---------- the pointer ---------- */
   var hand = { x: 0, y: 0, lx: 0, ly: 0, vx: 0, vy: 0, sp: 0, on: 0, has: false },
     finger = false,
-    pressed = 0;
+    stroke = false; // a finger is swiping, not just resting or scrolling
   E.stage.addEventListener('pointerdown', function (e) {
-    pressed = now();
     if (e.pointerType === 'touch') {
       finger = true;
+      stroke = false;
       hand.has = false;
     }
   });
   ['pointerup', 'pointercancel'].forEach(function (t) {
     addEventListener(t, function (e) {
-      if (e.pointerType === 'touch') finger = false;
+      if (e.pointerType === 'touch') finger = stroke = false;
     });
   });
   function feel(dt, t) {
@@ -1307,7 +1307,6 @@ window.homeTide = function (E) {
         W.al.fill(0);
         this.lit = true;
         this.age = 0;
-        this.done = false;
         B.ls.fill(0);
         see.un = 1;
         fa = RM ? 1 : 0;
@@ -1343,19 +1342,20 @@ window.homeTide = function (E) {
         }
       }
       feel(dt, t);
-      // the pointer rests on the work, or a finger does, or the keyboard is there
+      // the pointer rests on the work, or a finger swipes across it, or the keyboard is there
       var kb = E.kb() && document.activeElement === E.cards[E.sel()].el,
-        on = !wave && ((hand.has && this.over(hand.x, hand.y)) || kb),
+        swipe = P.touch && stroke,
+        on = !wave && ((hand.has && (swipe || !P.touch) && this.over(hand.x, hand.y)) || kb),
         show = t < see.by && !wave,
         box = g.box[cur.i],
         far;
-      if (bare() && !finger && !RM && !wave && !this.done && this.age > 500) {
-        // nobody can point at it on a phone, so it shows itself once
-        this.done = true;
-        see.by = t + 1800;
-        see.x = box[0] + box[2] / 2;
-        see.y = box[1] + box[3] / 2;
-        see.auto = true;
+      if (on && swipe && !see.full) {
+        // a swipe opens all of it, from where the finger is
+        see.rest = 1;
+        if (see.r < 8) {
+          see.x = hand.x;
+          see.y = hand.y;
+        }
       }
       see.rest = on ? see.rest + dt * (hand.sp > 500 ? 0.3 : 1) : 0; // passing through quickly only stirs them
       see.full = !!((on && (see.rest > 0.36 || kb || RM)) || show || (see.full && see.r > g.reach * 1.7 && on));
@@ -1387,7 +1387,6 @@ window.homeTide = function (E) {
         if (wave.t >= 1) {
           cur = wave.to;
           wave = null;
-          this.done = false;
           if (TX.was) drop('was');
           if (P.on && !P.touch && !E.kb()) E.setHov(E.hit());
         }
@@ -1407,7 +1406,7 @@ window.homeTide = function (E) {
           }
         }
       }
-      typed.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1));
+      typed.show(wave ? wave.to.i : cur.i, wave ? 0 : clamp(this.age / stay(), 0, 1), !!wave);
       if (RM) dt = 0.001;
       tick(dt);
       if (RM) rest();
@@ -1479,25 +1478,41 @@ window.homeTide = function (E) {
     grab: function () {
       this.from = { x: P.x, y: E.P_y(), t: now() };
     },
-    pull: function () {},
+    pull: function () {
+      var f = this.from,
+        dx = f ? Math.abs(P.x - f.x) : 0;
+      if (P.touch && !stroke && dx > 18 && dx > Math.abs(E.P_y() - f.y)) stroke = this.swiped = true;
+    },
     drop: function () {
-      var f = this.from;
+      var f = this.from,
+        did = this.swiped;
       this.from = null;
-      if (!f || !P.touch) return;
-      var dx = P.x - f.x;
+      this.swiped = false;
+      if (!f || !did) return;
+      var dx = P.x - f.x,
+        y = E.P_y(),
+        x = [P.x, (P.x + f.x) / 2, f.x].filter(function (x, i) {
+          return me.over(x, [y, (y + f.y) / 2, f.y][i]);
+        })[0];
+      if (x !== undefined) {
+        // across the work: there it is, for long enough to see it. A tide that is still coming in lands first
+        if (see.r < 8) {
+          see.x = x;
+          see.y = y;
+        }
+        see.by = now() + 2300 + (wave ? (1 - wave.t) * wave.len * 1000 : 0);
+        see.auto = true;
+        return;
+      }
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(E.P_y() - f.y) && now() - f.t < 420) {
-        // a flick brings the next one in from the side it came from
+        // a flick beside it brings the next one in from the side it came from
         this.ox = dx < 0 ? g.W * 1.1 : -g.W * 0.1;
         this.oy = f.y;
         this.go(1);
-      } else {
-        see.by = now() + 700;
-        this.done = true;
       }
     },
-    tap: function (touch) {
+    tap: function () {
       if (!ok || !this.lit) return false;
-      if (touch && now() - pressed > 420) return true; // a finger that stayed was looking, not choosing
       if (this.hit(P.x, E.P_y()) >= 0) return false;
       this.ox = P.x;
       this.oy = E.P_y();
@@ -1562,7 +1577,7 @@ window.homeTide = function (E) {
 };
 
 /* Tide's switcher is the sentence itself, whole at all times: "I design how people sell, share, learn…". Every word of work in it is a button; the
-   line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A press calls `pick` with the
+   line under the one that is on fills while its project stays, and runs out to the right as the next one's begins. A word is underlined the moment it is pressed, until its project is here. A press calls `pick` with the
    project, with whether it was a key, and with the button. Its time goes on while it is pointed at, and waits only while the keyboard is in it (`held`). */
 window.homeTyped = function (E, pick) {
   'use strict';
@@ -1570,7 +1585,9 @@ window.homeTyped = function (E, pick) {
     el = document.createElement('div'),
     items = [], // "I design how people", the eight words, and the "and" before the last
     words = [],
-    on = -1;
+    on = -1,
+    down = -1, // the word that is being pressed
+    picked = -1; // the one that was, while its project is on its way
   el.className = 'typed of-tide sf';
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', 'Choose a project');
@@ -1588,7 +1605,22 @@ window.homeTyped = function (E, pick) {
       o.bar = e.lastChild.firstChild;
       words[i] = o;
       e.addEventListener('click', function (ev) {
-        if (el.classList.contains('on')) pick(i, !ev.detail, e);
+        if (!el.classList.contains('on')) return;
+        picked = i;
+        mark();
+        pick(i, !ev.detail, e);
+      });
+      e.addEventListener('pointerdown', function (ev) {
+        if (ev.button) return;
+        down = i;
+        mark();
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) {
+        e.addEventListener(n, function () {
+          if (down !== i) return;
+          down = -1;
+          mark();
+        });
       });
     }
     items.push(o);
@@ -1600,6 +1632,13 @@ window.homeTyped = function (E, pick) {
     item('button', d.v, i);
   });
   E.stage.parentNode.insertBefore(el, E.stage.nextSibling);
+  function mark() {
+    var m = down >= 0 ? down : picked;
+    el.classList.toggle('is-picked', m >= 0);
+    words.forEach(function (o, i) {
+      o.el.classList.toggle('pick', i === m);
+    });
+  }
 
   return {
     held: function () {
@@ -1607,12 +1646,19 @@ window.homeTyped = function (E, pick) {
     },
     on: function (is) {
       el.classList.toggle('on', is);
+      if (is || (down < 0 && picked < 0)) return;
+      down = picked = -1;
+      mark();
     },
     off: function () {
       this.on(false);
     },
-    // project i is on, or is coming, and `v` of its time has gone by
-    show: function (i, v) {
+    // project i is on, or still `coming`, and `v` of its time has gone by
+    show: function (i, v, coming) {
+      if (picked === i && !coming) {
+        picked = -1;
+        mark();
+      }
       if (on !== i) {
         if (on >= 0) {
           words[on].el.classList.remove('on');

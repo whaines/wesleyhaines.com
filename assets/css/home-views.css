@@ -1940,7 +1940,9 @@ body:not(.is-open, .is-going) .typed.on {
   border-radius: 1px;
   overflow: hidden;
   opacity: 0;
-  transition: opacity 0.3s;
+  transition:
+    opacity 0.3s,
+    background-color 0.45s;
 }
 .typed button > i b {
   display: block;
@@ -1952,6 +1954,15 @@ body:not(.is-open, .is-going) .typed.on {
 .typed button.on > i {
   opacity: 1;
   background: color-mix(in srgb, var(--i) 26%, transparent);
+}
+/* a word that is pressed is underlined at once, and alone, until its project is here */
+.typed.is-picked button:not(.pick) > i {
+  opacity: 0;
+}
+.typed button.pick > i {
+  opacity: 1;
+  background: var(--i);
+  transition-duration: 0.08s, 0s;
 }
 .typed button:not(.on) > i b {
   transform: scaleX(0) !important;
