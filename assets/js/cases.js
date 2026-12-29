@@ -69,21 +69,63 @@
     addEventListener('resize', vw);
   }
 
-  /* voices: each one lights up as it reaches the middle of the window */
-  var V = [].slice.call(document.querySelectorAll('.voices__l li'));
+  /* voices: on a wide window one person speaks at a time; on a phone each one lights up as it reaches the middle */
+  var vc = document.querySelector('.voices'), V = vc ? [].slice.call(vc.querySelectorAll('.voices__l li')) : [];
+  var broad = matchMedia('(min-width: 900px) and (min-height: 541px) and (orientation: landscape)');
   if (V.length && !calm.matches) {
-    var qr = 0, qt = function () {
-      qr = 0;
-      V.forEach(function (el) {
-        var r = el.getBoundingClientRect(), H = innerHeight;
-        if (r.bottom < -80 || r.top > H + 80) return;
-        var d = Math.max(0, r.top - H * 0.52, H * 0.4 - r.bottom) / (H * 0.26);
-        el.style.setProperty('--lit', (1 - 0.66 * cl(d)).toFixed(3));
-      });
-    }, qw = function () { if (!qr) qr = requestAnimationFrame(qt); };
+    var B = [].slice.call(vc.querySelectorAll('.voices__i button')), qr = 0, qn = null, qs = true, qc = -1,
+      mode = function () { vc.classList.toggle('voices--one', broad.matches); qn = null; qc = -1; V.forEach(function (el) { el.style.cssText = ''; }); qw(); },
+      qt = function () {
+        qr = 0;
+        var H = innerHeight;
+        if (!broad.matches) {
+          V.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            if (r.bottom < -80 || r.top > H + 80) return;
+            var d = Math.max(0, r.top - H * 0.52, H * 0.4 - r.bottom) / (H * 0.26);
+            el.style.setProperty('--lit', (1 - 0.66 * cl(d)).toFixed(3));
+          });
+          return;
+        }
+        var r = vc.getBoundingClientRect(), x = cl(-r.top / (r.height - H)) * V.length - 0.5, to = Math.max(0, Math.min(V.length - 1, x)), f = Math.floor(to);
+        to = f + io(cl((to - f - 0.28) / 0.44));
+        if (qn === null) qn = to;
+        qn += (to - qn) * 0.16;
+        if (Math.abs(to - qn) < 0.0006) qn = to;
+        V.forEach(function (el, i) {
+          var d = qn - i, o = cl(1 - Math.abs(d) * 2.3);
+          el.style.opacity = o.toFixed(3);
+          el.style.transform = 'translate3d(0,' + (-d * H * 0.16).toFixed(1) + 'px,0)';
+          el.style.visibility = o < 0.004 ? 'hidden' : 'visible';
+        });
+        var c = Math.round(qn);
+        if (c !== qc) { qc = c; B.forEach(function (b, i) { i === c ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'); }); }
+        if (qn !== to) qw();
+      }, qw = function () { if (!qr && qs) qr = requestAnimationFrame(qt); };
+    B.forEach(function (b, i) { b.addEventListener('click', function () { var r = vc.getBoundingClientRect(); scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i + 0.5) / V.length, behavior: 'smooth' }); }); });
+    new IntersectionObserver(function (e) { qs = e[0].isIntersecting; qw(); }, { rootMargin: '20%' }).observe(vc);
     addEventListener('scroll', qw, { passive: true });
     addEventListener('resize', qw);
-    qt();
+    broad.addEventListener('change', mode);
+    mode();
+  }
+
+  /* working drawings: drawn from left to right as they come up the page */
+  var D = [].slice.call(document.querySelectorAll('.sheet'));
+  if (D.length && !calm.matches) {
+    var dr = 0, dt = function () {
+      dr = 0;
+      D.forEach(function (el) {
+        var r = el.getBoundingClientRect(), H = innerHeight;
+        if (r.bottom < -200 || r.top > H + 300) return;
+        el.style.setProperty('--w', cl((H * 0.94 - r.top) / Math.min(H * 0.62, r.height * 0.5 + H * 0.3)).toFixed(4));
+      });
+    }, dw = function () { if (!dr) dr = requestAnimationFrame(dt); };
+    document.documentElement.classList.add('draws');
+    addEventListener('scroll', dw, { passive: true });
+    addEventListener('resize', dw);
+    addEventListener('load', dw);
+    dt();
   }
 
   function txt(c, s, x, y, size, o) {
@@ -136,14 +178,14 @@
       c.globalAlpha = e; c.fillRect(gx - 0.75, y0 - 8, 1.5, y1 - y0 + 8 + s * 1.1);
       c.globalAlpha = 1;
       txt(c, 'Goal 85', gx - 12, y1 + s * 1.5, s, { sans: 1, c: o.ink, al: 'right', a: e });
-      txt(c, '10 more than planned', gx + 12, y1 + s * 1.5, s, { sans: 1, c: o.ink, a: f });
+      txt(c, W < 960 ? '10 more' : '10 more than planned', gx + 12, y1 + s * 1.5, s, { sans: 1, c: o.ink, a: f });
     }
   }
 
   /* Capital One: eight tools, each one feeding the same product */
   var T = ['Side x Side', 'Product Selector', 'Queue', 'Personnel', 'CEP', 'Lobby', 'Devices', 'Appointments'];
   function eight(c, W, H, t, o) {
-    var m = o.m, p = o.p, s = m ? 14 : Math.max(16, Math.min(24, W * 0.0135)), ph = s * 2.7, cx = W / 2, cy = H / 2, C = o.dark ? ['#a9d2f7', '#559fe0'] : ['#0b5c94', '#2a78bd'],
+    var m = o.m, p = o.p, s = m ? 14 : Math.max(16, Math.min(30, W * 0.0165)), ph = s * 2.8, cx = W / 2, cy = H / 2, C = o.dark ? ['#a9d2f7', '#559fe0'] : ['#0b5c94', '#2a78bd'],
       gow = io(sp(t, 2.2, 3.4)), bw = m ? W - 2 * p : Math.min(W * 0.3, 520), bh = m ? H * 0.26 : H * 0.42;
     c.font = '500 ' + s + 'px Inter, sans-serif';
     T.forEach(function (n, i) {
@@ -206,7 +248,7 @@
     c.globalAlpha = 1;
     var rows = [[222, '+' + Math.max(0, Math.round(v)) + 'k', 'over one year', 1], [150, '150k', 'the goal', e], [20, '20k', 'where it started', out(sp(t, 0.2, 0.9))]];
     rows.forEach(function (w, i) {
-      var top = base - 2 * R(w[0]), big = i ? (m ? 30 : Math.min(54, W * 0.034)) : m ? Math.min(72, W * 0.2) : Math.min(D * 0.32, W * 0.13);
+      var top = base - 2 * R(w[0]), big = i ? (m ? 30 : Math.min(54, W * 0.034)) : m ? Math.min(72, W * 0.2) : Math.min(D * 0.32, W * 0.13, (W - p - L - 20 - s * 6.8) / 1.95);
       if (!i) { // the result has the room between the two lines to itself
         var y = m ? H - 10 : mix(base - 2 * R(150) + Math.min(54, W * 0.034), base - 2 * R(20), 0.5) + big * 0.36;
         txt(c, w[1], L - (m ? 0 : big * 0.03), y, big, { c: o.ink });
