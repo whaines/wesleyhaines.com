@@ -30,7 +30,7 @@
       L = l.getTotalLength(), SL = sm.getTotalLength(), at = 0, v = 0, on = false, held = false, down = 0, raf = 0, was = 0, beat = 0, marks = [];
     [1, 2, 3].forEach(function (m) {
       var p = l.getPointAtLength((m / MI) * L), g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      g.innerHTML = '<g><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4.200" text-anchor="middle">' + m + ' mi</text></g>';
+      g.innerHTML = '<circle r="14"/><g><rect x="-21" y="-11" width="42" height="22" rx="11"/><text y="4.200" text-anchor="middle">' + m + ' mi</text></g>';
       g.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
       ks.appendChild(g);
       marks.push(g);
@@ -106,10 +106,16 @@
         $('.hp__u', li).disabled = !i;
       });
     }
+    // the shelf being held, or pointed at, stands out on the phone
+    function hold(li) {
+      hm.classList.toggle('is-held', !!li);
+      Object.keys(pics).forEach(function (k) { pics[k].el.classList.toggle('is-it', !!li && k === key(li)); });
+    }
     function told() {
+      el.classList.add('is-touched');
       var o = list().map(key), same = o.join() === first.join(), win = o[0] === 'shortcuts' && o[1] === 'promo';
       again.hidden = same;
-      if (win) { say('done'); done(true); return; }
+      if (win) { hold(null); say('done'); done(true); return; }
       done(false);
       if (same) say('start');
       else if (o[0] === 'shortcuts') say('top');
@@ -152,7 +158,7 @@
         if (!cur || cur.li !== li || e.pointerId !== cur.id) return;
         var d = e.clientY - cur.y;
         if (!cur.moved && Math.abs(d) < 4) return;
-        if (!cur.moved) { cur.moved = true; li.classList.add('is-up'); el.classList.add('is-moving'); }
+        if (!cur.moved) { cur.moved = true; hold(li); li.classList.add('is-up'); el.classList.add('is-moving'); }
         var L = list(), i = L.indexOf(li), h = li.offsetHeight, y = Math.max(-10, Math.min(ol.clientHeight - h + 10, cur.top + d)), j = i;
         while (j > 0 && y < L[j - 1].offsetTop + h / 2 && y < L[j].offsetTop) j--;
         while (j < L.length - 1 && y > L[j + 1].offsetTop - h / 2 && y > L[j].offsetTop) j++;
@@ -160,10 +166,11 @@
         li.style.transform = 'translateY(' + (y - li.offsetTop) + 'px) scale(1.02)';
       });
       ['pointerup', 'pointercancel'].forEach(function (k) {
-        li.addEventListener(k, function () {
+        li.addEventListener(k, function (e) {
           if (!cur || cur.li !== li) return;
           var m = cur.moved, from = li.style.transform;
           cur = null;
+          if (e.pointerType !== 'mouse') hold(null);
           if (!m) return;
           li.classList.remove('is-up');
           el.classList.remove('is-moving');
@@ -172,6 +179,8 @@
           told();
         });
       });
+      li.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !cur && !el.classList.contains('is-done')) hold(li); });
+      li.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && !cur) hold(null); });
       li.addEventListener('dragstart', function (e) { e.preventDefault(); });
     });
     again.addEventListener('click', function () {
