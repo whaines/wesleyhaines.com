@@ -58,26 +58,26 @@
   function fit(el, w, h) { el.style.fontSize = '100px'; var s = Math.min((w / el.offsetWidth) * 100, h); el.style.fontSize = s.toFixed(1) + 'px'; return s; }
   function lay() {
     W = root.clientWidth; H = R[0].pin.offsetHeight; small = W < 1100 && H > W;
-    var low = H < 560;
+    var low = H < 560, short = small && H < 760; // a phone with its browser bars showing
     R.forEach(function (r) {
       var a, t, w;
       if (r.t === 'play') {
-        w = small ? Math.min(W * 0.95, H * 0.46) : Math.min(W * 0.56, H * 0.74);
-        r.b = { w: w, h: w * 0.984, x: small ? (W - w) / 2 : W * 0.5 - w * 0.42, y: small ? H * 0.32 : H * 0.25 };
+        w = small ? Math.min(W * 0.95, H * 0.46, (H * (short ? 0.74 : 0.68) - 205) / 0.984) : Math.min(W * 0.56, H * 0.74);
+        r.b = { w: w, h: w * 0.984, x: small ? (W - w) / 2 : W * 0.5 - w * 0.42, y: small ? H * (short ? 0.26 : 0.32) : H * 0.25 };
         w = small ? W - 32 : low ? Math.min(W * 0.5, H * 1.15) : Math.min(W * 0.72, H * 0.585 * (16 / 9));
         r.to = { w: w, h: (w * 9) / 16, x: low ? W * 0.09 + w / 2 : W / 2, y: (small ? H * 0.27 : low ? 64 : H * 0.115) + (w * 9) / 32 }; size(r.lift.tv, r.to.w, r.to.h);
         r.el.style.setProperty('--below', r.to.y + r.to.h / 2 + 'px'); r.el.style.setProperty('--wide', w + 'px');
       } else if (r.t === 'shop') {
-        w = small ? Math.min(W * 0.97, H * 0.5) : Math.min(W * 0.62, H * 1.04);
-        r.b = { w: w, h: w * 0.755, x: small ? (W - w) / 2 : W * 0.465 - w * 0.42, y: small ? H * 0.38 : H * 0.24 };
+        w = small ? Math.min(W * 0.97, H * 0.5, (H * 0.64 - 205) / 0.755) : Math.min(W * 0.62, H * 1.04);
+        r.b = { w: w, h: w * 0.755, x: small ? (W - w) / 2 : W * 0.465 - w * 0.42, y: small ? H * 0.36 : H * 0.24 };
         var h = small ? Math.min(H - 92 - 76 - H * 0.145 * 1.12 - 98, W * 1.34) : H * (low ? 0.86 : 0.76); r.to = { h: h, w: (h * 602) / 1219, x: small ? W * 0.5 : W * (low ? 0.66 : 0.715), y: small ? H - 92 - h / 2 : H * (low ? 0.5 : 0.485) };
         Object.keys(r.lift).forEach(function (k) { size(r.lift[k], r.to.w, r.to.h); });
         r.rail.style.left = r.to.x + r.to.w / 2 + (small ? (W - r.to.w) / 4 : Math.min(84, W * 0.05)) + 'px'; r.rail.style.top = r.to.y - r.to.h * (small ? 0.42 : 0.36) + 'px'; r.rail.style.height = (r.rh = r.to.h * (small ? 0.84 : 0.72)) + 'px';
         var room = small ? W - 40 : r.to.x - r.to.w / 2 - W * 0.0625 - W * 0.05;
         r.jobs.forEach(function (j) { fit(j.firstChild, room, small ? H * 0.145 : H * 0.42); });
       } else {
-        w = small ? Math.min(W * 1.08, H * 0.52) : Math.min(W * 0.6, H * 0.94);
-        r.b = { w: w, h: w * 0.7197, x: small ? (W - w) / 2 : W * 0.56 - w * 0.44, y: small ? H * 0.37 : H * 0.32 };
+        w = small ? Math.min(W * 1.08, H * 0.52, (H * 0.64 - 232) / 0.7197) : Math.min(W * 0.6, H * 0.94);
+        r.b = { w: w, h: w * 0.7197, x: small ? (W - w) / 2 : W * 0.56 - w * 0.44, y: small ? H * 0.36 : H * 0.32 };
         w = small ? Math.min(W - 24, H * 0.47) : Math.min(W * 0.465, H * (low ? 0.72 : 0.7) * 1.304);
         r.to = { w: w, h: w / 1.304, x: small ? W / 2 : W - W * (low ? 0.1 : 0.055) - w / 2, y: small ? 78 + w / 2.608 : H * (low ? 0.43 : 0.475) }; size(r.lift.tab, r.to.w, r.to.h);
         r.el.style.setProperty('--below', r.to.y + r.to.h / 2 + 'px'); r.el.style.setProperty('--left', W - W * 0.055 - w - W * 0.0625 - W * 0.045 + 'px');
@@ -144,7 +144,7 @@
       r.lift.tab.el.classList.toggle('is-up', e > 0.6);
       r.ask.forEach(function (x, i) { x.style.setProperty('--on', (cl(1 - Math.abs(v - i) * 1.6) * cl((e - 0.7) / 0.3)).toFixed(3)); });
       // what was asked stands large, then steps back into the line
-      var low = H < 560, S = small ? 0.5 : 0.4, gap = small ? 10 : 18, Y = [], acc = 0;
+      var low = H < 560 || (small && H < 760), S = small ? 0.5 : 0.4, gap = small ? 10 : 18, Y = [], acc = 0;
       r.hs.forEach(function (h, i) { Y[i] = acc; acc += low ? 0 : (h * S + gap) * cl(v - i); });
       r.q.forEach(function (l, i) { var d = v - i, sc = mix(1, S, cl(d)), oo = cl(1 + d * 1.6) * cl((e - 0.62) / 0.38); l.style.transform = 'translate3d(0,' + (Y[i] + (d < 0 ? -d * 80 : 0)).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')'; l.style.opacity = (oo * mix(1, low ? 0 : 0.66, cl(d))).toFixed(3); l.style.visibility = oo < 0.004 ? 'hidden' : 'visible'; });
       swap(r.notes, v, 40, cl((e - 0.62) / 0.38));

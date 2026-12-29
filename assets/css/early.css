@@ -123,12 +123,12 @@ html:not([data-theme="light"]) .room--bank .room__word { color: #7cc3ee; }
 
 @media (max-width: 1099px) and (orientation: portrait) {
   .ecover .ecover__t span { display: block; }
-  .ecover .ecover__t span + span { margin-top: .13em; }
-  .ecover .ecover__t { top: 44.5%; font-size: min(36vw, 16.4svh); line-height: .74; }
+  .ecover .ecover__t span + span { margin-top: .2em; }
+  .ecover .ecover__t { top: 43.5%; font-size: min(35vw, 15.4svh); line-height: .74; }
   .ecover__t span { display: block; }
   .piece--play { left: 4vw; top: 11.5svh; width: min(40vw, 18.5svh); }
   .piece--shop { right: 0; top: 10.5svh; width: min(53vw, 25svh); }
-  .piece--bank { left: auto; right: 0; bottom: 21svh; width: min(72vw, 40svh); }
+  .piece--bank { left: auto; right: 0; bottom: max(20svh, 188px); width: min(66vw, 29svh); }
   .early .ecover__l { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .ecover__l a { padding: 3px 0; }
   .early-on .room__open h2 { top: 30%; translate: 0 -60%; }
