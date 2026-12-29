@@ -1170,56 +1170,8 @@ html[data-theme="light"] .sent .nw.c-instagram > i {
     opacity 0.2s,
     translate 0.2s;
 }
-/* the four projects with a full case study say so, beside their names */
-.tag {
-  font: 500 11px/13px Inter, ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--ink) 64%, transparent);
-}
 .apps span {
   text-align: left;
-}
-.apps span .tag {
-  display: block;
-}
-.row .tag {
-  margin-left: 10px;
-  padding: 3px 7px;
-  border-radius: 9em;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  vertical-align: 0.1em;
-}
-.is-m .row .tag {
-  display: block;
-  margin: 0;
-  padding: 0;
-  background: none;
-  text-align: right;
-}
-.is-m .row span:has(.tag) {
-  margin-top: -17px;
-}
-.name .tag {
-  position: absolute;
-  left: 100%;
-  top: 56px;
-  translate: 0 -50%;
-  margin-left: 0.35em;
-  padding: 0.16em 0.6em;
-  border-radius: 9em;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
-  font-size: calc(11px * var(--tag, 5)); /* the name is drawn at 100px and scaled down to its label, so this is scaled up to match */
-  line-height: 1.25;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.is-m .name .tag {
-  padding: 0;
-  background: none;
-  font-size: calc(10.5px * var(--tag, 5));
-}
-.is-canvas:not(.is-open) .card:not(.tight, .lst) .name .tag {
-  opacity: 1;
 }
 .apps.on button {
   opacity: 1;

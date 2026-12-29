@@ -31,7 +31,6 @@
   var D = [
     {
       k: 'etsy',
-      study: 1, // it has a full case study
       v: 'sell',
       n: 'Etsy',
       c: 'Productivity',
@@ -41,7 +40,6 @@
     },
     {
       k: 'instagram',
-      study: 1,
       v: 'share',
       n: 'Instagram',
       c: 'Extended Reality',
@@ -51,7 +49,6 @@
     },
     {
       k: 'duolingo',
-      study: 1,
       v: 'learn',
       n: 'Duolingo',
       c: 'Learning',
@@ -61,7 +58,6 @@
     },
     {
       k: 'spotify',
-      study: 1,
       v: 'listen',
       n: 'Spotify',
       c: 'Music',
@@ -71,7 +67,6 @@
     },
     {
       k: 'nike',
-      study: 1,
       v: 'run',
       n: 'Nike',
       c: 'Sports',
@@ -160,7 +155,7 @@
     a.href = U + (d.to || d.k);
     a.dataset.i = i;
     a.draggable = false;
-    a.setAttribute('aria-label', d.photo ? d.n + ', ' + d.c : [d.n + (d.study ? ', case study' : ''), d.c, d.r, d.l].join(', '));
+    a.setAttribute('aria-label', d.photo ? d.n + ', ' + d.c : [d.n, d.c, d.r, d.l].join(', '));
     var bg = el('span', 'bg'),
       face = el('span', 'face'),
       art,
@@ -168,7 +163,7 @@
       go = el('span', 'go', ARR),
       bk = el('span', 'back', '<i></i>'),
       ic = el('span', 'ic', d.photo ? '' : '<img src="' + A[d.k + '-i'] + '" alt="">'),
-      nm = el('span', 'name sf', '<span>' + d.n + '</span>' + (d.study ? '<small class="tag">Case study</small>' : '')),
+      nm = el('span', 'name sf', '<span>' + d.n + '</span>'),
       mt = el('span', 'meta', d.c);
     bg.appendChild(face);
     if (d.photo)
@@ -250,7 +245,7 @@
       'inquiry">Start an inquiry<svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6h12.5M9 1.5 13.5 6 9 10.5"/></svg></a>',
   );
   var rows = D.slice(0, N).map(function (d) {
-    var r = el('div', 'row c-' + d.k, '<span>' + d.c + '</span><span>' + d.r + (d.study ? '<small class="tag">Case study</small>' : '') + '</span><span>' + d.l + '</span>');
+    var r = el('div', 'row c-' + d.k, '<span>' + d.c + '</span><span>' + d.r + '</span><span>' + d.l + '</span>');
     r.setAttribute('aria-hidden', 'true');
     return r;
   });
@@ -335,7 +330,6 @@
           .join('') +
         '</i><span>' +
         d.n +
-        (d.study ? ' <small class="tag">Case study</small>' : '') +
         '</span>',
     );
     b.type = 'button';
@@ -1489,7 +1483,6 @@
         G.home[10][3] *= ph ? 0.94 : 0.9;
         G.room = ((lg ? row : ph ? 113 : short ? 106 : 124) / S[1]) * G.h; // how tall the line may be, link and all
         root.style.setProperty('--label', G.n + 'px');
-        root.style.setProperty('--tag', F(100 / G.n));
         this.store();
         this.text();
       },
@@ -2805,7 +2798,6 @@
           if (i < N && V.phone) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (1.02 - 1.05 * up), t.w * up, t.h * 1.05 * up);
           else if (i < N) artIn(t, i, t.w * (0.5 - 0.5 * up), t.h * (0.54 - 0.525 * up), t.w * up, t.h * 1.05 * up);
           nameAt(t, 1, -G.nh, Math.min(G.n, (b.w - 4) / NW[i]));
-          if (D[i].study) flag('tg' + i, cards[i].el, 'tight', NW[i] * t.ns + (V.phone ? 60 : 74) > b.w); // no room beside its name for the tag
           t.mdy = 0;
           out.push(t);
         }
