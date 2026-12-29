@@ -22,9 +22,12 @@
     a.classList.remove('on'); a.inert = true;
     b.classList.add('on'); b.inert = false;
     if (!calm.matches && b.animate) {
-      var d = { up: ['0,34%', '0,-34%'], side: ['28%,0', '-14%,0'], back: ['-14%,0', '28%,0'] }[from] || ['0,0', '0,0'], o = { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' };
-      b.animate([{ opacity: 0, transform: 'translate(' + d[0] + ')' }, { opacity: 1, transform: 'none' }], o);
-      a.animate([{ opacity: 1, transform: 'none', visibility: 'visible' }, { opacity: 0, transform: 'translate(' + d[1] + ')', visibility: 'visible' }], o);
+      // the courier's screens are solid, so one slides over the other; Nike's devices stand on the page, so they cross
+      var solid = el.dataset.try === 'shop',
+        d = (solid ? { up: ['0,100%', '0,-24%'], side: ['100%,0', '-24%,0'], back: ['-24%,0', '100%,0'] } : { side: ['28%,0', '-14%,0'], back: ['-14%,0', '28%,0'] })[from],
+        o = { duration: 460, easing: 'cubic-bezier(.22,1,.36,1)' }, dim = solid ? 1 : 0, over = solid && from === 'back' ? 2 : 0;
+      b.animate([{ opacity: dim, transform: 'translate(' + d[0] + ')' }, { opacity: 1, transform: 'none' }], o);
+      a.animate([{ opacity: 1, transform: 'none', visibility: 'visible', zIndex: over }, { opacity: dim, transform: 'translate(' + d[1] + ')', visibility: 'visible', zIndex: over }], o);
     }
     if (had) { var f = b.querySelector('[data-next]') || b.querySelector('button') || $('.try__b:not([hidden])'); if (f) f.focus({ preventScroll: true }); }
   }
