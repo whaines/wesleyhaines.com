@@ -75,6 +75,7 @@ Instagram, Duolingo, Spotify and Nike are told in scenes that move with the scro
 - **The sentence between projects** (`.carry`) is Home's: "I design how people learn." Its verb turns into the next project's while the page's light changes to the next one's colors, and the next cover comes up over it. If the order changes, change its two verbs and their `p-` classes too.
 - **The next study** at the end is the next page's own cover, which grows into that page when it is opened (`onward.js`). The order is the Work menu's, through all eight: Etsy, Instagram, Duolingo, Spotify, Nike, Capital One, Google, PlayStation and round again. To change it, change the `a.next` at the end of each page.
 - **Explain My Answer** on Duolingo (`#try`) is the feature itself, to use: `why.css` and `why.js`. The words are in `duolingo.html`.
+- **Etsy** has scenes no other page has, in `etsy-study.css` and `etsy-study.js`: the menu that folds from thirteen to eight and opens into Home (`#menu`), the task that travels from the desk to the phone (`#desk`), Insights scrolling inside its window (`#insights`), a seller's morning to clear (`#morning`, its lines are the `data-k` paragraphs), the window that is pulled narrower (`#sizes`), the five page types (`#kinds`) and dark mode (`#night`). Its pictures are the `et-` files in `assets/img/study`.
 - With reduced motion, or without JavaScript, the scenes stand still, one under another.
 
 ## Inquiry
