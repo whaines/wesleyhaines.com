@@ -22,6 +22,8 @@
 @media (max-width: 767px) {
   .fig { padding-block: 88px; }
   .fig > .fig__c { height: clamp(340px, 54svh, 520px); }
+  .fig > .fig__c[data-fig="beats"] { height: 350px; }
+  .fig > .fig__c[data-fig="sizes"] { height: 58vw; }
   .results .fig__c[data-fig="past"] { height: 300px; }
   .results .fig__c[data-fig="lanes"] { height: 520px; }
   .results--fig .results__s { grid-template-columns: 1fr; }

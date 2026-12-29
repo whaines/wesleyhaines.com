@@ -404,9 +404,9 @@
 
   /* Instagram: three ways to share, one step at a time, together */
   function beats(c, W, H, t, o) {
-    var m = o.m, p = o.p, s = o.s, row = H / 3, u = Math.max(0, t - 0.5) / 1.05, g = m ? 6 : 12, w = (W - 2 * p - g * 4) / 5, h = Math.min(row * 0.62, m ? 78 : 170);
+    var m = o.m, p = o.p, s = o.s, row = H / 3, u = Math.max(0, t - 0.5) / 1.05, g = m ? 6 : 12, w = (W - 2 * p - g * 4) / 5, h = m ? Math.min(row * 0.5, w * 1.1) : Math.min(row * 0.62, 170);
     [[2, 'Share from glasses'], [3, 'Glasses as a third camera'], [5, 'Before']].forEach(function (r, j) {
-      var y = row * (j + 1) - h, a = out(sp(t, j * 0.1, 0.9 + j * 0.1)), done = out(cl((u - r[0]) * 2.4)), nb = Math.min(h * 0.98, m ? 56 : 150), last = r[0] === 5;
+      var y = row * (j + 1) - h, a = out(sp(t, j * 0.1, 0.9 + j * 0.1)), done = out(cl((u - r[0]) * 2.4)), nb = m ? 46 : Math.min(h * 0.98, 150), last = r[0] === 5;
       txt(c, r[1], p, y - s * 0.85, s, { sans: 1, c: INK, a: a });
       for (var i = 0; i < r[0]; i++) {
         var x = p + i * (w + g), k = io(cl(u - i));
@@ -422,7 +422,7 @@
         c.fillRect(x, y, w * k, h);
         c.restore();
       }
-      txt(c, r[0], last ? W - p - w * 0.18 : p + r[0] * (w + g) + (m ? 4 : 12), y + h * 0.5 + nb * 0.31, nb, { c: last ? '#fff' : INK, a: done, al: last ? 'right' : 'left' });
+      txt(c, r[0], last ? W - p - w * (m ? 0.26 : 0.18) : p + r[0] * (w + g) + (m ? 4 : 12), y + h * 0.5 + nb * 0.31, nb, { c: last ? '#fff' : INK, a: done, al: last ? 'right' : 'left' });
     });
   }
 
