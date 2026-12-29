@@ -79,7 +79,7 @@
     c.globalAlpha = 1;
     Z.forEach(function (z, i) {
       var t0 = i ? 0.6 + i * 0.55 : 0, e = K.out(K.sp(t, t0 + 0.4, t0 + 1.2)), x = p + z[1] * k1, al = i === 6 && x > W - p - 20 ? 'right' : 'center';
-      if (m && i % 3) return;
+      if ((m && i % 3) || (i === 1 && (z[1] - Z[0][1]) * k1 < s * 2.8)) return;
       c.globalAlpha = e;
       c.fillStyle = o.ink;
       c.fillRect(x - 0.5, base, 1, 7);

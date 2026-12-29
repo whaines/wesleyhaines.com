@@ -120,12 +120,8 @@ html:not(.js) .turn--nk .pl { display: none; } html:not(.js) .turn--nk .pl--ask 
 }
 @keyframes hp-e { from { opacity: 0; translate: 0 24px; } }
 
-/* ---------- the charts sit whole between the top row and the bottom bar ---------- */
+/* ---------- the credit line, on wide windows ---------- */
 @media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
-  :is(.p-nike, .p-spotify) .fig { display: flex; flex-direction: column; height: 100svh; min-height: 600px; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 18px) 0 118px; }
-  :is(.p-nike, .p-spotify) .fig__h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
-  :is(.p-nike, .p-spotify) .fig > .fig__c { flex: 1; height: auto; min-height: 0; margin-top: clamp(20px, 4.4svh, 56px); }
-  :is(.p-nike, .p-spotify) .fig.vivid { margin-block: 6svh; } .km.km .fig .fig__n { margin-top: 14px; }
   .km .credits .t3 { max-width: 15em; font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
 }
 

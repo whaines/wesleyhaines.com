@@ -37,6 +37,9 @@
     pal = null,
     noise = null,
     seen = '';
+  // on a phone held upright a scene's words scroll by first, then its screen holds, alone, as large as the room between the two bars
+  var tall = matchMedia('(max-width: 767px) and (orientation: portrait)'),
+    low = matchMedia('(max-height: 540px) and (orientation: landscape)');
   var turn = 0, // how far the light has gone over to the next project's
     bare = matchMedia('(hover: none)').matches,
     tint = '',
@@ -213,9 +216,10 @@
     s.pin = e.querySelector('.pin');
     s.fade = s.big ? $((s.with ? '.stage__h h2,' : '') + '.stage__h .lead,.stage__h .shipped,.stage__c', e) : [];
     s.cam = $('[data-cam]', e).map(function (g) {
-      var c = g.dataset.cam.split(',');
+      var c = g.dataset.cam.split(','),
+        n = g.dataset.near && g.dataset.near.split(','); // on a phone held upright, how close it ends and on what
       g.style.transformOrigin = c[1] + '% ' + c[2] + '%';
-      return { el: g, z: +c[0] - 1, i: $('.la', g.parentNode).indexOf(g) };
+      return { el: g, z: +c[0] - 1, x: c[1] / 100, y: c[2] / 100, i: $('.la', g.parentNode).indexOf(g), near: n };
     });
     s.fp = $('.fg', e).map(function (g) {
       var ph = g.querySelector('.fp--photo'),
@@ -296,6 +300,110 @@
       }
     });
   }
+  // two phones in one place, large: the scene plays through both, step after step. While one covers the other, the one below changes.
+  function take(s, p) {
+    var n = s.n * 2,
+      b = p * n,
+      k = Math.max(1, Math.min(n - 1, Math.round(b))),
+      t = ease(cl((b - k) / 0.44 + 0.5)),
+      odd = k % 2,
+      two = s.dev[1].el.style,
+      full = odd ? t : 1 - t;
+    two.visibility = full > 0.001 ? 'visible' : 'hidden';
+    two.clipPath = full > 0.999 ? 'none' : odd ? 'inset(-60px ' + ((1 - t) * 100).toFixed(2) + '% -60px -60px)' : 'inset(-60px -60px -60px ' + (t * 100).toFixed(2) + '%)';
+    s.dev.forEach(function (d, j) {
+      d.la.forEach(function (im, i) {
+        if (i) im.style.clipPath = b > 2 * i + (j ? 0.5 : -0.5) ? 'none' : 'inset(0 100% 0 0)';
+      });
+      if (!d.beam) return;
+      var me = odd ? j : !j;
+      d.beam.style.opacity = me && t > 0 && t < 1 ? Math.sin(t * Math.PI).toFixed(3) : 0;
+      d.beam.style.transform = 'translate3d(' + ((t - 1) * 100).toFixed(2) + '%,0,0)';
+    });
+  }
+  // a desktop screen in a phone's width would be too small to read: its window stands tall, and the camera crosses the design
+  function cross(s, p) {
+    if (s.roll) {
+      var q = p * s.n,
+        j = Math.min(s.n - 1, Math.floor(q)),
+        g = ease(cl((q - j - 0.3) / 0.5));
+      s.roll.style.translate = (-(s.roll.offsetWidth - s.roll.parentNode.clientWidth) * (j % 2 ? 1 - g : g)).toFixed(1) + 'px 0'; // across one row, and back along the next
+    }
+    s.dev[0].la.forEach(function (im, i) {
+      if (im === s.roll) return;
+      var box = im.parentNode,
+        W = box.clientWidth,
+        H = box.clientHeight,
+        w = im.offsetWidth,
+        u = p * s.n - i,
+        c = s.cam.filter(function (x) {
+          return x.el === im;
+        })[0],
+        a = W / 2 / w,
+        near = c && c.near,
+        cx = near ? near[1] / 100 : c && c.x + (0.5 - c.x) / (c.z + 1), // the middle of what the same camera shows on a wide window
+        cy = near ? near[2] / 100 : c && c.y + (0.5 - c.y) / (c.z + 1),
+        t = ease(cl(c ? (u - 0.14) / 0.42 : (u - 0.12) / 0.76)),
+        z = 1 + (c ? (near ? near[0] - 1 : c.z * 0.8) * t : 0),
+        x = W / 2 - mix(a, c ? cx : 1 - a, t) * w * z,
+        y = c ? H / 2 - mix(0.5, cy, t) * H * z : 0;
+      im.style.transform = 'translate3d(' + Math.min(0, Math.max(W - w * z, x)).toFixed(1) + 'px,' + Math.min(0, Math.max(H - H * z, y)).toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';
+    });
+  }
+  // Instagram's four apps, one after another in the same place
+  function apps(s, p) {
+    var b = p * s.fig.length;
+    s.fig.forEach(function (g, i) {
+      var t = i ? ease(cl((b - i) / 0.44 + 0.5)) : 1;
+      g.querySelector('.dev').style.clipPath = t > 0.999 ? 'none' : 'inset(0 ' + ((1 - t) * 100).toFixed(2) + '% 0 0)';
+      g.classList.toggle('on', i === Math.min(s.fig.length - 1, Math.floor(b)));
+      g.style.setProperty('--f', cl(b - i).toFixed(3));
+    });
+  }
+  var FIT = { stage: 1, insights: 1, reframe: 1, fan: 1, journey: 1, kit: 1, desk: 1 };
+  function fit() {
+    S.forEach(function (s) {
+      if (!FIT[s.t]) return;
+      var e = s.el;
+      s.hold = tall.matches && !e.querySelector('.dev--tv, .turn--tab, .turn--tv, .tm') && !!e.querySelector('.dev, .turn, .trk, .kit__t');
+      e.classList.toggle('holds', s.hold);
+      // on a phone held sideways, two phones take turns in one place too
+      s.share = low.matches && !!e.querySelector('.dev--phone') && (s.t === 'stage' || s.t === 'insights');
+      e.classList.toggle('shares', s.share);
+      if (s.hold) {
+        // what stays at the top once the scene holds, or, after the words, the picture itself
+        var at = e.querySelector({ stage: '.stage__c', insights: '.nums', reframe: '.lead', fan: '.lead', journey: '.trk', kit: '.lead', desk: '.swap' }[s.t]),
+          past = { reframe: 22, fan: 26, kit: 22 }[s.t],
+          top = 0;
+        for (var o = at; o && o !== e; o = o.offsetParent) if (!o.matches('.pin, .et-pin')) top += o.offsetTop;
+        s.gone = $({ stage: '.stage__h', insights: '.lab,.t2', reframe: '.was,.now,.lead', fan: 'h2,.lead', journey: '.pin > .t3', kit: '.kit__h', desk: 'h2' }[s.t], e);
+        s.hd = Math.max(0, Math.round(top + (past ? at.offsetHeight + past : 0) - (s.t === 'fan' ? 0 : 78)));
+        e.style.setProperty('--hd', s.hd + 'px');
+      }
+      var now = s.hold ? 1 : s.share ? 2 : 0;
+      if (now !== (s.how || 0)) {
+        // the phone was turned: each layout starts clean
+        s.how = now;
+        s.g1 = 0;
+        if (!s.hold) e.style.removeProperty('--hd');
+        (s.gone || []).forEach(function (g) {
+          g.style.opacity = '';
+        });
+        s.dev.forEach(function (d) {
+          d.el.style.visibility = d.el.style.clipPath = '';
+          if (d.beam) d.beam.style.opacity = '';
+          d.la.forEach(function (im) {
+            im.style.transform = im.style.clipPath = im.style.translate = '';
+          });
+        });
+        s.fig.concat(s.pic).forEach(function (g) {
+          (g.querySelector('.dev') || g).style.clipPath = '';
+          g.style.translate = g.style.transform = '';
+        });
+      }
+    });
+    dispatchEvent(new Event('holds')); // for the scenes other files draw
+  }
   function go(s, i) {
     if (calm.matches) {
       pick(s, i);
@@ -305,12 +413,16 @@
     }
     var r = s.el.getBoundingClientRect(),
       L = r.height - innerHeight;
-    var I = intro(s);
+    var I = s.hold ? s.hd : intro(s);
     scrollTo({ top: scrollY + r.top + I + (L - I) * ((i + 0.5) / s.n), behavior: 'smooth' });
   }
   // a product scene opens on its name; the name then steps aside for the work
   function intro(s) {
-    return s.big && !s.with ? innerHeight * 0.75 : 0;
+    return s.big && !s.with ? innerHeight * 0.35 : 0;
+  }
+  // some scenes start before they fill the screen, so nobody scrolls past an empty one: this much of a screen early
+  function early(s) {
+    return innerHeight * (s.big ? (s.with ? 0 : innerWidth > 767 ? 0.35 : 0.6) : s.t === 'say' || s.t === 'person' ? 0.5 : s.t === 'reframe' ? 0.4 : s.t === 'path' ? 0.35 : 0);
   }
   function rest(s) {
     var w = s.ti;
@@ -328,10 +440,19 @@
   function draw(s, p, y) {
     var e = s.el,
       v;
+    if (s.hold) {
+      var g1 = cl((-e.getBoundingClientRect().top - s.hd + 46) / 40); // the last line fades before it would rest under the top row
+      if (g1 !== s.g1) {
+        s.g1 = g1;
+        s.gone.forEach(function (g) {
+          g.style.opacity = g1 ? (1 - g1).toFixed(3) : '';
+        });
+      }
+    }
     if (s.big) {
       var T = s.r || rest(s),
-        a = s.with ? 0 : 1 - ease(cl((y - 0.04) / 0.54)),
-        f0 = s.with ? cl((y - 0.42) / 0.5) : cl((y - 0.62) / 0.34);
+        a = s.with ? 0 : 1 - ease(cl((y - 0.04) / (s.hold ? 0.46 : 0.54))),
+        f0 = s.hold ? cl((y - (s.with ? 0.2 : 0.46)) / 0.32) : s.with ? cl((y - 0.42) / 0.5) : cl((y - 0.62) / 0.34);
       s.ti.style.transform =
         a < 0.0005
           ? 'none'
@@ -343,7 +464,7 @@
       });
     }
     // the camera moves in on the part that matters, then pulls back before the next screen
-    s.cam.forEach(function (c) {
+    if (!s.hold) s.cam.forEach(function (c) {
       var x = p * s.n - c.i,
         last = c.i === s.n - 1,
         w = ease(cl((x - 0.32) / 0.2)) * (last ? 1 : 1 - ease(cl((x - 0.66) / 0.14)));
@@ -374,8 +495,9 @@
           });
         });
       }
-      var q = cl((p - 0.07) / 0.4), // the word turns, and the light with it
-        c = cl((p - 0.375) / 0.625), // then the next cover comes up over the sentence
+      var cs = 1 - innerHeight / Math.max(1, e.offsetHeight - innerHeight), // the last screen of it is the next cover's
+        q = cl((p - 0.03) / (cs + 0.1)), // the word turns, and the light with it
+        c = cl((p - cs) / (1 - cs)), // then the next cover comes up over the sentence
         r0 = 1 - ease(cl((y - 0.3) / 0.66));
       turn = ease(cl((q - 0.1) / 0.8));
       s.vb.forEach(function (b, k) {
@@ -393,10 +515,11 @@
     if (s.nart) s.nart.style.transform = 'translate3d(0,' + ((1 - ease(cl(y))) * 9).toFixed(2) + '%,0) scale(' + (0.86 + 0.14 * ease(cl(y))).toFixed(4) + ')';
     // devices turn to face you as they arrive, then lean a little with the pointer
     s.dev.forEach(function (d, k) {
-      var q = 1 - ease(s.big ? cl((y - 0.2 - k * 0.06) / 0.74) : cl(y * 1.02)),
-        far = s.with ? 24 : s.big ? (s.dev.length > 1 ? 92 : 86) : 16,
-        o = s.dev.length > 1 ? (k ? 1 : -1) : e.dataset.v === 'r' ? -1 : 1,
-        ph = s.dev.length > 1;
+      var q = 1 - ease(s.big ? (s.hold ? cl((y - (s.with ? 0.1 : 0.16)) / 0.56) : cl((y - (s.with || innerWidth > 767 ? 0.2 : 0.08) - k * 0.06) / 0.74)) : cl(y * 1.02)),
+        far = s.with ? 24 : s.big ? (innerWidth > 767 ? 92 : s.hold ? 46 : 74) : 16,
+        ph = s.dev.length > 1 && !s.hold && !s.share,
+        o = ph ? (k ? 1 : -1) : e.dataset.v === 'r' ? -1 : 1;
+      if (s.hold || s.share) k = 0;
       d.el.style.transform =
         'translate3d(' +
         (o * q * (ph ? 7 : 4)).toFixed(2) +
@@ -414,7 +537,8 @@
       var w = 1 - ease(cl(y * 1.05));
       s.viv.style.transform = 'scale(' + (1 - w * 0.13).toFixed(4) + ',' + (1 - w * 0.1).toFixed(4) + ')';
     }
-    if (s.fig.length && innerWidth > 767) {
+    if (s.fig.length && s.hold) apps(s, p);
+    if (s.fig.length && innerWidth > 767 && innerWidth > innerHeight) {
       var f = 1 - ease(cl((y - 0.3) / 0.72));
       s.fig.forEach(function (g, i) {
         var z = i - 1.5;
@@ -437,8 +561,10 @@
       });
     } else if (s.t === 'stage' || s.t === 'insights') {
       v = hold(p, s.n);
-      show(s, v);
-      pick(s, Math.round(v));
+      if ((s.hold || s.share) && s.dev.length > 1) take(s, p);
+      else show(s, v);
+      if (s.hold && e.matches('.stage--win')) cross(s, p);
+      pick(s, s.hold || s.share ? Math.min(s.n - 1, Math.floor(p * s.n)) : Math.round(v));
       s.btn.forEach(function (b, j) {
         b.style.setProperty('--f', cl(p * s.n - j).toFixed(3));
       });
@@ -455,12 +581,14 @@
           'translate3d(' + (P * (s.w || (s.w = s.route.offsetWidth - 10))).toFixed(1) + 'px,' + (2 * u * (1 - u) * 40 * (sg % 2 ? 1 : -1)).toFixed(1) + 'px,0)';
       s.pic.forEach(function (g, i) {
         var z = i - v;
-        g.style.transform = Math.abs(z) < 1.2 ? 'translate3d(' + (z * 16 - M.x * 1).toFixed(2) + '%,0,0) rotate(' + (z * 5).toFixed(2) + 'deg)' : 'none';
+        if (s.hold) g.style.translate = (-(g.offsetWidth - innerWidth) * ease(cl((p * s.n - i - (i ? 0.26 : 0.08)) / 0.42))).toFixed(1) + 'px 0';
+        g.style.transform = s.hold ? 'none' : Math.abs(z) < 1.2 ? 'translate3d(' + (z * 16 - M.x * 1).toFixed(2) + '%,0,0) rotate(' + (z * 5).toFixed(2) + 'deg)' : 'none';
       });
       pick(s, Math.round(v));
     } else if (s.t === 'reframe') {
-      e.style.setProperty('--k', ease(cl((p - 0.08) / 0.3)).toFixed(3));
-      e.style.setProperty('--m', ease(cl((p - 0.3) / 0.32)).toFixed(3));
+      e.style.setProperty('--k', ease(cl(s.hold ? (y - 0.2) / 0.4 : (p - 0.05) / 0.26)).toFixed(3));
+      e.style.setProperty('--m', ease(cl(s.hold ? (p - 0.06) / 0.66 : (p - 0.22) / 0.34)).toFixed(3));
+      if (s.hold) e.style.setProperty('--j', ease(cl((y - 0.42) / 0.5)).toFixed(3)); // the words come first, and the picture changes once it holds
     } else if (s.t === 'path') {
       s.cut.forEach(function (l, i) {
         var q = cl((p - 0.1 - i * 0.2) / 0.24);
@@ -491,9 +619,19 @@
       H = innerHeight,
       L = r.height - H;
     var I = intro(s);
-    if (s.big) return { p: cl((-r.top - I) / (L - I)), y: s.with ? cl((H - r.top) / H) : cl(-r.top / I), v: r.bottom > -H * 0.3 && r.top < H * 1.3 };
+    var E = early(s);
+    if (s.hold) {
+      var h0 = s.t === 'reframe' ? s.hd * 0.8 : s.hd;
+      if (s.t === 'fan') L -= 60;
+      return {
+        p: cl((-r.top - h0) / Math.max(1, L - h0)),
+        y: s.t === 'reframe' ? cl((H * 0.62 - r.top) / (H * 0.66)) : cl((H * (s.big && !s.with ? 0.85 : 1) - r.top) / (H * (s.big && !s.with ? 0.85 : 0.95))),
+        v: r.bottom > -H * 0.3 && r.top < H * 1.3,
+      };
+    }
+    if (s.big) return { p: cl((-r.top - I) / (L - I)), y: s.with ? cl((H - r.top) / H) : cl((E - r.top) / (E + I)), v: r.bottom > -H * 0.3 && r.top < H * 1.3 };
     return {
-      p: s.t === 'cover' ? cl(-r.top / r.height) : L > 0 ? cl(-r.top / L) : cl((H - r.top) / (H + r.height)),
+      p: s.t === 'cover' ? cl(-r.top / r.height) : L > 0 ? cl((E - r.top) / (E + L)) : cl((H - r.top) / (H + r.height)),
       y: cl((H - r.top) / (H * 0.95)),
       v: r.bottom > -H * 0.3 && r.top < H * 1.3,
     };
@@ -592,6 +730,7 @@
     if (!run) run = requestAnimationFrame(tick);
   }
   if (!calm.matches) {
+    fit();
     addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', function () {
       first = true;
@@ -600,6 +739,7 @@
         s.vw = 0;
         s.r = null;
       });
+      fit();
       kick();
     });
     if (document.fonts)
@@ -608,6 +748,7 @@
           s.r = null;
           s.vw = 0;
         });
+        fit();
         kick();
       });
     if (fine) {
@@ -710,7 +851,7 @@
       { threshold: 0.4 },
     );
     $('[data-count]').forEach(function (e) {
-      co.observe(e);
+      if (!e.closest('.fig--pin')) co.observe(e); // the ones that hold count with the scroll (figs.js)
     });
   }
   // screens of a scene load before it arrives, so a wipe never opens onto nothing

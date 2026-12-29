@@ -1,37 +1,89 @@
-/* The numbers on the case studies, drawn as charts (assets/js/figs.js) */
-.fig { position: relative; padding: clamp(96px, 16svh, 200px) 0; }
-.fig + .results { margin-top: 0; }
+/* The numbers on the case studies, drawn as charts (assets/js/figs.js).
+   Each one holds still on the screen while the reader's scroll draws it, rests finished, then lets the page go on. --len is how long it draws. */
+.fig { position: relative; }
 .fig__h { display: grid; gap: 18px; padding: 0 var(--pad); }
 .km .fig__h .t2 { max-width: 15em; }
 .km .fig__h .lead { max-width: 34em; }
-.fig__c { position: relative; box-sizing: border-box; padding: 0 var(--pad); font: 500 clamp(13px, 0.95vw, 18px)/1.4 var(--font-sans); cursor: pointer; }
+.fig__c { position: relative; box-sizing: border-box; padding: 0 var(--pad); font: 500 clamp(13px, 0.95vw, 18px)/1.4 var(--font-sans); }
 .fig__c canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.fig > .fig__c { height: clamp(340px, 64svh, 900px); margin-top: clamp(36px, 6svh, 72px); }
-.km .results .fig__k { margin-top: 20px; color: var(--ink); }
-.km .fig .fig__n { margin: 24px 0 0; padding: 0 var(--pad); font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
-/* in a card of the project's own color */
-.fig.vivid { padding-block: clamp(72px, 12svh, 140px); }
-.fig.vivid > .vivid__bg { inset-block: 0; }
+.km .fig--pin .fig__n { margin: 14px 0 0; padding: 0 var(--pad); font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
+.km .results .fig__k { margin-top: 18px; color: var(--ink); }
 .vivid .fig__h .lead { color: var(--ink); }
-/* inside Results */
-.results .fig__c { padding: 0; margin-top: clamp(28px, 5svh, 64px); }
-.results .fig__c[data-fig="past"] { height: clamp(260px, 46svh, 620px); }
-.results .fig__c[data-fig="lanes"] { height: clamp(440px, 70svh, 860px); }
+.km .fig.vivid { margin-block: 5svh; }
+.fig.vivid > .vivid__bg { inset-block: 0; }
+.fig.vivid :is(.fig__h, .fig__c), .results .fig__c, .km .fig.vivid .fig__n { padding-inline: 0; }
 .results--fig .results__s { grid-template-columns: repeat(3, 1fr); }
-.results--fig .results__s.is-none { display: none; }
-@media (min-width: 768px) and (orientation: portrait) {
-  .fig > .fig__c[data-fig="sizes"] { height: 54vw; }
-  .fig > .fig__c[data-fig="leap"] { height: 66vw; }
+
+/* as they are without the hold: no script, or less motion asked for */
+.km .fig.fig--pin { display: block; min-height: 0; padding-block: 0; }
+.fig--pin > .pin { position: relative; top: auto; display: flex; flex-direction: column; height: auto; min-height: 0; box-sizing: border-box; padding: var(--sec, 96px) 0; }
+.results .fig--pin > .pin { padding-block: 0; }
+.fig--pin .fig__c { flex: none; height: clamp(340px, 56svh, 760px); margin-top: clamp(20px, 4.4svh, 56px); }
+.fig--pin .fig__c[data-fig="lanes"] { height: clamp(440px, 64svh, 760px); }
+@media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
+  .fig .fig__h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
 }
-@media (max-width: 767px) {
-  .fig { padding-block: 88px; }
-  .fig > .fig__c { height: clamp(340px, 54svh, 520px); }
-  .fig > .fig__c[data-fig="beats"] { height: 350px; }
-  .fig > .fig__c[data-fig="sizes"] { height: 58vw; }
-  .results .fig__c[data-fig="past"] { height: 300px; }
-  .results .fig__c[data-fig="lanes"] { height: 520px; }
+
+/* the hold */
+@media (prefers-reduced-motion: no-preference) {
+  .js .km .fig--pin.fig--pin { height: calc(100svh + var(--hd, 0px) + var(--len, 5.4) * 15svh); }
+  .js .km .fig--pin > .pin { --bot: 118px; position: sticky; top: calc(var(--hd, 0px) * -1); height: calc(100svh + var(--hd, 0px)); padding: calc(var(--row-y) + var(--row-b) + 18px) 0 var(--bot); }
+  .js .km .fig--pin .results__b { margin-block: auto; }
+  .js .km .fig--pin > .pin > * { flex-shrink: 0; }
+  /* once it lets go, the room kept for the bar is given back */
+  .js .km .fig.fig--pin:not(.vivid) { margin-bottom: -44px; }
+  .js .km .results .fig--pin { margin-bottom: -56px; }
+  .js .km .fig--pin > .pin > .fig__c { flex: 1 1 0; height: auto; min-height: 0; }
+  .js .km .fig--pin .results__b { padding-top: 18px; }
+  .js .km .fig--pin .big .t0 { font-size: min(var(--numeral), 23svh); }
+  .js .km .results:has(> .fig--pin):not(.has-art) { padding-top: 0; }
+  .js .km .results .fig--pin > .pin { padding-top: calc(var(--row-y) + var(--row-b) + clamp(18px, 3.6svh, 44px)); }
+}
+/* Spotify's computer stands still behind its numbers for as long as they hold */
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (orientation: landscape) and (min-height: 541px) {
+  .js .km .results.has-art:has(> .fig--pin) { --ah: min(52svh, 40vw); padding-top: 0; }
+  .js .km .has-art .fig--pin .results__b { margin-bottom: 0; }
+  .js .km .results .fig--pin .lab { margin-bottom: clamp(10px, 2.2svh, 28px); }
+  .js .km .art-run { position: absolute; inset: 0 0 auto; height: calc(100svh + 5.4 * 15svh); }
+  .js .km .art-pin { position: sticky; top: 0; height: 100svh; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (orientation: portrait) {
+  .js .km .fig--pin > .pin { justify-content: center; }
+  .js .km .fig--pin > .pin > .fig__c { flex: 0 1 min(58svh, 96vw); }
+  .js .km .fig--pin > .pin > .fig__c[data-fig="sizes"] { flex-basis: 54vw; }
+  .js .km .fig--pin > .pin > .fig__c[data-fig="leap"] { flex-basis: 66vw; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  .fig--pin .fig__c { height: clamp(340px, 54svh, 520px); }
+  .fig--pin .fig__c[data-fig="sizes"] { height: 58vw; }
   .results--fig .results__s { grid-template-columns: 1fr; }
 }
-@media (max-height: 540px) and (orientation: landscape) { .fig > .fig__c { height: max(300px, 86svh); } .results .fig__c[data-fig] { height: max(300px, 86svh); } }
-html:not(.js) .fig > .fig__c, html:not(.js) .results .fig__c { display: none; }
+/* a phone held upright: the title stays with its chart, and the line under it goes by when the chart needs the room */
+@media (prefers-reduced-motion: no-preference) and (max-width: 767px) and (orientation: portrait) {
+  .js .km .fig--pin.fig--pin > .pin { --bot: 92px; padding-top: calc(var(--row-y) + var(--row-b) + 26px); }
+  .js .km .fig--pin :is(.fig__h, .results__h) { display: contents; }
+  .js .km .fig--pin h2 { position: sticky; top: calc(var(--row-y) + var(--row-b) + 26px); z-index: 1; margin: 0; }
+  .js .km .fig--pin .lab { margin: 0 0 14px; }
+  .js .km .fig.fig--pin :is(h2, .lead) { margin-inline: var(--pad); }
+  .js .km .fig.vivid.fig--pin :is(h2, .lead) { margin-inline: 0; }
+  .js .km .fig.fig--pin .lead { margin-top: 10px; }
+  .js .km .fig--pin .fig__c { margin-top: 18px; }
+  .js .km .fig--pin > .pin > .fig__c[data-fig="sizes"] { flex: 0 1 58vw; margin-block: auto; }
+  .js .km .is-bare h2 { position: static; }
+  .js .km .fig--pin .results__b { gap: clamp(18px, 4svh, 44px); }
+  .js .km .fig--pin .big .t0 { font-size: min(var(--numeral), 13.4svh); }
+  .js .km .fig--pin .goal { margin-top: clamp(16px, 2.8svh, 34px); padding-bottom: 28px; }
+}
+/* a phone held sideways: the chart alone, between the two buttons and above the bar */
+@media (prefers-reduced-motion: no-preference) and (max-height: 540px) and (orientation: landscape) {
+  .js .km .fig--pin > .pin { --bot: 80px; padding-top: 50px; }
+  .js .km .fig--pin :is(.fig__c, .results__b) { margin: 12px 40px 0; }
+  .js .km .fig--pin .results__b { padding-top: 0; }
+  .js .km .fig--pin .big .t0 { font-size: min(104px, 22svh); }
+  .js .km .fig--pin .big p { margin-top: 8px; }
+  .js .km .fig--pin .goal { margin-top: 14px; padding-bottom: 24px; }
+  .js .km .fig--pin .goal small { top: 12px; }
+}
+html:not(.js) .fig--pin > .pin { min-height: 0; }
+html:not(.js) .fig--pin .fig__c { display: none; }
 html:not(.js) .results--fig .sr-only, html:not(.js) .results:has([data-fig]) .sr-only { position: static; width: auto; height: auto; clip: auto; clip-path: none; white-space: normal; }

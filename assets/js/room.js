@@ -72,16 +72,16 @@
       } else if (r.t === 'shop') {
         w = small ? Math.min(W * 0.97, H * 0.5, (H * 0.64 - 205) / 0.755) : Math.min(W * 0.48, H * 0.9);
         r.b = { w: w, h: w * 0.755, x: small ? (W - w) / 2 : W * 0.755 - w / 2, y: small ? H * 0.36 : mid(w * 0.755) };
-        var h = small ? Math.min(H - 92 - 76 - H * 0.145 * 1.12 - 98, W * 1.34) - (short ? 0 : 6) : H * (low ? 0.72 : 0.76); r.to = { h: h, w: (h * 602) / 1219, x: small ? W * 0.5 : Math.min(W * (low ? 0.66 : 0.715), W - 142 - Math.min(84, W * 0.05) - (h * 301) / 1219), y: small ? H - 92 - h / 2 : H * (low ? 0.43 : 0.485) };
+        var h = small ? Math.min(H - 92 - 76 - H * 0.145 * 1.12 - 98, W * 1.34) - (short ? 0 : 6) : H * (low ? 0.66 : 0.76); r.to = { h: h, w: (h * 602) / 1219, x: small ? W * 0.5 : Math.min(W * (low ? 0.66 : 0.715), W - 142 - Math.min(84, W * 0.05) - (h * 301) / 1219), y: small ? H - 92 - h / 2 : H * (low ? 0.49 : 0.485) };
         Object.keys(r.lift).forEach(function (k) { size(r.lift[k], r.to.w, r.to.h); });
-        r.rail.style.left = r.to.x + r.to.w / 2 + (small ? (W - r.to.w) / 4 : Math.min(84, W * 0.05)) + 'px'; r.rail.style.top = r.to.y - r.to.h * (small ? 0.42 : 0.36) + 'px'; r.rail.style.height = (r.rh = r.to.h * (small ? 0.84 : 0.72)) + 'px';
+        r.rail.style.left = r.to.x + r.to.w / 2 + (small ? (W - r.to.w) / 4 : Math.min(84, W * 0.05)) + 'px'; r.rail.style.top = r.to.y - r.to.h * (small ? 0.42 : low ? 0.27 : 0.36) + 'px'; r.rail.style.height = (r.rh = r.to.h * (small ? 0.84 : low ? 0.7 : 0.72)) + 'px';
         var room = small ? W - 40 : r.to.x - r.to.w / 2 - W * 0.0625 - W * 0.05;
         r.jobs.forEach(function (j) { if (!small) j.style.width = room + 'px'; else j.style.width = ''; fit(j.firstChild, room, small ? H * 0.145 : H * 0.42); });
       } else {
         w = small ? Math.min(W * 1.08, H * 0.52, (H * 0.64 - 232) / 0.7197) : Math.min(W * 0.47, H * 0.88);
         r.b = { w: w, h: w * 0.7197, x: small ? (W - w) / 2 : W * 0.75 - w / 2, y: small ? H * 0.36 : mid(w * 0.7197) };
-        w = small ? Math.min(W - 24, H * 0.47) : Math.min(W * 0.465, H * (low ? 0.72 : 0.7) * 1.304);
-        r.to = { w: w, h: w / 1.304, x: small ? W / 2 : W - W * (low ? 0.1 : 0.055) - w / 2, y: small ? 78 + w / 2.608 : H * (low ? 0.43 : 0.465) }; size(r.lift.tab, r.to.w, r.to.h);
+        w = small ? Math.min(W - 24, H * 0.47) : Math.min(W * 0.465, H * (low ? 0.66 : 0.7) * 1.304);
+        r.to = { w: w, h: w / 1.304, x: small ? W / 2 : W - W * (low ? 0.1 : 0.055) - w / 2, y: small ? 78 + w / 2.608 : H * (low ? 0.49 : 0.465) }; size(r.lift.tab, r.to.w, r.to.h);
         r.el.style.setProperty('--top', r.to.y - r.to.h / 2 + 'px'); r.el.style.setProperty('--tall', r.to.h + 'px');
         r.el.style.setProperty('--below', r.to.y + r.to.h / 2 + 'px'); r.el.style.setProperty('--left', W - W * (low ? 0.1 : 0.055) - w - W * 0.0625 - W * (low ? 0.03 : 0.045) + 'px');
         r.qh = 0;
@@ -158,9 +158,9 @@
       r.lift.tab.el.classList.toggle('is-up', e > 0.6);
       r.ask.forEach(function (x, i) { x.style.setProperty('--on', (cl(1 - Math.abs(v - i) * 1.6) * cl((e - 0.7) / 0.3)).toFixed(3)); });
       // what was asked stands large, then steps back into the line
-      var low = H < 560 || (small && H < 760), S = small ? 0.5 : 0.38, gap = small ? 10 : 14, Y = [], acc = 0;
-      r.hs.forEach(function (h, i) { Y[i] = acc; acc += low ? 0 : (h * S + gap) * cl(v - i); });
-      r.q.forEach(function (l, i) { var d = v - i, sc = mix(1, S, cl(d)), oo = cl(1 + d * 1.6) * cl((e - 0.62) / 0.38); l.style.transform = 'translate3d(0,' + (Y[i] + (d < 0 ? -d * 80 : 0)).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')'; l.style.opacity = (oo * mix(1, low ? 0 : 0.66, cl(d))).toFixed(3); l.style.visibility = oo < 0.004 ? 'hidden' : 'visible'; });
+      var low = H < 560 || (small && H < 760), S = small ? 0.5 : 0.38, gap = small ? 10 : 14, Y = [], acc = 0, gone = function (d) { return small ? 1 - cl(d - 1) : 1; }; // on a phone only the last one asked stays above the next
+      r.hs.forEach(function (h, i) { Y[i] = acc; acc += low ? 0 : (h * S + gap) * cl(v - i) * gone(v - i); });
+      r.q.forEach(function (l, i) { var d = v - i, sc = mix(1, S, cl(d)), oo = cl(1 + d * 1.6) * cl((e - 0.62) / 0.38); l.style.transform = 'translate3d(0,' + (Y[i] + (d < 0 ? -d * 80 : 0)).toFixed(1) + 'px,0) scale(' + sc.toFixed(4) + ')'; l.style.opacity = (oo * mix(1, low ? 0 : 0.66, cl(d)) * gone(d)).toFixed(3); l.style.visibility = oo < 0.004 ? 'hidden' : 'visible'; });
       swap(r.notes, v, 40, cl((e - 0.62) / 0.38));
     }
     if (!cover && !calm) { // inside a case study the room closes behind you, the way it opened
