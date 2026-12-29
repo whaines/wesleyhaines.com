@@ -86,8 +86,10 @@
         g = (G = { t: t });
       if (t) {
         var top = say.offsetTop + say.offsetHeight + 14;
-        g.u = Math.min((H - top - 100) / n, (W * 0.84) / 280, 1.4);
-        g.x0 = (W - 280 * g.u) / 2;
+        g.u = Math.min((H - top - 90) / n, (W * 0.84) / 280, 1.4);
+        g.wd = Math.max(280 * g.u, Math.min(W * 0.86, 520 * g.u)); // wider rows, so their words can be larger
+        g.x0 = (W - g.wd) / 2;
+        pin.style.setProperty('--mw', px(g.wd));
         g.top = top;
         g.pt = end.offsetTop + end.offsetHeight + 16;
         g.pw = Math.min(W * 0.84, Math.max(250, (H - g.pt - 92) / 2.1204));
@@ -98,7 +100,7 @@
         g.scr.x += (W - dev.offsetWidth) / 2;
         g.scr.y += g.pt;
       } else {
-        g.u = Math.min((H - (H < 541 ? 44 : 190)) / n, (W * (H > W ? 0.36 : 0.29)) / 280, 2.1);
+        g.u = Math.min((H - (H < 541 ? 44 : 190)) / n, (W * (H > W ? 0.42 : 0.29)) / 280, 2.1);
         g.x0 = W * 0.735 - 140 * g.u;
         end.style.top = '';
         g.y1 = end.offsetTop + end.offsetHeight + 22;
@@ -178,7 +180,7 @@
         // on a phone the sheet grows into the screen, and the eight become the five in its bar
         var s = g.scr,
           on = cl((p - 0.77) / 0.1);
-        R = { x: mix(X, s.x, o), y: mix(Y, s.y, o), w: mix(280 * u, s.w, o), h: mix(sheet, s.h, o) };
+        R = { x: mix(X, s.x, o), y: mix(Y, s.y, o), w: mix(g.wd, s.w, o), h: mix(sheet, s.h, o) };
         menu.style.transform = 'translate3d(0,0,0)';
         menu.style.opacity = (1 - seg(p, 0.86, 0.94)).toFixed(3);
         edge.style.borderRadius = px(mix(18 * u, s.w * 0.13, o));
@@ -218,13 +220,13 @@
           var ic = $('.ic', r.el),
             q = cl(o * 1.25 - r.to * 0.03),
             scr = g.scr,
-            fx = X + 28 * u,
+            fx = X + 30.5 * u,
             fy = Y + (yy - T0) * u,
             tx = scr.x + (TABS[r.k] / 402) * scr.w,
             ty = scr.y + (827 / 874) * scr.h,
             e = ease(cl(q));
           st.transform = 'translate3d(' + px(X) + ',' + px(fy) + ',0)';
-          ic.style.transform = 'translate3d(' + px((tx - fx) * e) + ',' + px((ty - fy) * e) + ',0) scale(' + mix(1, (20 * scr.w) / 402 / (16 * u), e).toFixed(3) + ')';
+          ic.style.transform = 'translate3d(' + px((tx - fx) * e) + ',' + px((ty - fy) * e) + ',0) scale(' + mix(1, (20 * scr.w) / 402 / (21 * u), e).toFixed(3) + ')';
           if (r.to > 3) ic.style.opacity = (fresh * (1 - e)).toFixed(3);
           all('.mr__l,b,.car', r.el).forEach(function (z) {
             z.style.opacity = (z.classList.contains('mr__l') ? 1 - cl(o * 4) : fresh * (1 - cl(o * 4))).toFixed(3);
@@ -240,7 +242,8 @@
         c0 = seg(p, 0.36, 0.41),
         c1 = seg(p, 0.545, 0.6);
       cur.style.opacity = (cl(c0 * 2) * (1 - c1)).toFixed(3);
-      cur.style.transform = 'translate3d(' + px((g.t ? X : 0) + (172 + (1 - c0) * 90 + c1 * 50) * u) + ',' + px(cy * u + (g.t ? Y - T0 * u : 0) + (1 - c0) * 70 * u + c1 * 30 * u) + ',0) scale(' + (1 - 0.12 * Math.max(held.orders, held.messages)).toFixed(3) + ')';
+      cur.style.transform = 'translate3d(' + px((g.t ? X + g.wd * 0.3 : 0) + (172 + (1 - c0) * 90 + c1 * 50) * u) + ',' + px(cy * u + (g.t ? Y - T0 * u : 0) + (1 - c0) * 70 * u + c1 * 30 * u) + ',0) scale(' + (1 - 0.12 * Math.max(held.orders, held.messages)).toFixed(3) + ')';
+      el.style.setProperty('--fold-one', cl(gone - 3).toFixed(3)); // two figures become one
       nums.forEach(function (n, i) {
         var z = i - gone;
         n.style.transform = 'translate3d(0,' + (z * 100).toFixed(2) + '%,0)';
@@ -552,7 +555,8 @@
     S.forEach(function (s) {
       var r = s.el.getBoundingClientRect(),
         L = r.height - s.pin.offsetHeight,
-        q = cl(-r.top / L),
+        h = parseFloat(s.el.style.getPropertyValue('--hd')) || 0, // what scrolls by before the scene holds (study.js)
+        q = cl((-r.top - h) / L),
         y = cl((H - r.top) / H),
         v = r.bottom > -H * 0.3 && r.top < H * 1.3;
       if (first || s.p === undefined) {

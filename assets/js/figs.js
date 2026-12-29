@@ -127,7 +127,7 @@
     var m = o.m, p = o.p, s = o.s, f = m ? 36 : Math.min(W * 0.055, H * 0.13), ink = o.ink, top = s * 3.4 + f * 0.6, bot = H - s * 2.4, L = p + s * 3.2, R = W - p - (m ? 62 : Math.max(f * 1.9, s * 9.5)),
       w = 1 + 9 * soft(sp(t, 0.1, 5)), z = mix(1.9, 1, io(sp(t, 3, 5.6))), k = (z - 1) / 0.9, c0 = o.dark ? '#4ff0ff' : '#0a9db0', c1 = o.dark ? '#5cf74e' : '#2a9400',
       X0 = function (v) { return L + ((R - L) * (v - 1)) / 9; }, Y0 = function (v) { return bot - ((bot - top) * (v - 60)) / 35; },
-      hx = X0(w), hy = Y0((at(EC, w) + at(ET, w)) / 2), X = function (v) { return (X0(v) - hx) * z + mix(hx, W * 0.54, k); }, Y = function (v) { return (Y0(v) - hy) * z + mix(hy, H * 0.56, k); },
+      hx = X0(w), hy = Y0((at(EC, w) + at(ET, w)) / 2), X = function (v) { return (X0(v) - hx) * z + mix(hx, W * 0.54, k); }, Y = function (v) { return (Y0(v) - hy) * z + mix(hy, H * (m ? 0.46 : 0.56), k); },
       xs = [], x, g, i;
     for (g = 60; g <= 90; g += 10) {
       if (Y(g) < s * 2 || Y(g) > H - s * 1.9) continue;
@@ -302,7 +302,7 @@
       c.fillRect(p, y - 0.5, (W - 2 * p) * a, 1);
       c.globalAlpha = 1;
       if (v > 0) { c.fillStyle = grad(c, p, 0, x, 0, [[0, 'rgba(11,11,13,.12)'], [1, INK]]); rr(c, p, y - th / 2, x - p, th, th / 2); c.fill(); }
-      txt(c, m ? l[2] : l[1], p, y - (m ? nb * 0.86 : Math.max(nb * 0.46, 18)), s, { sans: 1, c: INK, a: a });
+      txt(c, m ? l[2] : l[1], p, y - (m ? nb * 0.86 : Math.max(nb * 0.46, 18) + s * 0.5), s, { sans: 1, c: INK, a: a });
       txt(c, '+' + Number(v.toFixed(1)) + '%', x + (m ? 8 : 18), y + nb * 0.27, nb, { c: INK, a: sp(t, 0.5, 0.9) });
     });
   }
@@ -428,7 +428,7 @@
 
   /* Instagram: five steps, then three, then one leap */
   function leap(c, W, H, t, o) {
-    var m = o.m, p = o.p, s = o.s, d = m ? 7 : 12, base = H - s * 3.4, x0 = p + d, L = W - 2 * p - 2 * d, a = io(sp(t, 2.9, 3.8)), b = io(sp(t, 5.4, 6.3)), pos = [0, 0.25, 0.5, mix(0.75, 0.5, a), 1],
+    var m = o.m, p = o.p, s = o.s, d = m ? 7 : 12, base = H - s * (m ? 3.4 : 3.9), x0 = p + d, L = W - 2 * p - 2 * d, a = io(sp(t, 2.9, 3.8)), b = io(sp(t, 5.4, 6.3)), pos = [0, 0.25, 0.5, mix(0.75, 0.5, a), 1],
       on = [1, 1 - soft(sp(t, 2.6, 3.2)), 1 - soft(sp(t, 2.7, 3.3)), 1 - soft(sp(t, 5.1, 5.7)), 1], G = grad(c, x0, 0, x0 + L, 0, o.dark ? [[0, '#ff8a3d'], [0.5, '#ff4d86'], [1, '#b46bff']] : [[0, '#f2560f'], [0.5, '#e8135f'], [1, '#8a2be8']]);
     c.fillStyle = o.ink;
     c.globalAlpha = 0.2;
@@ -526,13 +526,13 @@
   var still = function () { return calm.matches || /[?&]static\b/.test(location.search); };
   var io2 = new IntersectionObserver(function (es) {
     es.forEach(function (e) {
-      var f = F.find(function (f) { return f.el === e.target; }), big = e.intersectionRect.height > innerHeight * 0.5;
+      var f = F.find(function (f) { return f.el === e.target; }), big = e.intersectionRect.height > innerHeight * 0.26;
       f.seen = e.isIntersecting;
       if (still()) f.t = f.len;
-      else if (!f.scrub && (e.intersectionRatio > 0.55 || big) && !f.done) f.on = true;
+      else if (!f.scrub && (e.intersectionRatio > 0.45 || big) && !f.done) f.on = true;
     });
     wake();
-  }, { threshold: [0, 0.2, 0.4, 0.56, 0.75] });
+  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75] });
   if (F.some(function (f) { return f.scrub; })) addEventListener('scroll', function () { if (F.some(function (f) { return f.scrub && f.seen; })) wake(); }, { passive: true });
   var ro = new ResizeObserver(function (es) { es.forEach(function (e) { size(F.find(function (f) { return f.el === e.target; })); }); wake(); });
   function start() { F.forEach(function (f) { size(f); io2.observe(f.el); ro.observe(f.el); }); }

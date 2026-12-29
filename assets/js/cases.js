@@ -26,7 +26,7 @@
     };
     var tick = function () {
       raf = 0;
-      var r = kit.getBoundingClientRect(), to = Math.max(-0.3, Math.min(1, -r.top / (r.height - innerHeight)));
+      var r = kit.getBoundingClientRect(), h = parseFloat(kit.style.getPropertyValue('--hd')) || 0, to = Math.max(-0.3, Math.min(1, (-r.top - h * 0.7) / (r.height - innerHeight - h * 0.7)));
       if (now === null) now = to;
       now += (to - now) * 0.14;
       if (Math.abs(to - now) < 0.0005) now = to;

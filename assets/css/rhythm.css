@@ -1,0 +1,254 @@
+/* One rhythm for all eight project pages. Loaded after each page's own styles, before contrast.css.
+   Room above and below a section comes from --sec, and the length of a scene from its number of steps. */
+.km { --sec: clamp(72px, 11svh, 136px); }
+@media (max-width: 767px) { .km { --sec: 60px; } }
+
+/* ---------- room between sections ---------- */
+.km :is(.levels, .photos, .fan, .cinema, .voices:not(.voices--one), .kinds) { padding-block: var(--sec); }
+.km .desk:has(.desk__g) { padding-block: var(--sec); }
+.km .cinema--full { padding-block: var(--sec) 0; }
+.km .fig:not(.fig--pin, .vivid) { padding-block: var(--sec); }
+.km .credits { padding-block: calc(var(--sec) * 1.4); }
+.km .like { min-height: 0; padding-block: calc(var(--sec) * 1.4); }
+.km .results.vivid { padding-bottom: calc(var(--sec) + 12px); }
+.km .results.vivid:not(.has-art) { padding-top: calc(var(--sec) + 12px); }
+@media (max-width: 767px) and (orientation: portrait) {
+  .km .cinema { padding-inline: var(--pad); }
+  .km .cinema--full { padding-inline: 0; padding-bottom: var(--sec); }
+  .km .ask { min-height: 0; padding-block: 72px var(--sec); }
+  .km .brief { padding-block: 72px 20px; }
+  .km .night { padding-block: 84px 92px; }
+  .km .visit { padding-block: var(--sec); }
+}
+
+/* ---------- how long a scene holds: about two thirds of a screen a step ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .km .stmt { height: 165svh; }
+  .js .km .stage:not(.ins) { height: calc(var(--n, 3) * 64svh + 135svh); }
+  .js .km .stage.ins, .js .km .stage[data-with] { height: calc(var(--n, 3) * 64svh + 100svh); }
+  .js .km .reframe { height: 195svh; }
+  .js .km .path { height: 280svh; }
+  .js .km .journey { height: calc(var(--n, 4) * 64svh + 100svh); }
+  .js .km .float { height: 190svh; }
+  .js.early-on .km .room { height: 470svh; }
+  .js.early-on .km .room--shop { height: 560svh; }
+  .js .km .fold { height: 350svh; }
+  .js .km .desk:has(.et-pin) { height: 240svh; }
+  .js .km .whole { height: 280svh; }
+  .js .km .sizes { height: 270svh; }
+  .js .km .carry { height: 225svh; margin-top: -14svh; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
+  .js .km .kit { height: 205svh; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 721px), (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 541px) {
+  .js .km .fig--pin { height: 185svh; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 541px) {
+  .js .km .visit { height: 290svh; }
+}
+
+/* ---------- one size and one left edge for the same kind of title ---------- */
+@media (max-width: 767px) and (orientation: portrait) {
+  .km :is(.voices, .visit, .kit, .kinds, .desk, .sizes, .float, .ins) .t2.t2 { font-size: min(var(--display-2), 6.1svh); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
+  .km .ins .t2.t2 { font-size: min(var(--display-2), 5.3svh); }
+  .km .ins .pin { justify-content: safe center; }
+  .km .fold__w { translate: calc(var(--fold-one, 0) * -50px) 0; }
+}
+.km .reframe .now.now { font-size: min(8.6vw, 18svh, 200px); line-height: .96; letter-spacing: -.035em; }
+@media (max-width: 767px), (orientation: portrait) { .km .reframe .now.now { font-size: min(var(--display-1), 14.4vw); } }
+
+/* ---------- phones: every scene's title stands at the same height, and its screen in the middle of what is left ---------- */
+@media (max-width: 767px) and (orientation: portrait) {
+  .km .stage--win:not(.ins) .pin { justify-content: flex-start; }
+  .km .stage--win:not(.ins) .devs { flex: 1 1 auto; height: auto; min-height: calc((100vw - 16px) * .7112); }
+}
+
+/* one caption leaves before the next arrives */
+.km .caps p { transition: opacity .16s, transform .5s var(--e); }
+.km .caps p.on { transition: opacity .34s .15s, transform .7s .12s var(--e); }
+
+/* ---------- wide windows: a chart sits whole between the top row and the bottom bar, on every page ---------- */
+@media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
+  .km .fig:not(.fig--pin) { display: flex; flex-direction: column; height: 100svh; min-height: 600px; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 18px) 0 118px; }
+  .km .fig:not(.fig--pin) .fig__h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+  .km .fig:not(.fig--pin) > .fig__c { flex: 1; height: auto; min-height: 0; margin-top: clamp(20px, 4.4svh, 56px); }
+  .km .fig.vivid:not(.fig--pin) { margin-block: 5svh; }
+  .km .fig .fig__n { margin-top: 14px; }
+  .km .credits .t3 { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); max-width: 15em; }
+  .km .brief .t2 { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
+}
+
+/* what testing asked for: a short list, not a screen of its own */
+.km #changed.ask { min-height: 0; padding-block: var(--sec); }
+@media (min-width: 1100px) and (min-height: 541px) { .km .turn--item { --s: min(40vw, 70svh); } }
+
+/* ---------- phones: what you press stands above the bottom bar ---------- */
+@media (max-width: 767px) and (orientation: portrait) {
+  .km .why { padding: 76px var(--pad) var(--sec); }
+  .try--say .vx { --v0: clamp(300px, 100svh - 332px, 600px); --vh: var(--v0); transition: height .9s cubic-bezier(.22, 1, .36, 1); }
+  .try--say.is-posted .vx { --vh: min(max(100svh - 200px, 520px), 700px); }
+  .try--say .vx__who { height: calc(var(--v0) * .8); }
+  /* the eight turning points: one height for the words, and the picture in the middle of what is left */
+  .km .reframe .pin { justify-content: flex-start; gap: 8px; padding: 84px var(--pad) 86px; }
+  .km .reframe .pin > :is(.turn, .turn--ph) { margin: auto; }
+  .km .reframe .lead { margin-top: 8px; }
+  .km .tm li { height: clamp(36px, 4.9svh, 60px); }
+  .km :is(.turn, .turn .dev--phone) { --ph: min(42svh, 100svh - 474px); }
+  .km .turn--ph .dev--phone { --ph: min(50svh, 100svh - 424px); }
+  .km .turn--item { --s: min(74vw, 37svh, 100svh - 490px); }
+  .km .stage--win.ins .devs { height: min((100vw - 16px) * .7112, 100svh - 545px); }
+  .cinema--devices .cinema__f { margin-inline: calc(6px - var(--pad)); }
+}
+
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .km .stage--win.ins .devs { height: min((100vw - 16px) * .7112, 100svh - 472px); }
+  .km .reframe .lab { display: none; }
+  .km .reframe .pin { padding-top: 78px; gap: 4px; }
+  .km .reframe .lead { font-size: 15px; line-height: 1.42; }
+  .km .tm li { height: 32px; }
+  .km :is(.turn, .turn .dev--phone) { --ph: min(42svh, 100svh - 404px); }
+  .km .turn--ph .dev--phone { --ph: min(50svh, 100svh - 372px); }
+  .km .turn--item { --s: min(74vw, 100svh - 420px); }
+}
+
+/* ---------- tablets held upright, and phones held sideways ---------- */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .lv > div { flex-direction: column; gap: 2px; }
+}
+@media (min-width: 768px) and (orientation: portrait) {
+  .km .fig:not(.fig--pin) > .fig__c { height: clamp(360px, 46svh, 700px); }
+  .km .fan__r { display: grid; grid-template-columns: repeat(2, max-content); justify-content: space-evenly; gap: 52px 24px; }
+  .km .fan__r figure { --ph0: min(60svh, 38vw * 2.12); width: calc(var(--ph0) * .4716); margin: 0; }
+  .km .fan__r .dev--phone { --ph: var(--ph0); }
+  .km .fan__r figcaption { text-align: center; }
+  .km .kit__t { flex-direction: column; --gp: 28px; --u: min(calc((100vw - 2 * var(--pad)) / 1100), calc((100svh - 430px) / 1660)); }
+  .km .kit__t > :nth-child(2), .kp span { display: none; }
+  .kit .pin { gap: 36px; padding-top: 96px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .km .turn--ph { right: 8vw; translate: 0 -50%; }
+  .km :is(.desk, .sizes) .et-pin { padding-top: 58px; }
+  .km .turn--ph .dev--phone { --ph: 68svh; }
+}
+@media (min-width: 768px) and (max-width: 1199px) and (orientation: landscape) and (min-height: 541px) {
+  .km .stage--phone:not(.ins) .stage__h .t2 { font-size: 5.7vw; }
+}
+
+/* ---------- phones: the words scroll by, then the screen holds alone, as large as the room between the two bars ----------
+   study.js adds .holds and measures --hd, how much of the scene scrolls by before it holds. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .km .holds > :is(.pin, .et-pin) { top: calc(var(--hd, 0px) * -1); height: calc(100svh + var(--hd, 0px)); min-height: 0; padding-bottom: 84px; justify-content: flex-start; box-sizing: border-box; }
+  .js .km .stage.stage.holds { --beat: 64svh; height: calc(var(--n, 3) * var(--beat) + 100svh + var(--hd, 0px)); }
+  .js .km .stage.stage.holds:has(.dev + .dev) { --beat: 80svh; }
+  .js .km .reframe.holds { height: calc(168svh + var(--hd, 0px)); }
+  .km .stage.holds .steps { margin-top: 0; }
+  .km .stage.stage.holds .devs { flex: 1 1 0; height: auto; min-height: 0; margin: 0 calc(8px - var(--pad)); }
+  /* two phones share one place and take turns */
+  .km .stage--phone.holds .devs { display: grid; place-items: center; }
+  .km .stage.stage.holds .dev--phone.dev--phone { grid-area: 1 / 1; margin: 0; --ph: min(100cqh, 92cqw * 2.12); }
+  .km .stage.stage.holds .dev--phone.dev--droid { --ph: min(100cqh, 92cqw * 1.94); }
+  /* a wide screen in a tall window */
+  .km .stage--win.holds .dev--win { width: 100%; height: min(100cqh, 128cqw); aspect-ratio: auto; }
+  .km .stage--win.holds .la:not(.roll) { inset: 0 auto auto 0; width: auto; height: 100%; max-width: none; transform-origin: 0 0 !important; will-change: transform; }
+  .km .stage--win.holds .roll { width: 156%; max-width: none; }
+  /* the numbered lists become steps, like the tabs of the other scenes */
+  .km .ins.holds .nums { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px !important; margin-top: 18px; padding-bottom: 68px; }
+  .km .ins.holds .nums li { position: static; }
+  .km .ins.holds .nums button.button, .km .ins.holds .nums button { position: static; display: block; width: 100%; min-height: 0; padding: 0; }
+  .km .ins.holds .nums button::after { content: none; }
+  .km .ins.holds .nums b { position: relative; width: 100%; padding: 0 0 6px 2px; box-sizing: border-box; font-size: 22px; line-height: 1; }
+  .km .ins.holds .nums b::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, var(--c1), var(--c2)) 0 / calc(var(--f, 0) * 100%) 100% no-repeat, var(--line); }
+  .km .ins.holds .nums span { position: absolute; left: 0; right: 0; top: 38px; display: block; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .km .ins.holds .nums .on span { opacity: 1; }
+  .km .ins.holds .nums em { display: block; max-width: none; margin-top: 1px; overflow: visible; }
+  /* turning points */
+  .km .reframe.holds .now { opacity: var(--j, 0); transform: translateY(calc((1 - var(--j, 0)) * 26px)); }
+  .js .km .reframe.holds .lead { --l: clamp(0, var(--j, 0) * 1.8 - .5, 1); opacity: var(--l); translate: 0 calc((1 - var(--l)) * 18px); }
+  .km .reframe.holds .pin > :is(.turn, .turn--ph) { margin: auto; }
+  .km .reframe.holds :is(.turn, .turn .dev--phone) { --ph: min(100svh - 168px, 84vw * 2.12); --h: min(100svh - 168px, 84vw * 2.02); }
+  .km .reframe.holds .turn--ig { --ph: min(120svh - 200px, 108vw * 2.12); }
+  .km .reframe.holds .turn--item { --s: min(84vw, 98svh - 168px); }
+  /* Instagram's four apps */
+  .km .fan.holds .fan__r { position: sticky; top: 0; height: 100svh; margin: 0; padding: 0; box-sizing: border-box; display: block; }
+  .km .fan.holds { padding-bottom: 0; }
+  .km .fan.holds::after { content: ""; display: block; height: 210svh; }
+  .km .fan.holds figure { position: absolute; inset: 0; width: auto; margin: 0; padding: 0; display: block; transform: none; opacity: 1; }
+  .km .fan.holds .dev--phone { --ph: min(100svh - 206px, 84vw * 2.12); position: absolute; left: 50%; top: 120px; margin: 0 0 0 calc(var(--ph) * -.2358); }
+  .km .fan.holds figcaption { position: absolute; left: calc(var(--i) * (100% + 8px) / 4); top: 80px; width: calc((100% - 24px) / 4); margin: 0; padding: 0 0 7px; text-align: left; font: 500 14px/1.2 var(--font-sans); letter-spacing: -.02em; color: var(--mut); transition: color .4s; }
+  .km .fan.holds figure.on figcaption { color: var(--ink); }
+  .km .fan.holds figcaption::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(var(--ink), var(--ink)) 0 / calc(var(--f, 0) * 100%) 100% no-repeat, var(--line); }
+  /* Nike's journey: the camera crosses each picture */
+  .js .km .journey.holds { height: calc(var(--n, 4) * 72svh + 100svh + var(--hd, 0px)); }
+  .km .journey.holds .trk article { min-width: 0; width: 100%; }
+  .km .journey.holds .trk article > img { width: auto; height: auto; aspect-ratio: 1640 / 1228; max-width: none; align-self: flex-start; margin: 0 0 0 calc(var(--pad) * -1); object-fit: fill; }
+  .km .journey.holds .route { height: 34px; margin-top: 4px; }
+  .km .journey.holds .route.route span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  /* the parts every tile is made from */
+  .js .km .kit.holds { height: calc(200svh + var(--hd, 0px)); }
+  .km .kit.holds .pin { gap: 22px; padding-top: 76px; }
+  .km .kit.holds .kit__t { flex: 1 1 0; min-height: 0; --gp: 18px; --u: min(calc((100vw - 2 * var(--pad)) / 1100), calc((100svh - 180px - var(--gp)) / 1600)); }
+  /* Etsy's desk and phone */
+  .js .km .desk.holds { height: calc(230svh + var(--hd, 0px)); }
+  .km .desk.holds .et-pin { gap: 12px; }
+  .km .desk.holds .dev--phone { --ph: min(100cqh, 88cqw * 2.12); }
+  /* these stand beside their words: as wide as the page allows */
+  .km .turn--tab { width: min(86vw, 58svh); }
+  .km .turn--tv { width: min(94vw, 62svh); }
+}
+@media (max-width: 767px) {
+  .hp .dev--phone { --ph: min(47svh, 82vw * 2.12); }
+  .hp__l ol { gap: 5px; } .hp__r, .hp__u { min-height: 42px; }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  /* Etsy's menu: the same rows, with words large enough to read */
+  .fold__menu { width: var(--mw, calc(280 * var(--u))); font-size: calc(20 * var(--u)); }
+  .mr > .ic:first-child { width: calc(21 * var(--u)); height: calc(21 * var(--u)); }
+  .mr__l { translate: calc((1 - var(--new, 0)) * -36 * var(--u)) 0; }
+  .mr b { width: calc(25 * var(--u)); height: calc(25 * var(--u)); font-size: calc(13 * var(--u)); }
+  .mr .car { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+}
+@media (max-width: 767px) and (max-height: 720px) and (orientation: portrait) {
+  .km .fold__n { font-size: 92px; } .km .fold__w { font-size: 34px; translate: calc(var(--fold-one, 0) * -40px) 0; }
+  .fold__caps { margin-top: 10px; } .km .fold__caps p { font-size: 15px; line-height: 1.32; }
+}
+/* ---------- phones held sideways: screens use the height under the top blur, and beside the bar ---------- */
+@media (max-height: 540px) and (orientation: landscape) {
+  .km .stage.stage .pin { padding-block: 52px 10px; }
+  .km .stage.stage .stage__t { padding: 6px 0 64px; min-width: 0; }
+  .km .stage--win.stage .devs { height: calc(100svh - 136px); align-self: start; margin: 0 calc(44px - var(--pad)) 0 0; }
+  .km .stage.shares .devs { display: grid; place-content: start end; height: calc(100svh - 62px); align-self: start; margin-right: calc(70px - var(--pad)); }
+  .km .stage.stage.shares .dev--phone.dev--phone { grid-area: 1 / 1; margin: 0; --ph: max(100svh - 136px, min(100svh - 62px, (50vw - var(--half)) * 2.12)); --half: 192px; }
+  .km .stage.stage.shares .dev--phone.dev--droid { --ph: max(100svh - 136px, min(100svh - 62px, (50vw - var(--half)) * 1.94)); }
+}
+@media (max-width: 767px) and (max-height: 540px) and (orientation: landscape) {
+  .km .photos__r { height: auto; }
+  .km .kit__t { flex-direction: row; --gp: 16px; --u: calc(52vw / 2710); }
+  .km .reframe .pin { justify-content: center; padding-block: 56px 70px; }
+  .km .reframe .now.now { font-size: 46px; }
+  .km .reframe .lead { max-width: 45vw; font-size: 14px; line-height: 1.4; }
+  .km :is(.turn, .turn--item, .turn--tab, .turn--tv) { position: absolute; top: 50%; right: 5vw; margin: 0; translate: 0 -50%; }
+  .km :is(.turn--ph, .turn--nk) { right: 13vw; }
+  .km .turn--duo { right: 13vw; }
+  .p-spotify .km .reframe .now.now { font-size: 34px; } .p-spotify .km .reframe .was { font-size: 20px; } .p-spotify .km .reframe :is(.now, .was) { max-width: 36vw; }
+  .km .turn--item { --s: 60svh; } .km .turn--tab { width: 40vw; } .km .turn--tv { width: 44vw; }
+}
+@media (max-height: 365px) and (orientation: landscape) { .km .reframe .lab { display: none; } .km .turn--item { --s: 56svh; } .tm li { height: 29px; } .p-spotify .km .reframe .now.now { font-size: 36px; } .p-spotify .km .reframe .was { font-size: 20px; max-width: none; } .p-spotify .km .reframe .lead { font-size: 13px; } .km .stage .lab { display: none; } .km .stage.stage .stage__t { padding: 0 0 62px; } .km .stage.stage .stage__h > * + * { margin-top: 4px; } }
+@media (min-width: 768px) and (max-height: 540px) and (orientation: landscape) {
+  .km .stage--win.stage .pin { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .km .stage.stage.shares .dev--phone.dev--phone { --half: 262px; }
+}
+/* ---------- phones that ask for less motion: nothing holds, so each screen takes the room it needs ---------- */
+@media (max-width: 767px) and (orientation: portrait) and (prefers-reduced-motion: reduce) {
+  .js .km :is(.stage.stage, .reframe, .desk, .kit) { height: auto; }
+  .km :is(.stage, .reframe, .desk, .kit) > :is(.pin, .et-pin) { position: static; height: auto; min-height: 0; padding-block: 64px; }
+  .km .stage--phone.stage .devs, .km .desk__d { height: auto; container-type: normal; }
+  .km .stage--win.stage.stage .devs { flex: none; height: calc((100vw - 16px) * .7112); min-height: 0; }
+  .km .reframe .turn.turn { margin-top: 24px; }
+  .km .stage--phone.stage .dev--phone.dev--phone { --ph: calc((50vw - 18px) * 2.12); margin: 0; }
+  .km .stage--phone.stage .dev--phone.dev--droid { --ph: calc((50vw - 18px) * 1.94); }
+  .km .stage--phone.stage .dev--phone:only-child { --ph: calc(68vw * 2.12); }
+  .km .desk .dev--phone { --ph: calc(70vw * 2.12); }
+  .km .reframe :is(.turn--ph, .turn--duo, .turn--nk, .turn--ig, .turn .dev--phone) { --ph: calc(68vw * 2.12); --h: calc(68vw * 2.02); }
+  .km .kit__t { --u: calc((100vw - 2 * var(--pad)) / 1100); }
+}
