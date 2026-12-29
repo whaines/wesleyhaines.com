@@ -1,0 +1,55 @@
+/* Duolingo and Instagram: the turning point shows the work, moving with the scroll (--m, set by study.js) */
+.reframe .pin { isolation: isolate; }
+.reframe:has(.turn) { overflow-x: clip; }
+@media (min-width: 768px) { .km .reframe .lead { max-width: 23em; } }
+.js .km .reframe .lead { opacity: clamp(0, var(--m, 0) * 2.4 - 1.4, 1); translate: 0 calc((1 - clamp(0, var(--m, 0) * 2.4 - 1.4, 1)) * 24px); transition: none; }
+.turn { flex: none; position: absolute; z-index: -1; right: calc(var(--pad) + 5vw); top: 50%; translate: 0 -50%; pointer-events: none; }
+.turn .dev--phone { --ph: min(74svh, 27vw * 2.12, 900px); }
+
+/* Duolingo: a tip that hands over the answer slides away; the next lesson is answered first, then Duo offers why */
+.turn--duo { --a: clamp(0, var(--m, 0) * 2.3 - .1, 1); --b: clamp(0, var(--m, 0) * 2.9 - 1.6, 1); }
+.turn--duo .scr { background: #fff; }
+.les { position: absolute; inset: 0; width: 100%; height: 100%; }
+.les--a { transform: translateX(calc(var(--a) * -102%)); }
+.les--b { transform: translateX(calc((1 - var(--a)) * 102%)); clip-path: inset(0 0 29.9% 0); }
+.les--up { clip-path: inset(70.1% 0 0 0); transform: translateY(calc((1 - var(--b)) * 30%)); }
+.les__ring { --r: clamp(0, var(--m, 0) * 5 - 4, 1); position: absolute; left: 3.2%; right: 3.8%; top: 81.5%; height: 7%; border-radius: calc(var(--ph) * .017); box-shadow: 0 0 0 calc(var(--ph) * .004) #1cc7d6, 0 0 calc(var(--ph) * .05) rgb(28 199 214 / .75); opacity: var(--r); scale: calc(1.12 - .12 * var(--r)); }
+
+/* Instagram: the display goes dark and the phone leaves; what the glasses made stays and comes forward */
+.turn--ig { --off: clamp(0, var(--m, 0) * 3.2 - .1, 1); --go: clamp(0, var(--m, 0) * 2.6 - .7, 1); --f: clamp(0, var(--m, 0) * 1.7 - .55, 1); --u: calc(var(--ph) * (9.3 / 19.72 - .025) / 700); --ph: min(74svh, 27vw * 2.12, 900px); }
+.turn--ig .dev--phone { opacity: calc(1 - var(--go)); transform: scale(calc(1 - .07 * var(--go))); }
+.turn--ig .scr img { display: block; width: 100%; height: 100%; }
+.turn--ig .scr::before { content: ""; position: absolute; inset: 0; z-index: 2; background: #000; opacity: var(--off); }
+.turn--ig .scr b { position: absolute; left: 14.4%; width: 65%; top: 20.6%; height: 42.6%; background: #fff; } .turn--ig .scr b + b { left: 28%; width: 71%; top: 74%; height: 11%; }
+.made { position: absolute; inset: calc(var(--ph) * .0125); }
+.made figure { position: absolute; margin: 0; transform-origin: 0 0; }
+.made__p { left: calc(105 * var(--u)); top: calc(358 * var(--u)); width: calc(447 * var(--u)); transform: translate(calc(var(--f) * -185 * var(--u)), calc(var(--f) * -166 * var(--u))) scale(calc(1 + .5 * var(--f))); }
+.made__p img { display: block; width: 100%; height: auto; border-radius: calc(22 * var(--u)); box-shadow: 0 calc(40 * var(--u)) calc(70 * var(--u)) calc(-24 * var(--u)) rgb(40 10 40 / calc(var(--f) * .55)); }
+.made__v { left: calc(203 * var(--u)); top: calc(1141 * var(--u)); width: calc(480 * var(--u)); transform: translate(calc(var(--f) * -160 * var(--u)), calc(var(--f) * 4 * var(--u))) scale(calc(1 + .5 * var(--f))); }
+.made__v div { display: flex; align-items: center; height: calc(122 * var(--u)); border-radius: calc(38 * var(--u)); background: #0094f6; color: #fff; box-shadow: 0 calc(30 * var(--u)) calc(60 * var(--u)) calc(-20 * var(--u)) rgb(0 90 200 / calc(var(--f) * .6)); }
+.made__v s { flex: none; box-sizing: border-box; width: calc(21 * var(--u)); height: calc(27 * var(--u)); margin-left: calc(34 * var(--u)); border: solid rgb(255 255 255 / .75); border-width: 0 calc(8 * var(--u)); }
+.made__v span { display: flex; align-items: center; justify-content: space-between; width: calc(285 * var(--u)); height: calc(84 * var(--u)); margin-left: calc(34 * var(--u)); }
+.made__v i { width: calc(5.4 * var(--u)); height: calc(var(--b) * 1%); border-radius: 9px; background: #fff; opacity: clamp(.55, 13.5 - var(--n) + var(--f) * 14, 1); }
+.made__v u { margin-left: calc(32 * var(--u)); text-decoration: none; font: 400 calc(21 * var(--u))/1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.made figcaption { position: absolute; white-space: nowrap; font: 400 max(calc(21.5 * var(--u)), 8px)/1 var(--font-sans); color: color-mix(in srgb, currentColor 72%, transparent); opacity: clamp(0, var(--f) * 3 - 2, 1); }
+.made__p figcaption { left: calc(2 * var(--u)); bottom: calc(100% + 18 * var(--u)); } .made__v figcaption { right: calc(22 * var(--u)); top: calc(100% + 13 * var(--u)); }
+
+@media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
+  .km .reframe .now { font-size: min(8.6vw, 18svh, 200px); line-height: .96; letter-spacing: -.03em; max-width: 5.2em; }
+  .km .reframe .was { font-size: min(4.2vw, 8svh, 88px); line-height: 1.02; }
+}
+@media (max-width: 767px), (min-height: 541px) and (orientation: portrait) {
+  .reframe .pin { padding-top: 84px; gap: 8px; justify-content: flex-start; }
+  .km .reframe .lead { font-size: var(--body); line-height: var(--body-lh); }
+  .turn { position: relative; right: auto; top: auto; translate: none; margin: 26px auto 0; }
+  .turn, .turn .dev--phone { --ph: 42svh; }
+}
+@media (min-width: 768px) and (min-height: 541px) and (orientation: portrait) { .turn, .turn .dev--phone { --ph: 52svh; } }
+@media (max-width: 767px) and (max-height: 720px) {
+  .reframe .pin { padding-top: 78px; gap: 4px; } .reframe .lab { display: none; }
+  .km .reframe .lead { font-size: 15px; line-height: 1.42; }
+  .turn { margin-top: 14px; } .turn, .turn .dev--phone { --ph: 39svh; }
+}
+@media (max-width: 340px) and (max-height: 720px) { .km .reframe .lead { font-size: 14px; } .turn, .turn .dev--phone { --ph: 38svh; } }
+@media (max-width: 767px) { .km .reframe .now { font-size: min(var(--display-1), 14.4vw); } }
+@media (max-height: 540px) and (orientation: landscape) { .turn { right: 11vw; top: 54%; } .turn, .turn .dev--phone { --ph: 74svh; } .km .reframe .now { font-size: 50px; line-height: 1; } .km .reframe .lead { max-width: 40vw; font-size: 14px; line-height: 1.4; } }
