@@ -371,7 +371,106 @@
     c.fill();
   }
 
-  var ALL = { past: [past, 5.6], thousand: [thousand, 6.8], gap: [gap, 5.8], ranks: [ranks, 6], flow: [flow, 7], months: [monthly, 7], lanes: [lanes, 5.6], tape: [tape, 7], fan: [fan, 4.8] };
+  /* Instagram: one capture opens into six parts of the app */
+  function six(c, W, H, t, o) {
+    var m = o.m, p = o.p, U = H / 6, gap = U * 0.16, T = ['Stories', 'Reels', 'Live', 'Chat', 'Calls', 'Notes'], C = ['#ff8a3d', '#ff5a4e', '#ff3b78', '#e553b8', '#b862ea', '#8b72ff'], sl = m ? 5 : 11, cy = H / 2, xa = W * 0.12, xb = W * (m ? 0.62 : 0.56), edge = io(sp(t, 0.2, 3.2)), mx = (xa + xb) / 2, stem = o.dark ? '#ffffff' : INK;
+    T.forEach(function (l, i) {
+      var y0 = cy + (i - 3) * sl, y1 = i * U + gap / 2, h = U - gap, X = mix(-4, W + 4, cl(edge * 1.5 - Math.abs(i - 2.5) * 0.1)), lx = mix(-0.3, 1.4, sp(t, 2.6 + i * 0.12, 5.2 + i * 0.12)) * W, a = out(sp(t, 2.1 + i * 0.12, 3 + i * 0.12)), nb = Math.min(h * 0.72, m ? 32 : 76);
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, X, H);
+      c.clip();
+      c.beginPath();
+      c.moveTo(0, y0);
+      c.lineTo(xa, y0);
+      c.bezierCurveTo(mx, y0, mx, y1, xb, y1);
+      c.lineTo(W, y1);
+      c.lineTo(W, y1 + h);
+      c.lineTo(xb, y1 + h);
+      c.bezierCurveTo(mx, y1 + h, mx, y0 + sl + 0.4, xa, y0 + sl + 0.4);
+      c.lineTo(0, y0 + sl + 0.4);
+      c.closePath();
+      c.fillStyle = grad(c, 0, 0, W, 0, [[0, stem], [0.13, stem], [0.5, C[i]], [1, C[i]]]);
+      c.fill();
+      c.clip();
+      c.fillStyle = grad(c, lx - W * 0.16, 0, lx + W * 0.16, 0, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]);
+      c.fillRect(0, 0, W, H);
+      c.restore();
+      txt(c, l, W - p, y1 + h / 2 + nb * 0.29 + (1 - a) * 12, nb, { c: INK, al: 'right', a: a });
+    });
+    c.fillStyle = stem; // no hairlines where they are still one
+    c.fillRect(0, cy - 3 * sl, Math.min(xa * 0.96, Math.max(0, mix(-4, W + 4, edge))), 6 * sl);
+  }
+
+  /* Instagram: three ways to share, one step at a time, together */
+  function beats(c, W, H, t, o) {
+    var m = o.m, p = o.p, s = o.s, row = H / 3, u = Math.max(0, t - 0.5) / 1.05, g = m ? 6 : 12, w = (W - 2 * p - g * 4) / 5, h = Math.min(row * 0.62, m ? 78 : 170);
+    [[2, 'Share from glasses'], [3, 'Glasses as a third camera'], [5, 'Before']].forEach(function (r, j) {
+      var y = row * (j + 1) - h, a = out(sp(t, j * 0.1, 0.9 + j * 0.1)), done = out(cl((u - r[0]) * 2.4)), nb = Math.min(h * 0.98, m ? 56 : 150), last = r[0] === 5;
+      txt(c, r[1], p, y - s * 0.85, s, { sans: 1, c: INK, a: a });
+      for (var i = 0; i < r[0]; i++) {
+        var x = p + i * (w + g), k = io(cl(u - i));
+        c.globalAlpha = 0.16 * a;
+        c.fillStyle = INK;
+        rr(c, x, y, w, h, h * 0.26);
+        c.fill();
+        c.globalAlpha = 1;
+        if (!k) continue;
+        c.save();
+        c.clip();
+        c.fillStyle = j ? INK : '#fff';
+        c.fillRect(x, y, w * k, h);
+        c.restore();
+      }
+      txt(c, r[0], last ? W - p - w * 0.18 : p + r[0] * (w + g) + (m ? 4 : 12), y + h * 0.5 + nb * 0.31, nb, { c: last ? '#fff' : INK, a: done, al: last ? 'right' : 'left' });
+    });
+  }
+
+  /* Instagram: five steps, then three, then one leap */
+  function leap(c, W, H, t, o) {
+    var m = o.m, p = o.p, s = o.s, d = m ? 7 : 12, base = H - s * 3.4, x0 = p + d, L = W - 2 * p - 2 * d, a = io(sp(t, 2.9, 3.8)), b = io(sp(t, 5.4, 6.3)), pos = [0, 0.25, 0.5, mix(0.75, 0.5, a), 1],
+      on = [1, 1 - soft(sp(t, 2.6, 3.2)), 1 - soft(sp(t, 2.7, 3.3)), 1 - soft(sp(t, 5.1, 5.7)), 1], G = grad(c, x0, 0, x0 + L, 0, o.dark ? [[0, '#ff8a3d'], [0.5, '#ff4d86'], [1, '#b46bff']] : [[0, '#f2560f'], [0.5, '#e8135f'], [1, '#8a2be8']]);
+    c.fillStyle = o.ink;
+    c.globalAlpha = 0.2;
+    c.fillRect(x0, base, L * out(sp(t, 0, 1)), 1);
+    c.globalAlpha = 1;
+    function hops(P, t0, t1, fade) {
+      if (t < t0 || fade <= 0) return;
+      var n = P.length - 1, u = sp(t, t0, t1) * n;
+      c.globalAlpha = fade;
+      c.strokeStyle = c.fillStyle = G;
+      c.lineWidth = m ? 2.5 : 4;
+      c.lineCap = 'round';
+      for (var i = 0; i < n; i++) {
+        var k = soft(cl(u - i)), a0 = x0 + P[i] * L, a1 = x0 + P[i + 1] * L, h = Math.min(base - d - 2, (a1 - a0) * (m ? 1.1 : 0.62));
+        if (k <= 0) break;
+        c.beginPath();
+        c.moveTo(a0, base);
+        for (var q = 1; q <= 48; q++) { var z = (q / 48) * k; c.lineTo(mix(a0, a1, z), base - 4 * h * z * (1 - z)); }
+        c.stroke();
+        if (k < 1 || i === n - 1) { c.beginPath(); c.arc(mix(a0, a1, k), base - 4 * h * k * (1 - k), d, 0, 7); c.fill(); }
+      }
+      c.globalAlpha = 1;
+    }
+    hops([0, 0.25, 0.5, 0.75, 1], 0.4, 2.5, 1 - soft(sp(t, 2.7, 3.3)));
+    hops([0, 0.5, 1], 3.8, 5, 1 - soft(sp(t, 5.2, 5.8)));
+    hops([0, 1], 6.3, 7.6, 1);
+    [['Capture'], ['Import to the', 'glasses app'], ['Import to', 'Instagram'], ['Create'], ['Share']].forEach(function (l, i) {
+      var e = on[i] * out(sp(t, i * 0.09, 0.8 + i * 0.09)), x = x0 + pos[i] * L, y = base + (1 - on[i]) * 26;
+      c.globalAlpha = e;
+      c.fillStyle = o.ink;
+      c.beginPath();
+      c.arc(x, y, m ? 3.5 : 5, 0, 7);
+      c.fill();
+      c.globalAlpha = 1;
+      if (m && (i === 1 || i === 2)) return; // no room for these two on a phone: the words above the chart say five
+      l.forEach(function (w, j) { txt(c, w, i ? (i === 4 ? W - p : x) : p, y + s * 2 + j * s * 1.35, s, { sans: 1, c: o.ink, a: e * (m && i === 3 ? a : 1), al: i ? (i === 4 ? 'right' : 'center') : 'left' }); });
+    });
+  }
+
+  var ALL = { past: [past, 5.6], thousand: [thousand, 6.8], gap: [gap, 5.8], ranks: [ranks, 6], flow: [flow, 7], months: [monthly, 7], lanes: [lanes, 5.6], tape: [tape, 7], fan: [fan, 4.8], six: [six, 5.8], beats: [beats, 6.4], leap: [leap, 7.7] },
+    KIT = { INK: INK, cl: cl, mix: mix, sp: sp, out: out, io: io, soft: soft, txt: txt, rr: rr, grad: grad };
+  for (var more in window.figs || {}) ALL[more] = window.figs[more]; // a page can bring its own
   var F = [].map.call(document.querySelectorAll('[data-fig]'), function (el) {
     var a = ALL[el.dataset.fig], cv = document.createElement('canvas');
     cv.setAttribute('aria-hidden', 'true');
@@ -403,7 +502,7 @@
     f.c.setTransform(f.r, 0, 0, f.r, 0, 0);
     f.c.clearRect(0, 0, f.W, f.H);
     f.c.globalAlpha = 1;
-    f.draw(f.c, f.W, f.H, f.t, f.o);
+    f.draw(f.c, f.W, f.H, f.t, f.o, KIT);
   }
   function loop(n) {
     var dt = Math.min(0.05, was ? (n - was) / 1000 : 0), go = false;
