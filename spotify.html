@@ -75,7 +75,9 @@
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/inquiry.css">
 <link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/why.css">
 <link rel="stylesheet" href="assets/css/figs.css">
+<link rel="stylesheet" href="assets/css/try.css">
 <link rel="stylesheet" href="assets/css/contrast.css">
 <link rel="expect" href="#ready" blocking="render">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
@@ -142,6 +144,13 @@
     <div class="pin"><div class="lab rv"><span class="lab__logos" aria-hidden="true"><img style="width:64px;height:64px" class="collab__logo" src="assets/icons/shape-e149dc.svg" alt="" width="64" height="64"><span class="collab__x"><img class="" src="assets/icons/rectangle-b4e578.svg" alt="" width="24" height="24"></span><img style="width:56px;height:64px" class="collab__logo for-light" src="assets/icons/vector-3a66fa.svg" alt="" width="56" height="64"><img style="width:56px;height:64px" class="collab__logo for-dark" src="assets/icons/vector-13ef04.svg" alt="" width="56" height="64" aria-hidden="true"></span><span class="lab__t">Opportunity</span></div><p class="t2 was"><span>A better terminal for engineers</span></p>
     <h2 class="t1 tint now">A platform for everyone</h2><p class="lead rv">The brief was a faster terminal. That still left the whole burden on engineers, so I reframed it: when anyone can run a test, there are more ideas, and more people to catch mistakes.</p></div></section>
 
+  <section class="why try try--merge" id="try" data-s="why" data-try="merge" aria-labelledby="try-t">
+    <div class="why__say">
+    <h2 class="t2" id="try-t">Your turn.</h2>
+    <div class="why__now"><p class="on" data-k="start">Your change is ready to go to everyone’s Home. Try to merge it.</p><p data-k="stop">The tool stopped you. Four changes, and you haven’t looked at them yet. Open the first.</p><p data-k="open">Every change is asked about, one at a time. Approve it if it belongs on Home.</p><p data-k="next">One down. The next one opens by itself.</p><p data-k="reject">Turn one down, and this can’t merge. That’s how a bad change stays out. Approve it when it’s right.</p><p data-k="ready">All four seen and approved. Now merge.</p><p data-k="done">Merged. Nothing reached Home without someone seeing it first.</p></div>
+    <div class="why__end"><strong>−42%</strong><p>fewer merge conflicts and errors</p></div>
+    <p class="sr-only" data-live aria-live="polite"></p></div>
+    <div class="dev dev--win cfg"><div class="scr"><div class="cfgw" role="group" aria-label="Home Config, to use"><header><div><small>Merging</small><h3>Merging Config to Production Home</h3></div><p class="cfgw__go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="5.5" r="2"/><circle cx="8" cy="18.5" r="2"/><circle cx="16" cy="8.5" r="2"/><path d="M8 7.5v9M16 10.5c0 4-8 2.5-8 6"/></svg><span><i></i><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 5h4v2.5h2.5V5h3v2.5H16V5h4v5.5L18 12v7h-4v-4h-4v4H6v-7l-2-1.5z"/></svg></p></header><p class="cfgw__stop" role="status"></p><div class="cfgw__c"><small>Existing config</small><ol><li class="add"><button type="button" data-do="line" data-i="0" aria-label="Change 1 of 4, line 2: added"><span>2</span><code><b>"serviceName"</b>:<em>"home-content-catalog"</em>,</code><u aria-hidden="true"></u></button></li><li><span>3</span><code><b>"request"</b>:"{}",</code></li><li class="cut"><button type="button" data-do="line" data-i="1" aria-label="Change 2 of 4, line 4: removed"><span>4</span><code><s></s><b>"response"</b>:<i>"{...}"</i>,</code><u aria-hidden="true"></u></button></li><li><span>5</span><code><b>"method"</b>:<em>"spotify.homeplatform.ContentCatalog/List"</em>,</code></li><li><span>6</span><code><b>"statusCode"</b>:<em>"OK"</em>,</code></li><li><span>7</span><code><b>"homeConfig"</b>:{</code></li><li class="cut"><button type="button" data-do="line" data-i="2" aria-label="Change 3 of 4, line 8: removed"><span>8</span><code><s></s><b>"name"</b>:<em>"default"</em>,</code><u aria-hidden="true"></u></button></li><li><span>9</span><code><s></s><b>"rawConfig"</b>:<i>"{...}"</i>,</code></li><li><span>12</span><code><b>"contextMetadata"</b>:{</code></li><li class="add"><button type="button" data-do="line" data-i="3" aria-label="Change 4 of 4, line 13: added"><span>13</span><code><s></s><b>"userId"</b>:"1090073d1dab4385bf33fb6c6985582e",</code><u aria-hidden="true"></u></button></li></ol><div class="cfgw__ask" role="dialog" aria-label="Approve changes?" inert><small></small><h4>Approve Changes?</h4><p>Would you like to approve this change to Production Home?</p><button type="button" data-do="yes">Approve change</button><button type="button" data-do="no">Reject change</button></div></div><footer><button type="button" data-do="cancel">Cancel</button><button type="button" class="cfgw__m" data-do="merge">Finish &amp; Merge</button></footer></div></div></div></section>
   <section class="cinema cinema--devices" id="s4" data-s="cinema">
     <div class="cinema__t">
     <h2 class="t2 rv">One Home, on every screen</h2><p class="lead rv">Each variant has to hold up everywhere, from laptops and phones to tablets, watches and audio.</p></div>
@@ -271,6 +280,7 @@
   <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
 </footer>
 <script defer src="assets/js/study.js"></script>
+<script defer src="assets/js/try.js"></script>
 <script defer src="assets/js/figs.js"></script>
 <script defer src="assets/js/quotes.js"></script>
 <script defer src="assets/js/inquiry.js"></script>
