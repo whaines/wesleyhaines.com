@@ -227,8 +227,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--neutral-paper); }
 /* The pages without a color of their own stand on a paper between Home's and the case studies', so nothing jumps to white or black on the way */
-[data-theme="light"]:has(> body:is(.case--me, .case--cv, .case--together, .notfound, .inq-page)) { --neutral-paper: #f8f7fa; }
-[data-theme="dark"]:has(> body:is(.case--me, .case--cv, .case--together, .notfound, .inq-page)) { --neutral-paper: #09080c; }
+[data-theme="light"]:has(> body:is(.case--me, .case--cv, .case--together, .case--packet, .notfound, .inq-page)) { --neutral-paper: #f8f7fa; }
+[data-theme="dark"]:has(> body:is(.case--me, .case--cv, .case--together, .case--packet, .notfound, .inq-page)) { --neutral-paper: #09080c; }
 body {
   margin: 0;
   background: var(--neutral-paper);

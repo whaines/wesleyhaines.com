@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7fa" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09080c" media="(prefers-color-scheme: dark)">
+<title>The packet — Wesley Haines - Product Designer</title>
+<meta name="description" content="Everything legal will ask for, in five short documents: an overview, a statement of work, an NDA, security and accessibility. From Wesley Haines, a product designer in New York.">
+<meta property="og:title" content="The packet — Wesley Haines - Product Designer">
+<meta property="og:description" content="Everything legal will ask for, in five short documents: an overview, a statement of work, an NDA, security and accessibility. From Wesley Haines, a product designer in New York.">
+<meta property="og:image" content="https://wesleyhaines.com/assets/img/share-packet.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Everything legal will ask for. Five short documents from Wesley Haines.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png" sizes="48x48">
+<link rel="icon" href="assets/icons/wes-memoji-b1b0f7.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = sessionStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+    // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
+    // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    try {
+      if (document.documentElement.classList.contains('m-first') && !localStorage.getItem('visited')) document.documentElement.classList.add('first-visit');
+    } catch (e) {}
+    // Page-to-page continuity: pair the opened gallery card with the case study's color and first mockup.
+    var root = document.documentElement;
+    var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
+    var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com'; };
+    var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
+    // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
+    var hp = page(location.href);
+    if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
+    // The opening plays on every refresh of Home and every fresh arrival. Moving around inside the site never replays it.
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
+    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);
+    if ((hp === '' || hp === 'wesleyhaines.com') && play && !/[?&]static/.test(location.search)) {
+      // it opens onto the top of the page: undo the browser's jump to where the last look ended, until the opening lifts
+      var top = function () { if (root.classList.contains('arrived')) removeEventListener('scroll', top); else if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
+      addEventListener('scroll', top, { passive: true }); addEventListener('load', top);
+      root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
+    addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      window.turning = e.viewTransition; turning.ready.catch(function () {}); turning.finished.finally(function () { window.turning = null; }).catch(function () {});   // site.js hands presses on while it lasts
+      root.classList.add('moved');   // the page before is still fading: this one's entrance starts under it, not after it
+      e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
+      if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
+      var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
+      ss('vtTo', null); ss('vtFrom', null);
+      if (to && to === here) { root.classList.add('vt-pair'); }
+      else if (from && isGallery(here)) {
+        var card = document.querySelector('.gcard[href="' + from + '"]');
+        if (card) card.classList.add('vt-active');
+      }
+      var done = function () {
+        root.classList.remove('vt-pair');
+        document.querySelectorAll('.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
+      };
+      e.viewTransition.finished.then(done, done);   // a skipped transition rejects; tidy up either way, quietly
+    });
+    addEventListener('pageswap', function (e) {
+      if (!e.viewTransition || !e.activation || !root.classList.contains('m-vt')) return;
+      var here = page(location.href), dest = page(e.activation.entry.url);
+      if (!isGallery(here) && isGallery(dest)) { root.classList.add('vt-pair'); ss('vtFrom', here); }
+    });
+  })();
+</script>
+<link rel="preload" href="assets/fonts/Inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/inquiry.css">
+<link rel="stylesheet" href="assets/css/packet.css">
+<link rel="expect" href="#ready" blocking="render">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-SE8W22F70B');
+</script>
+<script defer src="assets/js/sunmoon.js" onerror="document.documentElement.classList.remove('js')"></script><script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="case case--packet" style="--brand: var(--ink-duolingo); --brand-ink: var(--ink-duolingo); --tint: var(--brand-readme-a16)">
+<div class="clear" data-over-inquiry aria-hidden="true"><i></i></div>
+<div class="vt-wash" aria-hidden="true"></div>
+<div class="edge" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<nav class="topnav sitenav" aria-label="Site">
+  <div class="sitenav__start">
+    <a class="sitenav__back" href="working-together" aria-label="Back to Working together"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
+    
+  </div>
+  <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><span class="navart navart--work" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy</span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram <small class="cs-tag">Case study</small></span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo <small class="cs-tag">Case study</small></span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify <small class="cs-tag">Case study</small></span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike <small class="cs-tag">Case study</small></span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="me" aria-current="true"><span>About</span><span class="navart navart--about" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a><a class="pill nav-inq" href="inquiry" data-inquiry aria-label="Start an inquiry"><span>Inquiry</span><span class="navart navart--inquiry" aria-hidden="true"><svg viewBox="0 0 34 34" width="34" height="34"><path class="navart__back" d="M23.5 1.5c5 0 9 3.4 9 7.7 0 2.2-1 4.1-2.700 5.500l.6 3.300-3.500-1.500c-1 .3-2.200.5-3.400.5-5 0-9-3.500-9-7.800s4-7.700 9-7.700Z"/><path class="navart__front" d="M14 9.500c7 0 12.500 4.700 12.500 10.700S21 31 14 31c-1.500 0-3-.2-4.300-.6L4.300 32.700l.9-5C2.900 25.800 1.500 23.200 1.500 20.200 1.500 14.200 7 9.500 14 9.500Z"/><circle cx="8.300" cy="20.300" r="2.200"/><circle cx="14" cy="20.300" r="2.200"/><circle cx="19.700" cy="20.300" r="2.200"/></svg></span><i class="nav-inq__dot" aria-hidden="true"></i></a></div>
+  <div class="sitenav__end"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
+</nav>
+<main class="page">
+  <div class="sky" aria-hidden="true"><i></i><i></i></div>
+  <div class="stack">
+    <header class="pk"><div class="pk__say"><h1 class="pk__title">Everything legal will ask&nbsp;for.</h1><p class="pk__lead">Five short documents, written in plain English. Send them on before anyone has to chase&nbsp;you.</p><div class="pk__go"><a href="assets/wesley-haines-packet.pdf" download>Save as PDF</a><button type="button" data-copy>Copy the link</button></div></div>
+    <nav class="fan" aria-label="The five documents"><a class="sheet q-gold" href="#overview" style="--d:0.00s;--fx:60%"><i class="seal" aria-hidden="true"></i><strong>Overview</strong><small>12+ years</small><small>Etsy, Instagram, Duolingo, Spotify, Nike</small><small>Three programs</small><u></u><u></u><u></u><em aria-hidden="true">Wesley Haines</em></a><a class="sheet q-purple" href="#statement" style="--d:0.09s;--fx:0%"><i class="seal" aria-hidden="true"></i><strong>Statement of work</strong><small>Find the bet</small><small>4 to 6 weeks</small><small>Ends in a decision</small><u></u><u></u><u></u><em aria-hidden="true">Wesley Haines</em></a><a class="sheet q-pink" href="#nda" style="--d:0.18s;--fx:-60%"><i class="seal" aria-hidden="true"></i><strong>NDA</strong><small>Your document</small><small>Work stays private</small><small>Until you say so</small><u></u><u></u><u></u><em aria-hidden="true">Wesley Haines</em></a><a class="sheet q-blue" href="#security" style="--d:0.27s;--fx:40%"><i class="seal" aria-hidden="true"></i><strong>Security</strong><small>Least access</small><small>Your systems first</small><small>Approved tools only</small><u></u><u></u><u></u><em aria-hidden="true">Wesley Haines</em></a><a class="sheet q-green" href="#accessibility" style="--d:0.36s;--fx:-40%"><i class="seal" aria-hidden="true"></i><strong>Accessibility</strong><small>WCAG 2.2 AA</small><small>Keyboard</small><small>Screen reader</small><u></u><u></u><u></u><em aria-hidden="true">Wesley Haines</em></a></nav></header>
+<i id="ready" hidden></i>
+    <div class="pdocs">
+      <i class="pdoc__at" id="overview"></i>
+      <article class="pdoc q-gold" aria-labelledby="overview-t"><div class="pdoc__head"><h2 id="overview-t">Overview</h2><p class="pdoc__sum">Who I am and what you get, on one page.</p></div><dl><div><dt>Who you get</dt><dd>Wesley Haines, a product designer in New York. 12+ years. The person you meet is the person who designs it.</dd></div><div><dt>Teams I’ve led</dt><dd>About seven designers at Duolingo, and about eight at Etsy.</dd></div><div><dt>Where I fit</dt><dd>Inside your team: your engineers, product people and researchers, plus me. I use your Figma, your repo and your chat.</dd></div><div><dt>What it did</dt><dd><ul class="pdoc__nums"><li><b>+6.2%</b>moved from Super to Max at Duolingo. The goal was 5%.</li><li><b>−42%</b>merge conflicts and errors at Spotify. The goal was 20%.</li><li><b>+15%</b>new races joined from Nike Run Club.</li></ul></dd></div><div><dt>Three programs</dt><dd><ul><li><span>Find the bet</span><span>4 to 6 weeks</span></li><li><span>Launch it</span><span>4 to 6 months</span></li><li><span>Stay</span><span>12 months, part time</span></li></ul></dd></div><div><dt>If I’m away</dt><dd>The files live in your tools, so your team can always pick them up. Time off goes on the calendar before we sign.</dd></div></dl><p class="pdoc__sign"><em>Wesley Haines</em><span>1 of 5</span></p><i class="seal" aria-hidden="true"></i></article>
+      <i class="pdoc__at" id="statement"></i>
+      <article class="pdoc q-purple" aria-labelledby="statement-t"><div class="pdoc__head"><h2 id="statement-t">Statement of work</h2><p class="pdoc__sum">What’s included, when it ends, and what you decide. This one is for Find the bet, the smallest program.</p></div><dl><div><dt>Between</dt><dd><span class="pdoc__line" role="img" aria-label="left blank"></span> and Wesley Haines</dd></div><div><dt>How long</dt><dd>4 to 6 weeks, from <span class="pdoc__line" style="width:7em" role="img" aria-label="left blank"></span></dd></div><div><dt>What I do</dt><dd>I talk to your customers and your team, sketch two directions, and let people try both.</dd></div><div><dt>What you keep</dt><dd>The findings, the sketches, a working prototype and one clear direction.</dd></div><div><dt>From you</dt><dd>People to talk to, what you already know, and one person who can decide.</dd></div><div><dt>How it ends</dt><dd>In a decision: go, or stop. Nothing carries on by itself. There’s a notice period for stopping in between.</dd></div><div><dt>Who owns it</dt><dd>You do. Everything made for you is yours once it’s paid for, source files and code included.</dd></div></dl><p class="pdoc__sign"><em>Wesley Haines</em><span>2 of 5</span></p><i class="seal" aria-hidden="true"></i></article>
+      <i class="pdoc__at" id="nda"></i>
+      <article class="pdoc pdoc--few q-pink" aria-labelledby="nda-t"><div class="pdoc__head"><h2 id="nda-t">NDA</h2><p class="pdoc__sum">Yours, signed before the first real conversation.</p></div><dl><div><dt>First</dt><dd>Send me the one your legal team already uses.</dd></div><div><dt>Then</dt><dd>I read it and sign it, before we talk about anything real.</dd></div><div><dt>What stays private</dt><dd>Your work. I won’t show it publicly until you say so in writing.</dd></div><div><dt>Where it lives</dt><dd>In your tools, not on my laptop.</dd></div></dl><p class="pdoc__sign"><em>Wesley Haines</em><span>3 of 5</span></p><i class="seal" aria-hidden="true"></i></article>
+      <i class="pdoc__at" id="security"></i>
+      <article class="pdoc pdoc--few q-blue" aria-labelledby="security-t"><div class="pdoc__head"><h2 id="security-t">Security</h2><p class="pdoc__sum">Access, data, and where AI is used.</p></div><dl><div><dt>Your data</dt><dd>It stays in your systems wherever possible.</dd></div><div><dt>What I can open</dt><dd>I ask for the least access that does the job, and you switch it off the day we finish.</dd></div><div><dt>Who can open it</dt><dd>One person: me.</dd></div><div><dt>The files</dt><dd>They live in your tools, not on my laptop.</dd></div><div><dt>AI</dt><dd>Yes, and I’ll tell you where. On your work I use only the tools you’ve approved.</dd></div></dl><p class="pdoc__sign"><em>Wesley Haines</em><span>4 of 5</span></p><i class="seal" aria-hidden="true"></i></article>
+      <i class="pdoc__at" id="accessibility"></i>
+      <article class="pdoc pdoc--few q-green" aria-labelledby="accessibility-t"><div class="pdoc__head"><h2 id="accessibility-t">Accessibility</h2><p class="pdoc__sum">The standard I design to, and how it’s checked.</p></div><dl><div><dt>The standard</dt><dd>WCAG 2.2 AA. It’s where I start.</dd></div><div><dt>How it’s checked</dt><dd>By keyboard and by screen reader, not only by a plugin.</dd></div><div><dt>See for yourself</dt><dd>This site. Move through it with a keyboard, or ask your device for less motion and watch it settle.</dd></div></dl><p class="pdoc__sign"><em>Wesley Haines</em><span>5 of 5</span></p><i class="seal" aria-hidden="true"></i></article>
+    </div>
+    <section class="pk__end"><h2>Something missing?</h2><p>Tell me what your legal team needs, and I’ll answer it in writing.</p><a class="like__go" href="inquiry?hello" data-inquiry="hello">Ask me</a></section>
+  </div>
+</main>
+<footer class="sitefoot">
+  <div class="sitefoot__head"><h2>Selected work</h2><a class="sitefoot__go" href="inquiry" data-inquiry>Start an inquiry <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <nav class="index" aria-label="Projects" data-index><ul role="list"><li><a href="etsy" data-index-row style="--c:var(--brand-etsy-solid)"><span class="index__name">Etsy</span><span class="index__field">Productivity</span><span class="index__role">Sr. Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="instagram" data-index-row style="--c:var(--brand-instagram-solid)"><span class="index__name">Instagram <small class="cs-tag">Case study</small></span><span class="index__field">Extended Reality</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="duolingo" data-index-row style="--c:var(--brand-duolingo-solid)"><span class="index__name">Duolingo <small class="cs-tag">Case study</small></span><span class="index__field">Learning</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="spotify" data-index-row style="--c:var(--brand-spotify-solid)"><span class="index__name">Spotify <small class="cs-tag">Case study</small></span><span class="index__field">Music</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="nike" data-index-row style="--c:var(--brand-nike-solid)"><span class="index__name">Nike <small class="cs-tag">Case study</small></span><span class="index__field">Sports</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="capitalone" data-index-row style="--c:var(--brand-capital-one-solid)"><span class="index__name">Capital One</span><span class="index__field">Banking</span><span class="index__role">Senior Designer</span><span class="index__city">McLean, VA</span></a></li><li><a href="google" data-index-row style="--c:var(--brand-google-solid)"><span class="index__name">Google</span><span class="index__field">Shopping</span><span class="index__role">Designer</span><span class="index__city">Mountain View, CA</span></a></li><li><a href="playstation" data-index-row style="--c:var(--brand-playstation-solid)"><span class="index__name">PlayStation</span><span class="index__field">Gaming</span><span class="index__role">Designer</span><span class="index__city">San Francisco, CA</span></a></li></ul><div class="index__art" aria-hidden="true"><span class="index__plate" style="--tint:var(--brand-etsy-a24)"><img data-src="assets/img/etsy-card-ec46f3-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-instagram-a24)"><img data-src="assets/img/instagram-card-593650-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-duolingo-a24)"><img data-src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-spotify-a24);--zoom:1.35"><img data-src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-nike-a24)"><img data-src="assets/img/nike-card-ea07a4-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-capital-one-a24)"><img data-src="assets/img/capitalone-card-fe28b8-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-google-a24)"><img data-src="assets/img/google-card-2b71ca-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-playstation-a24)"><img data-src="assets/img/playstation-card-10b65d-card-sm.webp" alt="" decoding="async"></span></div></nav>
+  <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
+</footer>
+<script defer src="assets/js/inquiry.js"></script>
+<script defer src="assets/js/cursor.js"></script>
+<script defer src="assets/js/packet.js"></script>
+</body>
+</html>

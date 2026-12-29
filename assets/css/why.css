@@ -1,0 +1,100 @@
+/* wesleyhaines.com: "Your turn", on the Duolingo page. Explain My Answer, to use: the visitor answers, asks Duo why, and answers again.
+   The screen is drawn in units of its own width (cqw), so it is the same screen at every size. why.js runs it. */
+@font-face { font-family: Nunito; font-weight: 800; font-display: swap; src: url(../fonts/Nunito-800-latin.woff2) format("woff2"); }
+.km .why { display: grid; align-items: center; gap: clamp(28px, 5svh, 56px); min-height: 100svh; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 24px) var(--pad) 130px; }
+.why__say { display: grid; gap: clamp(14px, 2.4svh, 26px); justify-items: start; }
+.km .why .t2 { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
+.why__now { display: grid; max-width: 25em; }
+.km .why__now p { grid-area: 1 / 1; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: var(--mut); text-wrap: pretty; opacity: 0; translate: 0 8px; visibility: hidden; transition: opacity .3s, translate .6s var(--e), visibility 0s .3s; }
+.km .why__now p.on { opacity: 1; translate: none; visibility: visible; transition-delay: .12s, .12s, 0s; }
+.why__end { display: flex; align-items: center; gap: 16px; opacity: 0; translate: 0 14px; transition: opacity .6s .5s, translate .9s .5s var(--e); }
+.why.is-done .why__end { opacity: 1; translate: none; }
+.why__end strong { font: italic 400 var(--display-3)/1 var(--serif); letter-spacing: var(--display-3-ls); font-variant-numeric: lining-nums; }
+.km .why__end p { max-width: 11em; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
+.why .dev--phone { --ph: min(max(100svh - 232px, 600px), 88vw * 2.12); justify-self: center; }
+.why__made { font: 500 var(--caption)/var(--caption-lh) var(--font-sans) !important; letter-spacing: var(--caption-ls); color: var(--mut); }
+@media (min-width: 768px) {
+  .km .why { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .why .dev--phone { --ph: min(100svh - 176px, 42vw * 2.12, 940px); }
+}
+/* phones: what is happening stays in view above the exercise, like the seller's morning on Etsy's page */
+@media (max-width: 767px) {
+  .km .why { justify-items: center; gap: 16px; min-height: 0; padding: 90px var(--pad) 60px; }
+  .why__say { display: contents; }
+  .km .why .t2 { justify-self: start; }
+  .why__now { position: sticky; top: calc(66px + var(--sat)); z-index: 6; box-sizing: border-box; width: 100%; max-width: none; min-height: 66px; align-items: center; padding: 11px 16px; border-radius: 22px; background: color-mix(in srgb, var(--base) 86%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(0 40 0 / .45); }
+  .km .why .why__now p { font-size: 15px; line-height: 1.35; color: var(--ink); }
+  .why__end { order: 2; margin-top: 8px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .km .why { padding-block: 64px 100px; align-items: start; }
+  .why .dev--phone { --ph: 620px; }
+  .why__say { position: sticky; top: 64px; gap: 10px; }
+  .km .why .t2 { font-size: 38px; line-height: 1; }
+}
+
+/* the screen */
+.lsn { position: absolute; inset: 0; container-type: inline-size; overflow: clip; background: #fff; color: #3c3c3c; font-family: Nunito, ui-rounded, system-ui, sans-serif; font-weight: 800; -webkit-user-select: none; user-select: none; }
+.lsn * { box-sizing: border-box; }
+.km .lsn :is(h3, p) { margin: 0; font: inherit; letter-spacing: 0; color: inherit; }
+.lsn__in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 16cqw 4.6cqw 6cqw; }
+.lsn__top { display: flex; align-items: center; gap: 4cqw; }
+.lsn__top svg { width: 5.4cqw; height: 5.4cqw; color: #afafaf; }
+.lsn__bar { flex: 1; height: 4.4cqw; border-radius: 9cqw; background: #e5e5e5; }
+.lsn__bar i { display: block; position: relative; width: 28%; height: 100%; border-radius: inherit; background: #58cc02; transition: width .9s var(--e); }
+.lsn__bar i::after { content: ""; position: absolute; inset: 24% 2.6cqw auto; height: 24%; border-radius: 9cqw; background: rgb(255 255 255 / .32); }
+.is-right .lsn__bar i { width: 62%; }
+.km .lsn h3 { margin-top: 6.4cqw; font-size: 6.2cqw; line-height: 1.2; }
+.lsn__who { display: flex; align-items: flex-end; margin-top: 6cqw; border-bottom: 2px solid #e5e5e5; }
+.lsn__who img { flex: none; width: 27cqw; height: auto; transform-origin: 50% 100%; }
+.is-wrong .lsn__who img { animation: lsn-no .5s; }
+.is-right .lsn__who img { animation: lsn-yes .7s; }
+.km .lsn__say { position: relative; flex: 1; margin: 0 0 6cqw 5cqw; padding: 3.4cqw 3.4cqw 3.8cqw; border: 2px solid #e5e5e5; border-radius: 4cqw; font-size: 5.1cqw; line-height: 1; }
+.lsn__say::before { content: ""; position: absolute; left: -2cqw; bottom: 9cqw; width: 3.4cqw; height: 3.4cqw; background: #fff; border: solid #e5e5e5; border-width: 0 0 2px 2px; rotate: 45deg; }
+.lsn__say span { display: flex; align-items: center; gap: 1.6cqw; min-height: max(15.4cqw, 50px); white-space: nowrap; }
+.lsn__slot { display: grid; place-items: center; min-width: max(17cqw, 52px); height: max(15.4cqw, 50px); border-bottom: 2px solid #e5e5e5; }
+.km .lsn .lsn__mean { margin-top: 4.4cqw; font-size: 4.4cqw; line-height: 1.35; color: #6f6f6f; }
+.lsn__bank { display: flex; justify-content: center; gap: 3cqw; margin: auto 0; }
+.lsn__bank span { display: grid; min-width: max(17cqw, 52px); height: max(14cqw, 46px); border-radius: 3.6cqw; background: #e5e5e5; }
+.km .lsn__tile { display: grid; place-items: center; min-width: max(17cqw, 52px); height: max(14cqw, 46px); padding: 0 3.6cqw 0.6cqw; border: 2px solid #e5e5e5; border-bottom-width: 1.2cqw; border-radius: 3.6cqw; background: #fff; color: #4b4b4b; font: inherit; font-size: 5.2cqw; line-height: 1; cursor: inherit; touch-action: manipulation; }
+.lsn__tile:active { translate: 0 .6cqw; }
+.is-checked .lsn__tile { pointer-events: none; }
+.is-wrong .lsn__tile { border-color: #ffb2b2; background: #ffdfe0; color: #ea2b2b; }
+.is-right .lsn__tile { border-color: #a5ed6e; background: #d7ffb8; color: #3f8f00; }
+.km .lsn__btn { display: grid; place-items: center; width: 100%; min-height: max(14cqw, 46px); padding: 0 4cqw; border: 0; border-bottom: 1.2cqw solid #46a302; border-radius: 4cqw; background: #58cc02; color: #fff; font: inherit; font-size: 4.4cqw; line-height: 1.1; letter-spacing: .04em; text-transform: uppercase; cursor: inherit; touch-action: manipulation; transition: background-color .3s, border-color .3s, color .3s; }
+.lsn__btn:active { translate: 0 .4cqw; }
+.km .lsn__btn:disabled { background: #e5e5e5; border-color: #e5e5e5; color: #a3a3a3; }
+.km .lsn button:focus-visible { outline: 3px solid #1899d6; outline-offset: 2px; border-radius: 4cqw; }
+/* what came of it, and Duo's answer, both come up from the bottom */
+.lsn__up { position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 3cqw; padding: 5cqw 4.6cqw 7cqw; background: #ffdfe0; color: #c81e1e; translate: 0 103%; visibility: hidden; transition: translate .55s cubic-bezier(.3, 1.15, .4, 1), visibility 0s .55s; }
+.lsn__up.on { translate: none; visibility: visible; transition-delay: 0s; }
+.is-right .lsn__up--res { background: #d7ffb8; color: #357a00; }
+.km .lsn__up h4 { margin: 0; font: inherit; font-size: 5.8cqw; line-height: 1.2; }
+.km .lsn .lsn__up--res p { font-size: 5cqw; line-height: 1.35; }
+.lsn__up--res u { text-underline-offset: .2em; text-decoration-thickness: 2px; }
+.km .lsn__why { position: relative; overflow: hidden; border: 2px solid transparent; border-bottom-width: 1.2cqw; color: #127a72; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(97deg, #3f8fd8, #26d9b6 60%, #38c8ee) border-box; }
+.lsn__why::before { content: ""; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 20%, #cdf5f3 20% 30%, transparent 30% 34%, #cdf5f3 34% 50%, transparent 50%); translate: -100% 0; animation: lsn-shine 3.4s .5s infinite; }
+.lsn__why span { position: relative; }
+.is-wrong .lsn__go { background: #ff4b4b; border-color: #d33131; }
+.lsn__up.is-nudged .lsn__why { animation: lsn-nudge .6s; }
+.lsn__up--duo { inset: 0; grid-template-rows: auto minmax(0, 1fr) auto; gap: 4cqw; padding: 17cqw 4.6cqw 7cqw; background: #101f22; color: #f1f7fb; }
+.lsn__up--duo header { display: flex; align-items: center; gap: 3cqw; }
+.lsn__up--duo header img { width: 14cqw; height: auto; }
+.lsn__chat { display: grid; align-content: start; gap: 3cqw; }
+.km .lsn .lsn__chat p { justify-self: start; max-width: 76cqw; padding: 3.2cqw 4cqw; border-radius: 4.4cqw; border-top-left-radius: 1.2cqw; background: #1f3338; font-size: 4.7cqw; line-height: 1.4; transform-origin: 0 0; animation: lsn-in .5s var(--e); }
+.lsn__chat p:not(:first-child) { border-top-left-radius: 4.4cqw; }
+.lsn__chat b { color: #5ef0dc; font: inherit; }
+.km .lsn .lsn__chat .lsn__rule { justify-self: stretch; display: grid; grid-template-columns: 1fr auto; gap: 2.6cqw 4cqw; max-width: none; margin-top: 2cqw; padding: 4.4cqw; border-radius: 4.4cqw; background: none; box-shadow: inset 0 0 0 2px #2b454b; font-size: 5.2cqw; line-height: 1.1; }
+.lsn__dots { display: flex; gap: 1.4cqw; justify-self: start; padding: 4.2cqw 4.4cqw; border-radius: 4.4cqw; background: #1f3338; }
+.lsn__dots i { width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: #5ef0dc; animation: lsn-dot 1s infinite; }
+.lsn__dots i:nth-child(2) { animation-delay: .14s; } .lsn__dots i:nth-child(3) { animation-delay: .28s; }
+.lsn__up--duo .lsn__btn { opacity: 0; visibility: hidden; transition: opacity .4s; }
+.lsn__up--duo.is-said .lsn__btn { opacity: 1; visibility: visible; }
+@keyframes lsn-in { from { opacity: 0; scale: .92; translate: 0 2cqw; } }
+@keyframes lsn-dot { 0%, 60%, 100% { translate: 0; opacity: .5; } 30% { translate: 0 -1.2cqw; opacity: 1; } }
+@keyframes lsn-no { 20%, 60% { translate: -1.2cqw 0; } 40%, 80% { translate: 1.2cqw 0; } }
+@keyframes lsn-yes { 30% { scale: 1.04 .94; } 55% { scale: .97 1.05; translate: 0 -2cqw; } 80% { scale: 1.02 .98; } }
+@keyframes lsn-shine { 0%, 45% { translate: -100% 0; } 80%, 100% { translate: 100% 0; } }
+@keyframes lsn-nudge { 25%, 75% { scale: 1.04; } 50% { scale: .98; } }
+@media (prefers-reduced-motion: reduce) { .why :is(*, *::before) { animation: none !important; transition: none !important; } }
+html:not(.js) .why { display: none !important; }
