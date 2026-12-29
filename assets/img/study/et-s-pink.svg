@@ -1,0 +1,15 @@
+<svg width="48.1451" height="48.1451" viewBox="0 0 48.1451 48.1451" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Shape">
+<g id="Asset">
+<use xlink:href="#stroke0_0_1405" fill="#F7D5DA"/>
+<mask id="stroke1_0_1405" maskUnits="userSpaceOnUse" x="-0.92743" y="-0.92743" width="50" height="50" fill="black">
+<rect fill="white" x="-0.92743" y="-0.92743" width="50" height="50"/>
+<use xlink:href="#stroke0_0_1405"/>
+</mask>
+<path d="M24.0741 46.0726L6.77453 41.3706L2.07257 24.071L6.77453 6.77453L24.0741 2.07257L41.3706 6.77453L46.0726 24.071L41.3706 41.3706L24.0741 46.0726Z" stroke-width="4" stroke="#FAF8F5" mask="url(#stroke1_0_1405)"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_1405" d="M24.0741 46.0726L6.77453 41.3706L2.07257 24.071L6.77453 6.77453L24.0741 2.07257L41.3706 6.77453L46.0726 24.071L41.3706 41.3706L24.0741 46.0726Z"/>
+</defs>
+</svg>

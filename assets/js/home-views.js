@@ -31,6 +31,7 @@
   var D = [
     {
       k: 'etsy',
+      study: 1, // it has a full case study
       v: 'sell',
       n: 'Etsy',
       c: 'Productivity',
@@ -40,7 +41,7 @@
     },
     {
       k: 'instagram',
-      study: 1, // it has a full case study
+      study: 1,
       v: 'share',
       n: 'Instagram',
       c: 'Extended Reality',
