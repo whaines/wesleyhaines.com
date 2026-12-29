@@ -560,7 +560,7 @@
     f.c.globalAlpha = 1;
     f.draw(f.c, f.W, f.H, f.t, f.o, KIT);
   }
-  // it starts just before it holds, is drawn a little before it lets go, and rests
+  // it starts as its title settles, so nobody scrolls past an empty chart, is drawn a little before it lets go, and rests
   function loop(n) {
     var dt = Math.min(0.05, was ? (n - was) / 1000 : 0.016), go = false, H = innerHeight;
     was = n;
@@ -568,7 +568,7 @@
       if (!f.seen) return;
       if (still() || !f.pin) f.t = f.len;
       else {
-        var b = f.hold.getBoundingClientRect(), y = -b.top - f.hd, run = b.height - f.pin.offsetHeight, from = H * (f.put ? 0 : 0.18), to = f.len * cl((y + from) / (run + from - H * 0.24)), g = -b.top;
+        var b = f.hold.getBoundingClientRect(), y = -b.top - f.hd, run = b.height - f.pin.offsetHeight, from = H * (f.put ? 0.06 : 0.42), to = f.len * cl((y + from) / (run + from - H * 0.24)), g = -b.top;
         f.t = Math.abs(to - f.t) < 0.004 ? to : f.t + (to - f.t) * (1 - Math.exp(-dt * 9));
         if (f.t !== to) go = true;
         if (f.hd && g !== f.g) {

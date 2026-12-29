@@ -30,6 +30,9 @@
   .js .km .fig--pin > .pin { --bot: 118px; position: sticky; top: calc(var(--hd, 0px) * -1); height: calc(100svh + var(--hd, 0px)); padding: calc(var(--row-y) + var(--row-b) + 18px) 0 var(--bot); }
   .js .km .fig--pin .results__b { margin-block: auto; }
   .js .km .fig--pin > .pin > * { flex-shrink: 0; }
+  /* once it lets go, the room kept for the bar is given back */
+  .js .km .fig.fig--pin:not(.vivid) { margin-bottom: -44px; }
+  .js .km .results .fig--pin { margin-bottom: -56px; }
   .js .km .fig--pin > .pin > .fig__c { flex: 1 1 0; height: auto; min-height: 0; }
   .js .km .fig--pin .results__b { padding-top: 18px; }
   .js .km .fig--pin .big .t0 { font-size: min(var(--numeral), 23svh); }

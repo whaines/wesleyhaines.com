@@ -216,9 +216,10 @@
     s.pin = e.querySelector('.pin');
     s.fade = s.big ? $((s.with ? '.stage__h h2,' : '') + '.stage__h .lead,.stage__h .shipped,.stage__c', e) : [];
     s.cam = $('[data-cam]', e).map(function (g) {
-      var c = g.dataset.cam.split(',');
+      var c = g.dataset.cam.split(','),
+        n = g.dataset.near && g.dataset.near.split(','); // on a phone held upright, how close it ends and on what
       g.style.transformOrigin = c[1] + '% ' + c[2] + '%';
-      return { el: g, z: +c[0] - 1, x: c[1] / 100, y: c[2] / 100, i: $('.la', g.parentNode).indexOf(g) };
+      return { el: g, z: +c[0] - 1, x: c[1] / 100, y: c[2] / 100, i: $('.la', g.parentNode).indexOf(g), near: n };
     });
     s.fp = $('.fg', e).map(function (g) {
       var ph = g.querySelector('.fp--photo'),
@@ -339,10 +340,11 @@
           return x.el === im;
         })[0],
         a = W / 2 / w,
-        cx = c && c.x + (0.5 - c.x) / (c.z + 1), // the middle of what the same camera shows on a wide window
-        cy = c && c.y + (0.5 - c.y) / (c.z + 1),
+        near = c && c.near,
+        cx = near ? near[1] / 100 : c && c.x + (0.5 - c.x) / (c.z + 1), // the middle of what the same camera shows on a wide window
+        cy = near ? near[2] / 100 : c && c.y + (0.5 - c.y) / (c.z + 1),
         t = ease(cl(c ? (u - 0.14) / 0.42 : (u - 0.12) / 0.76)),
-        z = 1 + (c ? c.z * 0.8 * t : 0),
+        z = 1 + (c ? (near ? near[0] - 1 : c.z * 0.8) * t : 0),
         x = W / 2 - mix(a, c ? cx : 1 - a, t) * w * z,
         y = c ? H / 2 - mix(0.5, cy, t) * H * z : 0;
       im.style.transform = 'translate3d(' + Math.min(0, Math.max(W - w * z, x)).toFixed(1) + 'px,' + Math.min(0, Math.max(H - H * z, y)).toFixed(1) + 'px,0) scale(' + z.toFixed(4) + ')';

@@ -7,6 +7,7 @@
 .km :is(.levels, .photos, .fan, .cinema, .voices:not(.voices--one), .kinds) { padding-block: var(--sec); }
 .km .desk:has(.desk__g) { padding-block: var(--sec); }
 .km .cinema--full { padding-block: var(--sec) 0; }
+.km .ask { min-height: 0; padding-block: calc(var(--sec) * .8) var(--sec); }
 .km .credits { padding-block: calc(var(--sec) * 1.4); }
 .km .like { min-height: 0; padding-block: calc(var(--sec) * 1.4); }
 .km .results.vivid { padding-bottom: calc(var(--sec) + 12px); }
@@ -23,6 +24,11 @@
 /* ---------- how long a scene holds: about two thirds of a screen a step ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .js .km .stmt { height: 165svh; }
+  /* the statement holds in the middle of the screen, without a full screen of its own around it */
+  @media (min-height: 600px) {
+    .js .km .stmt:not(.stmt--person) { height: 139svh; }
+    .js .km .stmt:not(.stmt--person) > .pin { top: 13svh; height: 74svh; min-height: 0; padding-block: 0; }
+  }
   .js .km .stage:not(.ins) { height: calc(var(--n, 3) * 64svh + 135svh); }
   .js .km .stage.ins, .js .km .stage[data-with] { height: calc(var(--n, 3) * 64svh + 100svh); }
   .js .km .reframe { height: 195svh; }
