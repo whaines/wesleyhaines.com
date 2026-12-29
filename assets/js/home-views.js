@@ -3650,7 +3650,35 @@
     paper.size();
     lay();
   }
-  var paper = homePaper(grid);
+  var paper = homePaper(grid),
+    lift = 0;
+  /* Safari on a phone lets the page run on behind its own toolbar, while the bar stays above it. The end of the page leaves that much more room,
+     or the bar would lie on the last lines. */
+  function under() {
+    var h = 0;
+    try {
+      var d = parent.document,
+        e = d.createElement('div');
+      e.style.cssText = 'position:absolute;visibility:hidden;width:0;height:calc(100lvh - 100svh)';
+      d.body.appendChild(e);
+      h = e.offsetHeight;
+      e.remove();
+    } catch (x) {}
+    return clamp(Math.max(h, (parseFloat(getComputedStyle(dock).bottom) || 0) - 12), 0, 140);
+  }
+  /* and if the bar still reaches the last line there, the page grows by what is missing */
+  addEventListener(
+    'scroll',
+    function () {
+      if (!V || !(V.phone || V.low) || open >= 0 || LAY[cur].solo || lift > 160 || scrollY + innerHeight < root.scrollHeight - 2) return;
+      var need = Math.ceil(foot.getBoundingClientRect().bottom + 16 - dock.getBoundingClientRect().top);
+      if (need > 0) {
+        lift += need;
+        stage.style.height = stage.offsetHeight + need + 'px';
+      }
+    },
+    { passive: true }
+  );
   function lay() {
     // everything that depends on the layout
     var ph = V.phone,
@@ -3680,7 +3708,7 @@
     }
     lh.style.cssText = 'left:' + m + 'px;top:' + Q.lh + 'px;width:' + lw + 'px;height:44px';
     foot.style.cssText = 'left:' + m + 'px;width:' + lw + 'px;top:' + fy + 'px;padding-top:' + (ph ? 12 : 20) + 'px';
-    var SH = fy + foot.offsetHeight + V.bot + (ph ? 14 : 20),
+    var SH = fy + foot.offsetHeight + V.bot + (ph ? 14 : 20) + (ph || V.low ? under() + lift : 0),
       mx = Math.max(200, SH - V.vh);
     body.classList.toggle('is-solo', !!L.solo);
     if (L.solo) SH = H; // nothing below it
