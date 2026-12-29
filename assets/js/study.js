@@ -189,6 +189,7 @@
     s.caps = $('.caps p', e);
     s.li = $('.nums li', e);
     s.cut = $('.cut', e);
+    s.roll = e.querySelector('.roll');
     s.ly = $('.art .ly', e);
     s.frame = e.querySelector('.cinema__f');
     s.trk = e.querySelector('.trk');
@@ -274,6 +275,13 @@
     });
   }
   function show(s, v) {
+    // one long page: each step is a place on it, and it scrolls from one to the next
+    if (s.roll) {
+      var q = s.roll.dataset.roll.split(','),
+        k = Math.min(q.length - 1, Math.floor(v)),
+        to = q[Math.min(q.length - 1, k + 1)];
+      s.roll.style.transform = 'translate3d(0,' + (-(s.roll.offsetHeight - s.roll.parentNode.offsetHeight) * mix(+q[k], +to, v - k)).toFixed(1) + 'px,0)';
+    }
     s.dev.forEach(function (d, k) {
       d.la.forEach(function (im, j) {
         if (!j) return;

@@ -476,7 +476,8 @@
     cv.setAttribute('aria-hidden', 'true');
     el.appendChild(cv);
     var f = { el: el, cv: cv, c: cv.getContext('2d'), draw: a[0], len: a[1], t: 0, seen: false, on: false, done: false, sig: '' };
-    el.addEventListener('click', function () { if (!calm.matches) { f.t = 0; f.on = true; wake(); } });
+    f.scrub = el.hasAttribute('data-scrub') && el.closest('section');
+    el.addEventListener('click', function () { if (!calm.matches && !f.scrub) { f.t = 0; f.on = true; wake(); } });
     return f;
   });
   if (!F.length) return;
@@ -509,7 +510,11 @@
     was = n;
     F.forEach(function (f) {
       if (!f.seen) return;
-      if (f.on) { f.t = Math.min(f.len, f.t + dt); if (f.t >= f.len) { f.on = false; f.done = true; } else go = true; }
+      if (f.scrub && !still()) { // plays under the reader's own scrolling
+        var b = f.scrub.getBoundingClientRect(), H = innerHeight, to = f.len * Math.max(0, Math.min(1, b.height > H * 1.5 ? (H * 0.35 - b.top) / (b.height - H * 0.9) : (H * 0.8 - f.el.getBoundingClientRect().top) / (H * 0.45)));
+        f.t = Math.abs(to - f.t) < 0.004 ? to : f.t + (to - f.t) * 0.14;
+        if (f.t !== to) go = true;
+      } else if (f.on) { f.t = Math.min(f.len, f.t + dt); if (f.t >= f.len) { f.on = false; f.done = true; } else go = true; }
       show(f);
     });
     raf = go ? requestAnimationFrame(loop) : 0;
@@ -522,10 +527,11 @@
       var f = F.find(function (f) { return f.el === e.target; }), big = e.intersectionRect.height > innerHeight * 0.5;
       f.seen = e.isIntersecting;
       if (still()) f.t = f.len;
-      else if ((e.intersectionRatio > 0.55 || big) && !f.done) f.on = true;
+      else if (!f.scrub && (e.intersectionRatio > 0.55 || big) && !f.done) f.on = true;
     });
     wake();
   }, { threshold: [0, 0.2, 0.4, 0.56, 0.75] });
+  if (F.some(function (f) { return f.scrub; })) addEventListener('scroll', function () { if (F.some(function (f) { return f.scrub && f.seen; })) wake(); }, { passive: true });
   var ro = new ResizeObserver(function (es) { es.forEach(function (e) { size(F.find(function (f) { return f.el === e.target; })); }); wake(); });
   function start() { F.forEach(function (f) { size(f); io2.observe(f.el); ro.observe(f.el); }); }
   Promise.all([document.fonts.load('italic 40px "Instrument Serif"'), document.fonts.load('500 14px Inter')]).then(start, start);
