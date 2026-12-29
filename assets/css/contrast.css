@@ -1,0 +1,79 @@
+/* Contrast: every color and line that measured too soft, in one place. Loaded last, on every page and in Home's frame.
+ Text aims for 4.5 to 1, large titles and lines for 3 to 1. */
+
+/* The shared soft text */
+html:root { --neutral-ink-a50:rgb(0 0 0/.58) }
+html:root[data-theme=dark] { --neutral-ink-a50:rgb(255 255 255/.72) }
+
+/* Home verbs on light */
+html[data-theme=light] :is(.nw,.offer__k,.say__word).c-etsy, html[data-theme=light] .c-etsy>.say__word { color:#d85500 !important }
+html[data-theme=light] :is(.nw,.offer__k).c-etsy * { color:#d85500 !important }
+html[data-theme=light] :is(.nw,.offer__k).c-spotify, html[data-theme=light] :is(.nw,.offer__k).c-spotify * { color:#178f42 !important }
+html[data-theme=light] :is(.nw,.offer__k).c-nike, html[data-theme=light] :is(.nw,.offer__k).c-nike * { color:#a66f39 !important }
+html[data-theme=light] :is(.nw,.offer__k).c-playstation, html[data-theme=light] :is(.nw,.offer__k).c-playstation * { color:#0a7fa3 !important }
+html[data-theme=light] :is(.nw.c-instagram a,.offer__k.c-instagram) { background-image:linear-gradient(90deg,#de4d00,#f5017c) !important }
+
+/* About: gold titles, numbers, the orange line, and tinted button words */
+html[data-theme=light] .section-head__title { color:#a57717 !important }
+html[data-theme=light] .caption__row span, html[data-theme=light] .svc-tile__num { color:#7b653b !important }
+html[data-theme=light] .case--me .like__line { color:#cf5300 !important }
+html[data-theme=light] .like:not(.km .like) .like__go { color:color-mix(in srgb,var(--brand-ink,#000) 68%,#000) !important }
+
+/* The date plate under the devices */
+.plate>span:nth-child(2) { opacity:1 !important }
+html[data-theme=dark] .case--google .plate { color:#f3c3d9 !important }
+html[data-theme=dark] .case--etsy .plate { color:#ffc08f !important }
+html[data-theme=dark] .case--playstation .plate { color:#9be6ff !important }
+html[data-theme=dark] .case--capitalone .plate { color:#cfe4f5 !important }
+
+/* Struck words still fade as the line crosses them, to 58% instead of 38 or 45 */
+.km .was { color:color-mix(in srgb,var(--ink) calc(100% - var(--k,0)*42%),transparent) !important }
+.km .cut .t2 { color:color-mix(in srgb,var(--ink) calc(100% - var(--st,0)*42%),transparent) }
+
+/* The dull end of the word gradients */
+html[data-theme=light] .p-duolingo { --say:linear-gradient(97deg,#2f7a00,#3f8600) !important }
+html[data-theme=dark] .p-nike { --say:linear-gradient(97deg,#dba26a,#ecb279) !important }
+html[data-theme=light] .p-nike { --say:linear-gradient(97deg,#7d4c20,#94591f) !important }
+
+/* Colored words on their own color, and the resting lines on Home */
+html[data-theme=dark] .p-etsy { --word:#ffc08f !important }
+html[data-theme=dark] .p-google { --word:#f3c3d9 !important }
+html[data-theme=dark] .p-playstation { --word:#9be6ff !important }
+html[data-theme=light] .voice .ask { color:var(--ink,#000) !important }
+html[data-theme=dark] .voice .ask { color:#fff !important }
+html[data-theme=light] .p-etsy { --word:#993e01 !important }
+html[data-theme=light] .dots .c-etsy { --i:#7d3200;--on:#7d3200 }
+html[data-theme=light] .dots .c-etsy b { background:#b84700 !important }
+.dots i { background:color-mix(in srgb,currentColor 48%,transparent) !important }
+
+/* Softer text on color, in the dark */
+html[data-theme=dark] { --mut:rgb(255 255 255/.9) !important }
+html[data-theme=dark] .km,html[data-theme=dark] .case { --mut:rgb(255 255 255/.9) !important }
+html[data-theme=dark] :is(.like__how,.like__how span,.like .away) { color:rgb(255 255 255/.86) !important }
+.km .close .lead { color:#0b0b0d !important }
+
+/* Inquiry: the quiet parts */
+html[data-theme=light] :is(.inq__mail,.inq__gist span,.cs-header__question) { color:#595959 !important }
+html[data-theme=light] .inq__area>textarea::placeholder { color:#595959 !important }
+html[data-theme=light] .inq { --hair:rgb(0 0 0/.5) !important }
+html[data-theme=dark] .inq { --hair:rgb(255 255 255/.42) !important }
+
+/* The bars over bright pictures, in the dark. Home draws its own bar, so both are here */
+html[data-theme=dark] { --nav-body:rgb(17 15 23/.85) }
+html[data-theme=dark] .dock.glass,html[data-theme=dark] .bar.glass { --body:rgb(17 15 23/.85) }
+
+/* The keyboard outline, on a thin band of the page's own color so it holds over pictures */
+.km a:focus-visible,.km button:focus-visible { outline-color:var(--ink) !important;box-shadow:0 0 0 6px var(--paper, var(--neutral-paper)) !important }
+
+/* Reduced motion on a phone: room above the first level */
+@media (prefers-reduced-motion:reduce) and (max-width:799px) { .levels { padding-top:calc(13svh + 84px) !important } }
+
+/* Years line, packet and the carried sentence */
+@media (min-width:1100px) { .years__i b { opacity:.76 } }
+.pdoc dt { opacity:1 !important }
+html[data-theme=light] .pdoc dt { color:color-mix(in srgb,currentColor 90%,#000) }
+.pdoc__line { opacity:1 !important }
+html[data-theme=dark] :is(.lv p,.lv small) { color:#fff !important }
+html[data-theme=light] .p-playstation { --word:#065d75 !important }
+html[data-theme=light] :is(.pk__end,.later) .like__go { color:color-mix(in srgb,var(--brand-ink,#4a3570) 60%,#000) !important }
+.typed .typed__w i { background-color:color-mix(in srgb,currentColor 48%,transparent) !important }
