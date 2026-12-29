@@ -899,13 +899,14 @@
       one = $('.cd--one', el),
       tray = { work: $('[data-tray="work"]', el), shop: $('[data-tray="shop"]', el) },
       again = $('[data-again]', el),
+      now = $('.sort__now', el),
       at = 0, // which card is on top
       held = null,
       busy = 0,
       done = false;
     function say(k, extra) {
       var p;
-      all('.sort__now p', el).forEach(function (x) {
+      all('[data-k]', el).forEach(function (x) {
         x.classList.toggle('on', x.dataset.k === k);
         if (x.dataset.k === k) p = x;
       });
@@ -918,6 +919,7 @@
         small = matchMedia('(max-width: 767px), (min-height: 541px) and (orientation: portrait)').matches,
         g = small ? 10 : W * 0.022,
         head = small ? 42 : 60,
+        up0 = done ? 0 : now.offsetHeight + (small ? 16 : 0), // the line about each card sits right above the deck
         T = {},
         n = { work: 0, shop: 0 };
       if (small) {
@@ -925,9 +927,9 @@
           th = tw + 66,
           ih = (W - 16) * 0.645 + head + 8,
           k3 = (W - 16 - g * 2) / 3 / c;
-        box.style.height = px(Math.max(c * 1.08 + 14 + th, ih + g + head + c * k3 + 14));
-        T.shop = done ? [0, 0, W, ih] : [tw + g, c * 1.08 + 14, tw, th];
-        T.work = done ? [0, ih + g, W, head + c * k3 + 14] : [0, c * 1.08 + 14, tw, th];
+        box.style.height = px(Math.max(up0 + c * 1.08 + 14 + th, ih + g + head + c * k3 + 14));
+        T.shop = done ? [0, 0, W, ih] : [tw + g, up0 + c * 1.08 + 14, tw, th];
+        T.work = done ? [0, ih + g, W, head + c * k3 + 14] : [0, up0 + c * 1.08 + 14, tw, th];
       } else {
         box.style.height = '';
         var H = box.offsetHeight,
@@ -942,6 +944,13 @@
         t.top = px(T[k][1]);
         t.width = px(T[k][2]);
         t.height = px(T[k][3]);
+        // an outline waits where the first card will land
+        var gk = Math.min(0.92, (T[k][2] - (small ? 16 : 36)) / c, (T[k][3] - head - 14) / (c * 1.44));
+        t.setProperty('--gw', px(c * gk));
+        t.setProperty('--gy', px(head));
+        tray[k].classList.toggle('has', cards.some(function (d) {
+          return d.in === k;
+        }));
       });
       cards.forEach(function (d, i) {
         var x,
@@ -967,7 +976,7 @@
           var q = i - at;
           k = 1 - q * 0.03;
           x = (W - c * k) / 2;
-          y = (small ? 0 : (box.offsetHeight - c) / 2) + q * c * 0.04;
+          y = (small ? up0 : up0 + (box.offsetHeight - up0 - c) / 2) + q * c * 0.04;
           r = q ? (q % 2 ? 3.6 : -3) * (1 - q * 0.1) : 0;
           d.style.zIndex = 40 - i;
           d.style.opacity = q > 3 ? 0 : 1;
