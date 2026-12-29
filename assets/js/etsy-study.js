@@ -791,7 +791,11 @@
         t.innerHTML = left[k] ? t.was : '<strong>' + DONE[k][0] + '</strong><small>' + DONE[k][1] + '</small>';
       });
       $('[data-ask]', el).setAttribute('aria-label', n ? 'Ask the assistant' : 'Start the morning again');
+      if (!n && !el.classList.contains('is-done')) $('#gone .fig__c').dispatchEvent(new Event('fig:again'));
       el.classList.toggle('is-done', !n);
+      // the chart after it knows who cleared the morning
+      var said = $('[data-cleared]');
+      if (said) said.textContent = n ? 'Two sentences and three taps cleared the morning.' : 'You cleared the morning with two sentences and three taps.';
       return n;
     }
     function home() {
@@ -889,5 +893,234 @@
       count();
       say('start');
     }
+  })();
+
+  /* ---------- sort a seller's menu ---------- */
+  (function () {
+    var el = $('[data-sort]'),
+      box = $('.sort__s', el),
+      cards = all('.cd[data-to]', el),
+      one = $('.cd--one', el),
+      tray = { work: $('[data-tray="work"]', el), shop: $('[data-tray="shop"]', el) },
+      again = $('[data-again]', el),
+      now = $('.sort__now', el),
+      at = 0, // which card is on top
+      held = null,
+      busy = 0,
+      done = false;
+    function say(k, extra) {
+      var p;
+      all('[data-k]', el).forEach(function (x) {
+        x.classList.toggle('on', x.dataset.k === k);
+        if (x.dataset.k === k) p = x;
+      });
+      $('[data-live]', el).textContent = (extra || '') + p.textContent;
+    }
+    // every place comes from here: the two trays, the deck between them, each card in its tray, and Insights at the end
+    function lay() {
+      var c = cards[0].offsetWidth,
+        W = box.offsetWidth,
+        small = matchMedia('(max-width: 767px), (min-height: 541px) and (orientation: portrait)').matches,
+        g = small ? 10 : W * 0.022,
+        head = small ? 42 : 60,
+        up0 = done ? 0 : now.offsetHeight + (small ? 16 : 0), // the line about each card sits right above the deck
+        T = {},
+        n = { work: 0, shop: 0 };
+      if (small) {
+        var tw = (W - g) / 2,
+          th = tw + 66,
+          ih = (W - 16) * 0.645 + head + 8,
+          k3 = (W - 16 - g * 2) / 3 / c;
+        box.style.height = px(Math.max(up0 + c * 1.08 + 14 + th, ih + g + head + c * k3 + 14));
+        T.shop = done ? [0, 0, W, ih] : [tw + g, up0 + c * 1.08 + 14, tw, th];
+        T.work = done ? [0, ih + g, W, head + c * k3 + 14] : [0, up0 + c * 1.08 + 14, tw, th];
+      } else {
+        box.style.height = '';
+        var H = box.offsetHeight,
+          w = (W - c * 1.16 - g * 2) / 2;
+        T.work = [0, 0, w, H];
+        T.shop = done ? [w + g, 0, W - w - g, H] : [W - w, 0, w, H];
+        lay.old = [W - w, 0, w, H];
+      }
+      Object.keys(T).forEach(function (k) {
+        var t = tray[k].style;
+        t.left = px(T[k][0]);
+        t.top = px(T[k][1]);
+        t.width = px(T[k][2]);
+        t.height = px(T[k][3]);
+        // an outline waits where the first card will land
+        var gk = Math.min(0.92, (T[k][2] - (small ? 16 : 36)) / c, (T[k][3] - head - 14) / (c * 1.44));
+        t.setProperty('--gw', px(c * gk));
+        t.setProperty('--gy', px(head));
+        tray[k].classList.toggle('has', cards.some(function (d) {
+          return d.in === k;
+        }));
+      });
+      cards.forEach(function (d, i) {
+        var x,
+          y,
+          r = 0,
+          k = 1,
+          t = T[d.in];
+        if (d.in) {
+          if (done && d.in === 'shop' && !small) t = lay.old;
+          k = Math.min(0.92, (t[2] - (small ? 16 : 36)) / c, (t[3] - head - 14) / (c * 1.44));
+          var s = n[d.in]++;
+          if (small && done && d.in === 'work') {
+            k = k3;
+            x = 8 + s * (c * k + g);
+            y = t[1] + head;
+          } else {
+            x = t[0] + (t[2] - c * k) / 2;
+            y = t[1] + head + (done && d.in === 'shop' ? 1 : s) * c * k * 0.22;
+          }
+          d.style.zIndex = 10 + s;
+          d.style.opacity = done && d.in === 'shop' ? 0 : 1;
+        } else {
+          var q = i - at;
+          k = 1 - q * 0.03;
+          x = (W - c * k) / 2;
+          y = (small ? up0 : up0 + (box.offsetHeight - up0 - c) / 2) + q * c * 0.04;
+          r = q ? (q % 2 ? 3.6 : -3) * (1 - q * 0.1) : 0;
+          d.style.zIndex = 40 - i;
+          d.style.opacity = q > 3 ? 0 : 1;
+        }
+        d.spot = [x, y];
+        d.classList.toggle('is-top', !done && !d.in && i === at);
+        put(d, x, y, r, k);
+      });
+      // Insights opens out of the pile, to the width of its tray
+      var o = small ? [0, 0, W, ih] : [T.work[2] + g, 0, W - T.work[2] - g, H],
+        m = small ? 8 : 18,
+        ow = o[2] - m * 2,
+        oh = small ? o[3] - head - m : Math.min(o[3] - head - m, ow * 0.49), // down to the end of its charts
+        up = small ? 0 : (o[3] - head - m - oh) / 2,
+        f = small ? T.shop : lay.old,
+        k0 = (f[2] * 0.7) / ow;
+      one.style.width = px(ow);
+      one.style.height = px(oh);
+      if (done) put(one, o[0] + m, o[1] + head + up, 0, 1);
+      else put(one, f[0] + f[2] * 0.15, f[1] + f[3] * 0.34, 0, k0);
+      one.style.opacity = done ? 1 : 0;
+      one.setAttribute('aria-hidden', !done);
+    }
+    function put(d, x, y, r, k) {
+      d.style.transform = 'translate3d(' + px(x) + ',' + px(y) + ',0) rotate(' + r.toFixed(2) + 'deg) scale(' + k.toFixed(4) + ')';
+    }
+    function near(k) {
+      tray.work.classList.toggle('is-near', k === 'work');
+      tray.shop.classList.toggle('is-near', k === 'shop');
+    }
+    function names() {
+      var d = cards[at];
+      Object.keys(tray).forEach(function (k) {
+        tray[k].setAttribute('aria-label', (d ? 'Put ' + d.dataset.n + ' in: ' : '') + $('.tr__l', tray[k]).textContent);
+        tray[k].disabled = done;
+      });
+    }
+    function next() {
+      busy = 0;
+      if (at >= cards.length) {
+        done = true;
+        el.classList.add('is-done');
+        again.hidden = false;
+        say('done', 'Three became one. ');
+        names();
+        lay();
+        if (tray.work === document.activeElement || tray.shop === document.activeElement) again.focus({ preventScroll: true });
+      } else names();
+    }
+    function choose(k) {
+      if (busy || done) return;
+      var d = cards[at],
+        right = d.dataset.to === k,
+        last = at === cards.length - 1;
+      busy = 1;
+      el.classList.add('is-on');
+      near('');
+      d.in = k;
+      at++;
+      lay();
+      if (right) {
+        if (!last) say(k, d.dataset.n + '. ');
+        setTimeout(next, last ? (calm ? 0 : 900) : 260);
+        return;
+      }
+      // it goes where they put it, then where sellers did
+      d.classList.add('is-no');
+      say(k === 'work' ? 'not-work' : d.dataset.c === 'listings' ? 'not-list' : 'not-shop', d.dataset.n + '. ');
+      setTimeout(
+        function () {
+          d.classList.remove('is-no');
+          d.in = d.dataset.to;
+          lay();
+          setTimeout(next, last ? (calm ? 0 : 1900) : 420);
+        },
+        calm ? 0 : 1050,
+      );
+    }
+    tray.work.addEventListener('click', function () {
+      choose('work');
+    });
+    tray.shop.addEventListener('click', function () {
+      choose('shop');
+    });
+    el.addEventListener('keydown', function (e) {
+      if (done || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      e.preventDefault();
+      choose(e.key === 'ArrowLeft' ? 'work' : 'shop');
+    });
+    again.addEventListener('click', function () {
+      cards.forEach(function (d) {
+        d.in = '';
+      });
+      at = 0;
+      done = false;
+      el.classList.remove('is-done');
+      again.hidden = true;
+      say('start');
+      names();
+      lay();
+      tray.work.focus({ preventScroll: true });
+    });
+    cards.forEach(function (d) {
+      d.addEventListener('pointerdown', function (e) {
+        if (e.button || busy || !d.classList.contains('is-top')) return;
+        d.setPointerCapture(e.pointerId);
+        held = { x: e.clientX, y: e.clientY, d: 0, t: e.timeStamp };
+        d.classList.add('is-held');
+        el.classList.add('is-on', 'is-drag');
+      });
+      d.addEventListener('pointermove', function (e) {
+        if (!held || !d.classList.contains('is-held')) return;
+        var x = e.clientX - held.x,
+          y = e.clientY - held.y;
+        held.v = x / Math.max(1, e.timeStamp - held.t);
+        held.d = x;
+        put(d, d.spot[0] + x, d.spot[1] + y, cl(Math.abs(x) / 300) * (x < 0 ? -9 : 9), 1);
+        near(Math.abs(x) > Math.min(90, box.offsetWidth * 0.09) ? (x < 0 ? 'work' : 'shop') : '');
+      });
+      function up(e) {
+        if (!held || !d.classList.contains('is-held')) return;
+        var x = held.d,
+          far = Math.abs(x) > Math.min(90, box.offsetWidth * 0.09) || (Math.abs(held.v || 0) > 0.5 && Math.abs(x) > 24);
+        held = null;
+        d.classList.remove('is-held');
+        el.classList.remove('is-drag');
+        near('');
+        if (far && e.type === 'pointerup') choose(x < 0 ? 'work' : 'shop');
+        else lay();
+      }
+      d.addEventListener('pointerup', up);
+      d.addEventListener('pointercancel', up);
+    });
+    names();
+    lay();
+    addEventListener('resize', function () {
+      el.classList.add('is-still'); // follow the window at once
+      lay();
+      void box.offsetWidth;
+      el.classList.remove('is-still');
+    });
   })();
 })();
