@@ -192,7 +192,7 @@
       }
       draw();
     };
-    var halt = function (t) { stop.textContent = t; stop.classList.toggle('on', !!t); };
+    var halt = function (t) { stop.classList.toggle('on', !!t); if (t) stop.textContent = t; else setTimeout(function () { if (!stop.classList.contains('on')) stop.textContent = ''; }, 350); };
     does.line = function (b) { halt(''); if (el.classList.contains('is-done')) return; open(+b.dataset.i); say('open'); };
     does.yes = function () {
       ok[cur] = 1; var n = left(); halt('');

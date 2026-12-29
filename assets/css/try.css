@@ -22,7 +22,9 @@
 .km .try .why__end p { max-width: 14em; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: var(--ink); text-wrap: balance; }
 @media (min-width: 768px) {
   .try .why__say > .t2, .try .why__end { grid-area: 1 / 1; align-self: end; }
-  .try .why__say > .t2 { transition: opacity .35s, translate .7s cubic-bezier(.22, 1, .36, 1); }
+  .try .why__say > .t2 { transition: opacity .45s .18s, translate .8s .1s cubic-bezier(.22, 1, .36, 1); }
+  .try.is-done .why__say > .t2 { transition: opacity .3s, translate .7s cubic-bezier(.22, 1, .36, 1); }
+  .try:not(.is-done) .why__end { transition: opacity .18s, translate .4s; }
   .try.is-done .why__say > .t2 { opacity: 0; translate: 0 -28px; }
   .try .why__end { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; height: 0; translate: 0 34px; }
   .km .try .why__end strong { font-size: clamp(88px, 10.4vw, 188px); line-height: .92; }
