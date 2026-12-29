@@ -67,7 +67,6 @@ html[data-theme="light"] .sheet { box-shadow: 0 40px 90px -50px rgba(20, 22, 60,
 .scr .roll { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-height: none; object-fit: fill; will-change: transform; }
 .stage[data-n="1"] .steps button { pointer-events: none; }
 .km .results .results__s--one { grid-template-columns: 1fr; }
-#hundred.fig > .fig__c { height: clamp(280px, 46svh, 620px); }
 
 @media (max-width: 767px) {
   .voices { grid-template-columns: minmax(0, 1fr); }
@@ -96,8 +95,6 @@ html[data-theme="light"] .sheet { box-shadow: 0 40px 90px -50px rgba(20, 22, 60,
   .kp span { display: none; }
   .kt:nth-child(2) { display: none; }
   .kit__t { flex-direction: column; }
-  #hundred.fig > .fig__c { height: 460px; }
-  #subs.fig > .fig__c { height: 330px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .visit { height: auto; padding-block: 88px; }
@@ -150,8 +147,6 @@ html[data-theme="light"] .lit img { opacity: 0 !important; }
 @media (max-width: 767px) { .lit { right: -60vw; width: 220vw; height: 80svh; top: 60%; } }
 /* what testing asked for: three across */
 @media (min-width: 1000px) { #changed .ask__c { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; } }
-#eight.fig > .fig__c { height: clamp(320px, 56svh, 640px); }
-@media (max-width: 767px) { #eight.fig > .fig__c { height: 470px; } }
 
 /* voices on a wide window: one person at a time, large */
 .voices__i { display: none; }
@@ -173,11 +168,6 @@ html[data-theme="light"] .lit img { opacity: 0 !important; }
 .km .voices--one .voices__l blockquote p { font-size: clamp(38px, min(4.5vw, 8.4svh), 108px); line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
 .voices--one .voices__l span { margin-top: 22px; font-size: var(--lead); line-height: var(--lead-lh); }
 
-/* charts hold still while they play */
-.fig--pin { padding: 0; height: 230svh; }
-.fig--pin .pin { display: flex; flex-direction: column; justify-content: center; gap: clamp(24px, 5svh, 64px); padding: calc(96px + var(--sat, 0px)) 0 104px; }
-.fig--pin .pin > .fig__c, #hundred .pin > .fig__c, #eight .pin > .fig__c, #subs .pin > .fig__c { flex: 0 1 auto; height: min(58svh, 760px); margin: 0; cursor: auto; min-height: 0; }
-#hundred .pin > .fig__c { height: min(50svh, 660px); }
 
 /* the turning point, shown with the work itself */
 .turn { position: absolute; pointer-events: none; z-index: -1; right: var(--pad); top: 50%; width: 43vw; }
@@ -214,21 +204,12 @@ html[data-theme="light"] .tt { box-shadow: inset 0 0 0 2px #3a3d46, 0 60px 90px 
   .turn--tv { width: min(94vw, 58svh); }
 }
 @media (max-width: 767px) {
-  .fig--pin { height: 210svh; }
-  .fig--pin .pin > .fig__c, #hundred .pin > .fig__c, #eight .pin > .fig__c { height: min(54svh, 470px); }
-  #subs .pin > .fig__c { height: 330px; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .turn--item { --s: 66svh; }
   .turn--tab { width: 82svh; }
   .turn--tv { width: 96svh; }
-  .fig--pin { height: auto; padding-block: 84px; }
-  .fig--pin .pin { position: static; height: auto; padding: 0; }
-  .fig--pin .pin > .fig__c, #hundred .pin > .fig__c, #eight .pin > .fig__c, #subs .pin > .fig__c { height: 300px; }
 }
-@media (prefers-reduced-motion: reduce) { .fig--pin { height: auto; } }
-html:not(.js) .fig--pin { height: auto; }
-html:not(.js) .fig--pin .fig__c { display: none; }
 @media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) { .km .reframe .now { font-size: min(var(--display-1), 7.6vw); } }
 @media (min-height: 541px) and (max-height: 799px) { .voices--one .voices__p { padding-top: 88px; padding-bottom: 104px; } .voices__i button { padding: 5px 0; } .km .voices--one .voices__h .t2 { margin-top: 14px; } .km .voices--one .voices__h .lead { margin-top: 10px !important; } }
 .turn { flex: none; }
@@ -240,8 +221,5 @@ html:not(.js) .fig--pin .fig__c { display: none; }
   .turn--item { --s: 28svh; translate: none; }
   .turn--tab { width: 37svh; }
   .turn--tv { width: 40svh; }
-  .fig--pin { height: auto; padding-block: 88px; }
-  .fig--pin .pin { position: static; height: auto; padding: 0; }
-  .fig--pin .pin > .fig__c, #hundred .pin > .fig__c, #eight .pin > .fig__c { height: 430px; }
   .kit__t { --u: min(calc((100vw - 2 * var(--pad)) / 1100), 0.0205svh); }
 }

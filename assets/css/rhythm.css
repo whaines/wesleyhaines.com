@@ -7,7 +7,6 @@
 .km :is(.levels, .photos, .fan, .cinema, .voices:not(.voices--one), .kinds) { padding-block: var(--sec); }
 .km .desk:has(.desk__g) { padding-block: var(--sec); }
 .km .cinema--full { padding-block: var(--sec) 0; }
-.km .fig:not(.fig--pin, .vivid) { padding-block: var(--sec); }
 .km .credits { padding-block: calc(var(--sec) * 1.4); }
 .km .like { min-height: 0; padding-block: calc(var(--sec) * 1.4); }
 .km .results.vivid { padding-bottom: calc(var(--sec) + 12px); }
@@ -41,9 +40,6 @@
 @media (prefers-reduced-motion: no-preference) and (min-height: 541px) {
   .js .km .kit { height: 205svh; }
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 721px), (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 541px) {
-  .js .km .fig--pin { height: 185svh; }
-}
 @media (prefers-reduced-motion: no-preference) and (min-width: 768px) and (min-height: 541px) {
   .js .km .visit { height: 290svh; }
 }
@@ -68,13 +64,8 @@
 .km .caps p { transition: opacity .16s, transform .5s var(--e); }
 .km .caps p.on { transition: opacity .34s .15s, transform .7s .12s var(--e); }
 
-/* ---------- wide windows: a chart sits whole between the top row and the bottom bar, on every page ---------- */
+/* ---------- wide windows: one size for the credit line ---------- */
 @media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
-  .km .fig:not(.fig--pin) { display: flex; flex-direction: column; height: 100svh; min-height: 600px; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 18px) 0 118px; }
-  .km .fig:not(.fig--pin) .fig__h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
-  .km .fig:not(.fig--pin) > .fig__c { flex: 1; height: auto; min-height: 0; margin-top: clamp(20px, 4.4svh, 56px); }
-  .km .fig.vivid:not(.fig--pin) { margin-block: 5svh; }
-  .km .fig .fig__n { margin-top: 14px; }
   .km .credits .t3 { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); max-width: 15em; }
   .km .brief .t2 { font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
 }
@@ -117,7 +108,6 @@
   .lv > div { flex-direction: column; gap: 2px; }
 }
 @media (min-width: 768px) and (orientation: portrait) {
-  .km .fig:not(.fig--pin) > .fig__c { height: clamp(360px, 46svh, 700px); }
   .km .fan__r { display: grid; grid-template-columns: repeat(2, max-content); justify-content: space-evenly; gap: 52px 24px; }
   .km .fan__r figure { --ph0: min(60svh, 38vw * 2.12); width: calc(var(--ph0) * .4716); margin: 0; }
   .km .fan__r .dev--phone { --ph: var(--ph0); }

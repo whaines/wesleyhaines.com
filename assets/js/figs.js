@@ -1,4 +1,4 @@
-// The numbers on the case studies, drawn as charts that move once as they arrive (press one to play it again).
+// The numbers on the case studies, drawn as charts. Each one holds still on the screen (figs.css) while the reader's own scroll draws it.
 // Each chart is draw(c, W, H, t, o): the same picture for the same second, at any size, light or dark. Only figures from the projects are plotted.
 (function () {
   var calm = matchMedia('(prefers-reduced-motion: reduce)'),
@@ -52,7 +52,7 @@
   function past(c, W, H, t, o) {
     var m = o.m, p = o.p, s = o.s, X = function (v) { return p + ((W - 2 * p) * v) / 7; }, top = s * 2.2, bot = H - s * 2.4,
       v = t < 2.7 ? 5 * io(sp(t, 0.1, 2.5)) : t < 3.4 ? 5 + 0.22 * soft(sp(t, 2.6, 3.4)) : mix(5.22, 6.2, out(sp(t, 3.4, 5.2))), x = X(v), gx = X(5),
-      big = Math.min(m ? 104 : W * 0.24, (bot - top) * 0.92);
+      big = Math.min(m ? Math.min(104, W * 0.34) : W * 0.24, (bot - top) * 0.92);
     c.fillStyle = grad(c, X(0), 0, x, 0, [[0, 'rgba(255,255,255,.04)'], [1, 'rgba(255,255,255,.5)']]);
     c.fillRect(X(0), top, x - X(0), bot - top);
     if (v > 5.22) { c.fillStyle = 'rgba(255,255,255,.42)'; c.fillRect(gx, top, x - gx, bot - top); }
@@ -287,7 +287,7 @@
     txt(c, 'Music', L + st * 0.2, Y(30), n, { c: ink, a: a });
     txt(c, 'Podcasts', R, Y(27), n, { c: ink, al: 'right', a: b });
     txt(c, '52%', L + 11 * st + 6, Y(51.7) + n * 0.3, n, { c: ink, a: e });
-    txt(c, m ? 'Dot: without it' : 'Dot: the control group. Top: the test.', R, m ? Y(42) : top + s * 0.2 + s * 1.2, s, { sans: 1, c: ink, a: 0.75 * a, al: 'right' });
+    txt(c, m ? 'Dot: without it' : 'Dot: the control group. Top: the test.', o.low ? (L + R) / 2 : R, m ? Y(42) : o.low ? Y(28) : top + s * 1.4, s, { sans: 1, c: ink, a: 0.75 * a, al: o.low ? 'center' : 'right' });
   }
 
   /* Nike: four results leave together, at one pace */
@@ -296,13 +296,13 @@
     var m = o.m, p = o.p, s = o.l, row = H / 4, nb = Math.min(row * (m ? 0.42 : 0.62), W * (m ? 0.15 : 0.1)), X = function (v) { return p + ((W - 2 * p - nb * 2.5) * v) / 15; }, u = sp(t, 0.5, 5.2),
       run = 15 * (u < 0.12 ? (u * u) / 0.2256 : u > 0.72 ? 1 - Math.pow((1 - u) / 0.28, 2) * 0.1489 : 0.0638 + ((u - 0.12) * 0.7873) / 0.6);
     NK.forEach(function (l, i) {
-      var y = row * (i + 1) - nb * (m ? 0.42 : 0.36), v = Math.min(run, l[0]), a = out(sp(t, i * 0.08, 0.9 + i * 0.08)), x = X(v), th = m ? 5 : 8;
+      var y = row * (i + 1) - nb * (m ? 0.42 : 0.36), v = Math.min(run, l[0]), a = out(sp(t, i * 0.08, 0.9 + i * 0.08)), x = X(v), th = m || o.low ? 5 : 8;
       c.globalAlpha = 0.24 * a;
       c.fillStyle = INK;
       c.fillRect(p, y - 0.5, (W - 2 * p) * a, 1);
       c.globalAlpha = 1;
       if (v > 0) { c.fillStyle = grad(c, p, 0, x, 0, [[0, 'rgba(11,11,13,.12)'], [1, INK]]); rr(c, p, y - th / 2, x - p, th, th / 2); c.fill(); }
-      txt(c, m ? l[2] : l[1], p, y - (m ? nb * 0.86 : Math.max(nb * 0.46, 18) + s * 0.5), s, { sans: 1, c: INK, a: a });
+      txt(c, m || o.low ? l[2] : l[1], p, y - (m ? nb * 0.86 : o.low ? s * 0.7 : Math.max(nb * 0.46, 18) + s * 0.5), o.low ? 13 : s, { sans: 1, c: INK, a: a });
       txt(c, '+' + Number(v.toFixed(1)) + '%', x + (m ? 8 : 18), y + nb * 0.27, nb, { c: INK, a: sp(t, 0.5, 0.9) });
     });
   }
@@ -363,7 +363,7 @@
       c.arc(xe, mix(bot, y, len), m ? 4 : 7, 0, 7);
       c.fill();
       txt(c, '+' + Number(v.toFixed(1)) + '%', x1 + (m ? 12 : 22), y + nb * 0.12, nb, { c: o.ink, a: e });
-      txt(c, m ? S[i] : N[i], x1 + (m ? 13 : 24), y + nb * 0.12 + s * 1.5, s, { sans: 1, c: o.ink, a: e * 0.8 });
+      txt(c, m || o.low ? S[i] : N[i], x1 + (m ? 13 : o.low ? 26 + f * 2.5 : 24), y + nb * 0.12 + (o.low ? 0 : s * 1.5), s, { sans: 1, c: o.ink, a: e * 0.8 });
     }
     c.fillStyle = o.ink;
     c.beginPath();
@@ -471,26 +471,78 @@
   var ALL = { past: [past, 5.6], thousand: [thousand, 6.8], gap: [gap, 5.8], ranks: [ranks, 6], flow: [flow, 7], months: [monthly, 7], lanes: [lanes, 5.6], tape: [tape, 7], fan: [fan, 4.8], six: [six, 5.8], beats: [beats, 6.4], leap: [leap, 7.7] },
     KIT = { INK: INK, cl: cl, mix: mix, sp: sp, out: out, io: io, soft: soft, txt: txt, rr: rr, grad: grad };
   for (var more in window.figs || {}) ALL[more] = window.figs[more]; // a page can bring its own
-  var F = [].map.call(document.querySelectorAll('[data-fig]'), function (el) {
-    var a = ALL[el.dataset.fig], cv = document.createElement('canvas');
-    cv.setAttribute('aria-hidden', 'true');
-    el.appendChild(cv);
-    var f = { el: el, cv: cv, c: cv.getContext('2d'), draw: a[0], len: a[1], t: 0, seen: false, on: false, done: false, sig: '' };
-    f.scrub = el.hasAttribute('data-scrub') && el.closest('section');
-    el.addEventListener('click', function () { if (!calm.matches && !f.scrub) { f.t = 0; f.on = true; wake(); } });
-    // a page can ask a chart to wait, and play again when it's next reached
-    el.addEventListener('fig:again', function () { if (still()) return; f.t = 0; f.on = f.done = false; io2.unobserve(el); io2.observe(el); });
-    return f;
+  var A = function (q, e) { return [].slice.call((e || document).querySelectorAll(q)); },
+    F = A('[data-fig]').map(function (el) {
+      var a = ALL[el.dataset.fig], cv = document.createElement('canvas');
+      cv.setAttribute('aria-hidden', 'true');
+      el.appendChild(cv);
+      return { el: el, cv: cv, c: cv.getContext('2d'), draw: a[0], len: a[1], t: 0, seen: false, sig: '' };
+    });
+  // big numbers with a goal: they count, and their lines fill, the same way
+  A('.fig--pin .results__b').forEach(function (el) {
+    var N = A('.big', el).map(function (b) {
+      var n = b.querySelector('[data-count]'), l = b.querySelector('.goal i'), s = n && n.textContent, m = s && s.match(/[\d.]+/);
+      if (n) n.setAttribute('aria-label', s);
+      if (l) l.style.transition = 'none';
+      return { n: n, l: l, s: s, m: m && m[0], dp: m ? (m[0].split('.')[1] || '').length : 0 };
+    });
+    F.push({ el: el, len: 3.4, t: 0, seen: false, sig: '', put: function (t) {
+      N.forEach(function (b, i) {
+        var k = out(sp(t, 0.1 + i * 1.1, 2 + i * 1.1));
+        if (b.m) b.n.textContent = b.s.replace(b.m, (+b.m * k).toFixed(b.dp));
+        if (b.l) b.l.style.transform = 'scaleX(' + k.toFixed(4) + ')';
+      });
+    } });
   });
   if (!F.length) return;
-  var raf = 0, was = 0;
+  var raf = 0, was = 0,
+    up = matchMedia('(max-width: 767px) and (orientation: portrait)'),
+    still = function () { return calm.matches || /[?&]static\b/.test(location.search); };
+  F.forEach(function (f) {
+    f.hold = f.el.closest('.fig--pin');
+    f.pin = f.hold && f.hold.querySelector('.pin');
+    f.hd = 0;
+  });
+  // A chart shows as large as it can. Where its words would make it small, they go by before it holds; on a phone held upright its title stays.
+  function lay(f) {
+    if (!f.pin) return;
+    var h = f.hold, q = function (s) { return f.pin.querySelector(s); }, ti = q('h2'), lab = q('.lab'), le = q('.lead:not(.fig__k)'), tall = function (e) { return e ? e.offsetHeight + parseFloat(getComputedStyle(e).marginTop) + parseFloat(getComputedStyle(e).marginBottom) : 0; };
+    var nx = ti && (ti.nextElementSibling || ti.parentElement.nextElementSibling), cs, pad, end;
+    while (nx && nx.classList.contains('sr-only')) nx = nx.nextElementSibling;
+    if (nx) ti.style.marginBottom = nx.style.marginTop = '';
+    h.style.removeProperty('--hd');
+    h.classList.remove('is-bare');
+    f.hd = 0;
+    f.go = [];
+    if (!still()) {
+      cs = getComputedStyle(f.pin); pad = parseFloat(cs.paddingTop); end = f.pin.clientHeight - parseFloat(cs.paddingBottom);
+      var top = f.el.offsetTop,
+        room = f.put ? end - top : f.el.offsetHeight, need = f.put ? f.el.offsetHeight : f.el.dataset.fig === 'sizes' && up.matches ? f.el.clientWidth * 0.58 - 2 : up.matches ? 400 : innerHeight < 541 ? 1e4 : 280;
+      if (f.put && top < pad + 8) room = -1;
+      if (room < need) {
+        var words = tall(lab) + tall(le);
+        if (up.matches && room + words >= (f.put ? need : 270)) { f.hd = words; f.go = [lab, le]; f.up = tall(lab); }
+        else { f.hd = f.el.offsetTop - pad; f.go = [lab, ti, le]; h.classList.add('is-bare'); }
+        f.hd = Math.max(0, Math.round(f.hd));
+        h.style.setProperty('--hd', f.hd + 'px');
+      }
+    }
+    [lab, ti, le].forEach(function (e) { if (e) e.style.opacity = e.style.transition = ''; });
+    // the title stays only while its chart does, then the two leave together: its margin keeps it from staying any longer
+    if (nx && up.matches && !still() && !h.classList.contains('is-bare')) {
+      var keep = Math.floor(end - pad - ti.offsetHeight);
+      nx.style.marginTop = parseFloat(getComputedStyle(nx).marginTop) - keep + 'px';
+      ti.style.marginBottom = keep + 'px';
+    }
+    f.g = -1;
+  }
   function size(f) {
-    var cs = getComputedStyle(f.el);
+    if (f.put) return;
+    var cs = getComputedStyle(f.el), r = Math.min(2, devicePixelRatio || 1);
     f.W = f.el.clientWidth;
     f.H = f.el.clientHeight;
-    f.o = { p: parseFloat(cs.paddingLeft), s: parseFloat(cs.fontSize), l: parseFloat(cs.getPropertyValue('--fig-l')) || parseFloat(cs.fontSize), m: f.W < 640 };
+    f.o = { p: parseFloat(cs.paddingLeft), s: parseFloat(cs.fontSize), m: f.W < 640 && f.H > f.W * 0.45, low: f.H < 260 };
     f.o.l = f.o.m ? 15 : Math.max(16, Math.min(24, f.W * 0.0135));
-    var r = Math.min(2, devicePixelRatio || 1);
     f.r = r;
     f.cv.width = Math.round(f.W * r);
     f.cv.height = Math.round(f.H * r);
@@ -498,8 +550,9 @@
   }
   function show(f) {
     var dark = document.documentElement.dataset.theme !== 'light', sig = f.t.toFixed(3) + dark;
-    if (sig === f.sig || !f.W) return;
+    if (sig === f.sig || (!f.put && !f.W)) return;
     f.sig = sig;
+    if (f.put) return f.put(f.t);
     f.o.dark = dark;
     f.o.ink = dark ? '#fff' : INK;
     f.c.setTransform(f.r, 0, 0, f.r, 0, 0);
@@ -507,35 +560,48 @@
     f.c.globalAlpha = 1;
     f.draw(f.c, f.W, f.H, f.t, f.o, KIT);
   }
+  // it starts just before it holds, is drawn a little before it lets go, and rests
   function loop(n) {
-    var dt = Math.min(0.05, was ? (n - was) / 1000 : 0), go = false;
+    var dt = Math.min(0.05, was ? (n - was) / 1000 : 0.016), go = false, H = innerHeight;
     was = n;
     F.forEach(function (f) {
       if (!f.seen) return;
-      if (f.scrub && !still()) { // plays under the reader's own scrolling
-        var b = f.scrub.getBoundingClientRect(), H = innerHeight, to = f.len * Math.max(0, Math.min(1, b.height > H * 1.5 ? (H * 0.35 - b.top) / (b.height - H * 0.9) : (H * 0.8 - f.el.getBoundingClientRect().top) / (H * 0.45)));
-        f.t = Math.abs(to - f.t) < 0.004 ? to : f.t + (to - f.t) * 0.14;
+      if (still() || !f.pin) f.t = f.len;
+      else {
+        var b = f.hold.getBoundingClientRect(), y = -b.top - f.hd, run = b.height - f.pin.offsetHeight, from = H * (f.put ? 0 : 0.18), to = f.len * cl((y + from) / (run + from - H * 0.24)), g = -b.top;
+        f.t = Math.abs(to - f.t) < 0.004 ? to : f.t + (to - f.t) * (1 - Math.exp(-dt * 9));
         if (f.t !== to) go = true;
-      } else if (f.on) { f.t = Math.min(f.len, f.t + dt); if (f.t >= f.len) { f.on = false; f.done = true; } else go = true; }
+        if (f.hd && g !== f.g) {
+          f.g = g;
+          var bare = f.go.length > 2, o = bare ? 1 - cl((g - f.hd + 46) / 40) : 1 - cl((g - (f.up || 0) + 4) / 30);
+          f.go.forEach(function (e, i) {
+            if (!e) return;
+            e.style.transition = g > 0 ? 'none' : '';
+            e.style.opacity = g > 0 ? (!bare && !i ? 1 - cl((g + 4) / 30) : o).toFixed(3) : '';
+          });
+        }
+      }
       show(f);
     });
     raf = go ? requestAnimationFrame(loop) : 0;
     if (!go) was = 0;
   }
   function wake() { if (!raf) raf = requestAnimationFrame(loop); }
-  var still = function () { return calm.matches || /[?&]static\b/.test(location.search); };
   var io2 = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      var f = F.find(function (f) { return f.el === e.target; }), big = e.intersectionRect.height > innerHeight * 0.26;
-      f.seen = e.isIntersecting;
-      if (still()) f.t = f.len;
-      else if (!f.scrub && (e.intersectionRatio > 0.45 || big) && !f.done) f.on = true;
-    });
+    es.forEach(function (e) { F.find(function (f) { return f.el === e.target; }).seen = e.isIntersecting; });
     wake();
-  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.75] });
-  if (F.some(function (f) { return f.scrub; })) addEventListener('scroll', function () { if (F.some(function (f) { return f.scrub && f.seen; })) wake(); }, { passive: true });
-  var ro = new ResizeObserver(function (es) { es.forEach(function (e) { size(F.find(function (f) { return f.el === e.target; })); }); wake(); });
-  function start() { F.forEach(function (f) { size(f); io2.observe(f.el); ro.observe(f.el); }); }
+  });
+  addEventListener('scroll', function () { if (F.some(function (f) { return f.seen; })) wake(); }, { passive: true });
+  var ro = new ResizeObserver(function (es) { es.forEach(function (e) { size(F.find(function (f) { return f.el === e.target; })); }); wake(); }),
+    wide = 0;
+  // a phone's own bars come and go as it scrolls: only a real change of size lays the charts out again
+  addEventListener('resize', function () {
+    if (innerWidth === wide && up.matches) return;
+    wide = innerWidth;
+    F.forEach(lay);
+    wake();
+  });
+  function start() { wide = innerWidth; F.forEach(function (f) { lay(f); size(f); io2.observe(f.el); ro.observe(f.el); }); }
   Promise.all([document.fonts.load('italic 40px "Instrument Serif"'), document.fonts.load('500 14px Inter')]).then(start, start);
   new MutationObserver(function () { F.forEach(function (f) { f.sig = ''; }); wake(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   window.addEventListener('beforeprint', function () { F.forEach(function (f) { f.t = f.len; show(f); }); });

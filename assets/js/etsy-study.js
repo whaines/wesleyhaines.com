@@ -795,7 +795,6 @@
         t.innerHTML = left[k] ? t.was : '<strong>' + DONE[k][0] + '</strong><small>' + DONE[k][1] + '</small>';
       });
       $('[data-ask]', el).setAttribute('aria-label', n ? 'Ask the assistant' : 'Start the morning again');
-      if (!n && !el.classList.contains('is-done')) $('#gone .fig__c').dispatchEvent(new Event('fig:again'));
       el.classList.toggle('is-done', !n);
       // the chart after it knows who cleared the morning
       var said = $('[data-cleared]');

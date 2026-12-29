@@ -849,7 +849,7 @@
       { threshold: 0.4 },
     );
     $('[data-count]').forEach(function (e) {
-      co.observe(e);
+      if (!e.closest('.fig--pin')) co.observe(e); // the ones that hold count with the scroll (figs.js)
     });
   }
   // screens of a scene load before it arrives, so a wipe never opens onto nothing

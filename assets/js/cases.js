@@ -143,13 +143,13 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); if (c.roundRect) c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else c.rect(x, y, w, h); }
   function lin(c, x0, y0, x1, y1, a, b) { var g = c.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
 
-  /* Google: a hundred orders, filled five at a time. The goal and the result both fall on a whole column */
+  /* Google: a hundred orders. Filled five at a time across a wide screen, ten at a time on a phone */
   function hundred(c, W, H, t, o) {
-    var m = o.m, p = o.p, s = o.s, A = m ? 5 : 20, B = m ? 20 : 5, foot = m ? 0 : s * 3, head = m ? s : 0,
-      q = Math.min(m ? 26 : (W - 2 * p) / A, (H - foot - head * 2) / B), g = q * (m ? 0.82 : 0.86), x0 = p, y0 = m ? head : (H - foot - q * B) / 2,
+    var m = o.m, p = o.p, s = o.s, A = m ? 10 : 20, B = m ? 10 : 5, foot = s * (m ? 2.2 : 3),
+      q = Math.min((W - 2 * p) / A, (H - foot) / B), g = q * 0.86, x0 = m ? (W - q * A) / 2 + (q - g) / 2 : p, y0 = (H - foot - q * B) / 2,
       G = o.dark ? ['#f6c3d9', '#d27ea8'] : ['#854061', '#c0608f'], fill = lin(c, x0, 0, x0 + q * A, m ? H : 0, G[0], G[1]), n = 95 * (1 - Math.pow(1 - sp(t, 0.6, 4.4), 2.2));
     for (var i = 0; i < 100; i++) {
-      var a = m ? i % 5 : Math.floor(i / 5), b = m ? 19 - Math.floor(i / 5) : 4 - (i % 5), x = x0 + a * q, y = y0 + b * q, inn = out(sp(t, i * 0.006, 0.6 + i * 0.006)), k = out(cl(n - i));
+      var a = m ? i % 10 : Math.floor(i / 5), b = m ? 9 - Math.floor(i / 10) : 4 - (i % 5), x = x0 + a * q, y = y0 + b * q, inn = out(sp(t, i * 0.006, 0.6 + i * 0.006)), k = out(cl(n - i));
       c.globalAlpha = 0.34 * inn * (1 - k);
       c.strokeStyle = o.ink;
       c.lineWidth = 1.25;
@@ -167,12 +167,13 @@
     var e = out(sp(t, 0.8, 1.6)), f = out(sp(t, 4, 5));
     c.fillStyle = o.ink;
     if (m) {
-      var gy = y0 + 3 * q - (q - g) / 2, ry = y0 + q - (q - g) / 2, L = x0 + 5 * q + 14, big = Math.min(150, (W - L - p) * 0.72);
-      c.globalAlpha = e; c.fillRect(x0 - 4, gy - 0.75, 5 * q + 12, 1.5);
+      // eighty-five is half way along the ninth row, so its line steps up there
+      var d = (q - g) / 2, X = function (n) { return x0 + n * q - d; }, Y = function (n) { return y0 + (10 - n) * q - d; };
+      c.globalAlpha = e; c.strokeStyle = o.ink; c.lineWidth = 1.5; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(X(0) - 5, Y(9)); c.lineTo(X(5), Y(9)); c.lineTo(X(5), Y(8)); c.lineTo(X(10) + 5, Y(8)); c.stroke();
       c.globalAlpha = 1;
-      txt(c, 'Goal 85', L, gy + s * 0.36, s, { sans: 1, c: o.ink, a: e });
-      txt(c, String(Math.round(n)), L - 2, H * 0.62, big, { c: o.ink });
-      txt(c, 'arrived complete', L, H * 0.62 + s * 1.9, s, { sans: 1, c: o.ink });
+      txt(c, 'Goal 85', x0, y0 + 10 * q + s * 1.5, s, { sans: 1, c: o.ink, a: e });
+      txt(c, '10 more', X(10) - d, y0 + 10 * q + s * 1.5, s, { sans: 1, c: o.ink, al: 'right', a: f });
     } else {
       var gx = x0 + 17 * q - (q - g) / 2, y1 = y0 + 5 * q;
       c.globalAlpha = e; c.fillRect(gx - 0.75, y0 - 8, 1.5, y1 - y0 + 8 + s * 1.1);
