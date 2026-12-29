@@ -290,20 +290,51 @@
     txt(c, m ? 'Dot: without it' : 'Dot: the control group. Top: the test.', o.low ? (L + R) / 2 : R, m ? Y(42) : o.low ? Y(28) : top + s * 1.4, s, { sans: 1, c: ink, a: 0.75 * a, al: o.low ? 'center' : 'right' });
   }
 
-  /* Nike: four results leave together, at one pace */
-  var NK = [[15, 'new races joined from Nike Run Club', 'new races joined'], [11.5, 'training programs completed in Nike Training Club', 'training programs completed'], [8, 'new Premium subscribers', 'new Premium subscribers'], [4.3, 'Guided Runs completed', 'Guided Runs completed']];
+  /* Nike: four results rise together, at one pace, and each stops at its own number */
+  var NK = [[15, 'new races joined from Nike Run Club', 'new races joined', 'Races'], [11.5, 'training programs completed in Nike Training Club', 'training programs completed', 'Programs'], [8, 'new Premium subscribers', 'new Premium subscribers', 'Premium'], [4.3, 'Guided Runs completed', 'Guided Runs completed', 'Guided Runs']];
+  function lines(c, s, w, size) {
+    c.save();
+    c.font = '500 ' + size + 'px Inter, sans-serif';
+    var a = [''];
+    s.split(' ').forEach(function (k) {
+      var q = a[a.length - 1], n = q ? q + ' ' + k : k;
+      if (q && c.measureText(n).width > w) a.push(k);
+      else a[a.length - 1] = n;
+    });
+    c.restore();
+    return a;
+  }
   function lanes(c, W, H, t, o) {
-    var m = o.m, p = o.p, s = o.l, row = H / 4, nb = Math.min(row * (m ? 0.42 : 0.62), W * (m ? 0.15 : 0.1)), X = function (v) { return p + ((W - 2 * p - nb * 2.5) * v) / 15; }, u = sp(t, 0.5, 5.2),
+    var m = o.m, p = o.p, gap = m ? 8 : o.low ? 14 : Math.max(16, W * 0.016), w = (W - 2 * p - gap * 3) / 4, s = m ? 12 : o.low ? 13 : o.l, lh = Math.round(s * 1.32), nb = Math.min(w / 2.3, H * (o.low ? 0.24 : 0.27)),
+      words = NK.map(function (l) { return lines(c, w < 62 ? l[3] : m || o.low ? l[2] : l[1], w - (m ? 0 : 12), s); }), top = nb * 0.86 + words[0].length * lh + (m ? 16 : 26), full = H - top, u = sp(t, 0.4, 5.2),
       run = 15 * (u < 0.12 ? (u * u) / 0.2256 : u > 0.72 ? 1 - Math.pow((1 - u) / 0.28, 2) * 0.1489 : 0.0638 + ((u - 0.12) * 0.7873) / 0.6);
     NK.forEach(function (l, i) {
-      var y = row * (i + 1) - nb * (m ? 0.42 : 0.36), v = Math.min(run, l[0]), a = out(sp(t, i * 0.08, 0.9 + i * 0.08)), x = X(v), th = m || o.low ? 5 : 8;
-      c.globalAlpha = 0.24 * a;
+      var x = p + i * (w + gap), v = Math.min(run, l[0]), h = (full * v) / 15, y = H - h, a = out(sp(t, 0.1 + i * 0.1, 1 + i * 0.1)), go = 1 - soft(sp(run, l[0] * 0.8, l[0])), step = m ? 3 : 5, n = Math.floor(w / step), z = 41 + i * 977, r = Math.min(m ? 12 : 22, h);
+      c.save();
+      c.beginPath();
+      c.moveTo(x, H);
+      c.arcTo(x, y, x + r, y, r);
+      c.arcTo(x + w, y, x + w, y + r, r);
+      c.lineTo(x + w, H);
+      c.clip();
+      // a long exposure: solid where the column is now, thinning into streaks where it has been
+      c.fillStyle = grad(c, 0, H, 0, y, [[0, 'rgba(11,11,13,0)'], [0.45, 'rgba(11,11,13,.2)'], [0.8, 'rgba(11,11,13,.78)'], [1, INK]]);
+      c.fillRect(x, y, w, h);
+      for (var k = 0; k <= n; k++) {
+        z = (z * 16807) % 2147483647;
+        var q = z / 2147483647, y1 = H - h * (0.72 - q * 0.72) * (1 - go * 0.25), lx = x + (k + 0.5) * (w / (n + 1));
+        c.globalAlpha = 0.25 + 0.6 * ((q * 7) % 1);
+        c.fillStyle = grad(c, 0, y1, 0, y, [[0, 'rgba(11,11,13,0)'], [0.5, 'rgba(11,11,13,.85)'], [1, INK]]);
+        c.fillRect(lx - (m ? 0.5 : 0.75), y, m ? 1 : 1.5, Math.max(0, y1 - y));
+      }
+      c.restore();
+      c.globalAlpha = 0.3 * a;
       c.fillStyle = INK;
-      c.fillRect(p, y - 0.5, (W - 2 * p) * a, 1);
+      c.fillRect(x, H - 1, w * a, 1);
       c.globalAlpha = 1;
-      if (v > 0) { c.fillStyle = grad(c, p, 0, x, 0, [[0, 'rgba(11,11,13,.12)'], [1, INK]]); rr(c, p, y - th / 2, x - p, th, th / 2); c.fill(); }
-      txt(c, m || o.low ? l[2] : l[1], p, y - (m ? nb * 0.86 : o.low ? s * 0.7 : Math.max(nb * 0.46, 18) + s * 0.5), o.low ? 13 : s, { sans: 1, c: INK, a: a });
-      txt(c, '+' + Number(v.toFixed(1)) + '%', x + (m ? 8 : 18), y + nb * 0.27, nb, { c: INK, a: sp(t, 0.5, 0.9) });
+      var L = words[i], ty = y - (m ? 10 : 16);
+      L.forEach(function (q, k) { txt(c, q, x, ty - (L.length - 1 - k) * lh, s, { sans: 1, c: INK, a: a }); });
+      txt(c, '+' + Number(v.toFixed(1)) + '%', x - nb * 0.03, ty - L.length * lh - nb * 0.06, nb, { c: INK, a: a });
     });
   }
 

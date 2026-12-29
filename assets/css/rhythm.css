@@ -39,7 +39,7 @@
   .js.early-on .km .room--shop { height: 560svh; }
   .js .km .fold { height: 350svh; }
   .js .km .desk:has(.et-pin) { height: 240svh; }
-  .js .km .whole { height: 280svh; }
+  .js .km section.whole { height: 280svh; }
   .js .km .sizes { height: 270svh; }
   .js .km .carry { height: 225svh; margin-top: -14svh; }
 }

@@ -706,9 +706,15 @@ body:not(.is-open):not(.is-down) .paper {
 .sent .ln {
   display: block;
 }
-/* the commas and the period step back, so the words read first (as in .say__dot) */
+/* a comma, and the period, is the color of its word (as in .say__dot) */
 .sent .nw > i {
-  color: color-mix(in srgb, currentColor 40%, transparent);
+  color: var(--nm);
+}
+.sent .nw.c-instagram > i {
+  color: var(--ig2);
+}
+html[data-theme="light"] .sent .nw.c-instagram > i {
+  color: #f5017c;
 }
 .sent .w,
 .sent .nw {
@@ -1925,10 +1931,10 @@ body:not(.is-open, .is-going) .typed.on {
   color: var(--i);
   transition: translate 0.45s var(--ease);
 }
-/* the commas and the period step back, so the words read first (as in .say__dot) */
+/* a comma, and the period, is the color of its word (as in .say__dot) */
 .typed em {
   font-style: inherit;
-  color: color-mix(in srgb, var(--ink) 40%, transparent);
+  color: var(--i);
 }
 /* the line under a word: the project's time under the one that is on, and all of it under the one that is pointed at */
 .typed button > i {

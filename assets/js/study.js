@@ -892,4 +892,99 @@
         window.onward = a;
       } catch (x) {}
   });
+  // Nike's three levels: the card under the pointer opens and the other two make room, on one spring, so a change of mind halfway stays smooth
+  (function () {
+    var sec = document.querySelector('.photos');
+    if (!sec || !sec.querySelector('.ph')) return;
+    var row = sec.querySelector('.photos__r'),
+      F = $('figure', sec),
+      C = F.map(function (f) {
+        var p = f.querySelector('.ph');
+        return { p: p, cap: p.querySelector('figcaption'), w: 1, v: 0 };
+      }),
+      on = -1,
+      raf = 0,
+      last = 0,
+      base = 0,
+      gap = 0,
+      OPEN = 1.24,
+      live = matchMedia('(hover: hover) and (min-width: 768px)');
+    function want(i) {
+      return on < 0 ? 1 : i === on ? OPEN : (3 - OPEN) / 2;
+    }
+    function put() {
+      var x = 0;
+      C.forEach(function (c, i) {
+        var cut = ((OPEN - c.w) * base) / 2; // hidden on each side
+        c.p.style.transform = 'translate3d(' + (x - cut - i * (base + gap)).toFixed(2) + 'px,0,0)';
+        c.p.style.clipPath = 'inset(0 ' + cut.toFixed(2) + 'px round 28px)';
+        c.cap.style.transform = 'translate3d(' + cut.toFixed(2) + 'px,0,0)';
+        x += c.w * base + gap;
+      });
+    }
+    function step(t) {
+      var dt = Math.min(0.032, last ? (t - last) / 1000 : 0.016),
+        busy = false,
+        K = 7.5;
+      last = t;
+      C.forEach(function (c, i) {
+        var d = c.w - want(i),
+          a = c.v + K * d,
+          e = Math.exp(-K * dt);
+        c.w = want(i) + (d + a * dt) * e; // a spring that never overshoots, the same at any frame rate
+        c.v = (c.v - K * a * dt) * e;
+        if (Math.abs(c.w - want(i)) > 0.0002 || Math.abs(c.v) > 0.001) busy = true;
+        else {
+          c.w = want(i);
+          c.v = 0;
+        }
+      });
+      put();
+      raf = busy ? requestAnimationFrame(step) : 0;
+      if (!busy) last = 0;
+    }
+    function go(i) {
+      if (i === on) return;
+      on = i;
+      C.forEach(function (c, j) {
+        c.p.classList.toggle('on', j === i);
+      });
+      if (!raf) raf = requestAnimationFrame(step);
+    }
+    function lay() {
+      var ok = live.matches && !calm.matches && getComputedStyle(row).flexDirection === 'row';
+      sec.classList.toggle('is-live', ok);
+      if (!ok) {
+        cancelAnimationFrame(raf);
+        raf = last = 0;
+        on = -1;
+        C.forEach(function (c) {
+          c.w = 1;
+          c.v = 0;
+          c.p.classList.remove('on');
+          c.p.style.transform = c.p.style.clipPath = c.cap.style.transform = '';
+        });
+        return;
+      }
+      gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      base = (row.clientWidth - 2 * gap) / 3;
+      var pad = C[0].cap.offsetLeft;
+      sec.style.setProperty('--open', (base * OPEN).toFixed(2) + 'px');
+      sec.style.setProperty('--say-w', ((base * (3 - OPEN)) / 2 - pad * 1.5).toFixed(2) + 'px'); // as wide as the narrowest card allows, so the words never move to a new line
+      put();
+    }
+    // the gap between two cards belongs to the card last pointed at
+    C.forEach(function (c, i) {
+      c.p.addEventListener('pointerenter', function (e) {
+        if (e.pointerType !== 'touch' && sec.classList.contains('is-live')) go(i);
+      });
+    });
+    row.addEventListener('pointerleave', function () {
+      if (sec.classList.contains('is-live')) go(-1);
+    });
+    addEventListener('resize', lay);
+    live.addEventListener('change', lay);
+    calm.addEventListener('change', lay);
+    lay();
+  })();
 })();

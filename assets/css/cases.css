@@ -180,10 +180,10 @@ html[data-theme="light"] .tc { box-shadow: 0 40px 90px -40px rgba(60, 20, 50, .4
 .tc--c { --i: 2; --r: -1.6deg; width: 50%; left: 8%; top: 58%; z-index: 2; }
 .tc--c .on { position: absolute; inset: 0; opacity: clamp(0, var(--m, 0) * 9 - 8, 1); }
 .turn--tab { translate: 0 -50%; perspective: 1700px; width: min(46vw, 84svh); right: calc(var(--pad) * .6); }
-.tt { box-sizing: border-box; padding: 2.2%; border-radius: 5.2% / 7%; background: #0b0c10; box-shadow: inset 0 0 0 2px #3a3d46, 0 60px 100px -30px rgba(0, 0, 0, .75); transform: rotateX(calc(58deg - 40deg * var(--m, 0))) rotateZ(calc(166deg - 172deg * var(--m, 0))) scale(calc(.86 + .1 * var(--m, 0))); will-change: transform; }
+.tt { box-sizing: border-box; padding: 2.2%; border-radius: 5.2% / 7%; background: #0b0c10; box-shadow: inset 0 0 0 2px #3a3d46, 0 60px 100px -30px rgba(0, 0, 0, .75); transform: rotateX(16deg) rotateZ(-5deg) scale(.96); will-change: transform; }
 .tt img { border-radius: 3.2% / 4.4%; }
-/* the visitor turns it around themselves, right after (try.js): here it only comes across the table */
-@media (prefers-reduced-motion: no-preference) { .js .tt { transform: translate3d(0, calc((1 - var(--m, 0)) * -16svh), 0) rotateX(calc(60deg - 12deg * var(--m, 0))) rotateZ(calc(196deg - 16deg * var(--m, 0))) scale(calc(.8 + .16 * var(--m, 0))); } }
+/* it lies across the table, then turns to face the reader: never upside down here (they turn it around themselves right after, try.js) */
+@media (prefers-reduced-motion: no-preference) { .js .tt { transform: translate3d(0, calc((1 - var(--m, 0)) * -16svh), 0) rotateX(calc(60deg - 44deg * var(--m, 0))) rotateZ(calc(-46deg + 41deg * var(--m, 0))) scale(calc(.8 + .16 * var(--m, 0))); } }
 html[data-theme="light"] .tt { box-shadow: inset 0 0 0 2px #3a3d46, 0 60px 90px -36px rgba(12, 40, 80, .5); }
 .turn--tv { width: min(48vw, 98svh); right: calc(var(--pad) * .5); translate: 0 -50%; }
 .turn--tv img { position: relative; filter: brightness(calc(.36 + .64 * var(--m, 0))); transform: translate3d(0, calc((1 - var(--m, 0)) * 5svh), 0) scale(calc(.95 + .05 * var(--m, 0))); }

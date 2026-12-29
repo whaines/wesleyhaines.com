@@ -86,7 +86,7 @@ html[data-theme="dark"] .fold__edge { box-shadow: 0 0 0 1px rgb(255 255 255 / .1
 .cf--2b { background-image: url(../img/study/et-ph-ava.webp); }
 
 /* ---------- One place to understand the shop: the page scrolls inside its window ---------- */
-.whole { height: 330svh; }
+section.whole { height: 330svh; }
 .km .whole__t { position: absolute; left: var(--pad); right: var(--pad); top: 50%; font-size: var(--display-1); line-height: var(--display-1-lh); letter-spacing: var(--display-1-ls); text-align: center; text-wrap: balance; will-change: transform; translate: 0 -58%; }
 .whole .et-pin { --ww: min(100vw - 2 * var(--pad), max(86vw, (100svh - 178px) * 1.4815), (100svh - 120px) * 1.62, 1800px); --wt: max(var(--row-y) + var(--row-b) + 64px + var(--sat), (100svh - var(--ww) * .675) / 2 - 12px); }
 .whole__c { position: absolute; left: var(--pad); right: var(--pad); top: calc(var(--wt) - 50px); text-align: center; justify-items: center; }
@@ -348,10 +348,10 @@ html[data-theme="dark"] .fold__edge { box-shadow: 0 0 0 1px rgb(255 255 255 / .1
   .km .kinds .t2 { font-size: 34px; line-height: 1; } .kinds { padding-block: 64px 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fold, .desk, .whole, .sizes { height: auto; margin-block: 8svh; }
+  .fold, .desk, section.whole, .sizes { height: auto; margin-block: 8svh; }
   .p-etsy :is(.ph, .kd, .swap) *, .orb::before, .glow { animation: none !important; transition: none !important; }
 }
-html:not(.js) :is(.fold, .desk, .whole, .sizes, .day) { display: none; }
+html:not(.js) :is(.fold, .desk, section.whole, .sizes, .day) { display: none; }
 
 /* ---------- Your turn: sort a seller's menu ---------- */
 .sort { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(20px, 4svh, 48px); min-height: 100svh; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 18px) var(--pad) 112px; overflow-x: clip; }

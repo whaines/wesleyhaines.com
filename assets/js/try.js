@@ -212,6 +212,9 @@
 
   /* Instagram: said out loud, checked, then posted */
   if (el.dataset.try === 'say') {
+    // the next button takes the focus by itself, so it must be told whether a hand or a key pressed the last one
+    el.addEventListener('pointerdown', function () { el.classList.add('by-hand'); });
+    addEventListener('keydown', function () { el.classList.remove('by-hand'); });
     var chat = $('.vox__c'), hey = $('[data-do="hey"]'), two = $('.vox__b div'), again = $('.try__b');
     var bub = function (t, me) { var p = document.createElement('p'); p.className = me ? 'me' : 'it'; p.textContent = t; chat.appendChild(p); return p; };
     var think = function (t, ms, fn) { var d = document.createElement('p'); d.className = 'it is-dots'; d.innerHTML = '<i></i><i></i><i></i>'; chat.appendChild(d); wait(ms, function () { d.remove(); bub(t); fn(); }); };
