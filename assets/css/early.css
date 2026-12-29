@@ -6,27 +6,30 @@
 .early img { display: block; max-width: none; }
 
 /* Cover */
-.ecover { position: relative; height: 100svh; min-height: 600px; overflow: clip; color: var(--ink); }
+.ecover { position: relative; isolation: isolate; height: 100svh; min-height: 600px; overflow: clip; color: var(--ink); }
+.ecover__glow { position: absolute; inset: 0; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); }
 .ecover__glow i { position: absolute; border-radius: 50%; width: 74vmax; height: 74vmax; opacity: .5; }
 .ecover__glow i:nth-child(1) { left: -30vmax; top: -26vmax; background: radial-gradient(closest-side, #1f9fe0, transparent); }
 .ecover__glow i:nth-child(2) { right: -28vmax; top: -34vmax; background: radial-gradient(closest-side, #f0586a, transparent); }
 .ecover__glow i:nth-child(3) { right: -14vmax; bottom: -44vmax; background: radial-gradient(closest-side, #f6b23c, transparent); }
 .ecover__glow i:nth-child(3) { opacity: .3; }
 html[data-theme="light"] .ecover__glow i { opacity: .34; }
-.ecover .ecover__t { position: absolute; left: 0; right: 0; top: 48.5%; translate: 0 -50%; text-align: center; font-size: min(22vw, 54svh); line-height: .86; letter-spacing: -.045em; white-space: nowrap; }
+.ecover .ecover__t { position: absolute; left: 0; right: 0; top: 29.5%; translate: 0 -50%; text-align: center; font-size: min(20vw, 43svh); line-height: .86; letter-spacing: -.045em; white-space: nowrap; }
 .ecover__t span { display: inline-block; }
 .piece { position: absolute; display: block; will-change: transform; }
 .piece img { width: 100%; height: auto; }
-.piece--play { left: calc(var(--pad) + 3vw); top: 6.5svh; width: min(16.5vw, 26.5svh); }
-.piece--shop { right: calc(var(--pad) - 2vw); top: 2svh; width: min(33vw, 54svh); }
+.ecover { --col: calc((100vw - 2 * var(--pad)) / 3); --foot: calc(158px + env(safe-area-inset-bottom, 0px)); }
 .ecover__t { z-index: 1; }
-.piece--bank { z-index: 2; }
-.piece--bank { left: 42vw; bottom: 4svh; width: min(36vw, 58svh); }
+.piece { z-index: 2; bottom: var(--foot); translate: -50% 0; }
+.piece--play { left: calc(var(--pad) + var(--col) * .5); width: min(24vw, 35svh); }
+.piece--shop { left: 50%; width: min(27vw, 45svh); }
+.piece--bank { left: calc(var(--pad) + var(--col) * 2.5); width: min(29.5vw, 49svh); }
 .isos { position: relative; display: block; aspect-ratio: 2000/1510; }
 .piece .iso, .photo .iso { position: absolute; height: auto; }
-.early .ecover__l { position: absolute; left: var(--pad); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 2px; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
+.early .ecover__l { position: absolute; z-index: 2; left: var(--pad); right: var(--pad); bottom: calc(102px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
 .ecover__l a { display: inline-block; padding: 6px 0; }
 .ecover__l strong { font-weight: 600; color: var(--ink); }
+@media (min-width: 1100px), (orientation: landscape) { .ecover__l strong { display: block; } }
 .early a:focus-visible, .early button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 10px; }
 @media (prefers-reduced-motion: no-preference) {
   .js .piece > * { animation: early-in 1.5s cubic-bezier(.16, 1, .3, 1) both; }
@@ -60,8 +63,8 @@ html:not([data-theme="light"]) .ground--paper { background: radial-gradient(90% 
 .job[data-k="pack"], .room__pin[data-at="pack"] .rail { color: #fff; }
 
 .early-on .room__open { position: static; }
-.early-on .room__open h2 { position: absolute; inset: 0 0 auto; top: 47%; text-align: center; font-size: 0; line-height: .8; letter-spacing: -.045em; translate: 0 -62%; white-space: nowrap; }
-.room__word { display: inline-block; font-size: 30vw; line-height: .86; letter-spacing: -.045em; padding: 0 .04em .1em; will-change: transform; }
+.early-on .room__open h2 { position: absolute; inset: 0 0 auto; top: 45%; padding-left: calc(var(--pad) - .6vw); text-align: left; font-size: 0; line-height: .8; letter-spacing: -.045em; translate: 0 -62%; white-space: nowrap; }
+.room__word { display: inline-block; font-size: 30vw; line-height: .86; letter-spacing: -.045em; padding: .1em .06em .34em; margin: -.1em 0 -.24em; will-change: transform; }
 .early-on .room__line { position: absolute; left: var(--pad); bottom: calc(108px + env(safe-area-inset-bottom, 0px)); width: min(17em, 25vw); font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); text-wrap: pretty; }
 .early-on .room__when { position: absolute; right: var(--pad); bottom: calc(108px + env(safe-area-inset-bottom, 0px)); text-align: right; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); }
 .sep { display: none; font-style: normal; }
@@ -91,9 +94,9 @@ html:not([data-theme="light"]) .room--bank .room__word { color: #7cc3ee; }
 .early-on .note { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
 .note h3 { font-size: var(--display-3); line-height: var(--display-3-lh); letter-spacing: var(--display-3-ls); }
 .note p { margin-top: 10px !important; font: 500 var(--body)/var(--body-lh) var(--font-sans); letter-spacing: var(--body-ls); text-wrap: pretty; }
-.early-on .room--play .notes { left: 50%; translate: -50%; top: calc(var(--below) + 2.6svh); width: min(var(--wide), 100vw - 40px); }
-.room--play .note { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: baseline; }
-.room--play .note p { margin: 0 !important; color: rgba(255, 255, 255, .82); }
+.early-on .room--play .notes { left: 50%; translate: -50%; top: calc(var(--below) + 3.6svh); width: min(var(--wide), 100vw - 40px); }
+.room--play .note { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+.room--play .note p { margin: .45em 0 0 !important; color: rgba(255, 255, 255, .82); }
 
 /* rail: the steps of a room */
 .rail { display: none; }
@@ -126,12 +129,14 @@ html:not([data-theme="light"]) .room--bank .room__word { color: #7cc3ee; }
   .ecover .ecover__t span + span { margin-top: .2em; }
   .ecover .ecover__t { top: 43.5%; font-size: min(35vw, 15.4svh); line-height: .74; }
   .ecover__t span { display: block; }
+  .piece { translate: none; bottom: auto; }
   .piece--play { left: 4vw; top: 11.5svh; width: min(40vw, 18.5svh); }
-  .piece--shop { right: 0; top: 10.5svh; width: min(53vw, 25svh); }
+  .piece--shop { left: auto; right: 0; top: 10.5svh; width: min(53vw, 25svh); }
   .piece--bank { left: auto; right: 0; bottom: max(20svh, 188px); width: min(66vw, 29svh); }
-  .early .ecover__l { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .early .ecover__l { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: none; text-align: left; }
   .ecover__l a { padding: 3px 0; }
-  .early-on .room__open h2 { top: 30%; translate: 0 -60%; }
+  .early-on .room__open h2 { padding: 0; text-align: center; top: 30%; translate: 0 -60%; }
+  .early-on .room--play .room__open h2 { top: 25.5%; }
   .early-on .room__line { width: auto; right: var(--pad); bottom: calc(142px + env(safe-area-inset-bottom, 0px)); }
   .early-on .room__when { left: var(--pad); text-align: left; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
   .sep { display: inline; }
@@ -151,9 +156,13 @@ html:not([data-theme="light"]) .room--bank .room__word { color: #7cc3ee; }
 }
 @media (max-height: 559px) and (orientation: landscape) {
   .ecover { min-height: 0; }
-  .ecover .ecover__t { top: 46%; font-size: min(21vw, 50svh); }
-  .piece--shop { right: calc(var(--pad) + 40px); }
-  .piece--bank, .early .ecover__l { display: none; }
+  .ecover .ecover__t { top: 27%; font-size: min(18vw, 40svh); }
+  .ecover { --foot: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .piece--play { width: 38svh; }
+  .piece--shop { width: 50svh; }
+  .piece--bank { width: 53svh; }
+  .early .ecover__l { display: none; }
+  .early-on .room__open h2 { top: 52%; }
   .early-on .room__line { display: none; }
   .early-on .room__when { right: auto; left: 84px; top: 30px; bottom: auto; text-align: left; font-size: 0; }
   .room__when strong { font-size: var(--label); }

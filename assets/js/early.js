@@ -32,11 +32,12 @@
     r.pin = el.querySelector('.room__pin'); r.photo = el.querySelector('.photo'); r.word = el.querySelector('.room__word'); r.open = el.querySelector('.room__open');
     r.text = $('.room__line,.room__when', el); r.go = $('[data-go]', el); r.rail = el.querySelector('.rail'); r.notes = $('.note', el);
     $('[data-lift]', el).forEach(function (l) { r.lift[l.dataset.lift] = { el: l }; });
-    r.g = $('.ground', el); r.amb = $('.amb', el); r.ring = el.querySelector('.ring'); r.jobs = $('.job', el); r.iso = $('.iso', el); r.q = $('.queue li', el); r.chute = el.querySelector('.chute'); r.ask = $('.wish', el);
+    r.g = $('.ground', el); r.amb = $('.amb', el); r.ambs = el.querySelector('.ambs'); r.ring = el.querySelector('.ring'); r.jobs = $('.job', el); r.iso = $('.iso', el); r.q = $('.queue li', el); r.chute = el.querySelector('.chute'); r.ask = $('.wish', el);
     r.go.forEach(function (b) { b.addEventListener('click', function () { step(r, +b.dataset.go); }); });
     return r;
   });
   var cover = document.querySelector('.ecover'), pieces = $('.piece'), title = $('.ecover__t span'), list = document.querySelector('.ecover__l'), cp = null;
+  var tv = document.querySelector('.piece--play'), tvc = null;
   var A0 = 0.12, A1 = 0.3; // the opening of a room, then the lift, then its steps
 
   function step(r, i) {
@@ -59,32 +60,34 @@
   function lay() {
     W = root.clientWidth; H = R[0].pin.offsetHeight; small = W < 1100 && H > W;
     var low = H < 560, short = small && H < 760; // a phone with its browser bars showing
+    var mid = function (h) { return low ? H * 0.46 - h / 2 : Math.max(76, H * 0.44 - h / 2); };
     R.forEach(function (r) {
       var a, t, w;
       if (r.t === 'play') {
-        w = small ? Math.min(W * 0.95, H * 0.46, (H * (short ? 0.74 : 0.68) - 205) / 0.984) : Math.min(W * 0.56, H * 0.74);
-        r.b = { w: w, h: w * 0.984, x: small ? (W - w) / 2 : W * 0.5 - w * 0.42, y: small ? H * (short ? 0.26 : 0.32) : H * 0.25 };
-        w = small ? W - 32 : low ? Math.min(W * 0.5, H * 1.15) : Math.min(W * 0.72, H * 0.585 * (16 / 9));
+        w = small ? Math.min(W * 0.88, H * 0.42, (H * (short ? 0.7 : 0.65) - 205) / 0.984) : Math.min(W * 0.4, H * 0.67, low ? H : (H - 304) / 0.984);
+        r.b = { w: w, h: w * 0.984, x: small ? (W - w) / 2 : W * 0.765 - w / 2, y: small ? H * (short ? 0.31 : W > 600 ? 0.39 : 0.35) : mid(w * 0.984) };
+        w = small ? W - 32 : low ? Math.min(W * 0.5, H * 1.15) : Math.min(W * 0.72, H * 0.55 * (16 / 9));
         r.to = { w: w, h: (w * 9) / 16, x: low ? W * 0.09 + w / 2 : W / 2, y: (small ? H * 0.27 : low ? 64 : H * 0.115) + (w * 9) / 32 }; size(r.lift.tv, r.to.w, r.to.h);
         r.el.style.setProperty('--below', r.to.y + r.to.h / 2 + 'px'); r.el.style.setProperty('--wide', w + 'px');
       } else if (r.t === 'shop') {
-        w = small ? Math.min(W * 0.97, H * 0.5, (H * 0.64 - 205) / 0.755) : Math.min(W * 0.62, H * 1.04);
-        r.b = { w: w, h: w * 0.755, x: small ? (W - w) / 2 : W * 0.465 - w * 0.42, y: small ? H * 0.36 : H * 0.24 };
+        w = small ? Math.min(W * 0.97, H * 0.5, (H * 0.64 - 205) / 0.755) : Math.min(W * 0.48, H * 0.9);
+        r.b = { w: w, h: w * 0.755, x: small ? (W - w) / 2 : W * 0.755 - w / 2, y: small ? H * 0.36 : mid(w * 0.755) };
         var h = small ? Math.min(H - 92 - 76 - H * 0.145 * 1.12 - 98, W * 1.34) : H * (low ? 0.86 : 0.76); r.to = { h: h, w: (h * 602) / 1219, x: small ? W * 0.5 : W * (low ? 0.66 : 0.715), y: small ? H - 92 - h / 2 : H * (low ? 0.5 : 0.485) };
         Object.keys(r.lift).forEach(function (k) { size(r.lift[k], r.to.w, r.to.h); });
         r.rail.style.left = r.to.x + r.to.w / 2 + (small ? (W - r.to.w) / 4 : Math.min(84, W * 0.05)) + 'px'; r.rail.style.top = r.to.y - r.to.h * (small ? 0.42 : 0.36) + 'px'; r.rail.style.height = (r.rh = r.to.h * (small ? 0.84 : 0.72)) + 'px';
         var room = small ? W - 40 : r.to.x - r.to.w / 2 - W * 0.0625 - W * 0.05;
         r.jobs.forEach(function (j) { fit(j.firstChild, room, small ? H * 0.145 : H * 0.42); });
       } else {
-        w = small ? Math.min(W * 1.08, H * 0.52, (H * 0.64 - 232) / 0.7197) : Math.min(W * 0.6, H * 0.94);
-        r.b = { w: w, h: w * 0.7197, x: small ? (W - w) / 2 : W * 0.56 - w * 0.44, y: small ? H * 0.36 : H * 0.32 };
+        w = small ? Math.min(W * 1.08, H * 0.52, (H * 0.64 - 232) / 0.7197) : Math.min(W * 0.47, H * 0.88);
+        r.b = { w: w, h: w * 0.7197, x: small ? (W - w) / 2 : W * 0.75 - w / 2, y: small ? H * 0.36 : mid(w * 0.7197) };
         w = small ? Math.min(W - 24, H * 0.47) : Math.min(W * 0.465, H * (low ? 0.72 : 0.7) * 1.304);
         r.to = { w: w, h: w / 1.304, x: small ? W / 2 : W - W * (low ? 0.1 : 0.055) - w / 2, y: small ? 78 + w / 2.608 : H * (low ? 0.43 : 0.475) }; size(r.lift.tab, r.to.w, r.to.h);
         r.el.style.setProperty('--below', r.to.y + r.to.h / 2 + 'px'); r.el.style.setProperty('--left', W - W * 0.055 - w - W * 0.0625 - W * 0.045 + 'px');
         r.qh = 0;
       }
       r.photo.style.width = r.b.w + 'px'; r.photo.style.height = r.b.h + 'px';
-      fit(r.word, W * (small ? 0.84 : 0.8), H * (small ? 0.36 : 0.78));
+      fit(r.word, W * (small ? (short && r.t === 'play' ? 0.68 : 0.84) : 0.55), H * (small ? 0.36 : low ? 0.52 : 0.62));
+      r.wx = small || r.t !== 'play' ? 0 : W / 2 - r.word.offsetLeft - r.word.offsetWidth / 2;
       r.wh = r.word.offsetHeight;
     });
     R.forEach(function (r) { if (r.q.length) { r.q.forEach(function (l) { l.style.transform = 'none'; }); r.hs = r.q.map(function (l) { return l.offsetHeight; }); } });
@@ -97,7 +100,7 @@
     r.pin.dataset.at = i < 0 ? '' : r.jobs[i] ? r.jobs[i].dataset.k : i;
   }
   function swap(L, v, far, dead) { // the words of a step rise out, the next rise in
-    L.forEach(function (n, i) { var d = v - i, o = cl(1 - Math.abs(d) * 2.3) * dead; n.style.opacity = o.toFixed(3); n.style.transform = 'translate3d(0,' + (-d * far).toFixed(1) + 'px,0)'; n.style.visibility = o < 0.004 ? 'hidden' : 'visible'; });
+    L.forEach(function (n, i) { var d = v - i, o = cl(1 - Math.abs(d) * (small ? 4.5 : 2.3)) * dead; n.style.opacity = o.toFixed(3); n.style.transform = 'translate3d(0,' + (-d * far).toFixed(1) + 'px,0)'; n.style.visibility = o < 0.004 ? 'hidden' : 'visible'; });
   }
   function draw(r) {
     var p = r.p, y = r.y, e = calm ? (p > A0 ? 1 : 0) : ease(cl((p - A0) / (A1 - A0))), q = cl((p - A1) / (1 - A1)), v = hold(q, r.n), rise = calm ? 1 : out(cl(y)), b = r.b, t = r.to;
@@ -105,11 +108,20 @@
     // the room opens to the edges of the window
     var k = calm ? 1 : ease(cl((y - 0.15) / 0.8)), c0 = 'inset(calc(var(--over, 0px) * ' + (1 - k).toFixed(3) + ') ' + ((1 - k) * 5).toFixed(2) + 'vw round ' + ((1 - k) * 56).toFixed(1) + 'px)';
     r.g[0].style.clipPath = k > 0.999 ? 'none' : c0;
-    var dx = -M.x * 14 * (1 - e), dy = (1 - rise) * H * 0.34 - M.y * 10 * (1 - e), box = { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h };
-    r.photo.style.transform = 'translate3d(' + box.x.toFixed(1) + 'px,' + (box.y + e * H * 0.22).toFixed(1) + 'px,0) scale(' + (1 - e * 0.12).toFixed(4) + ')';
+    if (r.ambs) r.ambs.style.clipPath = k > 0.999 ? 'inset(calc(var(--over, 0px) * -1) 0 calc(var(--under, 0px) * -1))' : 'inset(calc(var(--over, 0px) * ' + (-k).toFixed(3) + ') ' + ((1 - k) * 5).toFixed(2) + 'vw 0 round ' + ((1 - k) * 56).toFixed(1) + 'px)';
+    var dx = -M.x * 14 * (1 - e), dy = (1 - rise) * H * 0.34 - M.y * 10 * (1 - e), box = { x: b.x + dx, y: b.y + dy, w: b.w, h: b.h }, zoom = 1;
+    if (r.t === 'play' && tvc && !calm) {
+      var fly = y > 0.001 && y < 1, m = ease(cl((y - 0.06) / 0.9)), s0 = tvc.w / b.w;
+      tv.style.visibility = y > 0.001 ? 'hidden' : 'visible';
+      if (y < 1) { zoom = mix(s0, 1, m); box.x = mix(tvc.x - M.x * 22, b.x + dx, m); box.y = mix(tvc.y - M.y * 15.4, b.y - M.y * 10 + (small ? r.top : 0), m) - r.top - Math.sin(m * Math.PI) * H * 0.05; }
+      box.w *= zoom; box.h *= zoom;
+      r.photo.style.zIndex = r.lift.tv.el.style.zIndex = fly ? 2 : '';
+      r.photo.style.clipPath = r.lift.tv.el.style.clipPath = y > 0.001 ? '' : 'inset(100%)';
+    }
+    r.photo.style.transform = 'translate3d(' + (box.x - (b.w * (1 - zoom)) / 2).toFixed(1) + 'px,' + (box.y - (b.h * (1 - zoom)) / 2 + e * H * 0.22).toFixed(1) + 'px,0) scale(' + (zoom * (1 - e * 0.12)).toFixed(4) + ')';
     var o = cl(1 - (e - 0.02) * 3.4); r.photo.style.opacity = o.toFixed(3); r.photo.style.visibility = o < 0.004 ? 'hidden' : 'visible';
     var wz = r.t === 'play' ? 1 + e * 0.32 : 1 + e * 0.1, wo = r.t === 'play' ? mix(1, 0.1, e) : cl(1 - e * 2.2);
-    r.word.style.transform = 'translate3d(' + (M.x * 10).toFixed(1) + 'px,' + ((1 - rise) * H * 0.2 - (r.t === 'play' ? 0 : e * H * 0.12)).toFixed(1) + 'px,0) scale(' + wz.toFixed(4) + ')'; r.word.style.opacity = wo.toFixed(3);
+    r.word.style.transform = 'translate3d(' + (M.x * 10 + r.wx * e).toFixed(1) + 'px,' + ((1 - rise) * H * 0.2 - (r.t === 'play' ? 0 : e * H * 0.12)).toFixed(1) + 'px,0) scale(' + wz.toFixed(4) + ')'; r.word.style.opacity = wo.toFixed(3);
     r.text.forEach(function (x) { x.style.opacity = (cl(1 - e * 3.4) * cl((y - 0.55) / 0.4)).toFixed(3); x.style.visibility = e > 0.32 ? 'hidden' : 'visible'; });
     if (r.rail) r.rail.style.opacity = cl((e - 0.7) / 0.3).toFixed(3); if (r.rail) r.rail.style.visibility = e > 0.7 ? 'visible' : 'hidden';
     var up = Math.sin(e * Math.PI);
@@ -168,6 +180,7 @@
       var g = r.el.getBoundingClientRect(), L = g.height - H, p = cl(-g.top / L), y = cl((H - g.top) / H), v = g.bottom > -40 && g.top < H + 40;
       if (r.p === null || first || !v || calm) { r.p = p; r.y = y; }
       else { var d = p - r.p, f = y - r.y; if (Math.abs(d) > 0.00012 || Math.abs(f) > 0.0006) { r.p += d * 0.14; r.y += f * 0.2; busy = true; } else { r.p = p; r.y = y; } }
+      r.top = g.top;
       r.el.classList.toggle('is-here', v);
       if (v || first) draw(r);
     });
@@ -175,7 +188,8 @@
     if (busy) kick();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(tick); }
-  function again() { R.forEach(function (r) { r.iso.forEach(function (m) { m._x = undefined; }); }); lay(); first = true; kick(); }
+  function where() { tvc = { x: tv.offsetLeft, y: tv.offsetTop, w: tv.offsetWidth }; }
+  function again() { where(); R.forEach(function (r) { r.iso.forEach(function (m) { m._x = undefined; }); }); lay(); first = true; kick(); }
   root.classList.add('early-on');
   again();
   if (document.fonts) document.fonts.ready.then(again);
@@ -190,3 +204,4 @@
   var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { $('img[loading]', x.target).forEach(function (i) { i.loading = 'eager'; }); io.unobserve(x.target); } }); }, { rootMargin: '150% 0px' });
   R.forEach(function (r) { io.observe(r.el); });
 })();
+
