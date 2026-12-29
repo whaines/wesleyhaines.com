@@ -19,6 +19,10 @@
 .results .fig__c[data-fig="lanes"] { height: clamp(440px, 70svh, 860px); }
 .results--fig .results__s { grid-template-columns: repeat(3, 1fr); }
 .results--fig .results__s.is-none { display: none; }
+@media (min-width: 768px) and (orientation: portrait) {
+  .fig > .fig__c[data-fig="sizes"] { height: 54vw; }
+  .fig > .fig__c[data-fig="leap"] { height: 66vw; }
+}
 @media (max-width: 767px) {
   .fig { padding-block: 88px; }
   .fig > .fig__c { height: clamp(340px, 54svh, 520px); }
