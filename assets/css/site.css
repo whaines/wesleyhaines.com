@@ -1873,12 +1873,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 .index li:last-child { border-bottom: 1px solid var(--neutral-ink-a12); }
 .index a { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 0; transition: color .4s var(--ease), opacity .4s var(--ease); }
 .index__name { font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); transition: translate .6s var(--ease); }
-/* The four projects with a full case study say so, beside their names */
-.cs-tag { display: inline-block; padding: 3px 7px; border-radius: 999px; background: color-mix(in srgb, var(--neutral-ink) 7%, transparent); color: color-mix(in srgb, var(--neutral-ink) 64%, transparent); font: 500 var(--tag)/var(--tag-lh) var(--font-sans); letter-spacing: var(--tag-ls); white-space: nowrap; }
-.index__name .cs-tag { margin-left: 10px; vertical-align: .5em; transition: color .4s var(--ease); }
-.index a:hover .cs-tag { color: inherit; }
 .viewall__name { display: grid; }
-.viewall__name .cs-tag { padding: 0; background: none; line-height: 13px; }
 .index__field, .index__role, .index__city { color: var(--neutral-ink-a50); transition: color .4s var(--ease); }
 .index__role, .index__city, .index__art { display: none; }
 .sitefoot__sign { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding-top: 24px; color: var(--neutral-ink-a50); font-variant-numeric: tabular-nums; }
