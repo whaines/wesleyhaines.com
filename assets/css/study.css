@@ -583,11 +583,11 @@ html[data-theme="light"] .lab__logos .for-dark {
 .dev--phone .scr::after {
   content: "";
   position: absolute;
-  top: 1.15%;
+  top: 1.2%; /* the camera's cutout, no larger than on a real phone: it ends above where every screen's own header begins */
   left: 50%;
-  width: 35%;
-  height: 4.9%;
-  margin-left: -17.5%;
+  width: 27%;
+  height: 3.3%;
+  margin-left: -13.5%;
   border-radius: 99px;
   background: #000;
   z-index: 3;
@@ -632,8 +632,7 @@ html[data-theme="light"] .dev--phone {
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 0;
+  object-fit: fill; /* the whole screen, to its edges: its shape and the frame's are within 2% of each other, so nothing is cropped */
 }
 .stage .la:not(:first-child) {
   clip-path: inset(0 100% 0 0);
