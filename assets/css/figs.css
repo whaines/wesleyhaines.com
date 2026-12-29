@@ -57,9 +57,9 @@
 }
 /* a phone held upright: the title stays with its chart, and the line under it goes by when the chart needs the room */
 @media (prefers-reduced-motion: no-preference) and (max-width: 767px) and (orientation: portrait) {
-  .js .km .fig--pin > .pin { --bot: 94px; }
+  .js .km .fig--pin.fig--pin > .pin { --bot: 92px; padding-top: calc(var(--row-y) + var(--row-b) + 26px); }
   .js .km .fig--pin :is(.fig__h, .results__h) { display: contents; }
-  .js .km .fig--pin h2 { position: sticky; top: calc(var(--row-y) + var(--row-b) + 18px); z-index: 1; margin: 0; }
+  .js .km .fig--pin h2 { position: sticky; top: calc(var(--row-y) + var(--row-b) + 26px); z-index: 1; margin: 0; }
   .js .km .fig--pin .lab { margin: 0 0 14px; }
   .js .km .fig.fig--pin :is(h2, .lead) { margin-inline: var(--pad); }
   .js .km .fig.vivid.fig--pin :is(h2, .lead) { margin-inline: 0; }
