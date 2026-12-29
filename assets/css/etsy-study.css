@@ -453,3 +453,21 @@ html[data-theme="dark"] .cd { box-shadow: 0 0 0 1px rgb(0 0 0 / .2), 0 calc(var(
 }
 @media (prefers-reduced-motion: reduce) { .sort *, .sort .cd { animation: none !important; transition: none !important; } .turn--ph .dev--phone { transform: none; } }
 html:not(.js) .sort { display: none; }
+
+/* ---------- the charts sit whole between the top row and the bottom bar ---------- */
+@media (min-height: 541px) and (min-width: 768px) and (orientation: landscape) {
+  .p-etsy .fig { display: flex; flex-direction: column; height: 100svh; min-height: 600px; box-sizing: border-box; padding: calc(var(--row-y) + var(--row-b) + 18px) 0 118px; }
+  .p-etsy .fig__h { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 4vw; align-items: end; }
+  .p-etsy .fig > .fig__c { flex: 1; height: auto; min-height: 0; margin-top: clamp(20px, 4.4svh, 56px); }
+  .p-etsy .fig.vivid { margin-block: 6svh; } .km.km .fig.vivid .fig__n { margin-top: 14px; }
+  .km .credits .t3 { max-width: 13em; font-size: var(--display-2); line-height: var(--display-2-lh); letter-spacing: var(--display-2-ls); }
+}
+.nb { white-space: nowrap; }
+@media (max-width: 767px) { #scale.fig { padding-bottom: 44px; } #gone.fig > .fig__c { height: clamp(320px, 46svh, 460px); margin-top: 24px; } #gone.fig { padding-top: 76px; } }
+
+/* reached by keyboard, a control keeps its own shape; the ring alone shows where you are */
+.p-etsy .ph:focus-visible, .p-etsy .sz__h:focus-visible { border-radius: 0; }
+.km.km .ph :is(.orb, [data-stop], [data-send]):focus-visible { border-radius: 50%; }
+.km.km .ph :is([data-yes], [data-say]):focus-visible { border-radius: 99px; }
+.km.km .tr:focus-visible { border-radius: 32px; }
+@media (max-width: 767px), (min-height: 541px) and (orientation: portrait) { .km.km .tr:focus-visible { border-radius: 24px; } }

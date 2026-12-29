@@ -478,6 +478,8 @@
     var f = { el: el, cv: cv, c: cv.getContext('2d'), draw: a[0], len: a[1], t: 0, seen: false, on: false, done: false, sig: '' };
     f.scrub = el.hasAttribute('data-scrub') && el.closest('section');
     el.addEventListener('click', function () { if (!calm.matches && !f.scrub) { f.t = 0; f.on = true; wake(); } });
+    // a page can ask a chart to wait, and play again when it's next reached
+    el.addEventListener('fig:again', function () { if (still()) return; f.t = 0; f.on = f.done = false; io2.unobserve(el); io2.observe(el); });
     return f;
   });
   if (!F.length) return;
