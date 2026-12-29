@@ -49,6 +49,43 @@
   }
   if (sheets.length) { addEventListener('load', reach); addEventListener('resize', reach); }
 
+  /* Capital One: the visit opens one moment at a time */
+  var visit = document.querySelector('.visit'), wide = matchMedia('(min-width: 768px) and (min-height: 541px)');
+  if (visit && !calm.matches) {
+    var L = [].slice.call(visit.querySelectorAll('li')), vn = null, vr = 0, vs = false;
+    var vt = function () {
+      vr = 0;
+      var r = visit.getBoundingClientRect(), to = cl(-r.top / (r.height - innerHeight)) * L.length - 0.5;
+      to = Math.max(0, Math.min(L.length - 1, to));
+      var f = Math.floor(to); to = f + io(cl((to - f - 0.22) / 0.56));
+      if (vn === null) vn = to;
+      vn += (to - vn) * 0.16;
+      if (Math.abs(to - vn) < 0.0006) vn = to;
+      L.forEach(function (el, i) { var o = cl(1 - Math.abs(vn - i)); el.style.setProperty('--o', o.toFixed(4)); el.style.setProperty('--v', wide.matches ? cl(o * 2.4 - 1.4).toFixed(3) : 1); });
+      if (vn !== to) vw();
+    }, vw = function () { if (!vr && vs) vr = requestAnimationFrame(vt); };
+    new IntersectionObserver(function (e) { vs = e[0].isIntersecting; vw(); }, { rootMargin: '20%' }).observe(visit);
+    addEventListener('scroll', vw, { passive: true });
+    addEventListener('resize', vw);
+  }
+
+  /* voices: each one lights up as it reaches the middle of the window */
+  var V = [].slice.call(document.querySelectorAll('.voices__l li'));
+  if (V.length && !calm.matches) {
+    var qr = 0, qt = function () {
+      qr = 0;
+      V.forEach(function (el) {
+        var r = el.getBoundingClientRect(), H = innerHeight;
+        if (r.bottom < -80 || r.top > H + 80) return;
+        var d = Math.max(0, r.top - H * 0.52, H * 0.4 - r.bottom) / (H * 0.26);
+        el.style.setProperty('--lit', (1 - 0.66 * cl(d)).toFixed(3));
+      });
+    }, qw = function () { if (!qr) qr = requestAnimationFrame(qt); };
+    addEventListener('scroll', qw, { passive: true });
+    addEventListener('resize', qw);
+    qt();
+  }
+
   function txt(c, s, x, y, size, o) {
     c.save();
     c.globalAlpha *= o.a === undefined ? 1 : o.a;
