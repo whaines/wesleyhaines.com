@@ -2291,7 +2291,15 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
 @container (min-aspect-ratio: 274/100) { .say { --rows: 3; --wide: 12.2; } .say .say__br-4 { display: none; } .say .say__br-3 { display: inline; } }
 
 .say__w, .say__unit, .say__link, .say__word, .say__dot { display: inline-block; }
-.say__dot { color: color-mix(in srgb, currentColor 40%, transparent); }   /* the commas and the period step back, so the words read first */
+/* a comma, and the period, is the color of its word */
+.say__unit:has([href="etsy"]) .say__dot { color: var(--brand-etsy-solid); }
+.say__unit:has([href="instagram"]) .say__dot { color: var(--brand-instagram-solid); }
+.say__unit:has([href="duolingo"]) .say__dot { color: var(--brand-duolingo-solid); }
+.say__unit:has([href="spotify"]) .say__dot { color: var(--brand-spotify-solid); }
+.say__unit:has([href="nike"]) .say__dot { color: var(--brand-nike-solid); }
+.say__unit:has([href="capitalone"]) .say__dot { color: var(--brand-capital-one-solid); }
+.say__unit:has([href="google"]) .say__dot { color: var(--brand-google-solid); }
+.say__unit:has([href="playstation"]) .say__dot { color: var(--brand-playstation-solid); }
 .say__link, .say-peek { --wash: var(--c); --chip: color-mix(in srgb, var(--wash) 24%, var(--neutral-paper)); }
 .say__link { position: relative; border-radius: 16px; color: var(--c); }
 [data-theme="dark"] .say__link, [data-theme="dark"] .say-peek { --chip: color-mix(in srgb, var(--wash) 33%, var(--neutral-paper)); }

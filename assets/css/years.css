@@ -132,7 +132,10 @@
     transition: color 0.7s, translate 1.1s cubic-bezier(0.3, 0, 0.1, 1);
   }
   .years.is-late .years__n {
-    translate: -21% 0;
+    translate: -24% 0;
+  }
+  .years.is-mid .years__n {
+    translate: 30% 0;
   }
   .years__n i {
     display: block;
@@ -288,6 +291,222 @@
   .years__c li.is-on {
     color: var(--neutral-ink);
     border-color: var(--neutral-ink-a50);
+  }
+}
+/* held still while the scroll plays the years (years.js adds .is-held; it never does when less motion is asked for) */
+.years__pin {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+}
+.years.is-held {
+  display: block;
+  height: calc(100svh + var(--hh, 0px) + 300svh);
+}
+.years.is-held .years__pin {
+  position: sticky;
+  top: calc(var(--hh, 0px) * -1);
+  height: calc(100svh + var(--hh, 0px));
+  box-sizing: border-box;
+}
+@media (min-width: 1100px) {
+  .years.is-held .years__pin {
+    padding: 92px 0 128px;
+  }
+  .years.is-held .years__b {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .years.is-held .years__s {
+    flex: 0 1 560px;
+    min-height: 0;
+    height: auto;
+    margin-bottom: clamp(10px, 2.4svh, 28px);
+    container-type: size;
+  }
+  .years.is-held .years__n {
+    font-size: min(21.5vw, 106cqh);
+  }
+  .years.is-held .years__p {
+    --w: min(30vw, 118cqh);
+  }
+  .years.is-held .years__p--la {
+    --w: min(24vw, 100cqh);
+  }
+}
+/* a window about as tall as it is wide: both a little smaller, so they still stand side by side */
+@media (min-width: 1100px) and (max-aspect-ratio: 5/4) {
+  .years.is-held .years__n {
+    font-size: 19.5vw;
+  }
+  .years.is-held .years__p {
+    --w: 23vw;
+  }
+}
+/* a low window: the title and its line stand side by side, and the years keep the height */
+@media (min-width: 1100px) and (max-height: 860px) {
+  .years.is-held .section-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 620px);
+    justify-content: space-between;
+    gap: 5vw;
+    align-items: end;
+    text-align: left;
+    margin-inline: var(--in);
+  }
+  .years.is-held .section-head > * {
+    text-align: left;
+    margin: 0;
+  }
+  .years.is-held .section-head__title {
+    font-size: min(var(--display-1), 4.4vw);
+    line-height: 1.04;
+    white-space: nowrap;
+  }
+  .years.is-held .section-head__intro {
+    max-width: 620px;
+    font-size: clamp(15px, 1.25vw, 19px);
+    line-height: 1.42;
+  }
+}
+/* upright: one job at a time, as large as the screen allows, with the line running under it */
+@media (max-width: 1099px) {
+  .years.is-held {
+    --way: 90deg;
+    --yr: min(36vw, 17svh);
+  }
+  .years.is-held .years__pin {
+    gap: 28px;
+  }
+  .years.is-held .years__b {
+    flex: none;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto auto / 1fr;
+    height: 100svh;
+    max-width: 720px;
+    box-sizing: border-box;
+    margin-top: 0;
+    padding: 82px 0 106px;
+  }
+  .years.is-held .years__s {
+    display: block;
+    position: relative;
+  }
+  .years.is-held .years__n {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    font: italic 400 var(--yr) / 1 var(--font-serif);
+    letter-spacing: -0.05em;
+    color: color-mix(in srgb, var(--now) 34%, transparent);
+    transition: color 0.7s;
+  }
+  .years.is-held .years__n i {
+    display: block;
+    height: 0.84em;
+    line-height: 0.84em;
+    overflow: clip;
+    padding-inline: 0.05em 0.09em;
+    margin-inline: -0.05em -0.09em;
+  }
+  .years.is-held .years__n i > span,
+  .years.is-held .years__n u {
+    display: block;
+    text-decoration: none;
+    text-align: center;
+  }
+  .years.is-held .years__n u {
+    height: 0.84em;
+  }
+  .years.is-held .years__p {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(100%, 60svh);
+    height: calc(100% - var(--yr) * 0.84 - 14px);
+    translate: -50% 7%;
+    scale: 0.88;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.3s, translate 0.7s cubic-bezier(0.22, 1.2, 0.36, 1), scale 0.7s cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+  .years.is-held .years__p.is-on {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+  }
+  .years.is-held .years__p--la {
+    height: calc((100% - var(--yr) * 0.84 - 14px) * 0.86);
+    bottom: 6%;
+    object-fit: cover;
+    border-radius: 20px;
+  }
+  .years.is-held .years__l {
+    position: relative;
+    height: clamp(98px, 16svh, 150px);
+  }
+  .years.is-held .years__l li {
+    inset: 0;
+    height: auto;
+    opacity: 0;
+    translate: 0 12px;
+    pointer-events: none;
+    transition: opacity 0.25s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .years.is-held .years__l li.is-on {
+    opacity: 1;
+    translate: none;
+    pointer-events: auto;
+  }
+  .years.is-held .years__i {
+    grid-template: 1fr auto / auto 1fr;
+    align-items: end;
+    padding: 0 0 18px;
+  }
+  .years.is-held .years__i b {
+    font-size: clamp(54px, 10svh, 92px);
+    line-height: 1;
+  }
+  .years.is-held .years__i :is(span, small) {
+    color: var(--neutral-ink-a80, var(--neutral-ink));
+    font-size: var(--label);
+  }
+  .years.is-held .years__i img {
+    display: none;
+  }
+  .years.is-held .years__line {
+    position: relative;
+    inset: auto;
+    width: auto;
+    height: 8px;
+    background: none;
+    clip-path: none;
+  }
+  .years.is-held .years__line::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: var(--line);
+    clip-path: inset(0 calc((1 - var(--p, 1)) * 100%) 0 0 round 8px);
+  }
+  .years.is-held .years__at {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    margin: -12px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    border: 5px solid var(--neutral-paper);
+    background: var(--now);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.22);
+    transition: background 0.5s;
   }
 }
 [data-theme="dark"] .years__at {

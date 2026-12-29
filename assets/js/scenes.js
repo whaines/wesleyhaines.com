@@ -975,6 +975,7 @@ window.homeScenes = function (E) {
     },
     { passive: false },
   );
+  E.edge = edge; // Tide keeps to the same rule (tide.js)
   // a hand or a wheel has let go: on to the next place, if it had set out for it, or back
   function settle() {
     var d = trip.to - me.from,

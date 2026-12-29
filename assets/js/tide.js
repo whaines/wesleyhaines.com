@@ -1398,7 +1398,7 @@ window.homeTide = function (E) {
       fa = Math.min(1, fa + dt * 1.6);
       if (old && (dye -= dt * 2.4) <= 0) old = null;
       if (wave) {
-        wave.t += dt / wave.len;
+        wave.t += (dt / wave.len) * (this.want && this.roll ? 1.8 : 1); // someone scrolling on is waiting for the next
         var e = wave.t;
         wave.f = (e < 0.5 ? 2 * e * e * 0.9 + e * 0.1 : 1 - (Math.pow(2 - 2 * e, 2) / 2) * 0.9 - (1 - e) * 0.1) * (wave.far + 320) - 60;
         this.age = 0;
@@ -1499,6 +1499,26 @@ window.homeTide = function (E) {
       // while a tide is on its way, the next one waits for it
       if (!ok) return this.turn(n);
       this.want = n;
+    },
+    // a scroll brings the next one in from below, or the one before it from above: one for each push, and on again if it keeps going
+    wheel: function (e) {
+      var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX,
+        ed = E.edge || { top: true, bot: true };
+      if (!d || !(d > 0 ? ed.bot : ed.top)) return; // the page has somewhere to go yet
+      if (e.cancelable) e.preventDefault();
+      if (e.deltaMode) d *= e.deltaMode === 1 ? 30 : 600;
+      var t = now(),
+        w = this.roll;
+      if (!w || t - w.t > 180 || d > 0 !== w.d > 0) w = this.roll = { sum: 0, need: 30 };
+      w.t = t;
+      w.d = d;
+      w.sum += Math.min(Math.abs(d), 160);
+      if (w.sum < w.need || (w.need > 30 && Math.abs(d) < 24)) return; // what is left of a push, dying away, isn't another
+      w.sum = 0;
+      w.need = 1300;
+      this.ox = P.on ? P.x : g.W / 2;
+      this.oy = d > 0 ? g.H * 1.1 : -g.H * 0.1;
+      this.go(d > 0 ? 1 : -1);
     },
     press: function (e) {
       return e.pointerType === 'touch' && this.lit;
