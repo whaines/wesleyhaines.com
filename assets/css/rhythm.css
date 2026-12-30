@@ -163,6 +163,7 @@
   .js .km .reframe.holds .lead { --l: clamp(0, var(--j, 0) * 1.8 - .5, 1); opacity: var(--l); translate: 0 calc((1 - var(--l)) * 18px); }
   .km .reframe.holds .pin > :is(.turn, .turn--ph) { margin: auto; }
   .km .reframe.holds :is(.turn, .turn .dev--phone) { --ph: min(100svh - 168px, 84vw * 2.12); --h: min(100svh - 168px, 84vw * 2.02); }
+  .km .reframe.holds .lead:has(+ .turn--nk) { margin-bottom: 20px; }
   .km .reframe.holds .turn--ig { --ph: min(120svh - 200px, 108vw * 2.12); }
   .km .reframe.holds .turn--item { --s: min(84vw, 98svh - 168px); }
   /* Instagram's four apps */

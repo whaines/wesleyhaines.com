@@ -36,7 +36,7 @@
   .km .reframe .lead { font-size: var(--body); line-height: var(--body-lh); }
   .p-spotify .km .reframe :is(.now, .was) { max-width: none; }
   .turn { position: relative; right: auto; top: auto; translate: none; margin: 26px auto 0; }
-  .turn--nk { --h: 40svh; right: auto; translate: none; } .turn--nk img { --lift: calc((1 - clamp(0, var(--m, 0) * 1.3 - .3, 1)) * -5svh); translate: 0 var(--lift); } .turn--nk { --s: .54; }
+  .turn--nk { --h: 40svh; --s: .46; right: auto; translate: none; } /* six screens, two rows: they start inside their own room, clear of the words above */
   .tm { width: 100%; max-width: 620px; translate: none; padding: 40px 12px 12px; border-radius: 22px; } .tm__bar { left: 18px; top: 16px; } .tm li { height: clamp(38px, 5.4svh, 60px); } .tm ol { gap: 7px; }
 }
 @media (max-width: 767px) { .km .reframe .now { font-size: min(var(--display-1), 14.4vw); } .p-nike .km .reframe .now { font-size: min(19vw, 100px); line-height: .96; } }
