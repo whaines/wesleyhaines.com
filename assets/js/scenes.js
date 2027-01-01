@@ -259,9 +259,12 @@ window.homeScenes = function (E) {
       type(x, l.t, l.x, l.y, l.s);
       word(x, i, g.at[i].x, g.yb, g.at[i].s);
       if (g.two) {
-        // the row under it has no room for names, so the name is here
+        // the row under it has no room for names, so the name is here, in Inter like the row
         x.fillStyle = tone(i);
-        type(x, D[i].n, g.m, g.cap, g.cs);
+        x.font = '600 ' + Math.round(g.cs * 0.68) + 'px Inter, system-ui, sans-serif';
+        if ('letterSpacing' in x) x.letterSpacing = -(g.cs * 0.68 * 0.035).toFixed(2) + 'px';
+        x.fillText(D[i].n, g.m - g.cs * 0.03, g.cap);
+        if ('letterSpacing' in x) x.letterSpacing = '0px';
         x.textAlign = 'right';
         x.font = '400 ' + (g.W < 800 ? 16 : 20) + 'px Inter, system-ui, sans-serif';
         x.fillText(D[i].c, g.W - g.m, g.cap);
@@ -574,7 +577,7 @@ window.homeScenes = function (E) {
     skies = stage.parentNode.querySelectorAll('.sky, .sky i');
     line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
     dots.className = dots.className.replace(/ bare/g, '') + (bare ? ' bare' : '');
-    dots.style.cssText = 'left:' + m + 'px;width:' + (W - 2 * m) + 'px;top:' + rt + 'px;height:' + rh + 'px;--rs:' + (bare ? clamp(W * 0.043, 14, 20) : large ? 34 : 26) + 'px;--rn:' + (large ? 20 : 16) + 'px';
+    dots.style.cssText = 'left:' + m + 'px;width:' + (W - 2 * m) + 'px;top:' + rt + 'px;height:' + rh + 'px;--rs:' + (bare ? clamp((W - 2 * m - 7 * clamp(W * 0.017, 9, 40)) / 19.4, 11, 20) : large ? 26 : 20) + 'px;--rn:' + (large ? 20 : 16) + 'px';
     if (gl && g.id !== was) forget([]);
   }
   var skies = [];
@@ -718,7 +721,7 @@ window.homeScenes = function (E) {
     b.type = 'button';
     b.className = 'c-' + d.k;
     b.setAttribute('aria-label', d.n);
-    b.innerHTML = '<i><b></b></i><strong class="sf">' + d.v + '</strong><em>' + d.n + '</em>';
+    b.innerHTML = '<i><b></b></i><strong>' + d.v + '</strong><em>' + d.n + '</em>';
     b.addEventListener('click', function (e) {
       if (!me || !dots.classList.contains('on')) return;
       if (!e.detail) me.told = true;
