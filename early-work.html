@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Early work — Wesley Haines - Product Designer</title>
+<meta name="description" content="PlayStation Now, Google Shopping Express and Capital One Apex: what Wesley Haines designed from 2014 to 2018.">
+<meta property="og:title" content="Early work — Wesley Haines - Product Designer">
+<meta property="og:description" content="PlayStation Now, Google Shopping Express and Capital One Apex: what Wesley Haines designed from 2014 to 2018.">
+<meta property="og:image" content="https://wesleyhaines.com/assets/img/share-early.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Early work. Wesley Haines, 2014 to 2018.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.png" sizes="48x48">
+<link rel="icon" href="assets/icons/wes-memoji-b1b0f7.svg" type="image/svg+xml">
+<script>
+  (function () {
+    var t = null;
+    try { t = sessionStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+    document.documentElement.classList.add('js');
+    // Motion effects (each is also off for prefers-reduced-motion, in CSS and site.js). Resting, so the signatures stand out
+    // (add a name back to bring one back): lean, type, glow, ambient, follow, glint, words.
+    ['vt', 'drift', 'parallax', 'draw', 'wipe', 'settle', 'focus', 'reveal', 'glass', 'zoom', 'peek', 'slide', 'ring', 'wave', 'tv', 'arrive', 'intro'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    ['rise', 'chapters', 'bleed', 'snap', 'first', 'develop'].forEach(function (f) {
+      document.documentElement.classList.add('m-' + f);
+    });
+    try {
+      if (document.documentElement.classList.contains('m-first') && !localStorage.getItem('visited')) document.documentElement.classList.add('first-visit');
+    } catch (e) {}
+    // Page-to-page continuity: pair the opened gallery card with the case study's color and first mockup.
+    var root = document.documentElement;
+    var page = function (url) { var p = new URL(url, location.href).pathname.replace(/\/$/, '').split('/').pop().replace(/\.html$/, ''); return p === 'index' ? '' : p; };
+    var isGallery = function (p) { return p === '' || p === 'wesleyhaines.com'; };
+    var ss = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} };
+    // Home plays its arrival once per visit; after that (back from a project, say) everything is simply in place.
+    var hp = page(location.href);
+    if ((hp === '' || hp === 'wesleyhaines.com') && ss('homeSeen')) { root.classList.add('returning'); root.classList.remove('m-arrive', 'm-intro', 'first-visit'); }
+    // The opening plays on every refresh of Home and every fresh arrival. Moving around inside the site never replays it.
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type, fromHere = document.referrer.indexOf(location.origin + '/') === 0;
+    var play = nav === 'reload' || (nav === 'navigate' && !ss('homeSeen') && !fromHere) || /[?&]opening/.test(location.search);
+    if ((hp === '' || hp === 'wesleyhaines.com') && play && !/[?&]static/.test(location.search)) {
+      // it opens onto the top of the page: undo the browser's jump to where the last look ended, until the opening lifts
+      var top = function () { if (root.classList.contains('arrived')) removeEventListener('scroll', top); else if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); };
+      addEventListener('scroll', top, { passive: true }); addEventListener('load', top);
+      root.classList.add('first-visit', 'm-arrive', 'm-intro'); root.classList.remove('returning'); }   // ?opening replays it
+    addEventListener('pagereveal', function (e) {
+      if (!e.viewTransition) return;
+      window.turning = e.viewTransition; turning.ready.catch(function () {}); turning.finished.finally(function () { window.turning = null; }).catch(function () {});   // site.js hands presses on while it lasts
+      e.viewTransition.ready.catch(function () {});   // skipped (the tab was hidden, say): nothing to do
+      if (!root.classList.contains('m-vt') || matchMedia('(prefers-reduced-motion: reduce)').matches) { e.viewTransition.skipTransition(); return; }
+      var here = page(location.href), to = ss('vtTo'), from = ss('vtFrom');
+      ss('vtTo', null); ss('vtFrom', null);
+      if (to && to === here) { root.classList.add('vt-pair'); }
+      else if (from && isGallery(here)) {
+        var card = document.querySelector('.gcard[href="' + from + '"]');
+        if (card) card.classList.add('vt-active');
+      }
+      var done = function () {
+        root.classList.remove('vt-pair');
+        document.querySelectorAll('.vt-active').forEach(function (c) { c.classList.remove('vt-active'); });
+      };
+      e.viewTransition.finished.then(done, done);   // a skipped transition rejects; tidy up either way, quietly
+    });
+  })();
+</script>
+<link rel="preload" href="assets/fonts/Inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/InstrumentSerif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/inquiry.css">
+<link rel="stylesheet" href="assets/css/study.css">
+<link rel="stylesheet" href="assets/css/contrast.css">
+<link rel="stylesheet" href="assets/css/early.css">
+<link rel="expect" href="#ready" blocking="render">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-SE8W22F70B"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('consent', 'default', { ad_storage: 'denied', analytics_storage: 'denied' });
+  gtag('js', new Date());
+  gtag('config', 'G-SE8W22F70B');
+</script>
+<script src="assets/js/arrive.js"></script>
+<script src="assets/js/onward.js"></script>
+<script defer src="assets/js/sunmoon.js" onerror="document.documentElement.classList.remove('js')"></script><script defer src="assets/js/site.js" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body class="case case--early k p-capitalone" style="--brand: var(--brand-capital-one-solid); --brand-ink: var(--ink-capital-one); --tint: var(--brand-capital-one-a12); --tint-strong: var(--brand-capital-one-a24, var(--brand-capital-one-a24)); --brand-a50: var(--brand-capital-one-a50, var(--brand-capital-one-solid))" data-slug="early-work">
+<div class="clear" data-over-inquiry aria-hidden="true"><i></i></div>
+<div class="vt-wash" aria-hidden="true"></div>
+<nav class="topnav sitenav" aria-label="Site">
+  <div class="sitenav__start">
+    <a class="sitenav__back" href="./" aria-label="Back to Home"><svg class="sitenav__ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.75" pathLength="1"/></svg><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg></a>
+    <span class="chip topnav__chip"><img src="assets/icons/wes-memoji-b1b0f7.svg" alt="" width="48" height="48"><span class="chip__text">Early work<br>2014 – 2018</span></span>
+  </div>
+  <div class="sitenav__menu"><div class="viewall" data-viewall><button class="viewall__btn" aria-current="true" type="button" aria-expanded="false" aria-controls="viewall-menu"><span>Work</span><span class="navart navart--work" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button><div class="viewall__menu" id="viewall-menu"><a href="etsy"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-150985.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-42374a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Etsy <small class="cs-tag">Case study</small></span></a><a href="instagram"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ig-c9ac03.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ig-82ad7b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Instagram <small class="cs-tag">Case study</small></span></a><a href="duolingo"><span class="viewall__icon"><img class=" for-light" src="assets/icons/duo-c0628c.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/duo-1f6d3a.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Duolingo <small class="cs-tag">Case study</small></span></a><a href="spotify"><span class="viewall__icon"><img class=" for-light" src="assets/icons/spotify-48fa72.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/spotify-da019b.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Spotify <small class="cs-tag">Case study</small></span></a><a href="nike"><span class="viewall__icon"><img class=" for-light" src="assets/icons/nike-699ecb.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/nike-d9c029.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Nike <small class="cs-tag">Case study</small></span></a><a href="capitalone"><span class="viewall__icon"><img class=" for-light" src="assets/icons/capone-ffffd5.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/capone-6927c2.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">Capital One</span></a><a href="google"><span class="viewall__icon"><span style="display:grid;place-items:center;width:48px;height:48px;background:#fff;border-radius:999px"><img src="assets/img/google-logo-729d6a.webp" alt="" width="32" height="32"></span></span><span class="viewall__name">Google</span></a><a href="playstation"><span class="viewall__icon"><img class=" for-light" src="assets/icons/ps-33aac9.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/ps-278edf.svg" alt="" width="48" height="48" aria-hidden="true"></span><span class="viewall__name">PlayStation</span></a></div></div><a class="pill" href="me"><span>About</span><span class="navart navart--about" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></a><a class="pill nav-inq" href="inquiry" data-inquiry aria-label="Start an inquiry"><span>Inquiry</span><span class="navart navart--inquiry" aria-hidden="true"><svg viewBox="0 0 34 34" width="34" height="34"><path class="navart__back" d="M23.5 1.5c5 0 9 3.4 9 7.7 0 2.2-1 4.1-2.700 5.500l.6 3.300-3.500-1.500c-1 .3-2.200.5-3.400.5-5 0-9-3.500-9-7.800s4-7.700 9-7.700Z"/><path class="navart__front" d="M14 9.500c7 0 12.500 4.700 12.500 10.700S21 31 14 31c-1.500 0-3-.2-4.300-.6L4.300 32.700l.9-5C2.900 25.800 1.500 23.200 1.500 20.200 1.500 14.200 7 9.500 14 9.500Z"/><circle cx="8.300" cy="20.300" r="2.200"/><circle cx="14" cy="20.300" r="2.200"/><circle cx="19.700" cy="20.300" r="2.200"/></svg></span><i class="nav-inq__dot" aria-hidden="true"></i></a></div>
+  <div class="sitenav__end"><button class="icon-btn" type="button" data-theme-toggle aria-label="Switch between light and dark mode"><img class=" for-light" src="assets/icons/frame-11fa85.svg" alt="" width="48" height="48"><img class=" for-dark" src="assets/icons/frame-4ef0a3.svg" alt="" width="48" height="48" aria-hidden="true"></button></div>
+</nav>
+<div class="bg" aria-hidden="true"><canvas></canvas></div>
+<main class="km early">
+  <header class="ecover" data-s="cover">
+    <div class="ecover__glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="ecover__t"><span>Early</span> <span>work</span></h1>
+    <a class="piece piece--play" href="#play" data-d="1.1"><img src="assets/img/ps-hero-2-8f196f.webp" width="1500" height="1476" alt="PlayStation Now" decoding="async"></a>
+    <a class="piece piece--shop" href="#shop" data-d="-.8"><span class="isos"><img class="iso" src="assets/img/early/iso-pick.webp" width="843" height="558" alt="" decoding="async" data-k="pick" style="left:29.35%;top:0.0%;width:42.15%"><img class="iso" src="assets/img/early/iso-order.webp" width="856" height="554" alt="" decoding="async" data-k="order" style="left:1.05%;top:5.497%;width:42.8%"><img class="iso" src="assets/img/early/iso-grapes.webp" width="767" height="611" alt="" decoding="async" data-k="grapes" style="left:60.9%;top:7.55%;width:38.35%"><img class="iso" src="assets/img/early/iso-pay.webp" width="764" height="652" alt="" decoding="async" data-k="pay" style="left:21.55%;top:26.358%;width:38.2%"><img class="iso" src="assets/img/early/iso-deliver.webp" width="856" height="593" alt="" decoding="async" data-k="deliver" style="left:49.35%;top:36.821%;width:42.8%"><img class="iso" src="assets/img/early/iso-pack.webp" width="767" height="672" alt="" decoding="async" data-k="pack" style="left:25.85%;top:53.576%;width:38.35%"></span><span class="sr-only">Google Shopping Express</span></a>
+    <a class="piece piece--bank" href="#bank" data-d="1.7"><img src="assets/img/cap-hero-2-11c6de.webp" width="2372" height="1707" alt="Capital One Apex" decoding="async"></a>
+    <ul class="ecover__l"><li><a href="#play"><strong>PlayStation Now</strong> 2014 – 2015</a></li><li><a href="#shop"><strong>Google Shopping Express</strong> 2015 – 2016</a></li><li><a href="#bank"><strong>Capital One Apex</strong> 2016 – 2018</a></li></ul>
+  </header>
+  <i id="ready" hidden></i>
+  <section class="room room--play" id="play" data-room="play" data-n="4" aria-labelledby="play-title">
+    <div class="room__pin">
+      <div class="ground ground--night" aria-hidden="true"></div>
+      <div class="ambs" aria-hidden="true"><img class="amb" src="assets/img/early/amb1.webp" width="240" height="190" alt="" loading="lazy" decoding="async"><img class="amb" src="assets/img/early/amb2.webp" width="240" height="190" alt="" loading="lazy" decoding="async"><img class="amb" src="assets/img/early/amb3.webp" width="240" height="190" alt="" loading="lazy" decoding="async"><img class="amb" src="assets/img/early/amb4.webp" width="240" height="190" alt="" loading="lazy" decoding="async"></div>
+      <header class="room__open"><h2 id="play-title"><span class="sr-only">PlayStation Now: </span><span class="room__word" data-word>play</span></h2><p class="room__line">Streaming a video game, made just as simple as streaming a movie.</p><p class="room__when"><strong>PlayStation Now</strong> Designer<i class="sep"> · </i><br>San Francisco<i class="sep"> · </i><br>2014 – 2015</p></header>
+      <div class="photo photo--tv" aria-hidden="true"><img src="assets/img/ps-hero-2-8f196f.webp" width="1500" height="1476" alt="" loading="lazy" decoding="async"></div>
+      <div class="lift lift--tv" data-lift="tv"><img src="assets/img/early/tv.webp" width="1920" height="1080" alt="PlayStation Now on a TV: Beyond: Two Souls, with a row of screenshots and trailers" loading="lazy" decoding="async"><button type="button" class="thumb" data-go="0" style="left:5.1%;width:19.64%" aria-label="PS4 and Web Launch"></button><button type="button" class="thumb" data-go="1" style="left:25.94%;width:19.63%" aria-label="Save Progress"></button><button type="button" class="thumb" data-go="2" style="left:46.82%;width:19.59%" aria-label="Free-Trial Overhaul"></button><button type="button" class="thumb" data-go="3" style="left:67.55%;width:19.59%" aria-label="Backwards Compatible"></button><i class="ring" aria-hidden="true"></i></div>
+      <div class="notes"><article class="note" data-i="0"><h3>PS4 and Web Launch</h3><p>Designed and launched the new PlayStation Now streaming service on PS4 and web.</p></article><article class="note" data-i="1"><h3>Save Progress</h3><p>Designed the ability for players to save their progress mid-game and continue over streaming later.</p></article><article class="note" data-i="2"><h3>Free-Trial Overhaul</h3><p>Led the visual overhaul from game rentals to freemium-based experience that players can try for 7 days.</p></article><article class="note" data-i="3"><h3>Backwards Compatible</h3><p>Designed the game library navigation to include older PS2 and PS3 titles.</p></article></div>
+
+    </div>
+  </section>
+  <section class="room room--shop" id="shop" data-room="shop" data-n="5" aria-labelledby="shop-title">
+    <div class="room__pin">
+      <div class="ground flood" data-k="order" aria-hidden="true"></div><div class="ground flood" data-k="pick" aria-hidden="true"></div><div class="ground flood" data-k="pay" aria-hidden="true"></div><div class="ground flood" data-k="pack" aria-hidden="true"></div><div class="ground flood" data-k="deliver" aria-hidden="true"></div>
+      <header class="room__open"><h2 id="shop-title"><span class="sr-only">Google Shopping Express: </span><span class="room__word" data-word>shop</span></h2><p class="room__line">A better experience for couriers, and a business that grows with better service.</p><p class="room__when"><strong>Google Shopping Express</strong> Designer<i class="sep"> · </i><br>Mountain View<i class="sep"> · </i><br>2015 – 2016</p></header>
+      <div class="photo photo--phones" aria-hidden="true"><img class="iso" src="assets/img/early/iso-pick.webp" width="843" height="558" alt="" loading="lazy" decoding="async" data-k="pick" style="left:29.35%;top:0.0%;width:42.15%"><img class="iso" src="assets/img/early/iso-order.webp" width="856" height="554" alt="" loading="lazy" decoding="async" data-k="order" style="left:1.05%;top:5.497%;width:42.8%"><img class="iso" src="assets/img/early/iso-grapes.webp" width="767" height="611" alt="" loading="lazy" decoding="async" data-k="grapes" style="left:60.9%;top:7.55%;width:38.35%"><img class="iso" src="assets/img/early/iso-pay.webp" width="764" height="652" alt="" loading="lazy" decoding="async" data-k="pay" style="left:21.55%;top:26.358%;width:38.2%"><img class="iso" src="assets/img/early/iso-deliver.webp" width="856" height="593" alt="" loading="lazy" decoding="async" data-k="deliver" style="left:49.35%;top:36.821%;width:42.8%"><img class="iso" src="assets/img/early/iso-pack.webp" width="767" height="672" alt="" loading="lazy" decoding="async" data-k="pack" style="left:25.85%;top:53.576%;width:38.35%"></div>
+      <div class="lift lift--phone" data-lift="order"><img src="assets/img/early/ph-order.webp" width="600" height="1218" alt="An incoming order in the courier app: job 6794, two orders, 30 items, delivery between 2pm and 4pm" loading="lazy" decoding="async"></div><div class="lift lift--phone" data-lift="pick"><img src="assets/img/early/ph-pick.webp" width="600" height="1218" alt="Pick Master Fresh: a badge for the number of items picked" loading="lazy" decoding="async"></div><div class="lift lift--phone" data-lift="pay"><img src="assets/img/early/ph-pay.webp" width="602" height="1219" alt="A badge for the total value of orders paid for" loading="lazy" decoding="async"></div><div class="lift lift--phone" data-lift="pack"><img src="assets/img/early/ph-pack.webp" width="602" height="1219" alt="Things to keep in mind when packing: soft items on top, similar items together, as few bags as possible" loading="lazy" decoding="async"></div><div class="lift lift--phone" data-lift="deliver"><img src="assets/img/early/ph-deliver.webp" width="600" height="1218" alt="Delivery Delight: a badge for miles driven" loading="lazy" decoding="async"></div>
+      <div class="jobs"><article class="job" data-i="0" data-k="order"><h3 data-fit>go</h3><p>One courier, four jobs: pick the groceries, pay, pack them and drive them over.</p></article><article class="job" data-i="1" data-k="pick"><h3 data-fit>pick</h3><p>Guiding couriers throughout the store to find the right groceries.</p></article><article class="job" data-i="2" data-k="pay"><h3 data-fit>pay</h3><p>Couriers are able to use pre-loaded credit cards to pay for groceries.</p></article><article class="job" data-i="3" data-k="pack"><h3 data-fit>pack</h3><p>Couriers receive instructions for how to pack groceries so nothing breaks or melts.</p></article><article class="job" data-i="4" data-k="deliver"><h3 data-fit>deliver</h3><p>Couriers receive directions to the customer’s residence with delivery instructions.</p></article></div>
+      <div class="rail" role="group" aria-label="The courier’s trip"><button type="button" data-go="0"><span>Order</span></button><button type="button" data-go="1"><span>Pick</span></button><button type="button" data-go="2"><span>Pay</span></button><button type="button" data-go="3"><span>Pack</span></button><button type="button" data-go="4"><span>Deliver</span></button><svg class="chute" viewBox="0 0 300 290" aria-hidden="true"><g><path d="M34 164 163 211 271 124M96 157 163 211 222 134" fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"/><path d="M34 164C34 82 92 27 158 28c60 1 108 38 114 97l-50 9L96 157Z" fill="#1f95dc"/><path d="M34 164C34 92 76 42 122 32 96 66 88 112 96 154Z" fill="#241a9c"/><path d="M158 28c60 1 108 38 114 97l-50 9C216 92 198 54 158 28Z" fill="#fbbc2d" stroke="#fff" stroke-width="2.5"/><path d="m138 219 54-9 9 50-54 9Z" fill="#d7372f" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g></svg></div>
+    </div>
+  </section>
+  <section class="room room--bank" id="bank" data-room="bank" data-n="4" aria-labelledby="bank-title">
+    <div class="room__pin">
+      <div class="ground ground--paper" aria-hidden="true"></div>
+      <header class="room__open"><h2 id="bank-title"><span class="sr-only">Capital One Apex: </span><span class="room__word" data-word>bank</span></h2><p class="room__line">Banking and financial planning, re-imagined to fit the needs of every customer.</p><p class="room__when"><strong>Capital One Apex</strong> Senior Designer<i class="sep"> · </i><br>McLean, VA<i class="sep"> · </i><br>2016 – 2018</p></header>
+      <div class="photo photo--tab" aria-hidden="true"><img src="assets/img/cap-hero-2-11c6de.webp" width="2372" height="1707" alt="" loading="lazy" decoding="async"></div>
+      <div class="lift lift--tab" data-lift="tab"><img src="assets/img/early/tab.webp" width="1690" height="1296" alt="The branch tablet. What can we help you with? I want to save money by opening a savings account." loading="lazy" decoding="async"><button type="button" class="wish" data-go="0" style="left:17.15%;width:15.1%;--ax:0.17149999999999999;--aw:0.15100000000000002" aria-label="I would like to open a checking account"></button><button type="button" class="wish" data-go="1" style="left:34.05%;width:15.1%;--ax:0.34049999999999997;--aw:0.15100000000000002" aria-label="I think someone stole my debit card"></button><button type="button" class="wish" data-go="2" style="left:50.95%;width:15.1%;--ax:0.5095000000000001;--aw:0.15099999999999994" aria-label="I would like to see my current balance"></button><button type="button" class="wish" data-go="3" style="left:67.85%;width:15.1%;--ax:0.6785;--aw:0.15100000000000008" aria-label="I want to see auto financing options"></button></div>
+      <ol class="queue" aria-label="Asked at the branch"><li data-i="0"><span>I would like to open a checking account</span></li><li data-i="1"><span>I think someone stole my debit card</span></li><li data-i="2"><span>I would like to see my current balance</span></li><li data-i="3"><span>I want to see auto financing options</span></li></ol>
+      <div class="notes"><article class="note" data-i="0"><h3>Branch Check-in</h3><p>Customers can check into the branch safely and securely with their card.</p></article><article class="note" data-i="1"><h3>Account Discovery</h3><p>Product navigation experience that allows customers to see upgraded account options.</p></article><article class="note" data-i="2"><h3>Financial Planning</h3><p>Financial planning tooling made for select appointments with planners at the branch.</p></article><article class="note" data-i="3"><h3>Queue Management</h3><p>Branch managers and staff can view the visits and digital appointments in a queue.</p></article></div>
+
+    </div>
+  </section>
+    <section class="like" aria-labelledby="like-title" data-s="like">
+      <h2 class="like__line" id="like-title">Working on something like&nbsp;this?</h2>
+      <a class="like__go" href="inquiry?project&amp;from=early" data-inquiry="project" data-from="early">Tell me about it</a>
+      <a class="like__how" href="working-together#bet"><span>How it could start</span> <strong>Find the bet</strong> <span>4 to 6 weeks</span><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+    </section>
+  <section class="carry" data-s="carry"><div class="carry__pin"><p class="carry__p"><span class="sr-only">I design how people bank. Next, how people run.</span><span aria-hidden="true">I design <br class="m">how <br class="d">people <br class="m"><span class="carry__v"><b class="p-capitalone">bank.</b><b class="p-nike">run.</b></span></span></p></div></section>
+  <a class="next p-nike" href="nike" data-s="next"><span class="next__bg" aria-hidden="true"></span><div class="art art--nike" aria-hidden="true">
+    <img src="assets/img/study/nike-art.webp" width="1800" height="2179" alt="" class=ly loading=lazy decoding="sync" data-d=.18>
+    <img src="assets/img/nike-card-ea07a4.webp" srcset="assets/img/nike-card-ea07a4-sm.webp 800w, assets/img/nike-card-ea07a4.webp 1600w" sizes="(min-width: 768px) 66vw, 110vw" width="1374" height="1650" alt="" class="ly whole" loading=lazy decoding="sync"></div><span class="next__t"><small>Next case study</small><strong class="t1">Nike<br>Training</strong></span></a>
+</main>
+<footer class="sitefoot">
+  <div class="sitefoot__head"><h2>Selected work</h2><a class="sitefoot__go" href="inquiry" data-inquiry>Start an inquiry <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+  <nav class="index" aria-label="Projects" data-index><ul role="list"><li><a href="etsy" data-index-row style="--c:var(--brand-etsy-solid)"><span class="index__name">Etsy <small class="cs-tag">Case study</small></span><span class="index__field">Productivity</span><span class="index__role">Sr. Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="instagram" data-index-row style="--c:var(--brand-instagram-solid)"><span class="index__name">Instagram <small class="cs-tag">Case study</small></span><span class="index__field">Extended Reality</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="duolingo" data-index-row style="--c:var(--brand-duolingo-solid)"><span class="index__name">Duolingo <small class="cs-tag">Case study</small></span><span class="index__field">Learning</span><span class="index__role">Staff Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="spotify" data-index-row style="--c:var(--brand-spotify-solid)"><span class="index__name">Spotify <small class="cs-tag">Case study</small></span><span class="index__field">Music</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="nike" data-index-row style="--c:var(--brand-nike-solid)"><span class="index__name">Nike <small class="cs-tag">Case study</small></span><span class="index__field">Sports</span><span class="index__role">Lead Designer</span><span class="index__city">New York, NY</span></a></li><li><a href="capitalone" data-index-row style="--c:var(--brand-capital-one-solid)"><span class="index__name">Capital One</span><span class="index__field">Banking</span><span class="index__role">Senior Designer</span><span class="index__city">McLean, VA</span></a></li><li><a href="google" data-index-row style="--c:var(--brand-google-solid)"><span class="index__name">Google</span><span class="index__field">Shopping</span><span class="index__role">Designer</span><span class="index__city">Mountain View, CA</span></a></li><li><a href="playstation" data-index-row style="--c:var(--brand-playstation-solid)"><span class="index__name">PlayStation</span><span class="index__field">Gaming</span><span class="index__role">Designer</span><span class="index__city">San Francisco, CA</span></a></li></ul><div class="index__art" aria-hidden="true"><span class="index__plate" style="--tint:var(--brand-etsy-a24)"><img data-src="assets/img/etsy-card-ec46f3-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-instagram-a24)"><img data-src="assets/img/instagram-card-593650-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-duolingo-a24)"><img data-src="assets/img/duolingo-card-1a8abf-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-spotify-a24);--zoom:1.35"><img data-src="assets/img/spotify-card-c0eeb6-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-nike-a24)"><img data-src="assets/img/nike-card-ea07a4-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-capital-one-a24)"><img data-src="assets/img/capitalone-card-fe28b8-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-google-a24)"><img data-src="assets/img/google-card-2b71ca-card-sm.webp" alt="" decoding="async"></span><span class="index__plate" style="--tint:var(--brand-playstation-a24)"><img data-src="assets/img/playstation-card-10b65d-card-sm.webp" alt="" decoding="async"></span></div></nav>
+  <div class="sitefoot__sign"><ul role="list"><li><a href="mailto:ahaines90@gmail.com">Email</a></li><li><a href="https://www.linkedin.com/in/wesleyhaines/" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="cv">CV</a></li></ul><p>New York, <span data-ny-time>NY</span></p><p>Wesley Haines © 2026</p></div>
+</footer>
+<script defer src="assets/js/study.js"></script>
+<script defer src="assets/js/early.js"></script>
+<script defer src="assets/js/inquiry.js"></script>
+<script defer src="assets/js/cursor.js"></script>
+</body>
+</html>

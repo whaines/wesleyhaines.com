@@ -68,7 +68,7 @@
   /* Projects, for "Your Spotify work brought me here" and for what to see next */
   var WORK = {
     etsy: ['Etsy', 'orange'], instagram: ['Instagram', 'pink'], duolingo: ['Duolingo', 'purple'], spotify: ['Spotify', 'green'], nike: ['Nike', 'brown'],
-    capitalone: ['Capital One', 'capital'], google: ['Google', 'rose'], playstation: ['PlayStation', 'blue']
+    capitalone: ['Capital One', 'capital'], google: ['Google', 'rose'], playstation: ['PlayStation', 'blue'], early: ['Early work', 'blue']
   };
   var CARD = { etsy: 'ec46f3', instagram: '593650', duolingo: '1a8abf', spotify: 'c0eeb6', nike: 'ea07a4', capitalone: 'fe28b8', google: '2b71ca', playstation: '10b65d' };
   var card = function (slug) { return 'assets/img/' + slug + '-card-' + CARD[slug] + '-card-sm.webp'; };
@@ -99,7 +99,7 @@
     var end = function (p) { if (p && parts.length && !/[.,?!…]$/.test(text)) { parts.push([p]); text += p; } };
     var add = function (t, c) { if (!t) return; parts.push([(text ? ' ' : '') + t, c]); text += (text ? ' ' : '') + t; };
     k.says.forEach(function (s, i) {
-      if (S.from && i === (S.kind === 'hello' ? 1 : 2)) { end('.'); add('Your'); add(WORK[S.from][0], WORK[S.from][1]); add('work brought me here.'); }
+      if (S.from && i === (S.kind === 'hello' ? 1 : 2)) { end('.'); add('Your'); if (S.from === 'early') { add('early work', 'blue'); add('brought me here.'); } else { add(WORK[S.from][0], WORK[S.from][1]); add('work brought me here.'); } }
       if (!v[s[0]] && F[s[0]].opt) { end(s[2]); return; }
       add(typeof s[1] === 'function' ? s[1](v) : s[1]);
       if (!v[s[0]]) { add('…'); return; }   /* still to be answered */
@@ -228,6 +228,8 @@
   function fromHTML(i) {
     if (!S.from) return '';
     var w = WORK[S.from];
+    // the Early work page has no card of its own, and its name already says "work"
+    if (S.from === 'early') return '<span class="cl cl--from">' + words('Your') + ' <span class="from q-' + w[1] + '" data-f>early work<button type="button" class="inq__un" aria-label="Remove early work">' + ICON.x + '</button></span> ' + words('brought me here.') + '</span> ';
     return '<span class="cl cl--from">' + words('Your') + ' <span class="from q-' + w[1] + '" data-f><span class="from__chip"><img src="' + card(S.from) + '" alt=""></span>' + w[0]
       + '<button type="button" class="inq__un" aria-label="Remove ' + w[0] + '">' + ICON.x + '</button></span> ' + words('work brought me here.') + '</span> ';
   }
