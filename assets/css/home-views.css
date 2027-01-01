@@ -2062,9 +2062,8 @@ body:not(.is-reeds) .dots {
 .dots strong {
   display: block;
   font-size: var(--rs);
-  font-weight: 500;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 1.1;
   white-space: nowrap;
 }
 .dots em {
@@ -2091,10 +2090,6 @@ body:not(.is-reeds) .dots {
 }
 .dots.bare em {
   display: none;
-}
-/* on a phone each line is as long as its word needs, so that the words can be larger */
-.dots.bare button {
-  flex: 1 1 auto;
 }
 .dots button:focus-visible {
   outline: 2px solid var(--ink);
