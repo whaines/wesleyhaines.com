@@ -2977,9 +2977,6 @@ html[data-theme="dark"] {
   }
 }
 
-/* ---------- Unavailable right now ----------
-   Said once, beside the link to the inquiry in the list of work. The words are FIRST in inquiry.js. The same rule is in inquiry.css. */
-/* on a phone it stands under the link, on a line of its own */
 /* Room to tap: on a touch screen the small buttons answer over 44 pixels of height, without looking any larger */
 @media (hover: none) {
   .dots button, .tools button { position: relative; }
