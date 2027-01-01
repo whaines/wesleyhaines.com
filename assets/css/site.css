@@ -1875,7 +1875,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 .index li { border-top: 1px solid var(--neutral-ink-a12); }
 .index li:last-child { border-bottom: 1px solid var(--neutral-ink-a12); }
 .index a { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 0; transition: color .4s var(--ease), opacity .4s var(--ease); }
-.index__name { font: 500 var(--title)/var(--title-lh) var(--font-sans); letter-spacing: var(--title-ls); transition: translate .6s var(--ease); }
+.index__name { font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); transition: translate .6s var(--ease); }
 .viewall__name { display: grid; }
 .index__field, .index__role, .index__city { color: var(--neutral-ink-a50); transition: color .4s var(--ease); }
 .index__role, .index__city, .index__art { display: none; }
@@ -1888,7 +1888,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 @media (min-width: 800px) {
   .sitefoot { padding-top: 144px; }
   .index a { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr); padding: 11px 0; }
-  .index__name { font-size: var(--title); line-height: var(--title-lh); letter-spacing: var(--title-ls); }
+  .index__name { font-size: var(--heading); line-height: var(--heading-lh); letter-spacing: var(--heading-ls); }
   .index__role, .index__city { display: block; }
   .index__city { text-align: right; white-space: nowrap; }
   .sitefoot__sign { grid-template-columns: 1fr auto 1fr; }
@@ -2090,7 +2090,7 @@ html.m-glass.m-glass .topnav.sitenav .topnav__chip { background: radial-gradient
 /* An italic capital's foot reaches out to the left of its box, and Safari left that tip behind, still white, when a row dimmed or moved: the row and the name
    are wide enough to hold it, and start where they did */
 .index a, .index__name { margin-left: -10px; padding-left: 10px; }
-@media (min-width: 800px) and (max-width: 1099px) { .index a { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2.2fr) minmax(max-content, 2fr); column-gap: 12px; } .index__name { font-size: var(--title); line-height: var(--title-lh); letter-spacing: var(--title-ls); } }
+@media (min-width: 800px) and (max-width: 1099px) { .index a { grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 2.2fr) minmax(max-content, 2fr); column-gap: 12px; } .index__name { font-size: var(--heading); line-height: var(--heading-lh); letter-spacing: var(--heading-ls); } }
 /* Vert: Read.me's white text reads over the palest parts of its picture */
 [data-theme="light"] .vert .gcard--me:not(.gcard--svc) .gcard__holo { filter: brightness(.74) saturate(1.12); }
 [data-theme="light"] .vert .gcard.gcard--me:not(.gcard--svc) .gcard__btn { background: rgba(0, 0, 0, .3); }
