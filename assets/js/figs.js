@@ -27,9 +27,8 @@
     c.fillStyle = o.c;
     c.textAlign = o.al || 'left';
     c.textBaseline = 'alphabetic';
-    var sans = o.sans || size < 16; // the serif is never this small
-    c.font = sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
-    if ('letterSpacing' in c) c.letterSpacing = sans ? '-0.01em' : '-0.03em';
+    c.font = o.sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
+    if ('letterSpacing' in c) c.letterSpacing = o.sans ? '-0.01em' : '-0.03em';
     c.fillText(s, x, y);
     var w = c.measureText(s).width;
     c.restore();

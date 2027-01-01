@@ -3003,29 +3003,3 @@ html[data-theme="dark"] {
   .dots button, .tools button { position: relative; }
   .dots button::after, .tools button::after { content: ""; position: absolute; inset: -6px 0; }
 }
-
-/* the serif is never under 16px: Inter stands in for it there */
-.offer.is-small .offer__p,
-.made__t.is-small {
-  font-family: Inter, system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 500;
-}
-.made__t.is-small {
-  letter-spacing: -0.03em;
-  line-height: 1.16;
-}
-.offer.is-small .offer__one {
-  font-size: max(12px, calc(var(--fs) * 0.74));
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-}
-.offer.is-small .offer__all {
-  font-size: calc(var(--f2) * 0.74);
-  letter-spacing: -0.03em;
-}
-@media (max-height: 540px) {
-  .ghost span {
-    font-size: max(16px, 1em);
-  }
-}

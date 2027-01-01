@@ -1605,7 +1605,6 @@
           still = this.says === 'still',
           o = {};
         o.fs = Math.min(h / 1.86, ((W - 2) / m.one) * 100);
-        if (o.fs > 12 && o.fs < 16) o.fs = Math.min(16, ((W - 2) / m.one) * 100); // the serif is never under 16px
         o.f2 = Math.min(o.fs, ((W - 6) / m.all) * 100, (G.room * k - (still ? 34 : 0)) / m.n / G.lh);
         o.w1 = (o.fs * m.one) / 100;
         o.cw = k > 1 ? Math.max(W / k, G.tall ? 0 : o.w1 + 236) : W; // however large it's drawn, its link stays close by
@@ -1628,7 +1627,6 @@
         offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;--lh:' + G.lh + ';z-index:' + (6 + this.rank(10));
         offer.classList.toggle('is-under', under);
         offer.classList.toggle('is-low', V.H < 500);
-        offer.classList.toggle('is-small', o.fs < 16); // under 16px it's Inter
         offer.classList.toggle('is-tight', G.tall ? true : !under && left < 226);
         offer.classList.toggle('is-tiny', !under && left < 164);
         if (offerAll.rows !== String(this.wide.rows)) {
@@ -1835,10 +1833,8 @@
           h = b.c[3] * G.h - 28,
           s = clamp(Math.min(h * 0.6, w * 0.24), 15, 88);
         p.style.width = Math.max(20, w) + 'px';
-        p.classList.toggle('is-small', s < 16); // under 16px it's Inter
         for (; s > 15; s -= s > 40 ? 3 : 1.5) {
           p.style.fontSize = s + 'px';
-          p.classList.toggle('is-small', s < 16);
           if (p.offsetHeight <= h && p.scrollWidth <= w + 1) break;
         }
         p.style.fontSize = s + 'px';
