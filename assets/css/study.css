@@ -3455,27 +3455,43 @@ html:not(.js) .km .cut {
     max-width: none;
     margin-inline: calc(var(--pad) * -1);
   }
-  /* Instagram's two posts overlap, so that both can be larger */
+  /* Instagram's two posts each have their own place, as wide as the phone, and come apart as they arrive */
   .float .pin {
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-    padding-bottom: 92px;
+    position: relative;
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding-block: 0;
+    overflow: visible;
   }
-  .fg--a,
-  .fg--b {
-    grid-area: 2/1;
+  .float.float {
+    height: auto;
+    overflow-x: clip;
   }
-  .fg--b {
-    place-items: start end;
+  .fg {
+    --fw: calc(100vw - 20px);
+    width: var(--fw);
+    margin: 64px auto 0 calc(50% - var(--fw) / 2);
+    perspective-origin: 50% 50%;
   }
   .fg--a {
-    z-index: 1;
-    place-items: end start;
+    height: calc(var(--fw) * 0.829);
+    place-items: center;
+  }
+  .fg--b {
+    --fw: min(100vw - 20px, (100svh - 172px) * 0.726);
+    height: calc(var(--fw) * 1.378);
+    margin-top: 104px;
+    place-items: center;
   }
   .fg--b > div {
-    --u: min(66cqw / 768, 68cqh / 1102);
+    left: 3.1%;
   }
   .fg--a > div {
-    --u: min(86cqw / 1004, 58cqh / 832);
+    --u: calc(100cqw / 1004);
+  }
+  .fg--b > div {
+    --u: calc(100cqw / 812);
   }
 }
 @media (max-width: 379px) {

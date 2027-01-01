@@ -98,7 +98,6 @@
 @media (min-width: 800px) { .ask__row { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
 .later { display: grid; justify-items: center; gap: 24px; text-align: center; padding-block: clamp(96px, 14vw, 220px) clamp(64px, 9vw, 150px); }
 .later__title { margin: 0; font: italic 400 var(--display-1)/var(--display-1-lh) var(--font-serif); letter-spacing: var(--display-1-ls); text-wrap: balance; }
-.later__say { margin: 0; max-width: 27em; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); text-wrap: balance; color: color-mix(in srgb, var(--neutral-ink) 78%, transparent); }
 .later .like__go { margin-top: 12px; }
 @media (min-width: 1800px) { .step__facts :is(dt, dd) { font-size: var(--body); line-height: var(--body-lh); } .step__facts div { grid-template-columns: 170px 1fr; } }
 

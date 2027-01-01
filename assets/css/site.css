@@ -1984,7 +1984,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 @media (prefers-reduced-motion: reduce) { .sitenav__glider { transition: none; } }
 
 /* Every item in the menu carries a small cluster: one thing in the middle, four around it. Work has five clients, About
-   his face and four cities, Inquiry a conversation. Pointing at an item opens its cluster a little. */
+   only his face, Inquiry a conversation. Pointing at an item opens its cluster a little. */
 .navart { position: relative; display: block; flex: none; width: var(--art, 34px); height: var(--art, 34px); }
 .navart i { position: absolute; left: var(--x); top: var(--y); width: var(--d); height: var(--d); border-radius: 50%; background: var(--i) center / cover no-repeat; transition: translate .6s var(--ease), scale .6s var(--ease); }
 .navart i:nth-child(1) { --x: 2%; --y: 6%; --d: 42%; --go: -7% -7%; }
@@ -1997,15 +1997,12 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .navart--work i:nth-child(3) { --i: url(../icons/nike-699ecb.svg); }
 .navart--work i:nth-child(4) { --i: url(../icons/spotify-48fa72.svg); }
 .navart--work i:nth-child(5) { background: #fff url(../img/google-logo-729d6a.webp) center / 64% no-repeat; }
-.navart--about i { background: url(../img/nav-places.webp) var(--p, 0) 0 / 400% 100% no-repeat; }
-.navart--about i:nth-child(2) { background: url(../img/wes-memoji-27422f.webp) center / cover; }
-.navart--about i:nth-child(3) { --p: 33.33%; }
-.navart--about i:nth-child(4) { --p: 66.67%; }
-.navart--about i:nth-child(5) { --p: 100%; }
+.navart--about i:nth-child(1) { --x: -4%; --y: -4%; --d: 108%; --go: none; background: url(../img/wes-memoji-27422f.webp) center / cover; }   /* About is his face alone, as large as the clusters beside it */
 [data-theme="dark"] .navart--about i { box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); }
 .navart svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .navart svg > * { transform-box: fill-box; transition: translate .6s var(--ease); }
-:is(.navart--work, .navart--about) { --l: 1px; --r: .7px; }
+.navart--work { --l: 1px; --r: .7px; }
+.navart--about { --l: 1.4px; --r: 1.4px; }
 .navart--inquiry { --l: -1.5px; --r: -1.5px; }
 .navart__back { fill: var(--brand-readme-solid); }
 .navart__front { fill: #fff; }
@@ -2015,7 +2012,7 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu.has-glider :is(.pill, .viewa
 .navart circle + circle + circle { fill: var(--brand-etsy-solid); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i { translate: var(--go, none); }
-  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart i:nth-child(2) { scale: 1.06; }
+  :is(.pill, .viewall__btn):is(:hover, :focus-visible) > .navart :is(i:nth-child(2), i:only-child) { scale: 1.06; }
   .nav-inq:is(:hover, :focus-visible) .navart__back { translate: 1.5px -1.5px; }
   .nav-inq:is(:hover, :focus-visible) circle { animation: navart-say .7s var(--ease); }
   .nav-inq:is(:hover, :focus-visible) circle:nth-of-type(2) { animation-delay: .08s; }

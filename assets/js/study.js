@@ -473,6 +473,12 @@
     if (s.fp.length) {
       var o1 = ease(cl((p - 0.04) / 0.62));
       s.fp.forEach(function (g, i) {
+        if (tall.matches) {
+          // on a phone each set comes apart on its own way in, and is open by the middle of the screen
+          var b = g.el.parentNode.getBoundingClientRect(),
+            from = innerHeight * 0.9;
+          o1 = ease(cl((from - b.top) / (from - (innerHeight - b.height) / 2)));
+        }
         g.el.style.transform =
           'rotateX(' + (5 * (1 - o1) - M.y * 4).toFixed(2) + 'deg) rotateY(' + ((i ? -1 : 1) * (17 - 9 * o1) + M.x * 7).toFixed(2) + 'deg)';
         g.it.forEach(function (f) {

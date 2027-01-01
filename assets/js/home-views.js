@@ -5059,13 +5059,6 @@
     around: null,
     theme: null,
     inquiry: null,
-    away: function (text) {
-      // The line about being unavailable (inquiry.js), said once: in the list of work under every layout, beside the link to the inquiry
-      var s = el('small', 'away', ''),
-        a = lh.querySelector('a');
-      s.textContent = text;
-      if (a) a.prepend(s);
-    },
     show: function (n, shuffled) {
       kb = false; // the keyboard, if it was in here, is on the menu now
       if (n === 'sentence') {
