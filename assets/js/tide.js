@@ -1743,7 +1743,7 @@ window.homeTyped = function (E, pick) {
       x.font = 'italic 400 ' + s + 'px "Instrument Serif"';
       items.forEach(function (o) {
         var t = o.text + (o.i < 0 ? '' : o.i === N - 1 ? '.' : ','),
-          w = x.measureText(t).width - t.length * s * 0.02 + (t.split(' ').length - 1) * s * 0.055; // --ws
+          w = x.measureText(t).width - t.length * s * 0.02 + (t.split(' ').length - 1) * s * 0.08; // --ws
         if (at && at + w > max) {
           lines.push([]);
           at = 0;

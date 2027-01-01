@@ -159,6 +159,7 @@
     var bg = el('span', 'bg'),
       face = el('span', 'face'),
       art,
+      cast,
       more,
       go = el('span', 'go', ARR),
       bk = el('span', 'back', '<i></i>'),
@@ -182,6 +183,19 @@
       art.src = A[d.k];
       art.alt = '';
       art.draggable = false;
+      // the shadow it stands on: a small soft picture under it, which moves as it moves
+      cast = el('i', 'art cast', '<b style="background-image:url(assets/img/study/cast-' + (d.k === 'spotify' ? 'spotify-home-769056' : d.k) + '.webp)"></b>');
+      var size = function () {
+        var w = art.naturalWidth,
+          h = art.naturalHeight,
+          pad = -20 * Math.max(w, h);
+        if (!w) return;
+        cast.style.cssText += ';width:' + w + 'px;height:' + h + 'px';
+        cast.firstChild.style.inset = (pad / h).toFixed(1) + '% ' + (pad / w).toFixed(1) + '%';
+      };
+      art.addEventListener('load', size);
+      size();
+      bg.appendChild(cast);
       bg.appendChild(art);
       more = el('span', 'more', '<span>' + d.q + '</span><span class="btn">View project</span>');
       bg.appendChild(more);
@@ -198,6 +212,7 @@
       bg: bg,
       face: face,
       art: art,
+      cast: cast,
       more: more,
       go: go,
       bk: bk,
@@ -4052,11 +4067,7 @@
         lag = RM ? 0 : clamp(s.x.u * -0.01, -w * 0.05, w * 0.05) * big * s.att.v;
       var ups = clamp(s.up.v, 0, 1); // standing up on a sheet that lies back
       put(c, 'ov', c.bg, 'overflow', s.fa.v < 0.03 || ups > 0.02 || (c.T && c.T.brk) ? 'visible' : 'hidden');
-      put(
-        c,
-        'art',
-        c.art,
-        'transform',
+      var hold =
         'translate(' +
           F(s.ax.v + px + lag) +
           'px,' +
@@ -4078,8 +4089,9 @@
           F(s.ar.v - lean * 0.4) +
           'deg) scale(' +
           (s.aw.v / (c.art.naturalWidth || 1000)).toFixed(4) +
-          ') translate(-50%,-50%)',
-      );
+          ') translate(-50%,-50%)';
+      put(c, 'art', c.art, 'transform', hold);
+      put(c, 'cs', c.cast, 'transform', hold);
       var qo = clamp(s.qo.v, 0, 1);
       put(c, 'qo', c.more, 'opacity', F(clamp(qo * 1.6 - 0.6, 0, 1)));
       put(c, 'qt', c.more, 'transform', 'translateY(' + F((1 - qo) * 24) + 'px)');

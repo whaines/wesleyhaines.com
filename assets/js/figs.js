@@ -29,6 +29,7 @@
     c.textBaseline = 'alphabetic';
     c.font = o.sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
     if ('letterSpacing' in c) c.letterSpacing = o.sans ? '-0.01em' : '-0.03em';
+    if ('wordSpacing' in c) c.wordSpacing = o.sans ? '0px' : '0.08em'; // --ws
     c.fillText(s, x, y);
     var w = c.measureText(s).width;
     c.restore();

@@ -432,3 +432,5 @@ html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB
   .inq-card__name { font-size: 28px; line-height: 30px; } .inq-card__sub { font-size: var(--caption); line-height: 17px; }
 }
 @media (hover: none) { .inq__chip { height: 44px; } .inq__status button { position: relative; } .inq__status button::after { content: ""; position: absolute; inset: -12px -10px; } }
+
+.inq__hi { word-spacing: var(--ws); }

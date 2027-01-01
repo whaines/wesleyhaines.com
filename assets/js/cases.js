@@ -135,6 +135,7 @@
     c.textAlign = o.al || 'left';
     c.font = o.sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
     if ('letterSpacing' in c) c.letterSpacing = o.sans ? '-0.02em' : '-0.03em';
+    if ('wordSpacing' in c) c.wordSpacing = o.sans ? '0px' : '0.08em'; // --ws
     c.fillText(s, x, y);
     var w = c.measureText(s).width;
     c.restore();
@@ -263,7 +264,7 @@
       } else txt(c, w[2], L + txt(c, w[1], L, top + big * 0.92, big, { c: o.ink, a: w[3] }) + 14, top + big * 0.92, s, { sans: 1, c: o.ink, a: w[3] });
     });
   }
-  function txtw(c, s, size) { c.save(); c.font = 'italic 400 ' + size + 'px "Instrument Serif", serif'; if ('letterSpacing' in c) c.letterSpacing = '-0.03em'; var w = c.measureText(s).width; c.restore(); return w; }
+  function txtw(c, s, size) { c.save(); c.font = 'italic 400 ' + size + 'px "Instrument Serif", serif'; if ('letterSpacing' in c) c.letterSpacing = '-0.03em'; if ('wordSpacing' in c) c.wordSpacing = '0.08em'; var w = c.measureText(s).width; c.restore(); return w; }
 
   window.figs = Object.assign(window.figs || {}, { hundred: [hundred, 5.2], eight: [eight, 5.6], subs: [subs, 4.8] });
 })();

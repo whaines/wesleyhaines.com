@@ -3714,14 +3714,17 @@ html[data-theme="dark"] .cast b { opacity: 1; filter: brightness(.35); }
 @keyframes cast-in { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .js .cover .art .cast.cast { animation: none !important; } }
 
-/* The result screens: each project's own color, deeper and quieter, lit from the top left, so the number leads */
-.vivid__bg { background-image: url(../img/study/grain.webp), radial-gradient(70vw circle at 6% -6%, rgb(255 255 255 / .5), transparent 72%), radial-gradient(80vw circle at 104% 112%, rgb(20 14 40 / .07), transparent 70%), var(--grad); background-size: 220px, auto, auto, auto; background-blend-mode: soft-light, normal, normal, normal; }
-.p-duolingo .vivid { --grad: linear-gradient(118deg, #a9dfdc, #7cc9ab 52%, #7fc18b); }
-.p-spotify .vivid { --grad: linear-gradient(118deg, #d3cbec, #a5b4e0 52%, #8ba6dc); }
-.p-instagram .vivid { --grad: linear-gradient(118deg, #f3cd8c, #efa27e 30%, #e48aa2 58%, #cf92cd 82%, #b097de); }
-.p-nike .vivid { --grad: linear-gradient(118deg, #f0d0ae, #dca878 54%, #c98d5c); }
-.p-etsy .vivid { --grad: linear-gradient(118deg, #f8cfae, #ef9f6b 56%, #e38a52); }
-.p-capitalone .vivid { --grad: linear-gradient(118deg, #b4d1ea, #83b0d8 54%, #6d9dca); }
-.p-google .vivid { --grad: linear-gradient(118deg, #edc6d8, #d79cb9 54%, #c985a8); }
-.p-playstation .vivid { --grad: linear-gradient(118deg, #b0e0f0, #7fbfe6 54%, #72a5df); }
+/* The result screens: each project's own color, soft but still itself, lit from the top left, so the number leads */
+.vivid__bg { background-image: url(../img/study/grain.webp), radial-gradient(70vw circle at 4% -8%, rgb(255 255 255 / .55), transparent 72%), radial-gradient(56vw circle at 92% 20%, var(--glow), transparent 74%), var(--grad); background-size: 220px, auto, auto, auto; background-blend-mode: soft-light, normal, normal, normal; }
+.p-duolingo .vivid { --grad: linear-gradient(118deg, #bdf5e6, #74e3b8 50%, #63d184); --glow: #7fe9f2; }
+.p-spotify .vivid { --grad: linear-gradient(118deg, #ded6fd, #aebaf6 50%, #8aa6f2); --glow: #c9b4fb; }
+.p-instagram .vivid { --grad: linear-gradient(118deg, #ffd78f, #ffa27c 30%, #f884a8 58%, #de8ade 82%, #b499f6); --glow: #ffb38a; }
+.p-nike .vivid { --grad: linear-gradient(118deg, #ffe3c2, #f8ba82 50%, #ec995f); --glow: #ffc9a8; }
+.p-etsy .vivid { --grad: linear-gradient(118deg, #ffd8b5, #ffa56c 50%, #f78742); --glow: #ffc06e; }
+.p-capitalone .vivid { --grad: linear-gradient(118deg, #c8e4fc, #8cc1f2 50%, #659fe4); --glow: #a5d8f8; }
+.p-google .vivid { --grad: linear-gradient(118deg, #ffd8e7, #f3a5c8 50%, #e28fc0); --glow: #ffb5b9; }
+.p-playstation .vivid { --grad: linear-gradient(118deg, #c1f2fb, #79d0f6 50%, #6fa8f4); --glow: #8fe6ee; }
 .km .vivid { --mut: rgba(11, 11, 13, 0.82); }
+
+/* the headlines of a project: the same air between words as everywhere else */
+.km :is(.t0, .t1, .t2, .t3) { word-spacing: var(--ws); }

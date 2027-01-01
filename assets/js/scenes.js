@@ -69,7 +69,7 @@ window.homeScenes = function (E) {
   function ems(t) {
     if (wide[t] == null) {
       tc.font = 'italic 200px ' + FONT;
-      wide[t] = tc.measureText(t).width / 200 + SP * t.length + 0.055 * (t.split(' ').length - 1); // (the last is --ws: a little air between words)
+      wide[t] = tc.measureText(t).width / 200 + SP * t.length + 0.08 * (t.split(' ').length - 1); // (the last is --ws: a little air between words)
     }
     return wide[t];
   }
@@ -270,6 +270,7 @@ window.homeScenes = function (E) {
       x.imageSmoothingQuality = 'high';
       x.shadowColor = dark() ? 'rgba(0,0,0,.45)' : 'rgba(36,28,80,.2)';
       x.shadowBlur = 46 * g.S;
+      x.shadowOffsetX = 12 * g.S; // the light is at the top left
       x.shadowOffsetY = 30 * g.S;
       x.drawImage(m, b[0], b[1], b[2], b[3]);
       return upload(n, c, { one: true });
