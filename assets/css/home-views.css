@@ -466,6 +466,12 @@ body:not(.is-open):not(.is-down) .paper {
     transform 0.6s var(--ease),
     filter 0.4s;
 }
+/* standing on the foot of its place, over a line */
+.voice.stand p {
+  inset: auto 0 0;
+  translate: none;
+  letter-spacing: -0.01em;
+}
 .voice .ask {
   color: var(--i, var(--ink));
   opacity: 0;

@@ -2957,6 +2957,9 @@
       stage: stage,
       cards: cards,
       beside: beside,
+      spot: function (o) {
+        VB = o; // a layout with its own place for the question
+      },
       away: away,
       busy: busy,
       onto: onto,
@@ -3738,6 +3741,8 @@
   }
   function putVoice(now) {
     clearTimeout(putVoice.t);
+    voice.classList.toggle('stand', !!VB.foot);
+    if ((voice.no = !!VB.no)) voice.classList.remove('q');
     if (!now && !RM && voice.classList.contains('q') && !voice.classList.contains('off') && Math.hypot(VB.x - voice.offsetLeft, VB.y - voice.offsetTop) < 16 && Math.abs(VB.w - voice.offsetWidth) < 2) {
       // it already asks the right question, a few pixels away: it moves over rather than leave and come back
       var x = voice.offsetLeft - VB.x,
@@ -4262,12 +4267,24 @@
   function say(i) {
     // the project you are pointing at asks its question
     if (i < 0 && LAY[cur].on >= 0) i = LAY[cur].on;
-    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && !V.phone;
-    if (on) {
-      ask.textContent = D[i].q;
-      ask.className = 'ask c-' + D[i].k;
-    }
-    voice.classList.toggle('q', !!on);
+    var on = i >= 0 && i < N && LAY[cur].q && !voice.no && sy < V.H * 0.2 && !V.phone;
+    if (on && say.to === i && say.t) return; // on its way
+    clearTimeout(say.t);
+    say.t = 0;
+    var put = function () {
+      say.t = 0;
+      if (on) {
+        ask.textContent = D[i].q;
+        ask.className = 'ask c-' + D[i].k;
+      }
+      voice.classList.toggle('q', !!on);
+    };
+    if (on && say.to !== i && LAY[cur].turns && !RM && voice.classList.contains('q')) {
+      // the page is turning to another project: this question leaves with it, and the next one comes in with the next word
+      voice.classList.remove('q');
+      say.t = setTimeout(put, 620);
+    } else put();
+    say.to = on ? i : -1;
   }
   function pick(i) {
     if (i === sel) return;
