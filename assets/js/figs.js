@@ -27,8 +27,9 @@
     c.fillStyle = o.c;
     c.textAlign = o.al || 'left';
     c.textBaseline = 'alphabetic';
-    c.font = o.sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
-    if ('letterSpacing' in c) c.letterSpacing = o.sans ? '-0.01em' : '-0.03em';
+    var sans = o.sans || size < 24; // the serif is never this small
+    c.font = sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
+    if ('letterSpacing' in c) c.letterSpacing = sans ? '-0.01em' : '-0.03em';
     c.fillText(s, x, y);
     var w = c.measureText(s).width;
     c.restore();
@@ -427,7 +428,7 @@
       c.fillStyle = grad(c, lx - W * 0.16, 0, lx + W * 0.16, 0, [[0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,.35)'], [1, 'rgba(255,255,255,0)']]);
       c.fillRect(0, 0, W, H);
       c.restore();
-      txt(c, l, W - p, y1 + h / 2 + nb * 0.29 + (1 - a) * 12, nb, { c: INK, al: 'right', a: a });
+      txt(c, l, W - p, y1 + h / 2 + nb * 0.29 + (1 - a) * 12, nb * 0.74, { sans: 1, c: INK, al: 'right', a: a });
     });
     c.fillStyle = stem; // no hairlines where they are still one
     c.fillRect(0, cy - 3 * sl, Math.min(xa * 0.96, Math.max(0, mix(-4, W + 4, edge))), 6 * sl);

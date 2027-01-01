@@ -797,8 +797,8 @@ html[data-theme="light"] .dev--phone {
   gap: 12px;
 }
 .km :is(.lv, .photos) h3 {
-  font: italic 400 var(--heading)/var(--heading-lh) var(--serif);
-  letter-spacing: var(--heading-ls);
+  font: 500 var(--title)/var(--title-lh) var(--font-sans);
+  letter-spacing: var(--title-ls);
 }
 .lv small {
   font-size: var(--label);
@@ -886,6 +886,10 @@ html[data-theme="light"] .dev--phone {
 }
 .path .t3 {
   color: var(--mut) !important;
+}
+.km .pin > .t3 {
+  font: 500 var(--lead)/var(--lead-lh) var(--font-sans);
+  letter-spacing: var(--lead-ls);
 }
 .path ol {
   margin: clamp(20px, 4svh, 44px) 0 !important;
@@ -2773,8 +2777,8 @@ html[data-theme="light"] .gc::after {
   --gx: 0%;
 }
 .gc p {
-  font: italic 400 var(--heading)/var(--heading-lh) var(--serif) !important;
-  letter-spacing: var(--heading-ls);
+  font: 500 var(--title)/var(--title-lh) var(--font-sans) !important;
+  letter-spacing: var(--title-ls);
   margin-top: clamp(14px, 2.2svh, 26px) !important;
   max-width: 16em;
 }
@@ -2808,7 +2812,7 @@ html .nums .on button {
   background: none;
   border-radius: 0;
   display: block;
-  font: italic 400 var(--heading-s)/var(--heading-s-lh) var(--serif);
+  font: 600 var(--label)/var(--label-lh) var(--font-sans);
   color: var(--mut);
   transition: color 0.5s;
 }

@@ -133,8 +133,9 @@
     c.globalAlpha *= o.a === undefined ? 1 : o.a;
     c.fillStyle = o.c;
     c.textAlign = o.al || 'left';
-    c.font = o.sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
-    if ('letterSpacing' in c) c.letterSpacing = o.sans ? '-0.02em' : '-0.03em';
+    var sans = o.sans || size < 24; // the serif is never this small
+    c.font = sans ? '500 ' + size + 'px Inter, sans-serif' : 'italic 400 ' + size + 'px "Instrument Serif", serif';
+    if ('letterSpacing' in c) c.letterSpacing = sans ? '-0.02em' : '-0.03em';
     c.fillText(s, x, y);
     var w = c.measureText(s).width;
     c.restore();

@@ -91,7 +91,7 @@
 .ask { padding-top: clamp(40px, 8vw, 120px); }
 .ask__title { margin: 0 0 clamp(24px, 3.4vw, 56px); font: italic 400 var(--display-2)/var(--display-2-lh) var(--font-serif); letter-spacing: var(--display-2-ls); }
 .ask__row { display: grid; gap: 10px 40px; padding: clamp(22px, 2.2vw, 40px) 0; border-top: 1px solid var(--neutral-ink-a12); }
-.ask__row h3 { margin: 0; font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); }
+.ask__row h3 { margin: 0; font: 500 var(--title)/var(--title-lh) var(--font-sans); letter-spacing: var(--title-ls); }
 .ask__row p { margin: 0; max-width: 32em; font: 500 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); text-wrap: pretty; color: color-mix(in srgb, var(--neutral-ink) 78%, transparent); }
 .ask__row a { color: inherit; white-space: nowrap; padding-block: 12px; margin-block: -12px; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 34%, transparent); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color .3s; }
 @media (hover: hover) { .ask__row a:hover { text-decoration-color: currentColor; } }
@@ -110,7 +110,7 @@
 [data-theme="light"] .where__a.w-stay { --ink: #7a3200; } [data-theme="light"] .where__a.w-launch { --ink: #563a82; }
 [data-theme="dark"] .where__a.w-launch { --ink: #c9b4ec; } [data-theme="dark"] .where__a.w-stay { --ink: #ffb27d; }
 .where__a::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * clamp(8px, 2vw, 40px)); border-radius: 28px; background: linear-gradient(100deg, transparent 10%, color-mix(in srgb, var(--wash) 34%, transparent)); opacity: 0; transition: opacity .6s var(--ease); }
-.where__q { font: italic 400 var(--heading)/var(--heading-lh) var(--font-serif); letter-spacing: var(--heading-ls); text-wrap: balance; transition: translate .7s var(--ease); }
+.where__q { font: 500 var(--title)/var(--title-lh) var(--font-sans); letter-spacing: var(--title-ls); text-wrap: balance; transition: translate .7s var(--ease); }
 .where__p { display: inline-flex; align-items: center; gap: .5em; font: 600 var(--lead)/var(--lead-lh) var(--font-sans); letter-spacing: var(--lead-ls); color: var(--ink); white-space: nowrap; }
 .where__p svg { transition: translate .5s var(--ease); }
 .where__a:focus-visible { outline: 2px solid var(--neutral-ink-a50); outline-offset: 4px; border-radius: 20px; }
@@ -141,8 +141,8 @@
 .card__art { position: relative; height: calc(var(--w) * .9); margin-top: calc(var(--w) * .045); }
 .card figure { position: absolute; margin: 0; } .card img, .card canvas { display: block; width: 100%; height: auto; }
 .card figcaption { margin-top: .6em; text-align: center; white-space: nowrap; font: 500 clamp(12px, calc(var(--w) * .042), 16px)/1.25 var(--font-sans); letter-spacing: -.02em; color: color-mix(in srgb, var(--neutral-ink) 74%, transparent); }
-.card figcaption b { display: block; font: italic 400 1.9em/1 var(--font-serif); letter-spacing: -.03em; color: var(--neutral-ink); }
-.card--listen .card__art p { position: absolute; padding: .5em .7em; border-radius: .7em; font: italic 400 calc(var(--w) * .078)/1.08 var(--font-serif); letter-spacing: -.02em; background: color-mix(in srgb, var(--neutral-paper) 80%, transparent); box-shadow: 0 0 0 1px var(--neutral-ink-a12), 0 calc(var(--w) * .05) calc(var(--w) * .09) calc(var(--w) * -.05) rgb(30 20 50 / .4); }
+.card figcaption b { display: block; font: 600 1.35em/1.2 var(--font-sans); letter-spacing: -.03em; color: var(--neutral-ink); }
+.card--listen .card__art p { position: absolute; padding: .5em .7em; border-radius: .7em; font: 500 calc(var(--w) * .056)/1.2 var(--font-sans); letter-spacing: -.03em; background: color-mix(in srgb, var(--neutral-paper) 80%, transparent); box-shadow: 0 0 0 1px var(--neutral-ink-a12), 0 calc(var(--w) * .05) calc(var(--w) * .09) calc(var(--w) * -.05) rgb(30 20 50 / .4); }
 .card--listen .card__art p:nth-child(1) { left: 0; top: 0; rotate: -5deg; } .card--listen .card__art p:nth-child(2) { right: 0; bottom: -4%; rotate: 4deg; }
 .card--listen .card__art p:nth-child(3) { left: 7%; right: 7%; top: 18%; padding: .72em .5em .8em; text-align: center; font-size: calc(var(--w) * .125); line-height: 1; rotate: 1.5deg; background: var(--neutral-paper); text-wrap: balance; }
 [data-theme="dark"] .card--listen .card__art p { background: #1d1a25; }

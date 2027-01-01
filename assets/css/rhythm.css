@@ -153,7 +153,7 @@
   .km .ins.holds .nums li { position: static; }
   .km .ins.holds .nums button.button, .km .ins.holds .nums button { position: static; display: block; width: 100%; min-height: 0; padding: 0; }
   .km .ins.holds .nums button::after { content: none; }
-  .km .ins.holds .nums b { position: relative; width: 100%; padding: 0 0 6px 2px; box-sizing: border-box; font-size: 22px; line-height: 1; }
+  .km .ins.holds .nums b { position: relative; width: 100%; padding: 0 0 6px 2px; box-sizing: border-box; font-size: 16px; line-height: 22px; }
   .km .ins.holds .nums b::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: linear-gradient(90deg, var(--c1), var(--c2)) 0 / calc(var(--f, 0) * 100%) 100% no-repeat, var(--line); }
   .km .ins.holds .nums span { position: absolute; left: 0; right: 0; top: 38px; display: block; opacity: 0; transition: opacity .3s; pointer-events: none; }
   .km .ins.holds .nums .on span { opacity: 1; }
@@ -227,10 +227,10 @@
   .km :is(.turn, .turn--item, .turn--tab, .turn--tv) { position: absolute; top: 50%; right: 5vw; margin: 0; translate: 0 -50%; }
   .km :is(.turn--ph, .turn--nk) { right: 13vw; }
   .km .turn--duo { right: 13vw; }
-  .p-spotify .km .reframe .now.now { font-size: 34px; } .p-spotify .km .reframe .was { font-size: 20px; } .p-spotify .km .reframe :is(.now, .was) { max-width: 36vw; }
+  .p-spotify .km .reframe .now.now { font-size: 34px; } .p-spotify .km .reframe .was { font-size: 24px; } .p-spotify .km .reframe :is(.now, .was) { max-width: 36vw; }
   .km .turn--item { --s: 60svh; } .km .turn--tab { width: 40vw; } .km .turn--tv { width: 44vw; }
 }
-@media (max-height: 365px) and (orientation: landscape) { .km .reframe .lab { display: none; } .km .turn--item { --s: 56svh; } .tm li { height: 29px; } .p-spotify .km .reframe .now.now { font-size: 36px; } .p-spotify .km .reframe .was { font-size: 20px; max-width: none; } .p-spotify .km .reframe .lead { font-size: 13px; } .km .stage .lab { display: none; } .km .stage.stage .stage__t { padding: 0 0 62px; } .km .stage.stage .stage__h > * + * { margin-top: 4px; } }
+@media (max-height: 365px) and (orientation: landscape) { .km .reframe .lab { display: none; } .km .turn--item { --s: 56svh; } .tm li { height: 29px; } .p-spotify .km .reframe .now.now { font-size: 36px; } .p-spotify .km .reframe .was { font-size: 24px; max-width: none; } .p-spotify .km .reframe .lead { font-size: 13px; } .km .stage .lab { display: none; } .km .stage.stage .stage__t { padding: 0 0 62px; } .km .stage.stage .stage__h > * + * { margin-top: 4px; } }
 @media (min-width: 768px) and (max-height: 540px) and (orientation: landscape) {
   .km .stage--win.stage .pin { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
   .km .stage.stage.shares .dev--phone.dev--phone { --half: 262px; }

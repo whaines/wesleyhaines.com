@@ -1627,6 +1627,7 @@
         offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;--lh:' + G.lh + ';z-index:' + (6 + this.rank(10));
         offer.classList.toggle('is-under', under);
         offer.classList.toggle('is-low', V.H < 500);
+        offer.classList.toggle('is-small', o.fs < 24); // under 24px it's Inter
         offer.classList.toggle('is-tight', G.tall ? true : !under && left < 226);
         offer.classList.toggle('is-tiny', !under && left < 164);
         if (offerAll.rows !== String(this.wide.rows)) {
@@ -1757,7 +1758,7 @@
             e = have[b.n] = el(
               'div',
               'made c-' + b.k,
-              '<span class="made__n sf"></span><p class="made__t sf" role="textbox" aria-multiline="true" spellcheck="false"></p><button class="made__x" type="button" title="Delete"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>',
+              '<span class="made__n"></span><p class="made__t sf" role="textbox" aria-multiline="true" spellcheck="false"></p><button class="made__x" type="button" title="Delete"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>',
             );
             e.dataset.n = b.n;
             e.firstChild.textContent = 'Box ' + b.n;
@@ -1833,8 +1834,10 @@
           h = b.c[3] * G.h - 28,
           s = clamp(Math.min(h * 0.6, w * 0.24), 15, 88);
         p.style.width = Math.max(20, w) + 'px';
+        p.classList.toggle('is-small', s < 24); // under 24px it's Inter
         for (; s > 15; s -= s > 40 ? 3 : 1.5) {
           p.style.fontSize = s + 'px';
+          p.classList.toggle('is-small', s < 24);
           if (p.offsetHeight <= h && p.scrollWidth <= w + 1) break;
         }
         p.style.fontSize = s + 'px';

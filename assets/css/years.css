@@ -23,7 +23,7 @@
   text-decoration: none;
 }
 .years__i b {
-  font: italic 400 var(--heading) / 1 var(--font-serif);
+  font: 500 var(--title) / 1 var(--font-sans);
   letter-spacing: var(--heading-ls);
   color: var(--k);
 }
@@ -80,7 +80,7 @@
   .years__i b {
     grid-column: 1/-1;
     justify-self: start;
-    font-size: clamp(34px, 9vw, 52px);
+    font-size: clamp(24px, 6.4vw, 36px);
   }
   .years__i img {
     position: absolute;
@@ -209,7 +209,7 @@
     padding-bottom: 12px;
   }
   .years__i b {
-    font-size: clamp(34px, 3.3vw, 84px);
+    font-size: clamp(20px, 1.72vw, 44px);
     line-height: 1.1;
     white-space: nowrap;
     transform-origin: 0 100%;
@@ -467,7 +467,7 @@
     padding: 0 0 18px;
   }
   .years.is-held .years__i b {
-    font-size: clamp(54px, 10svh, 92px);
+    font-size: clamp(38px, 7svh, 64px);
     line-height: 1;
   }
   .years.is-held .years__i :is(span, small) {

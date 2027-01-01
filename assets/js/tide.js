@@ -1728,10 +1728,10 @@ window.homeTyped = function (E, pick) {
         },
         ph = V.phone,
         bar = V.H - (ph ? 74 : 76),
-        s = ph ? clamp(V.W * 0.069, 22, 30) : V.low ? 28 : clamp(V.W * (V.H > V.W ? 0.034 : 0.026), 28, 56),
+        s = ph ? clamp(V.W * 0.069, 24, 30) : V.low ? 28 : clamp(V.W * (V.H > V.W ? 0.034 : 0.026), 28, 56),
         lh = Math.round(ph ? Math.max(44, s * 1.4) : s * 1.3),
         x = document.createElement('canvas').getContext('2d'),
-        max = V.W - 2 * V.m,
+        max = V.W - 2 * (V.W < 340 ? 8 : V.m), // the smallest phones give it nearly the whole width, to stay on two lines
         sp = s * 0.2,
         lines = [[]],
         at = 0;
