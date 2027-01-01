@@ -3004,7 +3004,7 @@ html[data-theme="dark"] {
   .dots button::after, .tools button::after { content: ""; position: absolute; inset: -6px 0; }
 }
 
-/* the serif is never under 20px: Inter stands in for it there */
+/* the serif is never under 16px: Inter stands in for it there */
 .offer.is-small .offer__p,
 .made__t.is-small {
   font-family: Inter, system-ui, sans-serif;
@@ -3026,7 +3026,6 @@ html[data-theme="dark"] {
 }
 @media (max-height: 540px) {
   .ghost span {
-    font: 500 max(11px, 0.64em)/1.2 Inter, system-ui, sans-serif;
-    letter-spacing: -0.03em;
+    font-size: max(16px, 1em);
   }
 }
