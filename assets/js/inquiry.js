@@ -53,7 +53,7 @@
   var we = function (v) { return !!v.company; };
   /* Each clause: the words before the blank, the blank, and the mark that follows it. */
   var KINDS = {
-    project: { label: 'A project', sub: 'Something to design or build', c: 'purple', art: 'assets/img/tools-8f5bc8-sm.webp', subject: 'Project inquiry',
+    project: { label: 'A project', sub: 'Something to design or build', c: 'purple', art: 'assets/img/tools-set-sm.webp', subject: 'Project inquiry',
       says: [['name', 'Hi Wes, I’m', ''], ['company', 'from', '.'], ['stage', function (v) { return we(v) ? 'We have' : 'I have'; }, ''], ['help', 'and want help to', ','], ['timing', 'starting', '.'],
         ['budget', function (v) { return 'On budget, ' + (we(v) ? 'we’re' : 'I’m'); }, '.'], ['email', 'You can reach me at', '.']],
       gist: 'In your own words', link: 'A link to look at', start: function (v) { return ['The problem is…', (we(v) ? 'We’re' : 'I’m') + ' stuck on…', 'Success looks like…']; } },
