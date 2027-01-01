@@ -19,7 +19,7 @@
   // the first look at this page waits until the picture's place is known, where the browser can
   var wait = document.createElement('link'); wait.rel = 'expect'; wait.href = '#like-title'; wait.setAttribute('blocking', 'render'); document.head.appendChild(wait);
   // and the bar's little pictures (.navart in site.css) come first, so that the bar doesn't blink
-  var bits = ['icons/ig-c9ac03.svg', 'icons/duo-c0628c.svg', 'icons/nike-699ecb.svg', 'icons/spotify-48fa72.svg', 'img/google-logo-729d6a.webp', 'img/nav-places.webp', 'img/wes-memoji-27422f.webp'].map(function (u) { var i = new Image(); i.src = 'assets/' + u; return i; });
+  var bits = ['icons/ig-c9ac03.svg', 'icons/duo-c0628c.svg', 'icons/nike-699ecb.svg', 'icons/spotify-48fa72.svg', 'img/google-logo-729d6a.webp', 'img/wes-memoji-27422f.webp'].map(function (u) { var i = new Image(); i.src = 'assets/' + u; return i; });
   // both pages look the same right now, so there is nothing to fade between them
   // (unless the picture is a moment late: then the page before stays up under this one until it is there)
   addEventListener('pagereveal', function (e) {

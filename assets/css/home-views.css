@@ -1488,20 +1488,12 @@ html:not([data-theme="dark"]) .fd {
 .navart--work i:nth-child(5) {
   background: #fff url(../img/google-logo-729d6a.webp) center / 64% no-repeat;
 }
-.navart--about i {
-  background: url(../img/nav-places.webp) var(--p, 0) 0 / 400% 100% no-repeat;
-}
-.navart--about i:nth-child(2) {
+.navart--about i:nth-child(1) {
+  --x: -4%;
+  --y: -4%;
+  --d: 108%;
+  --go: none;
   background: url(../img/wes-memoji-27422f.webp) center / cover;
-}
-.navart--about i:nth-child(3) {
-  --p: 33.33%;
-}
-.navart--about i:nth-child(4) {
-  --p: 66.67%;
-}
-.navart--about i:nth-child(5) {
-  --p: 100%;
 }
 [data-theme="dark"] .navart--about i {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
@@ -1516,9 +1508,13 @@ html:not([data-theme="dark"]) .fd {
   transform-box: fill-box;
   transition: translate 0.6s var(--ease);
 }
-:is(.navart--work, .navart--about) {
+.navart--work {
   --l: 1px;
   --r: 0.7px;
+}
+.navart--about {
+  --l: 1.4px;
+  --r: 1.4px;
 }
 .navart--inquiry {
   --l: -1.5px;
@@ -1546,7 +1542,7 @@ html:not([data-theme="dark"]) .fd {
   .t:is(:hover, :focus-visible) > .navart i {
     translate: var(--go, none);
   }
-  .t:is(:hover, :focus-visible) > .navart i:nth-child(2) {
+  .t:is(:hover, :focus-visible) > .navart :is(i:nth-child(2), i:only-child) {
     scale: 1.06;
   }
   .nav-inq:is(:hover, :focus-visible) .navart__back {
