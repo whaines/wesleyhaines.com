@@ -11,8 +11,7 @@
 (function () {
   var TO = 'ahaines90@gmail.com';
   // Said inside the inquiry, where a request is really sent. When you can take work again, make it '' and every line about it goes
-  var AWAY = 'Unavailable right now. Be the first to hear.';
-  var FIRST = 'Be the first to hear when I’m free';   // said once on every other page, at its last invitation
+  var AWAY = 'Unavailable right now';
   var BOOKING = '';   // a booking page's address: "Book a call" then appears once a project or a role has been sent
   var root = document.documentElement;
   var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
@@ -49,7 +48,7 @@
     say: { c: 'purple', ghost: 'something', label: 'About', ask: 'What’s on your mind?', need: 'Pick one. Hello is plenty.', of: [
       ['hello', 'Hello'], ['nice work', 'Nice work'], ['thank you', 'Thank you'], ['let’s get a coffee', 'Coffee']] }
   };
-  if (AWAY) F.timing.of.splice(0, 2, ['whenever you’re free', 'When you’re free']);   // nothing can start in the next two weeks
+  if (AWAY) F.timing.of.splice(0, 2);   // nothing can start in the next two weeks
   var we = function (v) { return !!v.company; };
   /* Each clause: the words before the blank, the blank, and the mark that follows it. */
   var KINDS = {
@@ -134,12 +133,8 @@
     }).join('') + '</ul>';
   };
 
-  /* The inquiry says it first and above each sentence. Every other page says it once, at its last invitation, or beside the link in its footer when it
-     has none. Working together has a whole section about it (.later). shuffle.js passes it on to Home's layouts, which are a page of their own. */
+  /* The inquiry says it first and above each sentence. */
   var away = function (tag) { return AWAY ? '<' + tag + ' class="away">' + AWAY + '</' + tag + '>' : ''; };
-  window.AWAY = AWAY && FIRST;
-  var last = AWAY && !document.querySelector('.later') && (document.querySelector('main .like__go') || document.querySelector('.nf__go') || document.querySelector('.sitefoot__go'));
-  if (last) last.insertAdjacentHTML('afterend', '<p class="away">' + FIRST + '</p>');
 
   var el = document.createElement('div');
   el.className = 'inq'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'inq-heading');

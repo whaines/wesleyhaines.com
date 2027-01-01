@@ -401,20 +401,15 @@ html.is-covered, .is-covered body { background-color: color-mix(in srgb, #A89EEB
 @media (orientation: landscape) and (max-height: 540px) { .inq { --pad: max(24px, var(--sal) + 8px); } }
 
 /* ---------- Unavailable right now ----------
-   What the inquiry says first, and what every other page says once, at its last invitation. The words are AWAY and FIRST in inquiry.js. */
+   What the inquiry says first. The words are AWAY in inquiry.js. */
 .away { display: inline-flex; align-items: center; justify-content: center; gap: .5em; margin: 0; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: color-mix(in srgb, var(--neutral-ink) 66%, transparent); text-wrap: balance; }
 .away::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #E8A317; }
 .inq .away { font-size: var(--body); line-height: var(--body-lh); letter-spacing: var(--body-ls); color: var(--neutral-ink); }
 .inq__first .away { margin-top: -12px; }
 .inq__write .away { justify-self: start; margin-bottom: -10px; }
-:is(.stack, .km) .like:has(.away) { row-gap: 20px; }
 :is(.stack, .km) .like .like__go { margin-top: 12px; }
-.nf__go + .away { margin-top: 4px; }
-/* the footer: before the link where there's room, under it on a phone */
 .sitefoot__head { flex-wrap: wrap; gap: 4px 16px; }
 .sitefoot__head h2 { margin-right: auto; }
-.sitefoot__head .away { order: 1; flex-basis: 100%; justify-content: flex-end; }
-@media (min-width: 640px) { .sitefoot__head .away { order: 0; flex-basis: auto; } .sitefoot__go { order: 1; } }
 
 /* From the end of a project to the program it is proof of; the same quiet link closes the pages on Working together */
 .like__how { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .4em; padding: 10px 4px; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: color-mix(in srgb, var(--neutral-ink) 66%, transparent); }
