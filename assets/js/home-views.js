@@ -3694,10 +3694,10 @@
     var ph = V.phone,
       W = V.W,
       H = V.H,
-      L = LAY[cur],
-      m = L.long ? V.m : 24; // the list has the margin it has on every other page; with no list, its foot lines up with the work
+      L = LAY[cur];
     L.geo();
-    var lw = W - 2 * m,
+    var m = L.long ? V.m : 24, // the list has the margin it has on every other page; with no list, its foot lines up with the work
+      lw = W - 2 * m,
       fy;
     Q = { m: m, lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
     Q.ly = Q.lh + (ph ? 50 : 60);
