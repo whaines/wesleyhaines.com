@@ -34,7 +34,7 @@
   .js .km .reframe { height: 195svh; }
   .js .km .path { height: 280svh; }
   .js .km .journey { height: calc(var(--n, 4) * 64svh + 100svh); }
-  .js .km .float { height: 190svh; }
+  .js .km .float { height: auto; }
   .js.early-on .km .room { height: 470svh; }
   .js.early-on .km .room--shop { height: 560svh; }
   .js .km .fold { height: 350svh; }
