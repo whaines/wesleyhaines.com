@@ -7,7 +7,7 @@
   try { b = JSON.parse(sessionStorage.getItem('homeTo')); sessionStorage.removeItem('homeTo'); } catch (e) {}
   if (!b || !b.s || Date.now() - b.t > 8000 || location.hash || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (location.pathname.replace(/\/$/, '').replace(/\.html$/, '').split('/').pop() !== b.k) return;
-  var EASE = 'cubic-bezier(.45,0,.1,1)', r = b.r, hold = document.createElement('div'), pic = document.createElement('img');
+  var EASE = 'cubic-bezier(.6,0,.16,1)', r = b.r, hold = document.createElement('div'), pic = document.createElement('img');
   root.classList.add('goes-in');
   // b.l: on Home the card had already become this cover, light and words too (leaf.js). Then nothing here arrives: all of it is in place
   if (b.l) { root.classList.add('in-place'); root.style.setProperty('--lit', 'url(' + b.l + ')'); }
@@ -46,7 +46,7 @@
     root.classList.remove('goes-in'); root.classList.add('went-in');   // that one stays: it keeps the picture from arriving a second time
     if (!img || !img.closest('.lands')) { hold.remove(); return; }
     // a case study: once the cover's own picture, exactly under this one, is ready to be drawn, this one fades off it
-    var off = function () { hold.remove(); }, own = [].slice.call(document.querySelectorAll('.cover .art > .ly:not(.lands)'));
+    var off = function () { hold.remove(); }, own = [].slice.call(document.querySelectorAll('.cover .art > img.ly'));
     var fade = function () { requestAnimationFrame(function () { requestAnimationFrame(function () {
       pic.animate([{ opacity: 1 }, { opacity: 0 }], { duration: img.closest('[data-soft]') ? 620 : 240, easing: 'ease', fill: 'forwards' }).finished.then(off, off);
     }); }); };

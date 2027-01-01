@@ -69,7 +69,7 @@ window.homeScenes = function (E) {
   function ems(t) {
     if (wide[t] == null) {
       tc.font = 'italic 200px ' + FONT;
-      wide[t] = tc.measureText(t).width / 200 + SP * t.length;
+      wide[t] = tc.measureText(t).width / 200 + SP * t.length + 0.08 * (t.split(' ').length - 1); // (the last is --ws: a little air between words)
     }
     return wide[t];
   }
@@ -270,6 +270,7 @@ window.homeScenes = function (E) {
       x.imageSmoothingQuality = 'high';
       x.shadowColor = dark() ? 'rgba(0,0,0,.45)' : 'rgba(36,28,80,.2)';
       x.shadowBlur = 46 * g.S;
+      x.shadowOffsetX = 12 * g.S; // the light is at the top left
       x.shadowOffsetY = 30 * g.S;
       x.drawImage(m, b[0], b[1], b[2], b[3]);
       return upload(n, c, { one: true });
@@ -490,7 +491,7 @@ window.homeScenes = function (E) {
       W = V.W,
       H = V.H,
       ph = V.phone,
-      foot = E.beside(true),
+      foot = E.beside(),
       two = !V.low && (W < 800 || H > W * 1.04),
       s = two ? Math.min(W * 0.18, H * 0.083, 110) : clamp(W * 0.0375, 38, 88),
       ly = two ? V.top + (ph ? 50 : 6) + s * 0.92 : Math.max(20, 58 - s * 0.62) + s * 0.92,
@@ -513,9 +514,13 @@ window.homeScenes = function (E) {
       ls = two ? Math.min(W * 0.121, H * 0.068) : clamp(H * 0.086, V.low ? 30 : 44, W * 0.062),
       rh = bare ? 34 : large ? 82 : 66,
       rt = foot - (ph ? 12 : V.low ? 4 : 20) - rh,
+      // the project's question: one line between the word (on a tall page, the project's name) and the row; a phone has no room for it
+      asks = !ph && !V.low,
+      qs = large ? 26 : clamp(W * 0.0139, 17, 20),
+      qh = asks ? qs * 1.25 + (two ? 24 : 30) : 0,
       cs = ph ? clamp(H * 0.044, 30, 40) : clamp(H * 0.05, 34, 64),
       yl = y0 + ls * 1.06,
-      end = two ? rt - cs * 1.24 - (ph ? 10 : 18) : rt, // the foot of the work
+      end = (two ? rt - cs * 1.24 - (ph ? 10 : 18) : rt) - qh, // the foot of the work
       gap = clamp(H * 0.012, 6, 18),
       room = end - yl - gap,
       top = two ? 0 : y0 + ls * 0.3,
@@ -559,7 +564,7 @@ window.homeScenes = function (E) {
       } else {
         h = (w * o.h) / o.w;
         cx = W - m - w / 2 - Math.max(0, W - 2 * m - w - (a.w - a.lap) * a.s) * 0.22;
-        cy = Math.min(rt - 34 - h / 2, top + (rt - top) * 0.52);
+        cy = Math.min(end - (asks ? 14 : 34) - h / 2, top + (end - top) * 0.52);
         if (V.low) {
           // a phone on its side: the work has all the height there is, beside the buttons
           w = Math.min(W * 0.36, ((rt - 26) * o.w) / o.h);
@@ -570,6 +575,7 @@ window.homeScenes = function (E) {
       }
       g.box[i] = [cx - w / 2, cy - h / 2, w, h];
     });
+    E.spot({ no: !asks, x: m, y: rt - (two ? 20 : 26) - qs * 1.25, w: W - 2 * m, h: qs * 1.25, a: 'left', s: qs, foot: true });
     // the sky's three washes of color drift, so they are looked up while the page is being drawn
     skies = stage.parentNode.querySelectorAll('.sky, .sky i');
     line.style.cssText = 'top:' + (ly - s * 0.92) + 'px;font-size:' + s + 'px';
@@ -1048,7 +1054,8 @@ window.homeScenes = function (E) {
   function scene(o) {
     return {
       // Ready before anyone asks for it, so that nothing has to be fetched or made while it moves
-      q: true, // the project's question comes up beside the menu
+      q: true, // the project's question comes up, in the place measure() gives it
+      turns: true,
       on: -1,
       warm: function () {
         if (this.ok === undefined) this.ok = boot2();

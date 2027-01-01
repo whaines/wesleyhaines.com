@@ -83,7 +83,7 @@
 /* ---------- phones: what you press stands above the bottom bar ---------- */
 @media (max-width: 767px) and (orientation: portrait) {
   .km .why { padding: 76px var(--pad) var(--sec); }
-  .try--say .vx { --v0: clamp(300px, 100svh - 332px, 600px); --vh: var(--v0); transition: height .9s cubic-bezier(.22, 1, .36, 1); }
+  .try--say .vx { --v0: clamp(300px, 100svh - 332px, 600px); --vh: var(--v0); transition: height .9s var(--ease); }
   .try--say.is-posted .vx { --vh: min(max(100svh - 200px, 520px), 700px); }
   .try--say .vx__who { height: calc(var(--v0) * .8); }
   /* the eight turning points: one height for the words, and the picture in the middle of what is left */

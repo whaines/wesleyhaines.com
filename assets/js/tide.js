@@ -66,6 +66,30 @@ window.homeTide = function (E) {
     x.font = 'italic 200px ' + SERIF;
     return x.measureText(t).width / 200 - k * t.length;
   }
+  // where each picture really starts on the left, from two fifths of the way down to its foot, as parts of its width
+  var EDGE = {
+      etsy: [0.07, 0.08, 0.09, 0.03, 0.01, 0.01, 0.01, 0.02, 0.17, 0.18, 0.2, 0.41],
+      instagram: [0.01, 0.01, 0.02, 0.03, 0.05, 0.09, 0.14, 0.18, 0.23, 0.27, 0.32, 0.6],
+      duolingo: [0.08, 0.04, 0.03, 0.03, 0.06, 0.19, 0.17, 0.15, 0.15, 0.17, 0.25, 0.33],
+      spotify: [0.12, 0.12, 0.15, 0.17, 0.2, 0.17, 0.08, 0.01, 0, 0.02, 0.08, 0.14],
+      nike: [0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13],
+      capitalone: [0.26, 0.25, 0.23, 0.21, 0.2, 0.18, 0.18, 0.25, 0.01, 0, 0.15, 0.34],
+      google: [0.29, 0.27, 0.23, 0.22, 0.23, 0.3, 0.33, 0.29, 0.27, 0.27, 0.31, 0.39],
+      playstation: [0.01, 0, 0, 0, 0, 0, 0, 0.18, 0.44, 0.44, 0.51, 0.58],
+    },
+    FROM = 8,
+    OF = 20;
+  // how far a picture has to step to the right to leave a name of size s its room at the left
+  function step(i, s, e, b, m, base) {
+    var t = base - s * 0.76 - 10,
+      f = base + s * (/[pgy]/.test(D[i].n) ? 0.22 : 0.02) + 6,
+      near = 1;
+    EDGE[D[i].k].forEach(function (v, j) {
+      var y = b[1] + (b[3] * (j + FROM)) / OF;
+      if (y < f && y + b[3] / OF > t) near = Math.min(near, v);
+    });
+    return Math.max(0, m + e * s + clamp(s * 0.2, 10, 30) - b[0] - b[2] * near);
+  }
   // how far the ink itself reaches, for a line that is to stand between two margins: [left of where it starts, all of it]
   function reach(t, k) {
     var x = sheet(1, 1).getContext('2d'),
@@ -112,12 +136,36 @@ window.homeTide = function (E) {
         s = Math.min((W - V.m * 2) / e, H * (two ? 0.36 : V.low ? 0.56 : 0.66));
       return { t: d.v, k: 0.008, s: s, x: (W - e * s) / 2 + o[0] * s, y: two ? H * 0.7 : V.low ? dt - 12 - s * (/[pgy]/.test(d.v) ? 0.22 : 0.06) : Math.min(H * 0.765, dt - 18 - s * (/[pgy]/.test(d.v) ? 0.24 : 0.02)), w: e * s };
     });
-    g.name = D.slice(0, N).map(function (d, i) {
-      var e = ems(d.n, 0.03),
-        b = g.box[i],
-        // on a wide page it stands at the left, just over the sentence, clear of the work
-        s = Math.min((two ? (W - V.m * 2) * 0.86 : b[0] - V.m + b[2] * 0.03) / e, H * (two ? 0.11 : 0.17), 190);
-      return { t: d.n, k: 0.03, s: s, x: V.m - s * 0.01, y: dt - (V.low ? 14 : 30) - s * (/[pgy]/.test(d.n) ? 0.22 : 0.02), w: e * s };
+    /* The company's name has one size, whichever it is: the largest that all eight have room for. On a wide page it stands at the left, just
+       over the sentence, and a picture that is in its way steps aside for it. */
+    var all8 = D.slice(0, N),
+      foot = function (i, s) {
+        return dt - (V.low ? 14 : 30) - s * (/[pgy]/.test(D[i].n) ? 0.22 : 0.02);
+      },
+      wide = all8.map(function (d) {
+        return ems(d.n, 0.03);
+      }),
+      ns = Math.min(H * (two ? 0.11 : 0.145), 190);
+    if (two)
+      wide.forEach(function (e) {
+        ns = Math.min(ns, ((W - V.m * 2) * 0.86) / e);
+      });
+    else {
+      for (
+        ;
+        ns > 30 &&
+        !all8.every(function (d, i) {
+          var b = g.box[i];
+          return step(i, ns, wide[i], b, V.m, foot(i, ns)) <= Math.min(W * 0.15, W - V.m - b[0] - b[2]);
+        });
+        ns -= 1
+      );
+      all8.forEach(function (d, i) {
+        g.box[i][0] += step(i, ns, wide[i], g.box[i], V.m, foot(i, ns));
+      });
+    }
+    g.name = all8.map(function (d, i) {
+      return { t: d.n, k: 0.03, s: ns, x: V.m - ns * 0.01, y: foot(i, ns), w: wide[i] * ns };
     });
     if (two)
       // on a tall page the word lies over the foot of the work, and the two stand in the middle together
@@ -1743,7 +1791,7 @@ window.homeTyped = function (E, pick) {
       x.font = 'italic 400 ' + s + 'px "Instrument Serif"';
       items.forEach(function (o) {
         var t = o.text + (o.i < 0 ? '' : o.i === N - 1 ? '.' : ','),
-          w = x.measureText(t).width - t.length * s * 0.02;
+          w = x.measureText(t).width - t.length * s * 0.02 + (t.split(' ').length - 1) * s * 0.08; // --ws
         if (at && at + w > max) {
           lines.push([]);
           at = 0;

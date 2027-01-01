@@ -159,6 +159,7 @@
     var bg = el('span', 'bg'),
       face = el('span', 'face'),
       art,
+      cast,
       more,
       go = el('span', 'go', ARR),
       bk = el('span', 'back', '<i></i>'),
@@ -182,6 +183,19 @@
       art.src = A[d.k];
       art.alt = '';
       art.draggable = false;
+      // the shadow it stands on: a small soft picture under it, which moves as it moves
+      cast = el('i', 'art cast', '<b style="background-image:url(assets/img/study/cast-' + (d.k === 'spotify' ? 'spotify-home-769056' : d.k) + '.webp)"></b>');
+      var size = function () {
+        var w = art.naturalWidth,
+          h = art.naturalHeight,
+          pad = -20 * Math.max(w, h);
+        if (!w) return;
+        cast.style.cssText += ';width:' + w + 'px;height:' + h + 'px';
+        cast.firstChild.style.inset = (pad / h).toFixed(1) + '% ' + (pad / w).toFixed(1) + '%';
+      };
+      art.addEventListener('load', size);
+      size();
+      bg.appendChild(cast);
       bg.appendChild(art);
       more = el('span', 'more', '<span>' + d.q + '</span><span class="btn">View project</span>');
       bg.appendChild(more);
@@ -198,6 +212,7 @@
       bg: bg,
       face: face,
       art: art,
+      cast: cast,
       more: more,
       go: go,
       bk: bk,
@@ -1651,7 +1666,7 @@
         this.told = true;
         this.tell('all');
         $$('.offer__a,.offer__b,.offer__v', offerAll).forEach(function (e, i) {
-          e.animate([{ opacity: 0, transform: 'translateY(0.42em)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 90 * i, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+          e.animate([{ opacity: 0, transform: 'translateY(0.42em)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 90 * i, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
         });
         this.tw = setTimeout(function () {
           self.settle10();
@@ -1680,10 +1695,10 @@
           var now = get(offerOne);
           [$('.offer__a', offerOne), $('.offer__b', offerOne), offerW].forEach(function (e, i) {
             if ((i === 2 && G.tall) || (i && self.long))
-              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: i === 1 ? 440 : 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); // it was on a line of its own
+              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: i === 1 ? 440 : 560, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); // it was on a line of its own
             e.animate(
               [{ transform: 'translate(' + F(was[i].left - now[i].left) + 'px,' + F(was[i].top - now[i].top) + 'px) scale(' + (o.f2 / o.fs).toFixed(4) + ')' }, { transform: 'none' }],
-              { duration: 900, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'backwards' },
+              { duration: 900, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'backwards' },
             );
           });
           $('.offer__go', offer).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 640, fill: 'backwards' });
@@ -1704,7 +1719,7 @@
           };
         });
         if (!cut && !RM)
-          e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+          e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 230, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       },
       // whose turn it is: the project pointed at, or the next one round; -1 when the outline has nowhere to be
       turn: function (now) {
@@ -2942,6 +2957,9 @@
       stage: stage,
       cards: cards,
       beside: beside,
+      spot: function (o) {
+        VB = o; // a layout with its own place for the question
+      },
       away: away,
       busy: busy,
       onto: onto,
@@ -3263,7 +3281,7 @@
       th = Q.rh - (V.phone ? 12 : 18),
       tw = th * (V.phone ? 1.05 : 1.32),
       is = i === hov && !V.touch,
-      m = V.m,
+      m = Q.m,
       t = T0({ x: m + tw / 2, y: y, w: tw, h: th, rad: V.phone ? 9 : 12, z: is ? 20 : 2 });
     if (is) {
       t.w *= 1.3;
@@ -3676,12 +3694,12 @@
     var ph = V.phone,
       W = V.W,
       H = V.H,
-      m = V.m,
       L = LAY[cur];
     L.geo();
-    var lw = W - 2 * m,
+    var m = L.long ? V.m : 24, // the list has the margin it has on every other page; with no list, its foot lines up with the work
+      lw = W - 2 * m,
       fy;
-    Q = { lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
+    Q = { m: m, lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
     Q.ly = Q.lh + (ph ? 50 : 60);
     Q.rh = ph ? 68 : clamp(H * 0.105, 78, 108);
     Q.ns = ph ? 36 : Math.min(Q.rh * 0.72, W * 0.072);
@@ -3723,6 +3741,8 @@
   }
   function putVoice(now) {
     clearTimeout(putVoice.t);
+    voice.classList.toggle('stand', !!VB.foot);
+    if ((voice.no = !!VB.no)) voice.classList.remove('q');
     if (!now && !RM && voice.classList.contains('q') && !voice.classList.contains('off') && Math.hypot(VB.x - voice.offsetLeft, VB.y - voice.offsetTop) < 16 && Math.abs(VB.w - voice.offsetWidth) < 2) {
       // it already asks the right question, a few pixels away: it moves over rather than leave and come back
       var x = voice.offsetLeft - VB.x,
@@ -4052,11 +4072,7 @@
         lag = RM ? 0 : clamp(s.x.u * -0.01, -w * 0.05, w * 0.05) * big * s.att.v;
       var ups = clamp(s.up.v, 0, 1); // standing up on a sheet that lies back
       put(c, 'ov', c.bg, 'overflow', s.fa.v < 0.03 || ups > 0.02 || (c.T && c.T.brk) ? 'visible' : 'hidden');
-      put(
-        c,
-        'art',
-        c.art,
-        'transform',
+      var hold =
         'translate(' +
           F(s.ax.v + px + lag) +
           'px,' +
@@ -4078,8 +4094,9 @@
           F(s.ar.v - lean * 0.4) +
           'deg) scale(' +
           (s.aw.v / (c.art.naturalWidth || 1000)).toFixed(4) +
-          ') translate(-50%,-50%)',
-      );
+          ') translate(-50%,-50%)';
+      put(c, 'art', c.art, 'transform', hold);
+      put(c, 'cs', c.cast, 'transform', hold);
       var qo = clamp(s.qo.v, 0, 1);
       put(c, 'qo', c.more, 'opacity', F(clamp(qo * 1.6 - 0.6, 0, 1)));
       put(c, 'qt', c.more, 'transform', 'translateY(' + F((1 - qo) * 24) + 'px)');
@@ -4250,12 +4267,24 @@
   function say(i) {
     // the project you are pointing at asks its question
     if (i < 0 && LAY[cur].on >= 0) i = LAY[cur].on;
-    var on = i >= 0 && i < N && LAY[cur].q && sy < V.H * 0.2 && !V.phone;
-    if (on) {
-      ask.textContent = D[i].q;
-      ask.className = 'ask c-' + D[i].k;
-    }
-    voice.classList.toggle('q', !!on);
+    var on = i >= 0 && i < N && LAY[cur].q && !voice.no && sy < V.H * 0.2 && !V.phone;
+    if (on && say.to === i && say.t) return; // on its way
+    clearTimeout(say.t);
+    say.t = 0;
+    var put = function () {
+      say.t = 0;
+      if (on) {
+        ask.textContent = D[i].q;
+        ask.className = 'ask c-' + D[i].k;
+      }
+      voice.classList.toggle('q', !!on);
+    };
+    if (on && say.to !== i && LAY[cur].turns && !RM && voice.classList.contains('q')) {
+      // the page is turning to another project: this question leaves with it, and the next one comes in with the next word
+      voice.classList.remove('q');
+      say.t = setTimeout(put, 620);
+    } else put();
+    say.to = on ? i : -1;
   }
   function pick(i) {
     if (i === sel) return;
