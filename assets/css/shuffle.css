@@ -253,7 +253,7 @@
 }
 .folds--in.folds::view-transition-old(root) {
   animation:
-    fold-in 0.68s cubic-bezier(0.45, 0, 0.1, 1) both paused,
+    fold-in 0.68s var(--ease-reveal) both paused,
     fold-fade 0.36s ease 0.06s both paused;
 }
 .folds.home-on::view-transition-old(root) {

@@ -103,7 +103,7 @@
       var at = function (d, k) { return 'rotate(' + (a + 90) + 'deg) translateY(' + -d + 'px) scaleY(' + k + ')'; };
       r.getAnimations && r.getAnimations().forEach(function (n) { n.cancel(); });
       r.animate([{ transform: at(6, .1), opacity: 1 }, { transform: at(to * .72, 1), opacity: 1, offset: .45 }, { transform: at(to, .1), opacity: 0 }],
-        { duration: all ? 460 : 380, easing: 'cubic-bezier(.2,.8,.3,1)' });
+        { duration: all ? 460 : 380, easing: 'cubic-bezier(.22,1,.36,1)' });
     });
   }
   function set(o) {

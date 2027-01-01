@@ -16,7 +16,7 @@
   var root = document.documentElement;
   var PAGE = document.body.hasAttribute('data-inquiry-page');   // inquiry.html, where there is no page underneath
   var REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var EASE = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.65, 0, .35, 1)', GROW = 'cubic-bezier(.5, 0, .1, 1)', KEY = 'inquiry-draft';
+  var EASE = 'cubic-bezier(.22, 1, .36, 1)', INOUT = 'cubic-bezier(.6,0,.16,1)', GROW = 'cubic-bezier(.6,0,.16,1)', KEY = 'inquiry-draft';
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var ICON = {
     down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>',
@@ -601,7 +601,7 @@
       play(g, [
         { transform: 'perspective(1200px) translate(0,0) rotateY(0) scale(1)', opacity: 1, easing: 'cubic-bezier(.5,0,.8,.4)' },
         { transform: 'perspective(1200px) translate(' + dx * .3 + 'px,' + dy * .3 + 'px) rotateY(90deg) scale(.82)', opacity: 1, offset: .32, easing: 'linear' },
-        { transform: 'perspective(1200px) translate(' + dx * .301 + 'px,' + dy * .301 + 'px) rotateY(-90deg) scale(.82)', opacity: 1, offset: .321, easing: 'cubic-bezier(.2,.6,.3,1)' },
+        { transform: 'perspective(1200px) translate(' + dx * .301 + 'px,' + dy * .301 + 'px) rotateY(-90deg) scale(.82)', opacity: 1, offset: .321, easing: 'cubic-bezier(.22,1,.36,1)' },
         { transform: 'perspective(1200px) translate(' + dx * .96 + 'px,' + dy * .96 + 'px) rotateY(0) scale(' + s * 1.2 + ')', opacity: 1, offset: .82 },
         { transform: 'perspective(1200px) translate(' + dx + 'px,' + dy + 'px) rotateY(0) scale(' + s * .7 + ')', opacity: 0 }
       ], { duration: 720, fill: 'forwards' }).finished.then(function () { g.remove(); c.style.visibility = ''; });
@@ -676,7 +676,7 @@
     play(write, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'ease', fill: 'forwards' });
     play(box, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease', fill: 'backwards' });
     box.style.transform = rest;
-    return play(box, [{ transform: from }, { transform: rest }], { duration: 980, easing: 'cubic-bezier(.6, 0, .2, 1)' }).finished.then(function () { return wait(140); }).then(function () {
+    return play(box, [{ transform: from }, { transform: rest }], { duration: 980, easing: 'cubic-bezier(.6,0,.16,1)' }).finished.then(function () { return wait(140); }).then(function () {
       play($('i', f(0)), [{ opacity: 0 }, { opacity: 1 }], { duration: 520, easing: 'ease', fill: 'forwards' }); play($('i', f(1)), [{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease', fill: 'forwards' });
       play($('.inq-letter__shade', box), [{ transform: 'translateY(0) scaleY(1)' }, { transform: 'translateY(-16.66%) scaleY(.667)' }], { duration: 560, easing: INOUT, fill: 'forwards' });
       return play(f(2), [{ transform: 'translateZ(0) rotateX(0deg)' }, { transform: 'translateZ(1px) rotateX(180deg)' }], { duration: 560, easing: INOUT, fill: 'forwards' }).finished;

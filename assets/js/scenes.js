@@ -69,7 +69,7 @@ window.homeScenes = function (E) {
   function ems(t) {
     if (wide[t] == null) {
       tc.font = 'italic 200px ' + FONT;
-      wide[t] = tc.measureText(t).width / 200 + SP * t.length;
+      wide[t] = tc.measureText(t).width / 200 + SP * t.length + 0.055 * (t.split(' ').length - 1); // (the last is --ws: a little air between words)
     }
     return wide[t];
   }

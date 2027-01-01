@@ -488,7 +488,7 @@
       });
     }
     if (s.inn) {
-      s.inn.style.transform = 'translate3d(0,' + (p * 26).toFixed(2) + 'vh,0)';
+      s.inn.style.transform = 'translate3d(0,' + (p * (innerWidth < 768 ? 0 : 26)).toFixed(2) + 'vh,0)';
       s.inn.style.opacity = cl(1.08 - p * 1.9).toFixed(3);
     }
     if (s.say) {

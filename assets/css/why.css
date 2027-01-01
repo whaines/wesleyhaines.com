@@ -9,7 +9,7 @@
 .km .why__now p.on { opacity: 1; translate: none; visibility: visible; transition-delay: .12s, .12s, 0s; }
 .why__end { display: flex; align-items: center; gap: 16px; opacity: 0; translate: 0 14px; transition: opacity .6s .5s, translate .9s .5s var(--e); }
 .why.is-done .why__end { opacity: 1; translate: none; }
-.why__end strong { font: italic 400 var(--display-3)/1 var(--serif); letter-spacing: var(--display-3-ls); font-variant-numeric: lining-nums; }
+.why__end strong { font: italic 400 var(--display-3)/1 var(--serif); word-spacing: var(--ws); letter-spacing: var(--display-3-ls); font-variant-numeric: lining-nums; }
 .km .why__end p { max-width: 11em; font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); color: var(--mut); }
 .why .dev--phone { --ph: min(max(100svh - 232px, 600px), 88vw * 2.12); justify-self: center; }
 .why__made { font: 500 var(--caption)/var(--caption-lh) var(--font-sans) !important; letter-spacing: var(--caption-ls); color: var(--mut); }
@@ -22,7 +22,7 @@
   .km .why { justify-items: center; gap: 16px; min-height: 0; padding: 90px var(--pad) 60px; }
   .why__say { display: contents; }
   .km .why .t2 { justify-self: start; }
-  .why__now { position: sticky; top: calc(66px + var(--sat)); z-index: 6; box-sizing: border-box; width: 100%; max-width: none; min-height: 66px; align-items: center; padding: 11px 16px; border-radius: 22px; background: color-mix(in srgb, var(--base) 86%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -18px rgb(0 40 0 / .45); }
+  .why__now { position: sticky; top: calc(66px + var(--sat)); z-index: 6; box-sizing: border-box; width: 100%; max-width: none; min-height: 66px; align-items: center; padding: 11px 16px; border-radius: 24px; background: color-mix(in srgb, var(--base) 86%, transparent); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); box-shadow: 0 0 0 1px var(--line), var(--e2); }
   .km .why .why__now p { font-size: 15px; line-height: 1.35; color: var(--ink); }
   .why__end { order: 2; margin-top: 8px; }
 }
@@ -66,7 +66,7 @@
 .km .lsn__btn:disabled { background: #e5e5e5; border-color: #e5e5e5; color: #a3a3a3; }
 .km .lsn button:focus-visible { outline: 3px solid #1899d6; outline-offset: 2px; border-radius: 4cqw; }
 /* what came of it, and Duo's answer, both come up from the bottom */
-.lsn__up { position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 3cqw; padding: 5cqw 4.6cqw 7cqw; background: #ffdfe0; color: #c81e1e; translate: 0 103%; visibility: hidden; transition: translate .55s cubic-bezier(.3, 1.15, .4, 1), visibility 0s .55s; }
+.lsn__up { position: absolute; inset: auto 0 0; z-index: 1; display: grid; gap: 3cqw; padding: 5cqw 4.6cqw 7cqw; background: #ffdfe0; color: #c81e1e; translate: 0 103%; visibility: hidden; transition: translate .55s var(--ease-press), visibility 0s .55s; }
 .lsn__up.on { translate: none; visibility: visible; transition-delay: 0s; }
 .is-right .lsn__up--res { background: #d7ffb8; color: #357a00; }
 .km .lsn__up h4 { margin: 0; font: inherit; font-size: 5.8cqw; line-height: 1.2; }

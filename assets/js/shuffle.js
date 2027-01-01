@@ -151,7 +151,7 @@
         });
         img.style.visibility = 'hidden';
         b.el.classList.remove('carry--in');
-        var f = b.to ? { finished: new Promise(function (r) { settled(b, 0, r); }) } : b.el.animate([{ transform: 'none' }, { transform: 'translate(' + F(x) + 'px,' + F(y) + 'px) scale(' + s.toFixed(4) + ')' }], { duration: 980, easing: 'cubic-bezier(.45,0,.1,1)', fill: 'forwards' });
+        var f = b.to ? { finished: new Promise(function (r) { settled(b, 0, r); }) } : b.el.animate([{ transform: 'none' }, { transform: 'translate(' + F(x) + 'px,' + F(y) + 'px) scale(' + s.toFixed(4) + ')' }], { duration: 980, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' });
         var end = function () { img.style.visibility = ''; arrive(b); };
         f.finished.then(end, end);
       });

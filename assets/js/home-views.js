@@ -1652,7 +1652,7 @@
         this.told = true;
         this.tell('all');
         $$('.offer__a,.offer__b,.offer__v', offerAll).forEach(function (e, i) {
-          e.animate([{ opacity: 0, transform: 'translateY(0.42em)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 90 * i, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+          e.animate([{ opacity: 0, transform: 'translateY(0.42em)' }, { opacity: 1, transform: 'none' }], { duration: 760, delay: 90 * i, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
         });
         this.tw = setTimeout(function () {
           self.settle10();
@@ -1681,10 +1681,10 @@
           var now = get(offerOne);
           [$('.offer__a', offerOne), $('.offer__b', offerOne), offerW].forEach(function (e, i) {
             if ((i === 2 && G.tall) || (i && self.long))
-              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: i === 1 ? 440 : 560, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }); // it was on a line of its own
+              return e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: i === 1 ? 440 : 560, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }); // it was on a line of its own
             e.animate(
               [{ transform: 'translate(' + F(was[i].left - now[i].left) + 'px,' + F(was[i].top - now[i].top) + 'px) scale(' + (o.f2 / o.fs).toFixed(4) + ')' }, { transform: 'none' }],
-              { duration: 900, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'backwards' },
+              { duration: 900, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'backwards' },
             );
           });
           $('.offer__go', offer).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 640, fill: 'backwards' });
@@ -1705,7 +1705,7 @@
           };
         });
         if (!cut && !RM)
-          e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 230, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+          e.animate([{ opacity: 0, transform: 'translateY(0.4em)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: 230, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
       },
       // whose turn it is: the project pointed at, or the next one round; -1 when the outline has nowhere to be
       turn: function (now) {

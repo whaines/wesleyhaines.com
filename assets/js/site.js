@@ -817,8 +817,8 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
     var rising = parseFloat((getComputedStyle(fly1).translate || '').split(' ')[1]) || 0;   // if skipped while still rising in
     var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2) + rising, s = b.width / a.width;
     var T = 1200;
-    fly1.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px)' }], { duration: T, easing: 'cubic-bezier(.7, 0, .2, 1)', fill: 'forwards' });
-    fly2.animate([{ transform: 'none' }, { transform: 'translateY(' + dy + 'px) scale(' + s + ')' }], { duration: T, easing: 'cubic-bezier(.55, 0, .16, 1)', fill: 'forwards' });
+    fly1.animate([{ transform: 'none' }, { transform: 'translateX(' + dx + 'px)' }], { duration: T, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' });
+    fly2.animate([{ transform: 'none' }, { transform: 'translateY(' + dy + 'px) scale(' + s + ')' }], { duration: T, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'forwards' });
     if (!small) {   // the place it lands scrolls with the page
       var y0 = window.scrollY, box = veil.querySelector('.arrive__mark');
       addEventListener('scroll', function () { box.style.translate = '0 ' + (y0 - window.scrollY) + 'px'; }, { passive: true });
@@ -920,7 +920,7 @@ try { localStorage.setItem('visited', '1'); } catch (e) {}
       backs();
       say.classList.add('is-away', 'is-gathered');
       var to = deck(), n = chips.length, last;
-      chips.forEach(function (c, i) { last = turn(c, flat, to[i], { duration: 640, delay: (n - 1 - i) * 26, easing: 'cubic-bezier(.5, 0, .2, 1)', fill: 'both' }, false); if (i === 0) last.finished.then(next, next); });
+      chips.forEach(function (c, i) { last = turn(c, flat, to[i], { duration: 640, delay: (n - 1 - i) * 26, easing: 'cubic-bezier(.6,0,.16,1)', fill: 'both' }, false); if (i === 0) last.finished.then(next, next); });
       function next() {
         var old = say.getAnimations({ subtree: true }).filter(function (a) { return a.effect.getTiming().fill === 'both'; });
         deal(140);

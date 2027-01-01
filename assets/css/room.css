@@ -30,9 +30,9 @@ html[data-theme="light"] .ecover__glow i { opacity: .34; }
 .ecover__l a { display: inline-block; padding: 6px 0; }
 .ecover__l strong { font-weight: 600; color: var(--ink); }
 @media (min-width: 1100px), (orientation: landscape) { .ecover__l strong { display: block; } }
-.early a:focus-visible, .early button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 10px; }
+.early a:focus-visible, .early button:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .piece > * { animation: early-in 1.5s cubic-bezier(.16, 1, .3, 1) both; }
+  .js .piece > * { animation: early-in 1.5s var(--ease) both; }
   .js .piece--shop > * { animation-delay: .1s; }
   .js .piece--bank > * { animation-delay: .2s; }
   @keyframes early-in { from { opacity: 0; transform: translate3d(0, 16svh, 0) rotate(5deg) scale(.9); } }
@@ -40,7 +40,7 @@ html[data-theme="light"] .ecover__glow i { opacity: .34; }
   .is-here .chute g { animation-play-state: running; }
   @keyframes early-sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 }
-@media (hover: hover) { .piece > * { transition: scale .7s cubic-bezier(.16, 1, .3, 1); } .piece:hover > * { scale: 1.035; } }
+@media (hover: hover) { .piece > * { transition: scale .7s var(--ease); } .piece:hover > * { scale: 1.035; } }
 
 /* Rooms */
 .room { position: relative; color: #fff; }
@@ -79,8 +79,8 @@ html:not([data-theme="light"]) .room--bank .room__word { color: #7cc3ee; }
 .lift > img { width: 100%; height: 100%; }
 .early-on .lift:not(.is-up) button { pointer-events: none; }
 .lift--phone { pointer-events: none; }
-.lift--phone::before, .lift--tab::before { content: ""; position: absolute; z-index: -1; inset: 2.5%; border-radius: 9% / 4.5%; box-shadow: 0 34px 60px rgba(6, 18, 52, .34); }
-.lift--tab::before { border-radius: 5% / 6.5%; box-shadow: 0 40px 76px rgba(6, 28, 44, .34); }
+.lift--phone::before, .lift--tab::before { content: ""; position: absolute; z-index: -1; inset: 2.5%; border-radius: 9% / 4.5%; box-shadow: var(--e4); }
+.lift--tab::before { border-radius: 5% / 6.5%; box-shadow: var(--e4); }
 .lift--tv::after { content: ""; position: absolute; inset: -1px; border: 2px solid #22262e; pointer-events: none; }
 .iso { will-change: transform; }
 
@@ -123,7 +123,7 @@ html:not([data-theme="light"]) .early .like { --from: #071a27; }
 .chute { position: absolute; left: -33px; top: -62px; width: 64px; height: 62px; overflow: visible; will-change: transform; pointer-events: none; }
 
 /* bank: what people ask for, one after the other, in one line */
-.wish { position: absolute; top: 70.8%; height: 7.4%; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: 0 0 0 calc(var(--on, 0) * 2.5px) #0f9fd6, 0 calc(var(--on, 0) * 12px) calc(var(--on, 0) * 26px) rgba(15, 120, 180, .4); }
+.wish { position: absolute; top: 70.8%; height: 7.4%; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; box-shadow: 0 0 0 calc(var(--on, 0) * 2.5px) #0f9fd6, calc((var(--on, 0) * 12px) * .4) calc(var(--on, 0) * 12px) calc(var(--on, 0) * 26px) rgba(15, 120, 180, .4); }
 @media (hover: hover) { .is-up .wish:hover { box-shadow: 0 0 0 2.5px #0f9fd6; } }
 .early-on .queue { position: absolute; left: var(--pad); top: calc(var(--top) + .1em); width: var(--left); font-size: clamp(30px, min(5.1vw, 9.4svh), 120px); line-height: 1; letter-spacing: -.035em; }
 .early-on .queue li { position: absolute; left: 0; right: 0; top: 0; transform-origin: 0 0; text-wrap: balance; will-change: transform; }
