@@ -3281,7 +3281,7 @@
       th = Q.rh - (V.phone ? 12 : 18),
       tw = th * (V.phone ? 1.05 : 1.32),
       is = i === hov && !V.touch,
-      m = V.m,
+      m = Q.m,
       t = T0({ x: m + tw / 2, y: y, w: tw, h: th, rad: V.phone ? 9 : 12, z: is ? 20 : 2 });
     if (is) {
       t.w *= 1.3;
@@ -3694,12 +3694,12 @@
     var ph = V.phone,
       W = V.W,
       H = V.H,
-      m = V.m,
-      L = LAY[cur];
+      L = LAY[cur],
+      m = L.long ? V.m : 24; // the list has the margin it has on every other page; with no list, its foot lines up with the work
     L.geo();
     var lw = W - 2 * m,
       fy;
-    Q = { lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
+    Q = { m: m, lh: (L.long ? G.y + G.h : H) + (ph ? 26 : 56) };
     Q.ly = Q.lh + (ph ? 50 : 60);
     Q.rh = ph ? 68 : clamp(H * 0.105, 78, 108);
     Q.ns = ph ? 36 : Math.min(Q.rh * 0.72, W * 0.072);

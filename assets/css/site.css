@@ -1881,7 +1881,8 @@ html.m-glass.m-glass .sitenav.topnav .sitenav__menu :is(.pill, .viewall__btn):no
 /* =====================================================================
    Footer: the work as a contents page (nav.py). One fine line per project, then contact links and a sign-off.
    ===================================================================== */
-.sitefoot { position: relative; z-index: 2; margin: 0 12px; padding: 96px 0 104px; container-type: inline-size; color: var(--neutral-ink); font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); }
+/* 24px of the page on either side, on every page and screen, like the project teasers; a phone on its side keeps clear of its notch */
+.sitefoot { position: relative; z-index: 2; margin: 0 max(24px, calc(12px + var(--sar))) 0 max(24px, calc(12px + var(--sal))); padding: 96px 0 104px; container-type: inline-size; color: var(--neutral-ink); font: 500 var(--label)/var(--label-lh) var(--font-sans); letter-spacing: var(--label-ls); }
 .sitefoot ul { list-style: none; margin: 0; padding: 0; }
 .sitefoot__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; }
 .sitefoot__head h2 { font: inherit; letter-spacing: inherit; color: var(--neutral-ink-a50); }
@@ -2556,7 +2557,7 @@ html:has(> .home), .home { background: var(--around, #f6f5f9); }   /* --around: 
 /* On a phone or a tablet the page runs up under the clock and the battery. The top of the window is then the same glass as the bottom: the page's own color
    and a blur, both strongest at the edge and gone below the row */
 .case .page { border-top: var(--sat) solid transparent; }
-@media (orientation: landscape) and (max-height: 540px) { .case:not(:has(.k)) .page { border-inline: solid transparent; border-width: var(--sat) var(--sar) 0 var(--sal); } .case .sitefoot { margin-left: calc(12px + var(--sal)); margin-right: calc(12px + var(--sar)); } }
+@media (orientation: landscape) and (max-height: 540px) { .case:not(:has(.k)) .page { border-inline: solid transparent; border-width: var(--sat) var(--sar) 0 var(--sal); } }
 
 @media (max-width: 799px), (hover: none) {
   :is(.case, .home) .sitenav.sitenav::before, :is(.case, .home) .sitenav.sitenav::after { content: ""; position: fixed; z-index: -1; inset: calc(-1 * var(--over)) 0 auto; pointer-events: none; }

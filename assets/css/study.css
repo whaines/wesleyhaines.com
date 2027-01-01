@@ -3231,9 +3231,6 @@ html:not(.js) .km .cut {
     transform: translateY(-2px);
   }
 }
-.k .sitefoot {
-  margin-inline: var(--pad);
-}
 /* the outcome slide and the next project are cards: 24px of the page shows on either side of them, at every size */
 .km {
   --gutter: 24px;
