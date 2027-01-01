@@ -1392,7 +1392,7 @@
         var ph = !V.wide, // two columns, on anything taller than it is wide
           lg = V.phone && ph, // a phone: a few large frames to a screen, and the rest of the sheet below it
           short = V.H < 800;
-        G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 19 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
+        G = { x: V.m, y: V.phone ? V.top + 62 : V.top - 2, w: V.W - 2 * V.m, tall: ph, n: V.phone ? 20 : clamp(Math.min(V.W * 0.017, V.H * 0.03), 20, 40) };
         G.h = V.H - V.bot - (V.phone || V.low ? 2 : -6) - G.y;
         G.rows = ph ? [-1, 2, 5] : [2]; // after which words the whole line breaks; -1 is before the first
         G.lh = lg ? 0.95 : 1.02; // the leading of the whole line
@@ -1627,7 +1627,7 @@
         offer.style.cssText = 'left:' + F(g.l) + 'px;top:' + F(g.t) + 'px;width:' + F(o.cw) + 'px;--fs:' + F(o.fs) + 'px;--f2:' + F(o.f2) + 'px;--lh:' + G.lh + ';z-index:' + (6 + this.rank(10));
         offer.classList.toggle('is-under', under);
         offer.classList.toggle('is-low', V.H < 500);
-        offer.classList.toggle('is-small', o.fs < 24); // under 24px it's Inter
+        offer.classList.toggle('is-small', o.fs < 20); // under 20px it's Inter
         offer.classList.toggle('is-tight', G.tall ? true : !under && left < 226);
         offer.classList.toggle('is-tiny', !under && left < 164);
         if (offerAll.rows !== String(this.wide.rows)) {
@@ -1758,7 +1758,7 @@
             e = have[b.n] = el(
               'div',
               'made c-' + b.k,
-              '<span class="made__n"></span><p class="made__t sf" role="textbox" aria-multiline="true" spellcheck="false"></p><button class="made__x" type="button" title="Delete"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>',
+              '<span class="made__n sf"></span><p class="made__t sf" role="textbox" aria-multiline="true" spellcheck="false"></p><button class="made__x" type="button" title="Delete"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>',
             );
             e.dataset.n = b.n;
             e.firstChild.textContent = 'Box ' + b.n;
@@ -1834,10 +1834,10 @@
           h = b.c[3] * G.h - 28,
           s = clamp(Math.min(h * 0.6, w * 0.24), 15, 88);
         p.style.width = Math.max(20, w) + 'px';
-        p.classList.toggle('is-small', s < 24); // under 24px it's Inter
+        p.classList.toggle('is-small', s < 20); // under 20px it's Inter
         for (; s > 15; s -= s > 40 ? 3 : 1.5) {
           p.style.fontSize = s + 'px';
-          p.classList.toggle('is-small', s < 24);
+          p.classList.toggle('is-small', s < 20);
           if (p.offsetHeight <= h && p.scrollWidth <= w + 1) break;
         }
         p.style.fontSize = s + 'px';

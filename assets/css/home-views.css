@@ -1281,11 +1281,7 @@ html[data-theme="light"] .sent .nw.c-instagram > i {
   mask: url(../icons/logo-b1c18e.svg) center/contain no-repeat;
 }
 .roll {
-  font-family: Inter, system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 500;
-  font-size: 19px;
-  letter-spacing: -0.03em;
+  font-size: 28px;
   height: 48px;
   overflow: hidden;
   line-height: 48px;
@@ -2224,20 +2220,6 @@ body:not(.is-reeds) .dots {
   font-size: var(--fs);
   line-height: 0.93;
 }
-.offer.is-small .offer__p {
-  font-family: Inter, system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 500;
-}
-.offer.is-small .offer__one {
-  font-size: max(12px, calc(var(--fs) * 0.74));
-  line-height: 1.16;
-  letter-spacing: -0.03em;
-}
-.offer.is-small .offer__all {
-  font-size: calc(var(--f2) * 0.74);
-  letter-spacing: -0.03em;
-}
 .offer__all {
   display: none;
   font-size: var(--f2);
@@ -2405,28 +2387,6 @@ body:not(.is-canvas) .ghost {
 }
 .is-canvas .card.ph .name {
   color: var(--ink);
-}
-/* a frame's label, like a design tool's: Inter, about as wide as the serif it stands in for */
-.is-canvas:not(.is-open, .is-going) .card .name {
-  font: 500 74px/100px Inter, system-ui, sans-serif;
-  letter-spacing: -0.035em;
-}
-/* at this size the brightest of their colors need more ink on white paper */
-html:not([data-theme="dark"]) .is-canvas:not(.is-open, .is-going) .card .name {
-  --nk: 74%;
-  color: color-mix(in srgb, var(--nm) var(--nk), #000);
-}
-html:not([data-theme="dark"]) .is-canvas .c-instagram .name {
-  --ig1: #c33c02;
-  --ig2: #c4016a;
-}
-html:not([data-theme="dark"]) .is-canvas .c-spotify .name,
-html:not([data-theme="dark"]) .is-canvas .c-playstation .name {
-  --nk: 62% !important;
-}
-.ghost span {
-  font: 500 max(11px, 0.64em)/1.2 Inter, system-ui, sans-serif;
-  letter-spacing: -0.03em;
 }
 .pickd {
   position: absolute;
@@ -2710,16 +2670,9 @@ html[data-theme="dark"] {
   position: absolute;
   left: 1px;
   bottom: 100%;
-  font: 500 calc(var(--label, 24px) * 0.74)/1.5 Inter, system-ui, sans-serif;
-  letter-spacing: -0.035em;
+  font-size: var(--label, 24px);
+  line-height: 1.24;
   white-space: nowrap;
-}
-.made__t.is-small {
-  font-family: Inter, system-ui, sans-serif;
-  font-style: normal;
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.16;
 }
 .made__t {
   margin: 0;
@@ -3033,4 +2986,31 @@ html[data-theme="dark"] {
 @media (hover: none) {
   .dots button, .tools button { position: relative; }
   .dots button::after, .tools button::after { content: ""; position: absolute; inset: -6px 0; }
+}
+
+/* the serif is never under 20px: Inter stands in for it there */
+.offer.is-small .offer__p,
+.made__t.is-small {
+  font-family: Inter, system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 500;
+}
+.made__t.is-small {
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+}
+.offer.is-small .offer__one {
+  font-size: max(12px, calc(var(--fs) * 0.74));
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+}
+.offer.is-small .offer__all {
+  font-size: calc(var(--f2) * 0.74);
+  letter-spacing: -0.03em;
+}
+@media (max-height: 540px) {
+  .ghost span {
+    font: 500 max(11px, 0.64em)/1.2 Inter, system-ui, sans-serif;
+    letter-spacing: -0.03em;
+  }
 }

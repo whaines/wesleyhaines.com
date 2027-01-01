@@ -195,7 +195,7 @@ section.whole { height: 330svh; }
 .st { position: absolute; z-index: 2; top: calc(17 * var(--p)); left: 0; right: 0; display: flex; align-items: center; padding: 0 calc(27 * var(--p)) 0 calc(50 * var(--p)); gap: calc(6 * var(--p)); font-weight: 600; font-size: calc(17 * var(--p)); }
 .st span { margin-right: auto; } .st .ic { width: calc(18 * var(--p)); height: calc(12 * var(--p)); }
 .bat { width: calc(25 * var(--p)); height: calc(12.500 * var(--p)); border-radius: calc(4 * var(--p)); background: currentColor; }
-.km .sc h3 { font: 600 calc(25 * var(--p))/1.4 var(--font-sans); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.km .sc h3 { font: italic 400 calc(35 * var(--p))/1 var(--serif); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
 .fc { position: relative; display: block; width: calc(48 * var(--p)); height: calc(48 * var(--p)); background: var(--s) 50% / contain no-repeat; }
 .fc img { position: absolute; inset: 17%; width: 66%; height: 66%; border-radius: 50%; object-fit: cover; }
 /* home */
