@@ -15,10 +15,12 @@ const SETS = {
   spotify: [{ k: 'phone', steps: [[0, S + 'sp-promos-control.webp'], [1.7, S + 'sp-promos-test.webp', 'wipe']] }, { k: 'phone', steps: [[0, S + 'sp-shortcuts-control.webp'], [2.5, S + 'sp-shortcuts-test.webp', 'wipe']] }],
   instagram: [{ k: 'photo', src: T + 'glasses.webp' }, { k: 'phone', steps: [[0, S + 'ig-camera.webp'], [1.9, S + 'ig-share-story.webp', 'fade']] }],
   etsy: [{ k: 'phone', steps: [[0, S + 'et-ph.webp'], [1.5, S + 'et-ph-print.webp', 'fade'], [3.5, S + 'et-ph-ava.webp', 'fade']] }, { k: 'phone', steps: [[0, S + 'et-ph-dark.webp']] }],
-  capitalone: [{ k: 'tablet', steps: [[0, T + 'cx-home.webp'], [1.6, S + 'cx-products.webp', 'push', 3.2]] }],
+  capitalone: [{ k: 'tablet', steps: [[0, T + 'cx-home.webp'], [1.6, S + 'cx-products.webp', 'push', 2.6], [6.4, T + 'cx-home.webp', 'fade']] }],
   google: [{ k: 'phone', steps: [[0, S + 'gx-item.webp'], [1.5, S + 'gx-choose.webp', 'fade'], [3.5, S + 'gx-swapped.webp', 'push']] }, { k: 'phone', steps: [[0, T + 'gx-order.webp']] }],
   playstation: [{ k: 'tv', steps: [[0, S + 'px-t-menu.webp'], [1.9, E + 'tv.webp', 'fade']] }],
 };
+/* the part of the square frame that each picture keeps: left, top, width, height */
+const SHOTS = /*shots*/{nike: [0.131, 0.063, 0.766, 0.854], duolingo: [0.13, 0.063, 0.768, 0.854], spotify: [0.136, 0.063, 0.755, 0.854], instagram: [0.051, 0.057, 0.958, 0.774], etsy: [0.133, 0.063, 0.761, 0.854], capitalone: [0.082, 0.127, 0.878, 0.733], google: [0.106, 0.061, 0.818, 0.856], playstation: [0.066, 0.197, 0.915, 0.595]}/*end*/;
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2);
 const rrect = (w, h, r) => {
   const s = new Shape(), x = -w / 2, y = -h / 2, k = r * 0.44;
@@ -65,12 +67,12 @@ export function studio(name, canvas, opt = {}) {
   const metal = new MeshStandardMaterial({ color: 0xb4b2b0, metalness: 1, roughness: 0.24, envMapIntensity: 1.15 });
   const bezel = new MeshStandardMaterial({ color: 0x050506, metalness: 0, roughness: 0.3, envMapIntensity: 0.25 });
   const glass = () => new MeshPhysicalMaterial({ color: 0x000000, metalness: 0, roughness: 0.06, envMapIntensity: opt.glass ?? 0.34, transparent: true, blending: AdditiveBlending, depthWrite: false });
-  const KIND = { phone: [0, 4.5, 0.075, 0.3, 0.3], tablet: [5.9, 0, 0.17, 0.3, 0.2], tv: [6.5, 0, 0.085, 0.11, 0.2] };
+  const KIND = { phone: [0, 4.5, 0.075, 0.3, 0.3], tablet: [5.7, 0, 0.16, 0.16, 0.2], tv: [6.2, 0, 0.07, 0.03, 0.18] };
   const screens = []; let end = 0;
   const ready = Promise.all(set.map(async (d, i) => {
     const g = new Group(); g.userData.i = i; all.add(g);
     if (d.k === 'photo') {
-      const t = await tex(d.src), h = 4.5, w = (h * t.image.width) / t.image.height, m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: t, transparent: true })); g.add(m);
+      const t = await tex(d.src), h = 3.5, w = (h * t.image.width) / t.image.height, m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: t, transparent: true })); g.add(m);
       g.userData = { i, w, h, photo: 1 }; return g;
     }
     const pics = await Promise.all(d.steps.map((s) => tex(s[1]))), a0 = pics[0].image.width / pics[0].image.height, K = KIND[d.k];
@@ -106,7 +108,9 @@ export function studio(name, canvas, opt = {}) {
     u.how.value = { fade: 0, push: 1, wipe: 2 }[s[2]] || 0; u.m.value = n ? ease((t - s[0]) / (s[2] === 'push' ? 0.85 : s[2] === 'wipe' ? 1.1 : 0.55)) : 1;
     u.sb.value = [s[3] ? ease((t - s[0] - 1.1) / s[3]) * (1 - shows[n]) * (opt.far ?? 0.62) : 0, shows[n]];
   });
-  const size = (w, h, dpr) => { gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
-  return { ready, pose, at, size, draw: () => gl.render(scene, cam), get end() { return end; }, off: () => { gl.dispose(); gl.forceContextLoss(); }, all, gl };
+  const size = (w, h, dpr) => { gl.setPixelRatio(dpr); gl.setSize(w, h, false); cam.aspect = w / h; if (opt.crop) { const [x, y, a, b] = SHOTS[name], N = w / a; cam.aspect = 1; cam.setViewOffset(N, N, x * N, y * N, a * N, b * N); } cam.updateProjectionMatrix(); };
+  /* from the last picture back to the first one, before the moment plays */
+  const rewind = (m) => { at(99); screens.forEach(({ pics, u, shows }) => { const n = pics.length - 1; if (!n) return; u.a.value = pics[n]; u.sa.value = u.sb.value; u.b.value = pics[0]; u.sb.value = [0, shows[0]]; u.how.value = 0; u.m.value = ease(m); }); };
+  return { ready, pose, at, rewind, size, draw: () => gl.render(scene, cam), get end() { return end; }, off: () => { gl.dispose(); gl.forceContextLoss(); }, all, gl, scene };
 }
-export { SETS };
+export { SETS, SHOTS };

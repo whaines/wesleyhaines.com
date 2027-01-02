@@ -3018,3 +3018,28 @@ html[data-theme="dark"] {
 }
 
 .ghost { word-spacing: var(--ws); }
+
+/* ---------- Color belongs to the work ----------
+   Everything around the work is paper and ink. A project has its color while it is the one in front: pointed at, or its turn has come. */
+.face { transition: background-color 0.6s var(--ease); }
+.card { --hush: color-mix(in srgb, var(--t) 26%, #ecebf3); }
+[data-theme="dark"] .card { --hush: color-mix(in srgb, var(--t) 34%, #1b1b22); }
+body:not(.is-open, .is-going) .card:not(.hov, :focus-visible) .face { background-color: var(--hush); }
+.is-canvas:not(.is-open, .is-going) .card:not(.hov, :focus-visible) .name { color: var(--ink); }
+.is-canvas:not(.is-open, .is-going) .card:not(.hov, :focus-visible) .name span { background: none; color: inherit; }
+/* the sentence: the color goes from word to word, and to the one that is pointed at */
+@media (prefers-reduced-motion: no-preference) {
+  .sent .nw > a { animation: lit 20s linear calc(var(--turn, 0) * 2.5s) infinite backwards; }
+  .sent .nw > i { animation: lit-i 20s linear calc(var(--turn, 0) * 2.5s) infinite backwards; }
+  .sent .nw.c-instagram { --nm: transparent; --nmi: var(--ig2); }
+  .sent:has(.nw:hover, .nw:focus-within) .nw > :is(a, i) { animation: none; color: var(--ink); transition: color 0.35s, opacity 0.45s var(--ease), transform 0.9s var(--ease); }
+  .sent:has(.nw:hover, .nw:focus-within) .nw:is(:hover, :focus-within) > a { color: var(--nm); }
+  .sent:has(.nw:hover, .nw:focus-within) .nw:is(:hover, :focus-within) > i { color: var(--nmi, var(--nm)); }
+}
+.c-instagram { --turn: 1; } .c-duolingo { --turn: 2; } .c-spotify { --turn: 3; } .c-nike { --turn: 4; }
+.c-capitalone { --turn: 5; } .c-google { --turn: 6; } .c-playstation { --turn: 7; }
+@keyframes lit { 0%, 15%, 100% { color: var(--ink); } 2.5%, 12% { color: var(--nm); } }
+@keyframes lit-i { 0%, 15%, 100% { color: var(--ink); } 2.5%, 12% { color: var(--nmi, var(--nm)); } }
+/* Tide's sentence: the one that is on, and the one that is pointed at */
+.typed button:not(.on, .pick, :hover, :focus-visible) :is(span, em) { color: var(--ink); }
+.typed button :is(span, em) { transition: translate 0.45s var(--ease), color 0.45s; }

@@ -16,14 +16,14 @@ window.homeTide = function (E) {
   E.stage.appendChild(cv);
   // the picture on each project's card, larger
   var PIC = {
-    etsy: 'etsy-card-ec46f3',
-    instagram: 'instagram-card-593650',
-    duolingo: 'duolingo-card-1a8abf',
-    spotify: 'spotify-home-769056-card',
-    nike: 'nike-card-ea07a4',
-    capitalone: 'capitalone-card-fe28b8',
-    google: 'google-card-2b71ca',
-    playstation: 'playstation-card-10b65d',
+    etsy: 'etsy-card-st2701',
+    instagram: 'instagram-card-st2701',
+    duolingo: 'duolingo-card-st2701',
+    spotify: 'spotify-card-st2701-card',
+    nike: 'nike-card-st2701',
+    capitalone: 'capitalone-card-st2701',
+    google: 'google-card-st2701',
+    playstation: 'playstation-card-st2701',
   };
   var TXT = 'I design how people sell, share, learn, listen, run, bank, shop, and play. ',
     INK = '.,:;-~+=*ixtcvozaesnuXYU2S5A8R0%&#B@WM', // sorted by how much ink they carry once they have been measured
@@ -68,14 +68,14 @@ window.homeTide = function (E) {
   }
   // where each picture really starts on the left, from two fifths of the way down to its foot, as parts of its width
   var EDGE = {
-      etsy: [0.07, 0.08, 0.09, 0.03, 0.01, 0.01, 0.01, 0.02, 0.17, 0.18, 0.2, 0.41],
-      instagram: [0.01, 0.01, 0.02, 0.03, 0.05, 0.09, 0.14, 0.18, 0.23, 0.27, 0.32, 0.6],
-      duolingo: [0.08, 0.04, 0.03, 0.03, 0.06, 0.19, 0.17, 0.15, 0.15, 0.17, 0.25, 0.33],
-      spotify: [0.12, 0.12, 0.15, 0.17, 0.2, 0.17, 0.08, 0.01, 0, 0.02, 0.08, 0.14],
-      nike: [0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.13],
-      capitalone: [0.26, 0.25, 0.23, 0.21, 0.2, 0.18, 0.18, 0.25, 0.01, 0, 0.15, 0.34],
-      google: [0.29, 0.27, 0.23, 0.22, 0.23, 0.3, 0.33, 0.29, 0.27, 0.27, 0.31, 0.39],
-      playstation: [0.01, 0, 0, 0, 0, 0, 0, 0.18, 0.44, 0.44, 0.51, 0.58],
+      nike: [0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07, 0.1],
+      duolingo: [0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.06, 0.06, 0.07, 0.07, 0.07, 0.1],
+      spotify: [0.04, 0.04, 0.04, 0.05, 0.05, 0.06, 0.06, 0.06, 0.07, 0.07, 0.07, 0.1],
+      instagram: [0.05, 0.04, 0.03, 0.02, 0.02, 0.03, 0.04, 0.07, 0.12, 0.17, 0.21, 0.26],
+      etsy: [0.04, 0.04, 0.05, 0.05, 0.05, 0.06, 0.06, 0.06, 0.07, 0.07, 0.07, 0.1],
+      capitalone: [0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.06, 0.06, 0.06, 0.06, 0.07, 0.45],
+      google: [0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.06, 0.06, 0.06, 0.07, 0.07, 0.1],
+      playstation: [0.04, 0.04, 0.04, 0.04, 0.04, 0.05, 0.05, 0.05, 0.05, 0.05, 0.06, 0.66],
     },
     FROM = 8,
     OF = 20;

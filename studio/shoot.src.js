@@ -1,3 +1,4 @@
-import { studio, SETS } from './studio.src.js';
-window.shoot = async (n, px, o = {}) => { const c = document.createElement('canvas'); document.body.replaceChildren(c); const s = studio(n, c, { keep: 1, ...o }); await s.ready; s.size(px, px, 1); s.pose(o.x || 0, o.y || 0, 1); s.at(o.t ?? 0); s.draw(); const u = c.toDataURL('image/png'); s.off(); return u; };
+import { studio, SETS, SHOTS } from './studio.src.js';
+/* stills from the studio, for pictures of the work: k how close, p where, r how it is turned, e how the light is turned */
+window.shoot = async (n, px, o = {}) => { const c = document.createElement('canvas'); document.body.replaceChildren(c); const s = studio(n, c, { keep: 1, ...o }); await s.ready; s.size(px, Math.round(o.crop ? px * SHOTS[n][3] / SHOTS[n][2] : px * (o.ar || 1)), 1); s.pose(o.x || 0, o.y || 0, 1); if (o.r) s.all.rotation.set(...o.r); if (o.p) s.all.position.set(...o.p); if (o.k) s.all.scale.setScalar(o.k); if (o.e) s.scene.environmentRotation.set(...o.e); if (o.sq) 0; if (o.only != null) s.all.children.forEach((g) => { g.visible = g.userData.i === o.only; }); s.at(o.t ?? 0); s.draw(); const u = c.toDataURL('image/png'); s.off(); return u; };
 window.sets = Object.keys(SETS);

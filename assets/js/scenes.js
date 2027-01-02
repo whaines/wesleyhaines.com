@@ -24,18 +24,18 @@ window.homeScenes = function (E) {
 
   // the picture that each project has here, and its size
   var WORK = {
-    etsy: { f: 'etsy-web-db1f06', w: 2200, h: 1287 },
-    instagram: { f: 'instagram-card-593650', w: 2400, h: 1729 },
-    duolingo: { f: 'duolingo-card-1a8abf', w: 1650, h: 1549 },
-    spotify: { f: 'spotify-hero-2-3bd961', w: 1615, h: 1448 },
-    nike: { f: 'nike-card-ea07a4', w: 1374, h: 1650 },
-    capitalone: { f: 'capitalone-card-fe28b8', w: 1800, h: 1403 },
-    google: { f: 'google-hero-2-12a764', w: 1887, h: 2135 },
-    playstation: { f: 'playstation-card-10b65d', w: 1650, h: 1615 },
+    etsy: { f: 'etsy-card-st2701', w: 1500, h: 1683 },
+    instagram: { f: 'instagram-card-st2701', w: 2400, h: 1729 },
+    duolingo: { f: 'duolingo-card-st2701', w: 1650, h: 1549 },
+    spotify: { f: 'spotify-card-st2701', w: 1500, h: 1696 },
+    nike: { f: 'nike-card-st2701', w: 1374, h: 1650 },
+    capitalone: { f: 'capitalone-card-st2701', w: 1800, h: 1403 },
+    google: { f: 'google-card-st2701', w: 1500, h: 1570 },
+    playstation: { f: 'playstation-card-st2701', w: 1650, h: 1615 },
   };
 
   // those whose picture here is the one on their card, which can then simply turn into it
-  var SAME = ['instagram', 'duolingo', 'nike', 'capitalone', 'playstation'];
+  var SAME = ['etsy', 'instagram', 'duolingo', 'spotify', 'nike', 'capitalone', 'google', 'playstation'];
 
   /* ---------- small things ---------- */
   function clamp(v, a, b) {
@@ -535,7 +535,7 @@ window.homeScenes = function (E) {
         t = d.v + '.',
         wd = ems(t),
         a = o.w / o.h,
-        lap = i === 3 ? -0.02 : 0.22, // how far the work may stand in over the end of the word; Spotify's low corner would cover the period
+        lap = -0.02, // the work stands clear of the word and its period
         aw = two ? 0 : Math.min(W * 0.43, tall * 0.94 * a, tall * 1.25);
       tc.font = 'italic 200px ' + FONT;
       return { s: two ? Math.min(most, (W - 2 * m) / wd) : Math.min(most, (W - 2 * m - aw) / (wd - lap)), w: wd, lap: lap, aw: aw, ink: tc.measureText(t[0]).actualBoundingBoxLeft / 200 };

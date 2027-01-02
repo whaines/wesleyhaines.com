@@ -12,9 +12,9 @@
 .step__name span { white-space: nowrap; }
 .step__box { position: relative; border-radius: clamp(24px, 2.4vw, 40px); background: var(--fill); }
 .step__art { display: block; min-width: 0; min-height: 0; object-fit: contain; background: center / contain no-repeat; }   /* its shadow is a small picture behind it: a drawn one costs half the frames while it moves */
-.step--small .step__art { background-image: url(../img/spotify-card-c0eeb6-shade.webp); }
-.step--big .step__art { background-image: url(../img/duolingo-card-1a8abf-shade.webp); }
-.step--stay .step__art { background-image: url(../img/etsy-card-ec46f3-shade.webp); }
+.step--small .step__art { background-image: url(../img/spotify-card-st2701-shade.webp); }
+.step--big .step__art { background-image: url(../img/duolingo-card-st2701-shade.webp); }
+.step--stay .step__art { background-image: url(../img/etsy-card-st2701-shade.webp); }
 .c-small, .c-big, .c-stay { --fill: radial-gradient(100% 120% at 78% 24%, color-mix(in srgb, var(--c) 62%, var(--mix)), color-mix(in srgb, var(--c) 22%, var(--mix))); }
 .c-small { --ink: var(--ink-spotify); } .c-big { --ink: var(--ink-duolingo); } .c-stay { --ink: var(--ink-etsy); }
 [data-theme="light"] .c-stay { --ink: #7a3200; }

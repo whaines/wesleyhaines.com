@@ -5,14 +5,14 @@
 (function () {
   'use strict';
   var A = {
-    etsy: 'assets/img/etsy-card-ec46f3-card.webp',
-    instagram: 'assets/img/instagram-card-593650-card.webp',
-    duolingo: 'assets/img/duolingo-card-1a8abf-card.webp',
-    spotify: 'assets/img/spotify-home-769056-card.webp', // the same two phones, without the empty space around them
-    nike: 'assets/img/nike-card-ea07a4-card.webp',
-    capitalone: 'assets/img/capitalone-card-fe28b8-card.webp',
-    google: 'assets/img/google-card-2b71ca-card.webp',
-    playstation: 'assets/img/playstation-card-10b65d-card.webp',
+    etsy: 'assets/img/etsy-card-st2701-card.webp',
+    instagram: 'assets/img/instagram-card-st2701-card.webp',
+    duolingo: 'assets/img/duolingo-card-st2701-card.webp',
+    spotify: 'assets/img/spotify-card-st2701-card.webp',
+    nike: 'assets/img/nike-card-st2701-card.webp',
+    capitalone: 'assets/img/capitalone-card-st2701-card.webp',
+    google: 'assets/img/google-card-st2701-card.webp',
+    playstation: 'assets/img/playstation-card-st2701-card.webp',
     'etsy-i': 'assets/icons/ig-150985.svg',
     'instagram-i': 'assets/icons/glyph-variant-glyph-c01cae.svg',
     'duolingo-i': 'assets/icons/icon-ad1fb9.svg',
@@ -184,7 +184,7 @@
       art.alt = '';
       art.draggable = false;
       // the shadow it stands on: a small soft picture under it, which moves as it moves
-      cast = el('i', 'art cast', '<b style="background-image:url(assets/img/study/cast-' + (d.k === 'spotify' ? 'spotify-home-769056' : d.k) + '.webp)"></b>');
+      cast = el('i', 'art cast', '<b style="background-image:url(assets/img/study/cast-' + d.k + '.webp)"></b>');
       var size = function () {
         var w = art.naturalWidth,
           h = art.naturalHeight,
@@ -486,7 +486,7 @@
     return t;
   }
   function artIn(t, i, x0, y0, w, h) {
-    t.aw = Math.min(w, h * ratio[i]) * (i === 3 && t.fa ? 1.1 : 1); // on a card, Spotify's two crossed phones fill less of it than the rest do
+    t.aw = Math.min(w, h * ratio[i]);
     t.ax = x0 + w / 2 - t.w / 2;
     t.ay = y0 + h / 2 - t.h / 2;
     return t;
@@ -3349,38 +3349,28 @@
       l = Leaf.at(k), // exactly, once its cover is here
       W = V.W,
       H = V.vh,
-      own = { etsy: 1.073, capitalone: 1.283, google: 1.3245, playstation: 1.0217 }[k],
-      R = own || { instagram: 1.388, duolingo: 1.065, spotify: 0.86, nike: 0.833 }[k],
-      one = { instagram: 0, duolingo: 1, spotify: 2, nike: 3 }[k],
+      R = ratio[i], // the picture on the cover is the one on the card
+      pair = R < 1.1, // two devices that stand up, or one wide one
       x,
       y,
       w;
-    if (l) {
-      x = l.x + l.w / 2;
-      y = l.y + l.h / 2;
-      return k === 'spotify' ? { x: x - l.w * 0.028, y: y - l.h * 0.0025, w: l.w * 0.7554 } : { x: x, y: y, w: l.w };
-    }
+    if (l) return { x: l.x + l.w / 2, y: l.y + l.h / 2, w: l.w };
     if (V.low) {
       x = 0.718;
       y = 0.432;
       w = Math.min(0.4 * W, 0.765 * H * R);
-      if (k === 'spotify') w = 0.416 * W;
     } else if (W > H && W < 1200) {
-      x = k === 'spotify' ? 0.768 : 0.751;
+      x = 0.751;
       y = 0.485;
-      w = W * (k === 'spotify' ? 0.598 : 0.45);
+      w = W * 0.45;
     } else if (W > H) {
-      x = own ? 0.73 : [0.717, 0.77, 0.86, 0.785][one];
-      y = own ? (k === 'google' ? 0.462 : 0.497) : [0.42, 0.543, 0.492, 0.555][one];
-      w = own ? Math.min(0.5 * W, 0.8 * H * R) : one ? [0, 0.728, 1.607, 1.103][one] * H * R : 0.506 * W;
+      x = 0.74;
+      y = 0.5;
+      w = Math.min(0.5 * W, 0.8 * H * R);
     } else {
-      x = [0.502, 0.506, 0.53, 0.507][one] || 0.506;
-      y = W < 560 ? (own ? 0.334 : [0.285, 0.288, 0.3, 0.3][one]) : own ? 0.3 : [0.257, 0.266, 0.272, 0.27][one];
-      w = Math.min(0.92 * W, (W < 560 ? [0.336, 0.33, 0.5, 0.36][one] || 0.415 : [0.37, 0.345, 0.48, 0.345][one] || 0.415) * H * R);
-    }
-    if (k === 'spotify') {
-      // see leave(): the picture here is cut closer than the one there
-      return { x: W * x - w * 0.028, y: H * y - (w / R) * 0.0025, w: w * 0.7554 };
+      x = 0.5;
+      y = W < 560 ? 0.25 : 0.27;
+      w = Math.min(W < 560 && pair ? W - 124 : 0.92 * W, 0.41 * H * R);
     }
     return { x: W * x, y: H * y, w: w };
   }
@@ -3543,11 +3533,7 @@
     var r = cards[i].art.getBoundingClientRect(),
       w = r.width,
       h = r.height;
-    if (D[i].k !== 'spotify') return { x: r.left, y: r.top, w: w, h: h };
-    // its picture here is cut closer than the one on its page (trim() in shuffle.js)
-    w = r.width / 0.7554;
-    h = r.height / 0.7326;
-    return { x: r.left + r.width / 2 + w * 0.028 - w / 2, y: r.top + r.height / 2 + h * 0.0025 - h / 2, w: w, h: h };
+    return { x: r.left, y: r.top, w: w, h: h };
   }
   function leave(href, least) {
     if (going) return;
@@ -3579,7 +3565,7 @@
             function () {
               return B.src;
             },
-            { src: cards[i].art.currentSrc || cards[i].art.src, cut: k === 'spotify' },
+            { src: cards[i].art.currentSrc || cards[i].art.src },
             card,
             art,
           );

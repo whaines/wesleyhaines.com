@@ -21,36 +21,36 @@
   // piece: [picture in assets/img, width, height, the label under it, what it shows, size against the others]
   var PIECES = {
     etsy: {
-      app: ['etsy-card-ec46f3', 2000, 1864, 'Seller app', 'Three phones showing the Etsy seller app: a shop owner’s profile, a list of nine tasks waiting, and a typed request to print shipping labels'],
+      app: ['etsy-card-st2701', 2000, 1864, 'Seller app', 'Three phones showing the Etsy seller app: a shop owner’s profile, a list of nine tasks waiting, and a typed request to print shipping labels'],
       web: ['etsy-web-db1f06', 2200, 1287, 'Seller platform, web', 'Two desktop screens showing the Etsy seller platform, with shop statistics and performance scores']
     },
     instagram: {
-      glasses: ['instagram-card-593650', 2400, 1729, 'Smart glasses', 'Ray-Ban Meta glasses in an open leather case, beside a phone that is setting them up'],
+      glasses: ['instagram-card-st2701', 2400, 1729, 'Smart glasses', 'Ray-Ban Meta glasses in an open leather case, beside a phone that is setting them up'],
       orion: ['insta-hero-2-bdc60c', 1887, 1516, 'Hypernova and Orion', 'An Instagram reel floating beside a headset, with comments and friends around it', 1.05]
     },
     duolingo: {
-      explain: ['duolingo-card-1a8abf', 1650, 1549, 'Explain My Answer', 'Two phones showing Duolingo Max, with its two characters'],
+      explain: ['duolingo-card-st2701', 1650, 1549, 'Explain My Answer', 'Two phones showing Duolingo Max, with its two characters'],
       call: ['duo-video-calling-edcd11', 864, 590, 'Video calling', 'A character in a chef’s hat, standing on a lesson screen', 1, 1],
       upgrade: ['duo-upgrading-1dd778', 864, 572, 'Upgrading', 'A character celebrating with a golden trophy on a lesson screen', 1, 1]
     },
     spotify: {
-      config: ['spotify-home-769056-card', 1180, 1330, 'Home Config, Home Pilot', 'Two phones showing Spotify: a song playing, and the home screen', 1, 1],
+      config: ['spotify-card-st2701-card', 1100, 1244, 'Home Config, Home Pilot', 'Two phones showing Spotify: a song playing, and the home screen', 1, 1],
       qa: ['spotify-hero-2-3bd961', 1615, 1448, 'Home QA, Home Dashboard', 'A desktop screen showing the tool for checking Spotify’s home, with a keyboard and mouse']
     },
     nike: {
-      run: ['nike-card-ea07a4', 1374, 1650, 'Nike Run Club', 'Two phones and a watch showing Nike Run Club: a finished run, and a guided plan'],
+      run: ['nike-card-st2701', 1374, 1650, 'Nike Run Club', 'Two phones and a watch showing Nike Run Club: a finished run, and a guided plan'],
       training: ['nike-hero-2-b2ad74', 1217, 1574, 'Nike Training Club', 'Workout covers from Nike Training Club']
     },
     capitalone: {
-      customer: ['capitalone-card-fe28b8', 1800, 1403, 'Customer app', 'A tablet on its keyboard asking “Welcome, what can we help you with today?”'],
+      customer: ['capitalone-card-st2701', 1800, 1403, 'Customer app', 'A tablet on its keyboard asking “Welcome, what can we help you with today?”'],
       branch: ['cap-hero-2-11c6de', 2372, 1707, 'Branch app', 'A tablet reading “I want to save money by opening a savings account”', 1.2]
     },
     google: {
-      pick: ['google-card-2b71ca', 2000, 1510, 'Picking and paying', 'Six phones showing the steps of picking and paying for a Google Express order'],
+      pick: ['google-card-st2701', 2000, 1510, 'Picking and paying', 'Six phones showing the steps of picking and paying for a Google Express order'],
       deliver: ['google-hero-2-12a764', 1887, 2135, 'Packing and delivering', 'Three phones showing an order arriving, its address and the pickup']
     },
     playstation: {
-      stream: ['playstation-card-10b65d', 1650, 1615, 'Streaming', 'A television streaming a PlayStation game, with two controllers in front'],
+      stream: ['playstation-card-st2701', 1650, 1615, 'Streaming', 'A television streaming a PlayStation game, with two controllers in front'],
       trials: ['ps-hero-2-8f196f', 1500, 1476, 'Free trials and classic titles', 'A television showing a classic title on PlayStation Now']
     }
   };

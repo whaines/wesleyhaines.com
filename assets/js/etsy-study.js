@@ -50,6 +50,7 @@
 
   /* ---------- thirteen, down to eight, into Home ---------- */
   var fold = (function () {
+    if (!$('.fold')) return; // not in the short version
     var el = $('.fold'),
       pin = $('.et-pin', el),
       say = $('.fold__say', el),
@@ -277,6 +278,7 @@
 
   /* ---------- the desk and the pocket ---------- */
   var desk = (function () {
+    if (!$('.desk')) return; // not in the short version
     var el = $('.desk'),
       pin = $('.et-pin', el),
       win = $('.desk__w', el),
@@ -341,6 +343,7 @@
 
   /* ---------- Insights, scrolling inside its window ---------- */
   var whole = (function () {
+    if (!$('.whole__w')) return; // not in the short version
     var el = $('.whole'),
       pin = $('.et-pin', el),
       ttl = $('.whole__t', el),
@@ -390,6 +393,7 @@
 
   /* ---------- one design, pulled from wide to a phone ---------- */
   var sizes = (function () {
+    if (!$('.sizes')) return; // not in the short version
     var el = $('.sizes'),
       pin = $('.et-pin', el),
       box = $('.sizes__s', el),
@@ -545,7 +549,7 @@
 
   /* ---------- the loop ---------- */
   var night = $('.night'),
-    S = [fold, desk, whole, sizes],
+    S = [fold, desk, whole, sizes].filter(Boolean),
     run = 0,
     first = true;
   function tick() {
@@ -581,6 +585,7 @@
       s.draw(s.p, s.y);
     });
     first = false;
+    if (!night) return void (busy && kick());
     var n = night.getBoundingClientRect();
     document.documentElement.classList.toggle('on-dusk', n.top < 24 && n.bottom > 60);
     if (busy) kick();
@@ -612,6 +617,7 @@
 
   /* ---------- five page types ---------- */
   (function () {
+    if (!$('[data-kinds]')) return; // not in the short version
     var el = $('[data-kinds]'),
       d = $('.kd', el),
       li = all('.nums li', el),
@@ -664,6 +670,7 @@
 
   /* ---------- a seller's morning ---------- */
   (function () {
+    if (!$('[data-day]')) return; // not in the short version
     var el = $('[data-day]'),
       ph = $('.ph', el),
       sc = {},
@@ -900,6 +907,7 @@
 
   /* ---------- sort a seller's menu ---------- */
   (function () {
+    if (!$('[data-sort]')) return; // not in the short version
     var el = $('[data-sort]'),
       box = $('.sort__s', el),
       cards = all('.cd[data-to]', el),

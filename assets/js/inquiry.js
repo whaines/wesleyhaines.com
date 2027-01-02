@@ -70,7 +70,7 @@
     etsy: ['Etsy', 'orange'], instagram: ['Instagram', 'pink'], duolingo: ['Duolingo', 'purple'], spotify: ['Spotify', 'green'], nike: ['Nike', 'brown'],
     capitalone: ['Capital One', 'capital'], google: ['Google', 'rose'], playstation: ['PlayStation', 'blue']
   };
-  var CARD = { etsy: 'ec46f3', instagram: '593650', duolingo: '1a8abf', spotify: 'c0eeb6', nike: 'ea07a4', capitalone: 'fe28b8', google: '2b71ca', playstation: '10b65d' };
+  var CARD = { etsy: 'st2701', instagram: 'st2701', duolingo: 'st2701', spotify: 'st2701', nike: 'st2701', capitalone: 'st2701', google: 'st2701', playstation: 'st2701' };
   var card = function (slug) { return 'assets/img/' + slug + '-card-' + CARD[slug] + '-card-sm.webp'; };
   var RELATED = { 'Strategy': ['capitalone', 'google'], 'Product design': ['instagram', 'etsy'], 'Design systems': ['spotify', 'playstation'], 'AI-assisted build': ['duolingo', 'etsy'], 'A bit of everything': ['etsy', 'duolingo'] };
 

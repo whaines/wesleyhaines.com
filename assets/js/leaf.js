@@ -126,7 +126,7 @@ window.Leaf = (function () {
         '<!DOCTYPE html><html lang="en" class="js went-in in-place" data-theme="' +
         document.documentElement.dataset.theme +
         '"><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
-        ['site', 'inquiry', 'study']
+        ['site', 'inquiry', 'study', 'studio']
           .map(function (s) {
             return '<link rel="stylesheet" href="assets/css/' + s + '.css">';
           })

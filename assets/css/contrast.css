@@ -6,12 +6,16 @@ html:root { --neutral-ink-a50:rgb(0 0 0/.58) }
 html:root[data-theme=dark] { --neutral-ink-a50:rgb(255 255 255/.72) }
 
 /* Home verbs on light */
-html[data-theme=light] :is(.nw,.offer__k,.say__word).c-etsy, html[data-theme=light] .c-etsy>.say__word { color:#d85500 !important }
-html[data-theme=light] :is(.nw,.offer__k).c-etsy * { color:#d85500 !important }
-html[data-theme=light] :is(.nw,.offer__k).c-spotify, html[data-theme=light] :is(.nw,.offer__k).c-spotify * { color:#178f42 !important }
-html[data-theme=light] :is(.nw,.offer__k).c-nike, html[data-theme=light] :is(.nw,.offer__k).c-nike * { color:#a66f39 !important }
-html[data-theme=light] :is(.nw,.offer__k).c-playstation, html[data-theme=light] :is(.nw,.offer__k).c-playstation * { color:#0a7fa3 !important }
+html[data-theme=light] :is(.offer__k,.say__word).c-etsy, html[data-theme=light] .c-etsy>.say__word { color:#d85500 !important }
+html[data-theme=light] .offer__k.c-etsy * { color:#d85500 !important }
+html[data-theme=light] .offer__k.c-spotify, html[data-theme=light] .offer__k.c-spotify * { color:#178f42 !important }
+html[data-theme=light] .offer__k.c-nike, html[data-theme=light] .offer__k.c-nike * { color:#a66f39 !important }
+html[data-theme=light] .offer__k.c-playstation, html[data-theme=light] .offer__k.c-playstation * { color:#0a7fa3 !important }
 html[data-theme=light] :is(.nw.c-instagram a,.offer__k.c-instagram) { background-image:linear-gradient(90deg,#de4d00,#f5017c) !important }
+html[data-theme=light] .sent .nw.c-etsy { --nm:#d85500 }
+html[data-theme=light] .sent .nw.c-spotify { --nm:#178f42 }
+html[data-theme=light] .sent .nw.c-nike { --nm:#a66f39 }
+html[data-theme=light] .sent .nw.c-playstation { --nm:#0a7fa3 }
 
 /* About: gold titles, numbers, the orange line, and tinted button words */
 html[data-theme=light] .section-head__title { color:#a57717 !important }
